@@ -46,62 +46,63 @@ Each act holds only so many birds (`Content.Capacity`), so stragglers thin out w
 
 <!-- upgrades: made by tests/bot/design_table.py -->
 
-57 upgrades, 27 change the verb.
+58 upgrades, 27 change the verb.
 
 | Id | Name | Bird | Act | Pay | Cost | Max | Place (x, y) | Needs | Kind |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `starling.1` | Room for One More | Starling | Marsh | Seed | 5 | 3 | 0.500, 0.300 |  |  |
-| `starling.2` | Beaks Open | Starling | Marsh | Seed | 9 | 3 | 0.455, 0.385 | starling.1 |  |
-| `starling.3` | Word Gets Round | Starling | Marsh | Seed | 26 | 3 | 0.545, 0.430 | starling.1 |  |
-| `starling.4` | A Second Perch | Starling | Marsh | Murmur | 9 | 1 | 0.500, 0.510 | starling.2 |  |
-| `starling.5` | Long Light | Starling | Town | Seed | 260 | 2 | 0.455, 0.590 | starling.4 |  |
-| `starling.6` | Shoulder to Shoulder | Starling | Town | Murmur | 70 | 1 | 0.545, 0.640 | starling.4 | verb |
-| `starling.7` | A Third Perch | Starling | Coast | Murmur | 170 | 1 | 0.500, 0.715 | starling.6 |  |
-| `starling.8` | Mimics | Starling | Coast | Murmur | 260 | 1 | 0.455, 0.790 | starling.7 |  |
-| `starling.9` | The Crown | Starling | City | Murmur | 620 | 1 | 0.500, 0.860 | starling.7 |  |
-| `swallow.1` | Swallows | Swallow | Marsh | Seed | 34 | 1 | 0.370, 0.335 | starling.1 | LEADER, verb |
-| `swallow.2` | Through the Boathouse | Swallow | Marsh | Seed | 95 | 1 | 0.275, 0.365 | swallow.1 |  |
-| `swallow.3` | One After Another | Swallow | Town | Seed | 420 | 1 | 0.175, 0.345 | swallow.2 | verb, either swallow |
-| `swallow.4` | Under the Eaves | Swallow | Town | Seed | 420 | 1 | 0.165, 0.420 | swallow.2 | verb, either swallow |
-| `lapwing.1` | Lapwings | Lapwing | Marsh | Seed | 60 | 1 | 0.630, 0.340 | starling.2 | LEADER, verb |
-| `lapwing.2` | Peewit | Lapwing | Marsh | Seed | 150 | 1 | 0.725, 0.365 | lapwing.1 |  |
-| `lapwing.3` | The Tumble | Lapwing | Town | Seed | 380 | 1 | 0.825, 0.345 | lapwing.2 | verb |
-| `lapwing.4` | Plough Weather | Lapwing | Coast | Seed | 3200 | 1 | 0.905, 0.385 | lapwing.3 |  |
-| `goldfinch.1` | Goldfinches | Goldfinch | Marsh | Murmur | 14 | 1 | 0.620, 0.470 | starling.4 | LEADER, verb |
-| `goldfinch.2` | Thistle Money | Goldfinch | Town | Seed | 210 | 1 | 0.715, 0.490 | goldfinch.1 |  |
-| `goldfinch.3` | Quick Change | Goldfinch | Town | Murmur | 85 | 1 | 0.810, 0.470 | goldfinch.1 | verb |
-| `goldfinch.4` | Teasel Combs | Goldfinch | Coast | Seed | 2600 | 1 | 0.900, 0.500 | goldfinch.2 |  |
-| `waxwing.1` | Waxwings | Waxwing | Town | Seed | 240 | 1 | 0.380, 0.465 | starling.3 | LEADER, verb |
-| `waxwing.2` | Rowan Street | Waxwing | Town | Seed | 520 | 1 | 0.285, 0.490 | waxwing.1 |  |
-| `waxwing.3` | Pass It Along | Waxwing | Coast | Seed | 2400 | 1 | 0.185, 0.495 | waxwing.2 | verb, either waxwing |
-| `waxwing.4` | Slightly Drunk | Waxwing | Coast | Seed | 2400 | 1 | 0.095, 0.450 | waxwing.2 | verb, either waxwing |
-| `swift.1` | Swifts | Swift | Town | Seed | 340 | 1 | 0.385, 0.590 | starling.3 | LEADER, verb |
-| `swift.2` | Asleep on the Wing | Swift | Town | Seed | 700 | 1 | 0.290, 0.615 | swift.1 |  |
-| `swift.3` | Screaming Party | Swift | Coast | Murmur | 150 | 1 | 0.190, 0.600 | swift.2 | verb, either swift |
-| `swift.4` | Gone Already | Swift | Coast | Murmur | 150 | 1 | 0.100, 0.560 | swift.2 | verb, either swift |
-| `jackdaw.1` | Jackdaws | Jackdaw | Town | Seed | 460 | 1 | 0.615, 0.590 | starling.5 | LEADER, verb |
-| `jackdaw.2` | A Dark Sill | Jackdaw | Town | Murmur | 110 | 1 | 0.710, 0.610 | jackdaw.1 | verb |
-| `jackdaw.3` | Chimney Pots | Jackdaw | Coast | Seed | 3000 | 1 | 0.805, 0.590 | jackdaw.1 |  |
-| `jackdaw.4` | A Ring, a Key, a Bottle Top | Jackdaw | City | Seed | 14000 | 1 | 0.895, 0.615 | jackdaw.2 |  |
-| `owl.1` | The Owl | Owl | Town | Murmur | 60 | 1 | 0.415, 0.245 | starling.4 | LEADER, verb |
-| `owl.2` | The Look | Owl | Town | Murmur | 95 | 1 | 0.320, 0.225 | owl.1 |  |
-| `owl.3` | Night Shift | Owl | Coast | Murmur | 180 | 1 | 0.225, 0.250 | owl.1 |  |
-| `owl.4` | Head Right Round | Owl | City | Murmur | 480 | 1 | 0.130, 0.255 | owl.3 | verb |
-| `dunlin.1` | Dunlin | Dunlin | Coast | Seed | 1500 | 1 | 0.395, 0.705 | starling.6 | LEADER, verb |
-| `dunlin.2` | All Turn at Once | Dunlin | Coast | Murmur | 210 | 1 | 0.305, 0.735 | dunlin.1 | verb |
-| `dunlin.3` | Tide Table | Dunlin | Coast | Seed | 4200 | 1 | 0.210, 0.720 | dunlin.1 |  |
-| `dunlin.4` | Wall of Birds | Dunlin | Coast | Murmur | 320 | 1 | 0.120, 0.680 | dunlin.2 |  |
-| `gull.1` | Gulls | Gull | Coast | Seed | 1800 | 1 | 0.605, 0.705 | starling.5 | LEADER, verb |
-| `gull.2` | Chips | Gull | Coast | Seed | 3600 | 2 | 0.700, 0.730 | gull.1 |  |
-| `gull.3` | Hang There | Gull | City | Murmur | 380 | 1 | 0.800, 0.715 | gull.1 | verb, either gull |
-| `gull.4` | Go With It | Gull | City | Murmur | 380 | 1 | 0.890, 0.735 | gull.1 | verb, either gull |
-| `goose.1` | Geese | Goose | City | Seed | 9000 | 1 | 0.405, 0.830 | starling.7 | LEADER, verb |
-| `goose.2` | Taking Turns | Goose | City | Seed | 17000 | 1 | 0.310, 0.860 | goose.1 |  |
-| `goose.3` | Knows a Ship | Goose | Crossing | Seed | 60000 | 1 | 0.215, 0.840 | goose.2 |  |
-| `rose.1` | The Rose Starling | Rose | City | Seed | 11000 | 1 | 0.600, 0.825 | starling.7 | LEADER, verb |
-| `rose.2` | Lost, Actually | Rose | City | Seed | 21000 | 1 | 0.695, 0.850 | rose.1 |  |
-| `white.1` | The White One | White | City | Murmur | 700 | 1 | 0.595, 0.920 | starling.9 | LEADER, verb |
-| `white.2` | Someone to Follow | White | Crossing | Murmur | 1200 | 1 | 0.700, 0.940 | white.1 | verb |
+| `starling.1` | Room for One More | Starling | Marsh | Seed | 30 | 3 | 0.500, 0.300 |  |  |
+| `starling.2` | Beaks Open | Starling | Marsh | Seed | 60 | 3 | 0.455, 0.385 | starling.1 |  |
+| `starling.3` | Word Gets Round | Starling | Marsh | Seed | 240 | 3 | 0.545, 0.430 | starling.1 |  |
+| `starling.4` | A Second Perch | Starling | Marsh | Murmur | 60 | 1 | 0.500, 0.510 | starling.2 |  |
+| `starling.5` | Long Light | Starling | Town | Seed | 5200 | 2 | 0.455, 0.590 | starling.4 |  |
+| `starling.6` | Shoulder to Shoulder | Starling | Town | Murmur | 1900 | 1 | 0.545, 0.640 | starling.4 | verb |
+| `starling.7` | A Third Perch | Starling | Coast | Murmur | 3600 | 1 | 0.500, 0.715 | starling.6 |  |
+| `starling.8` | Mimics | Starling | Coast | Murmur | 5200 | 1 | 0.455, 0.790 | starling.7 |  |
+| `starling.9` | The Crown | Starling | City | Murmur | 22000 | 1 | 0.500, 0.860 | starling.7 |  |
+| `starling.10` | Room on Every Branch | Starling | Crossing | Seed | 9000000 | 8 | 0.500, 0.945 | starling.9 |  |
+| `swallow.1` | Swallows | Swallow | Marsh | Seed | 300 | 1 | 0.370, 0.335 | starling.1 | LEADER, verb |
+| `swallow.2` | Through the Boathouse | Swallow | Marsh | Seed | 950 | 1 | 0.275, 0.365 | swallow.1 |  |
+| `swallow.3` | One After Another | Swallow | Town | Seed | 9500 | 1 | 0.175, 0.345 | swallow.2 | verb, either swallow |
+| `swallow.4` | Under the Eaves | Swallow | Town | Seed | 9500 | 1 | 0.165, 0.420 | swallow.2 | verb, either swallow |
+| `lapwing.1` | Lapwings | Lapwing | Marsh | Seed | 520 | 1 | 0.630, 0.340 | starling.2 | LEADER, verb |
+| `lapwing.2` | Peewit | Lapwing | Marsh | Seed | 1500 | 1 | 0.725, 0.365 | lapwing.1 |  |
+| `lapwing.3` | The Tumble | Lapwing | Town | Seed | 8000 | 1 | 0.825, 0.345 | lapwing.2 | verb |
+| `lapwing.4` | Plough Weather | Lapwing | Coast | Seed | 420000 | 1 | 0.905, 0.385 | lapwing.3 |  |
+| `goldfinch.1` | Goldfinches | Goldfinch | Marsh | Murmur | 110 | 1 | 0.620, 0.470 | starling.4 | LEADER, verb |
+| `goldfinch.2` | Thistle Money | Goldfinch | Town | Seed | 5600 | 1 | 0.715, 0.490 | goldfinch.1 |  |
+| `goldfinch.3` | Quick Change | Goldfinch | Town | Murmur | 2600 | 1 | 0.810, 0.470 | goldfinch.1 | verb |
+| `goldfinch.4` | Teasel Combs | Goldfinch | Coast | Seed | 250000 | 1 | 0.900, 0.500 | goldfinch.2 |  |
+| `waxwing.1` | Waxwings | Waxwing | Town | Seed | 6000 | 1 | 0.380, 0.465 | starling.3 | LEADER, verb |
+| `waxwing.2` | Rowan Street | Waxwing | Town | Seed | 15000 | 1 | 0.285, 0.490 | waxwing.1 |  |
+| `waxwing.3` | Pass It Along | Waxwing | Coast | Seed | 210000 | 1 | 0.185, 0.495 | waxwing.2 | verb, either waxwing |
+| `waxwing.4` | Slightly Drunk | Waxwing | Coast | Seed | 210000 | 1 | 0.095, 0.450 | waxwing.2 | verb, either waxwing |
+| `swift.1` | Swifts | Swift | Town | Seed | 8600 | 1 | 0.385, 0.590 | starling.3 | LEADER, verb |
+| `swift.2` | Asleep on the Wing | Swift | Town | Seed | 21000 | 1 | 0.290, 0.615 | swift.1 |  |
+| `swift.3` | Screaming Party | Swift | Coast | Murmur | 2600 | 1 | 0.190, 0.600 | swift.2 | verb, either swift |
+| `swift.4` | Gone Already | Swift | Coast | Murmur | 2600 | 1 | 0.100, 0.560 | swift.2 | verb, either swift |
+| `jackdaw.1` | Jackdaws | Jackdaw | Town | Seed | 12500 | 1 | 0.615, 0.590 | starling.5 | LEADER, verb |
+| `jackdaw.2` | A Dark Sill | Jackdaw | Town | Murmur | 3400 | 1 | 0.710, 0.610 | jackdaw.1 | verb |
+| `jackdaw.3` | Chimney Pots | Jackdaw | Coast | Seed | 360000 | 1 | 0.805, 0.590 | jackdaw.1 |  |
+| `jackdaw.4` | A Ring, a Key, a Bottle Top | Jackdaw | City | Seed | 9000000 | 1 | 0.895, 0.615 | jackdaw.2 |  |
+| `owl.1` | The Owl | Owl | Town | Murmur | 1500 | 1 | 0.415, 0.245 | starling.4 | LEADER, verb |
+| `owl.2` | The Look | Owl | Town | Murmur | 3000 | 1 | 0.320, 0.225 | owl.1 |  |
+| `owl.3` | Night Shift | Owl | Coast | Murmur | 3800 | 1 | 0.225, 0.250 | owl.1 |  |
+| `owl.4` | Head Right Round | Owl | City | Murmur | 17000 | 1 | 0.130, 0.255 | owl.3 | verb |
+| `dunlin.1` | Dunlin | Dunlin | Coast | Seed | 85000 | 1 | 0.395, 0.705 | starling.6 | LEADER, verb |
+| `dunlin.2` | All Turn at Once | Dunlin | Coast | Murmur | 4200 | 1 | 0.305, 0.735 | dunlin.1 | verb |
+| `dunlin.3` | Tide Table | Dunlin | Coast | Seed | 600000 | 1 | 0.210, 0.720 | dunlin.1 |  |
+| `dunlin.4` | Wall of Birds | Dunlin | Coast | Murmur | 5800 | 1 | 0.120, 0.680 | dunlin.2 |  |
+| `gull.1` | Gulls | Gull | Coast | Seed | 115000 | 1 | 0.605, 0.705 | starling.5 | LEADER, verb |
+| `gull.2` | Chips | Gull | Coast | Seed | 480000 | 2 | 0.700, 0.730 | gull.1 |  |
+| `gull.3` | Hang There | Gull | City | Murmur | 12000 | 1 | 0.800, 0.715 | gull.1 | verb, either gull |
+| `gull.4` | Go With It | Gull | City | Murmur | 12000 | 1 | 0.890, 0.735 | gull.1 | verb, either gull |
+| `goose.1` | Geese | Goose | City | Seed | 2400000 | 1 | 0.405, 0.830 | starling.7 | LEADER, verb |
+| `goose.2` | Taking Turns | Goose | City | Seed | 8500000 | 1 | 0.310, 0.860 | goose.1 |  |
+| `goose.3` | Knows a Ship | Goose | Crossing | Seed | 52000000 | 1 | 0.215, 0.840 | goose.2 |  |
+| `rose.1` | The Rose Starling | Rose | City | Seed | 3400000 | 1 | 0.600, 0.825 | starling.7 | LEADER, verb |
+| `rose.2` | Lost, Actually | Rose | City | Seed | 12000000 | 1 | 0.695, 0.850 | rose.1 |  |
+| `white.1` | The White One | White | City | Murmur | 30000 | 1 | 0.595, 0.920 | starling.9 | LEADER, verb |
+| `white.2` | Someone to Follow | White | Crossing | Murmur | 130000 | 1 | 0.700, 0.940 | white.1 | verb |
 | `north.1` | A Ring on One Leg | Goose | Marsh | North | 1 | 3 | 0.500, 0.130 |  |  |
 | `north.2` | The Good Field | Lapwing | Marsh | North | 1 | 3 | 0.590, 0.150 |  |  |
 | `north.3` | The Usual Perch | Swallow | Marsh | North | 2 | 1 | 0.410, 0.150 | north.1 |  |

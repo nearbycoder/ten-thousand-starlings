@@ -38,7 +38,7 @@ namespace Starlings
             Bird(FalconKind, x, y, -.8f, s.fx, s.fy, turn, s.roll, size, wing, glide, fold, a, .16f + .5f * (st == FalconState.Windup ? ch : 0));
             if (st == FalconState.Windup)
             {   // the glint in his eye
-                float g = Soft ? .5f + .5f * ch : Mathf.Pow(ch, 1.5f) * (.8f + .2f * Mathf.Sin(T * 30)); paint.Lit = 0; paint.Add = .85f; float ex = x + s.fx * size * .24f, ey = y + s.fy * size * .24f + .06f * size; paint.Pic(ex, ey, -1.6f, (.35f + 1.0f * g) * U, T * .6f, FxCanvas.Star8, Cream.FxK(2.4f).FxA(a * (.3f + .7f * g))); paint.Ring(ex, ey, -1.5f, Mathf.Lerp(2.2f, .35f, Fx.S(0, 1, ch)) * U, .05f * U, T, 5.4f, 4, Cream.FxA(a * .7f * ch)); paint.Add = 0; paint.Lit = 1;
+                float g = Soft ? .5f + .5f * ch : Mathf.Pow(ch, 1.5f) * (.8f + .2f * Mathf.Sin(T * 30)); paint.Lit = 0; paint.Add = .85f; float ex = x + s.fx * size * .24f, ey = y + s.fy * size * .24f + .06f * size; paint.Pic(ex, ey, -1.6f, (.22f + .62f * g) * U, T * .6f, FxCanvas.Star8, Cream.FxK(2.4f).FxA(a * (.3f + .7f * g))); paint.Ring(ex, ey, -1.5f, Mathf.Lerp(2.2f, .35f, Fx.S(0, 1, ch)) * U, .05f * U, T, 5.4f, 4, Cream.FxA(a * .7f * ch)); paint.Add = 0; paint.Lit = 1;
             }
         }
         /// The stroke that shows where he will come. It is drawn on as he winds up; the chevrons run along it towards you.

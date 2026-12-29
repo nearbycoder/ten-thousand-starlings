@@ -59,7 +59,7 @@ priv fn fort_tower(mut k: Kit, x: f32, seed: u64) {
         for j in 0..5 { let p = a.lerp(c, j.to_f32() / 4.0); k.ln(RUST, v(x + p.x * 1.005, 14.0, p.z * 1.005), v(x + p.x * 1.005, 17.2, p.z * 1.005), 0.07); k.ln(RUST, v(x + p.x * 0.985, 17.45, p.z * 0.985), v(x + p.x * 0.985, 20.4, p.z * 0.985), 0.07) } }
     for f in 0..2 { let y = if f == 0 { 15.1f32 } else { 18.4f32 }
         for i in 0..4 { let wx = x - 1.95 + i.to_f32() * 1.3; let q = hsh(i + f * 5, seed); k.win(if q < 0.34 { LIT } else if q < 0.55 { LITDIM } else { GLASS }, IRON, wx, y, if f == 0 { 6.22 } else { 6.09 }, 0.72, 1.05) }
-        for s in 0..2 { let sx = if s == 0 { 1.0f32 } else { -1.0f32 }; let zz = if f == 0 { 4.42f32 } else { 4.33f32 }; k.dot(if hsh(seed, f + s * 3) > 0.6 { LIT } else { GLASS }, x + sx * 4.36, y + 0.5, zz + 0.12, 0.34, 0.3); k.ringz(IRON, x + sx * 4.36, y + 0.5, zz + 0.14, 0.36, 0.06) } }
+        for s in 0..2 { let sx = if s == 0 { 1.0f32 } else { -1.0f32 }; let zz = if f == 0 { 4.42f32 } else { 4.33f32 }; k.dot(if hsh(seed, f + s * 3) > 0.6 { LIT } else { GLASS }, x + sx * 4.36, y + 0.5, zz + 0.48, 0.34, 0.7); k.ringz(IRON, x + sx * 4.36, y + 0.5, zz + 0.50, 0.36, 0.06) } }
     // gallery rail, roof huts, aerials, ladder down a leg
     k.rail(RUST, v(x - 6.4, 20.8, 4.4), v(x + 6.4, 20.8, 4.4), 1.05, 1.5, 3)
     k.bb(RUST, x - 2.0, 20.8, -1.5, x + 1.4, 23.2, 2.2, 0.08); k.win(if seed == 1 { LIT } else { GLASS }, IRON, x - 0.9, 21.6, 2.24, 0.8, 0.8)
@@ -80,6 +80,7 @@ priv fn fort() -> Kit {
     k.tb(IRON, v(-16.5, 23.2, 0.0), v(-16.5, 28.6, 0.0), 0.14, 0.07); k.sp(REDLAMP, -16.5, 28.75, 0.0, 0.26); k.ln(IRON, v(-17.6, 26.4, 0.0), v(-15.4, 26.4, 0.0), 0.05); k.ln(IRON, v(-17.2, 27.3, 0.0), v(-15.8, 27.3, 0.0), 0.05)
     k.ln(IRON, v(-16.5, 28.0, 0.0), v(-21.5, 20.9, 3.5), 0.025); k.ln(IRON, v(-16.5, 28.0, 0.0), v(-10.5, 20.9, 3.5), 0.025)
     k.tb(IRON, v(12.2, 20.8, 1.0), v(12.2, 25.2, 1.0), 0.10, 0.06); k.lamp(LAMP, 12.2, 25.3, 1.0, 0.30)
+    for i in 0..4 { let lx = [-7.9f32, 7.9f32, -23.0f32, 23.0f32][i]; let hx = [-9.6f32, 9.6f32, -21.2f32, 21.2f32][i]; k.ln(IRON, v(lx, 13.35, 4.6), v(hx, 13.75, 4.4), 0.07); k.ln(IRON, v(lx, 13.35, 4.6), v(hx, 14.6, 4.4), 0.04) }
     k.lamp(LAMP, -7.9, 13.0, 5.6, 0.26); k.lamp(LAMP, 7.9, 13.0, 5.6, 0.26); k.lamp(LAMP, -23.0, 13.0, 4.0, 0.22); k.lamp(LAMP, 23.0, 13.0, 4.0, 0.22)
     move k
 }
@@ -148,7 +149,8 @@ priv fn tallship() -> Kit {
     k.ln(IRON, v(33.0, 9.9, 0.0), v(11.8, 31.2, 0.3), 0.028); k.ln(IRON, v(29.0, 8.5, 0.0), v(12.2, 21.0, 0.3), 0.034); k.ln(IRON, v(13.0, 6.0, 0.0), v(-1.8, 21.0, 0.3), 0.034); k.ln(IRON, v(12.0, 19.8, 0.0), v(-2.2, 32.0, 0.3), 0.028)
     k.ln(IRON, v(-1.0, 6.0, 0.0), v(-15.2, 20.0, 0.3), 0.034); k.ln(IRON, v(-16.0, 34.8, 0.4), v(-26.0, 6.8, 0.0), 0.026); k.ln(IRON, v(-15.4, 20.5, 0.4), v(-24.5, 6.6, 0.0), 0.026)
     // one staysail left up, and the spanker brailed
-    k.sheet(CANVAS, v(31.0, 9.6, 0.2), v(13.6, 27.0, 0.3), v(25.2, 9.0, 0.6), v(15.4, 11.4, 1.0), 0.7, 0.5, 0.06)
+    k.sheet(CANVAS, v(32.4, 10.0, 0.2), v(18.6, 25.0, 0.3), v(27.2, 9.2, 0.6), v(19.4, 13.0, 1.0), 1.0, 0.9, 0.07)
+    k.sheet(CANVAS, v(28.2, 8.8, -0.6), v(15.2, 19.4, -0.5), v(23.4, 8.4, -0.4), v(15.6, 11.6, -0.2), 0.9, 0.8, 0.07)
     k.tb(WOOD, v(-15.3, 9.2, 0.3), v(-27.0, 10.4, 0.5), 0.18, 0.10); k.tb(WOOD, v(-15.6, 19.5, 0.3), v(-23.6, 25.6, 0.5), 0.14, 0.08)
     k.sheet(CANVAS, v(-15.9, 19.2, 0.4), v(-22.6, 24.4, 0.5), v(-15.7, 10.0, 0.5), v(-19.2, 10.6, 0.8), 0.5, 0.5, 0.12)
     // anchor chain, riding light
@@ -205,10 +207,10 @@ priv fn whale_tail() -> Kit {
     }
     bloodshot.mesh_recompute_normals(mut me)
     k.meshes[HIDE].push_mesh(me, bloodshot.Transform3D {})
-    // pale scars on the underside, and ropes of water
-    for i in 0..26 { let s = (hsh(i, 1) * 2.0 - 1.0) * 0.86; let q = std.f32.abs(s); let y = 2.50 + 1.55 * powf(q, 1.25) - 0.98 * powf(q, 3.4) + (hsh(i, 2) - 0.6) * 0.5 * (1.0 - q); k.el(PALE, s * 3.05, y, 0.075 + 0.55 * q * q * 0.6, 0.10 + 0.16 * hsh(i, 3), 0.03 + 0.05 * hsh(i, 4), 0.035) }
-    for i in 0..40 { let s = (hsh(i, 11) * 2.0 - 1.0) * 0.93; let q = std.f32.abs(s); let y = 2.50 + 1.55 * powf(q, 1.25) - 0.98 * powf(q, 3.4) - 0.58 * powf(c01(1.0 - powf(q, 2.1)), 0.72); let l = 0.3 + 1.5 * hsh(i, 12) * (1.2 - q)
-        k.tb(WATER, v(s * 3.05, y + 0.06, 0.35 * q * q), v(s * 3.05, y - l, 0.35 * q * q), 0.030, 0.008); k.sp(WATER, s * 3.05, y - l - 0.12 - 0.3 * hsh(i, 14), 0.35 * q * q, 0.022 + 0.02 * hsh(i, 13)) }
+    // ropes of water, finer towards the tips
+    for i in 0..70 { let s = (hsh(i, 11) * 2.0 - 1.0) * 0.95; let q = std.f32.abs(s); let y = 2.50 + 1.55 * powf(q, 1.25) - 0.98 * powf(q, 3.4) - 0.58 * powf(c01(1.0 - powf(q, 2.1)), 0.72); let l = 0.12 + 1.5 * powf(hsh(i, 12), 3.0) * (1.25 - q)
+        k.tb(WATER, v(s * 3.05, y + 0.06, 0.35 * q * q), v(s * 3.05 + 0.02 * sinf(i.to_f32()), y - l, 0.35 * q * q), 0.016 + 0.012 * hsh(i, 17), 0.004)
+        for d in 0..3 { k.sp(WATER, s * 3.05 + 0.05 * (hsh(i, 20 + d) - 0.5), y - l - 0.10 - 0.55 * hsh(i, 24 + d), 0.35 * q * q, 0.008 + 0.014 * powf(hsh(i, 13 + d), 2.0)) } }
     move k
 }
 

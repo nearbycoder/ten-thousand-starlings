@@ -18,7 +18,7 @@ namespace Starlings.Core
         public Thing Nearest(ThingKind k, float x, float y, float within = 1e9f) => Near(k, x, y, within);
 
         // ---- how much there is --------------------------------------------------------------------------------
-        static readonly float[] actFood = { 1f, 1.8f, 3f, 4.4f, 5.5f }, groupMin = { 1f, 1.6f, 2f, 3f, 4.5f }, groupFrac = { 0.008f, 0.0035f, 0.0022f, 0.0016f, 0.0011f };
+        static readonly float[] actFood = { 1f, 1.8f, 3f, 4.4f, 5.5f }, groupMin = { 1f, 1f, 1f, 1.1f, 1.3f }, groupFrac = { 0.008f, 0.0018f, 0.0009f, 0.00045f, 0.00022f };
         float FoodValue => (float)((1.0 + 0.35 * Math.Pow(Math.Min(S.Flock, 10000), 0.62)) * actFood[(int)S.Act]);
         /// Share of new birds still to be found here: 1 plenty .. near 0 when this place has given all it can.
         public float Plenty { get { float cap = Content.Capacity[(int)S.Act]; float p = 1f - (float)(S.Flock / cap); return Math.Max(S.Flock >= FlockCap ? 0.02f : 0.05f, p <= 0 ? 0 : (float)Math.Pow(p, 0.6)); } }
@@ -30,6 +30,7 @@ namespace Starlings.Core
         {
             foodT = 0; stragT = 0; thermT = S.Evenings == 0 ? 24 : 9; gustT = 6; rivalT = S.Evenings < 3 ? 30 : 14; rareT = (S.Evenings < 2 ? 200 : Rnd(45, 130)) / fx.RareRate; trailT = 2; bloomCallT = 0; circleT = circleCool = tumbleCool = lowT = 0; chain = 0; paid = false; held = FlockShape.Loose; for (int i = 0; i < 6; i++) shapeCool[i] = 0;
         }
+        static readonly float[] stragEvery = { 8f, 10f, 13f, 15f, 16f };
         float SpawnX(bool near)
         {
             float w = HalfW, cx = Flock.CenterX, dir = speed01 > 0.15f && Math.Abs(Flock.HeadingX) > 0.3f ? Math.Sign(Flock.HeadingX) : Rnd() < 0.6f ? 1 : -1; if (Rnd() < 0.22f) dir = -dir;
@@ -45,7 +46,8 @@ namespace Starlings.Core
         Thing MakeStraggler(float x, float y, double n)
         {
             n = Math.Max(1, Math.Floor(n + Rnd())); var t = Spawn(ThingKind.Straggler, x, y, 0.5f + Flock.RadiusFor((int)Math.Min(n, 600)) * 0.7f); t.Amount = t.Max = (float)n; t.VX = Rnd(-1.4f, 1.4f); t.VY = 0; t.T1 = Rnd(0, 6.28f); float q = Rnd(); int own = (int)(q * 12.99f);
-            t.Bird = Rnd() < 0.7f || Flock.KindShare[own] < 0.02f || own == 0 ? BirdKind.Starling : (BirdKind)own; return t;
+            t.Bird = Rnd() < 0.7f || Flock.KindShare[own] < 0.02f || own == 0 ? BirdKind.Starling : (BirdKind)own; if ((S.Act == ActId.Marsh || S.Act == ActId.Coast) && t.Id % 3 != 0 && y < 5.5f && ViewHint < 26) { t.Variant = 1; t.VX = 0; t.Y = 1.7f + (t.Id % 5) * 0.3f; }   // things: some sit on a reed and call
+            return t;
         }
         Thing MakeThermal(float x) { var t = Spawn(ThingKind.Thermal, Clamp(x, 8, Act.Width - 8), 0, 2.2f + FR * 1.05f); t.R2 = ViewHint * 0.42f; t.Y = t.R2; t.Life = 40; Say(When.Thermal); return t; }
 
@@ -59,15 +61,16 @@ namespace Starlings.Core
                 else
                 {
                     for (int i = 0; i < 4; i++) MakeFood(Pick(a), SpawnX(true), SkyY(0.12f, 0.6f)); MakeStraggler(cx + w * 0.6f, SkyY(0.3f, 0.6f), GroupSize);
+                    if (fx.Waiting > 0) for (int i = 0; i < 2; i++) { var s = MakeStraggler(cx + (i * 2 - 1) * w * 0.4f, cy + 2, fx.Waiting * 0.5); s.T0 = 1; }
                     if (fx.Skein) for (int i = 0; i < 3; i++) { var s = MakeStraggler(cx + (i - 1) * w * 0.3f + 2, cy + w * 0.18f + i, GroupSize * 1.3); s.Bird = BirdKind.Goose; }
                 }
                 if (a != 4) for (int i = 0; i < Content.BerrySpots.Length; i++) if (i % 2 == S.Evenings % 2 || fx.BerryRate > 1) MakeFood(ThingKind.Berries, Content.BerrySpots[i] * Act.Width, 1.3f + 0.05f * ViewHint);
             }
             foodT -= dt; if (foodT <= 0) { foodT = 1f; int have = CountNear(ThingKind.Midges, reach) + CountNear(ThingKind.Seeds, reach), want = (first ? 5 : 4 + (a > 1 ? 1 : 0)) + (fx.SeedRate > 1 ? 2 : 0); if (have < want) { var t = MakeFood(fx.SeedRate > 1 && Rnd() < 0.4f ? ThingKind.Seeds : Pick(a), SpawnX(first || idle), SkyY(0.1f, 0.62f)); if (idle) { t.X = Flock.CenterX + Rnd(-1, 1) * w * 0.7f; t.Y = Clamp(Flock.CenterY + Rnd(-1, 1) * FR * 3, 1.4f, Act.Height - 5); } } }
-            stragT -= dt; if (stragT <= 0) { stragT = (first ? 6f : a == 0 ? 8f : 11f) * Rnd(0.8f, 1.25f) * (fx.Trail ? 0.72f : 1f); if (CountNear(ThingKind.Straggler, reach) < (fx.Trail ? 4 : 3)) MakeStraggler(SpawnX(false), SkyY(0.22f, 0.66f), GroupSize * Rnd(0.65f, 1.45f)); }
+            stragT -= dt; if (stragT <= 0) { stragT = (first ? 6f : stragEvery[a]) * Rnd(0.8f, 1.25f) * (fx.Trail ? 0.72f : 1f); if (CountNear(ThingKind.Straggler, reach) < (fx.Trail ? 4 : 3)) MakeStraggler(SpawnX(false), SkyY(0.22f, 0.66f), GroupSize * Rnd(0.65f, 1.45f)); }
             thermT -= dt; if (thermT <= 0) { thermT = 30f / fx.ThermalRate * Rnd(0.8f, 1.2f); if (CountNear(ThingKind.Thermal, w * 2) == 0) MakeThermal(SpawnX(false)); }
             if (a >= 2) { gustT -= dt; if (gustT <= 0) { gustT = 15f * Rnd(0.8f, 1.3f); if (CountNear(ThingKind.Gust, w * 2) < 2) { var g = Spawn(ThingKind.Gust, SpawnX(false), SkyY(0.3f, 0.7f), w * Rnd(0.55f, 0.8f)); g.R2 = 1.6f + FR * 0.6f; g.VX = (Rnd() < 0.62f ? 1 : -1) * 1.5f; g.T1 = Math.Sign(g.VX); g.Life = 26; } } }
-            if (a >= 2 || fx.TrailRival) { rivalT -= dt; if (rivalT <= 0) { rivalT = (a >= 3 ? 26f : 40f) / fx.RivalRate * Rnd(0.8f, 1.2f); if (CountNear(ThingKind.Rival, w * 3) == 0) { var v = Spawn(ThingKind.Rival, SpawnX(false), SkyY(0.35f, 0.65f), 1); double n = Math.Floor(GroupSize * Rnd(5f, 8f)); v.Amount = v.Max = (float)Math.Max(5, n); v.R = 1.2f + Flock.RadiusFor((int)Math.Min(n, 2000)); v.R2 = v.R * 0.6f; float q = Rnd(); v.Variant = (int)(q < 0.25f ? FlockShape.Ball : q < 0.5f ? FlockShape.Ribbon : q < 0.75f ? FlockShape.Sheet : FlockShape.Spiral); v.VX = Math.Sign(Flock.CenterX - v.X) * vmax * 0.16f; v.Life = 34; v.T1 = Rnd(0, 6); v.Bird = BirdKind.Starling; } } }
+            if (a >= 2 || fx.TrailRival) { rivalT -= dt; if (rivalT <= 0) { rivalT = (a >= 3 ? 34f : 46f) / fx.RivalRate * Rnd(0.8f, 1.2f); if (CountNear(ThingKind.Rival, w * 3) == 0) { var v = Spawn(ThingKind.Rival, SpawnX(false), SkyY(0.35f, 0.65f), 1); double n = Math.Floor(GroupSize * Rnd(3.5f, 5.5f)); v.Amount = v.Max = (float)Math.Max(5, n); v.R = 1.2f + Flock.RadiusFor((int)Math.Min(n, 2000)); v.R2 = v.R * 0.6f; float q = Rnd(); v.Variant = (int)(q < 0.25f ? FlockShape.Ball : q < 0.5f ? FlockShape.Ribbon : q < 0.75f ? FlockShape.Sheet : FlockShape.Spiral); v.VX = Math.Sign(Flock.CenterX - v.X) * vmax * 0.16f; v.Life = 34; v.T1 = Rnd(0, 6); v.Bird = BirdKind.Starling; } } }
             rareT -= dt; if (rareT <= 0) { rareT = Rnd(110, 200) / fx.RareRate; var g = Spawn(ThingKind.Glimmer, SpawnX(false), SkyY(0.4f, 0.7f), 0.8f + FR * 0.12f); g.Variant = rareN < 0 ? 0 : (int)(Rnd() * 3.999f); if (S.Evenings < 6) g.Variant = 2 + (S.Evenings & 1); g.VX = Rnd(-1.6f, 1.6f); g.VY = g.Variant == 3 ? 0.35f : 0; g.Life = 45; }
             // waxwings: a berry every so often, hanging where you have been
             if (fx.Trail) { trailT -= dt; if (trailT <= 0 && speed01 > 0.12f) { trailT = 1.6f; int n = 0; Thing old = null; for (int i = 0; i < Things.Count; i++) { var t = Things[i]; if (t.Kind == ThingKind.Berries && t.Variant == 1) { n++; if (old == null || t.Age > old.Age) old = t; } } if (n >= 12 && old != null) old.Alive = false; var b = Spawn(ThingKind.Berries, Flock.CenterX - Flock.HeadingX * FR, Flock.CenterY - Flock.HeadingY * FR, 0.5f + FR * 0.12f); b.Variant = 1; b.Amount = b.Max = FoodValue * 0.8f; b.Life = 22; } }
@@ -117,9 +120,10 @@ namespace Starlings.Core
             float dx = cx - t.X, dy = cy - t.Y, d = Sqrt(dx * dx + dy * dy) + 0.01f, join = JoinR + FR * 0.85f + t.R * 0.4f, see = join * 1.5f + 2.5f + ViewHint * 0.05f; bool come = d < see || t.T0 > 0 || t.State == 1 && d < see * 1.8f; float sp = 3.2f + FR * 0.4f;
             if (fx.Trail && d < HalfW * 1.25f) { come = true; sp *= 0.8f; } if (bloomCallT > 0 && d < HalfW * 1.5f) { come = true; sp = vmax * 0.9f; } if (fx.DashDrag && dashT > 0 && d < see * 1.8f) { come = true; sp = vmax * 1.3f; }
             if (come) { t.State = 1; float k = Math.Min(1, dt * 3); t.VX += (dx / d * sp - t.VX) * k; t.VY += (dy / d * sp - t.VY) * k; }
+            else if (t.Variant == 1) { t.State = 0; t.VX = t.VY = 0; }   // still sitting
             else { t.State = 0; t.VY += (0.5f * Sin(t.T1 + t.Age * 0.8f) - t.VY) * dt; t.VX = Clamp(t.VX, -2, 2); }
             t.X += t.VX * dt; t.Y = Clamp(t.Y + t.VY * dt, 1.2f, Act.Height - 3);
-            if (d < join) { t.Alive = false; Join(t.Amount * Slow, t.X, t.Y, t.Bird); }
+            if (d < join) { t.Alive = false; Join(t.Amount * Slow, t.X, t.Y, t.Bird, true, "straggler"); }
         }
 
         void ThermalTick(Thing t, float dt, float cx, float cy, int n)
@@ -147,7 +151,7 @@ namespace Starlings.Core
         {
             float dx = cx - t.X, dy = cy - t.Y, d = Sqrt(dx * dx + dy * dy) + 0.01f; t.X += t.VX * dt; t.Y = Clamp(t.Y + Sin(t.T1 + t.Age * 0.6f) * dt * 1.2f, 3, Act.Height - 5); if (fx.Trail && fx.TrailRival) { t.X += dx / d * dt * vmax * 0.22f; t.Y += dy / d * dt * vmax * 0.1f; }
             if (d > t.R + FR * 1.5f + HalfW * 0.24f) { t.Charge = Math.Max(0, t.Charge - dt * 0.05f); return; } t.State = 1; Say(When.Rival, 0); bool match = (int)Flock.Shape == t.Variant || (fx.RivalAny && Flock.Shape != FlockShape.Loose); t.X += dx / d * dt * 2; t.Life = Math.Max(t.Life, 6);
-            t.Charge += dt * (match ? 0.65f : fx.Vee || fx.TrailRival ? 0.24f : 0.055f); if (t.Charge < 1) return; t.Alive = false; Emit(EventKind.RivalJoined, t.X, t.Y, t.Amount); GainMurmur(Beauty * (match ? 1.4 : 0.4) * Slow, t.X, t.Y, t.Variant); Join(t.Amount * Slow, t.X, t.Y, t.Bird); Say(When.Rival, 1); Flock.Startle(t.X, t.Y, 0.4f);
+            t.Charge += dt * (match ? 0.65f : fx.Vee || fx.TrailRival ? 0.24f : 0.055f); if (t.Charge < 1) return; t.Alive = false; Emit(EventKind.RivalJoined, t.X, t.Y, t.Amount); GainMurmur(Beauty * (match ? 1.4 : 0.4) * Slow, t.X, t.Y, t.Variant); Join(t.Amount * Slow, t.X, t.Y, t.Bird, true, "rival"); Say(When.Rival, 1); Flock.Startle(t.X, t.Y, 0.4f);
         }
 
         void GlimmerFound(Thing t)
@@ -162,7 +166,7 @@ namespace Starlings.Core
             float sh = Flock.ShareInBox(t.X - near, t.Y - t.R2, t.X + near, t.Y + t.R2); t.Charge += (sh - t.Charge) * Math.Min(1, dt * 10); bool crossed = t.T1 != 0 && Math.Sign(side) != Math.Sign(t.T1); t.T1 = side; if (!crossed || t.T0 > 0 || speed01 < 0.12f) return;
             sh = Math.Max(sh, t.Charge); if (sh < 0.3f) return; t.T0 = 5; S.Threads++; Emit(EventKind.Threaded, t.X, t.Y, sh, t.Id); archChainN = EveningT - archChainT < 14 ? Math.Min(archChainN + 1, 3) : 0; archChainT = EveningT; double c = fx.Chain ? Math.Pow(1.5, archChainN) : 1;
             GainMurmur(Beauty * 0.9 * Math.Pow(sh, 1.4) * fx.ArchPay * c * (Flock.Shape == FlockShape.Ribbon ? 1.3 : 1), t.X, t.Y, (int)FlockShape.Ribbon); boostT = fx.ArchPay > 1 ? 3f : 1.8f; Say(When.Thread);
-            if (fx.ArchBirds) { var s = MakeStraggler(t.X + Math.Sign(side) * 3, t.Y + 1, GroupSize * 1.2); s.T0 = 1; } if (fx.ArchJoin) Join(Math.Max(1, GroupSize * 0.7), t.X, t.Y, BirdKind.Swallow); ArchThreaded(t, sh);
+            if (fx.ArchBirds) { var s = MakeStraggler(t.X + Math.Sign(side) * 3, t.Y + 1, GroupSize * 1.2); s.T0 = 1; } if (fx.ArchJoin) Join(Math.Max(1, GroupSize * 0.7), t.X, t.Y, BirdKind.Swallow, true, "arch"); ArchThreaded(t, sh);
         }
         float archChainT = -99; int archChainN;
 

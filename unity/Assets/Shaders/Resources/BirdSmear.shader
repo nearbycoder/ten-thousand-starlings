@@ -24,7 +24,7 @@ Shader "Starlings/BirdSmear"
                 float2 d = b.vel.xy / sp, q = float2(-d.y, d.x); float fast = smoothstep(5, 15, sp);
                 float len = span * (0.35 + 1.15 * fast), wid = span * lerp(0.20, 0.13, i.p.y) * (0.8 + 0.4 * b.seed);
                 float3 w = b.pos; w.xy += -d * (span * 0.12 + len * i.p.y) + q * wid * i.p.x; w.z += 0.02;
-                float behind = BehindLuma(b.pos), lift = saturate(1 - behind * 5.5);
+                float behind = BehindLuma(b.pos), lift = smoothstep(0.038, 0.022, behind * (0.82 + 0.36 * b.seed));
                 float3 col = lerp(float3(0.018, 0.014, 0.018), _SkyHor.rgb * 0.30 + _AmbTop.rgb * 0.25, lift);
                 if (b.kind == K_WHITE || b.kind == K_GULL) col = _SkyHor.rgb * 0.8; 
                 float dens = saturate(FlockDensity(b.pos.xy));

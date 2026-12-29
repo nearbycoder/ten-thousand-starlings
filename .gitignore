@@ -17,3 +17,6 @@ unity/*.sln
 *.jks
 __pycache__/
 *.csproj
+unity/Library*/
+*.gen.csproj*
+unity/NuGet.config

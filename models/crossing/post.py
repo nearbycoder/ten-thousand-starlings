@@ -16,6 +16,10 @@ def load_exr(o):
     q = o + ".exr"; shutil.copy2(o, q); a = load(q); os.remove(q); return a
 pa, A = keep("a"); pm, M = keep("m")
 H, W = A.shape[:2]; S = W / (x1 - x0)
+if M[0, 0, :3].min() > .98:                         # traced on the processor: a miss is white. Take the white back out of the edges
+    cov = np.clip(1 - np.minimum(M[..., 0], M[..., 1]), 0, 1); w1 = (1 - cov)[..., None]; q = np.maximum(cov, .02)[..., None]
+    M[..., :3] = np.clip((M[..., :3] - w1) / q, 0, 1) * cov[..., None]; A[..., :3] = np.where(q > .06, np.clip((A[..., :3] - w1) / q, 0, 1), 0); M[..., :2] /= q
+    M[..., :2] = np.where(cov[..., None] > .06, np.clip(M[..., :2], 0, 1), 0)
 X = (np.arange(W) + .5) / S + x0; Y = y1 - (np.arange(H) + .5) / S
 XX, YY = np.meshgrid(X.astype(np.float32), Y.astype(np.float32))
 rng = np.random.default_rng(1971)
@@ -94,7 +98,7 @@ elif b == "coaster":
     text("PERSEVERE", 11.7, 3.02, .62, (.66, .62, .50), .10, .115, .55, None, .006)
 elif b == "trawler":
     hull = near((.040, .17, .18), .24) * (YY < 4.5); patches(hull, (.17, .12, .07), .7, 5, .9, .585, .64); streaks(hull, RUSTC, .55, 7, .12)
-    text("TS 1971", 4.2, 1.62, .40, (.80, .76, .62), .04, .22, .25); text("PATIENCE", -7.4, 1.06, .26, (.80, .76, .62), .03, -.01, .3)
+    text("TS 1971", 4.2, 1.62, .40, (.80, .76, .62), .04, .22, .25); text("MARGARET ANN", -7.6, 1.06, .26, (.80, .76, .62), .03, -.01, .3)
     wh = near((.62, .61, .57), .07) * (YY > 1.4); streaks(wh, (.36, .20, .10), .6, 9, .13)
 elif b == "buoy":
     r = near((.48, .075, .035), .12); patches(r, (.62, .57, .50), .55, 5, .30, .635, .68); streaks(r, (.62, .60, .55), .6, 6, .09, 4.3, 3.); streaks(r, RUSTD, .7, 7, .08); mix(sst(.42, -.1, YY) * noise(.2, .12, 4) * .75, (.06, .10, .05))
@@ -107,13 +111,46 @@ elif b == "fort":
     ru = near((.24, .095, .036), .13); patches(ru, (.30, .27, .235), .85, 11, 2.2, .50, .60); patches(ru, RUSTD, .75, 12, .8, .60, .68); streaks(ru, (.10, .04, .025), .85, 13, .3); streaks(ru, (.42, .19, .07), .5, 14, .18)
     text("II", -16.0, 17.55, .85, (.62, .58, .48), .1, 0, .6); text("III", 14.6, 17.55, .85, (.62, .58, .48), .1, 0, .6)
 elif b == "tallship":
-    wh = near((.62, .61, .57), .07) * (YY < 5); streaks(wh, (.30, .19, .11), .5, 9, .3); cv = near((.52, .44, .32), .05); mix(sst(.5, .7, noise(2.2, 2.2, 3)) * .35 * cv, (.42, .33, .22)); streaks(cv, (.34, .27, .18), .35, 4, .5)
+    wh = near((.62, .61, .57), .05) * (YY < 5); streaks(wh, (.30, .19, .11), .5, 9, .3); cv = near((.52, .44, .32), .035) * (YY > 7.5); mix(sst(.5, .7, noise(2.2, 2.2, 3)) * .35 * cv, (.42, .33, .22)); streaks(cv, (.34, .27, .18), .35, 4, .5)
     text("MERIDIAN", -22.4, 5.15, .55, (.68, .50, .20), .08, -.075, .1)
 elif b in ("whale_back", "whale_tail"):
     hd = near((.050, .060, .075), .25); n1 = noise(.55, .55, 3, 6); mix(sst(.60, .68, n1) * .55 * hd, (.24, .25, .25)); mix(sst(.66, .70, noise(.9, .10, 7, 3)) * .5 * hd, (.33, .33, .32)); mix(sst(.45, .75, noise(1.8, .8, 9)) * .3 * hd, (.02, .035, .055))
     if b == "whale_tail": q = np.abs(XX / 3.05); mix(sst(.50, .62, noise(.7, .5, 13, 5) + .22 * np.exp(-((q - .45) / .22) ** 2)) * .72 * hd * (YY > 2.3), (.50, .50, .48))
+elif b == "containership":
+    hull = near((.040, .17, .18), .24) * (YY < 9.2) * (YY > 1.) * (1 - sst(6.9, 7.2, YY) * (XX < 31)); streaks(hull, RUSTC, .75, 7, .22); patches(hull, RUSTC, .75, 5, 1.6, .58, .65)
+    box = (YY > 7.3) * (XX > -26.5) * (XX < 33) * 1.; streaks(box, (.14, .08, .05), .55, 31, .2); patches(box, RUSTC, .5, 32, .9, .61, .67); text("TEN HUNDRED LINE", -24, 2.35, 1.9, (.72, .72, .66), .5, 0, .3)
+    wh = near((.62, .61, .57), .07); streaks(wh, (.36, .20, .10), .5, 9, .2)
+elif b == "pilot":
+    hu = (YY > .3) * (YY < 1.0) * near((.030, .036, .050), .16); text("PILOT", -4.2, .42, .62, (.88, .86, .78), .2, 0, .15); streaks(near((.60, .36, .045), .12), (.30, .13, .03), .5, 7, .12)
+elif b == "seaarch":
+    st = near((.33, .25, .18), .06); mix(st * .5, (.20, .185, .17)); mix(sst(.45, .7, noise(9., .8, 3, 5)) * .5 * st, (.34, .29, .23)); mix(sst(3.4, .3, YY + 1.6 * noise(1.4, .9, 4)) * .85 * st, (.045, .062, .035)); streaks(st, (.62, .61, .56), .7, 8, .3, 15.5, 5.)
 elif b in ("village", "quay"):
     li = near((.74, .65, .52), .07); streaks(li, (.42, .30, .19), .5, 9, .22); patches(li, (.55, .40, .26), .55, 10, 1.3, .60, .67); mix(sst(.5, .72, noise(2., 2., 12)) * .25 * li, (.70, .50, .36))
 elif b == "maud":
     co = near((.60, .36, .045), .10); f = noise(.05, .16, 3, 4); mul(sst(.40, .66, f) * .55 * co, (.62, .55, .55)); mix(sst(.62, .75, noise(.10, .06, 5)) * .25 * co, (.72, .52, .14))
+if name.startswith("sky/") and b != "moon":
+    dp = load(sorted(glob.glob(f"{t}/a/*_depth.exr"))[-1])[..., 0]; hit = (dp < 5.9e4) & (dp > 1); z = np.where(hit, -(dp - np.median(dp[hit])), 0); z = z - np.percentile(z[hit], 4); k = z / max(np.percentile(z[hit], 96), .01)
+    inn = cv2.distanceTransform(hit.astype(np.uint8), cv2.DIST_L2, 5) / H; w = noise(5, 2.2, 3, 5); fine = noise(1.6, .5, 5, 5)
+    soft = .020 + .10 * sst(.38, .70, w); al = sst(0, 1, inn / soft + (fine - .5) * 1.1 * np.exp(-inn / soft)) * sst(.0, .012, inn)
+    under = np.gradient(cv2.GaussianBlur(hit.astype(np.float32), (0, 0), H * .03), axis=0); thin = np.exp(-np.maximum(inn, 0) * 9) * .75 + .25 * (1 - np.clip(k, 0, 1))
+    n1 = noise(3., 1.2, 8, 5)[..., None]; A[..., :3] = np.where(hit[..., None], np.array([.80, .79, .80]) * (.90 + .16 * n1), A[..., :3])
+    M[..., 0] = 0; M[..., 1] = np.clip(thin * (.8 + .4 * w), 0, 1) * hit; M[..., 2] = al * hit
+elif b == "moon":
+    # the seas are darker rock: painted from the named basins, softened by noise
+    r = np.hypot(XX, YY) / 5.; sea = np.zeros((H, W), np.float32); nn = noise(1.6, 1.6, 3, 5) - .5
+    for x, y, a, c, s in ((-.42, .42, .30, .24, 1.), (.17, .45, .17, .15, 1.), (.36, .15, .19, .16, 1.), (.52, .02, .13, .17, .9), (.62, .27, .085, .07, 1.), (-.66, .10, .20, .42, .95), (-.26, -.26, .20, .13, .8), (-.52, -.38, .12, .11, .9), (.40, -.10, .10, .09, .7), (0, .80, .42, .035, .6), (.02, .10, .10, .07, .6)):
+        d = np.sqrt(((XX / 5 - x) / a) ** 2 + ((YY / 5 - y) / c) ** 2) + nn * 1.5; sea = np.maximum(sea, s * (1 - sst(.72, 1.18, d)))
+    A[..., :3] = np.array([.86, .84, .80]) * (1 - .50 * sea[..., None] * np.array([.94, 1., 1.05])) * (.92 + .22 * noise(.5, .5, 9, 5)[..., None])
+    for x, y, l, amt in ((-.10, -.68, .80, .55), (-.32, .17, .26, .45), (-.60, .13, .18, .40), (-.68, .38, .12, .6)):
+        dx, dy = XX / 5 - x, YY / 5 - y; R = np.hypot(dx, dy); th = np.arctan2(dy, dx); rays = .5 + .5 * np.cos(th * 11 + 3 * np.sin(th * 3 + x * 9)); rays = rays ** 3 * (.6 + .8 * noise(.35, .35, 11, 4))
+        q = np.clip(rays * np.exp(-R / (l * .42)) * amt + .7 * amt * np.exp(-(R / .055) ** 2), 0, 1)[..., None]; A[..., :3] = A[..., :3] * (1 - q) + np.array([.97, .96, .93]) * q
+    A[..., :3] *= (1 - .18 * r[..., None] ** 6)
+elif b.startswith("swell"):
+    # one length of sea: melts into the flat water below, dark at the ends so that repeats meet
+    hit = M[..., 2] > .5; top = np.where(hit.any(0), y1 - hit.argmax(0) / S, y0); d = top[None] - YY; f = np.array([.050, .085, .125]) if b[-1] == "a" else np.array([.045, .080, .115])
+    A[..., :3] = np.where(A[..., :3].min(2, keepdims=True) > .35, A[..., :3], A[..., :3] * .55 + f * .55 * (.7 + .7 * noise(2.6, .22, 6, 5)[..., None]))
+    glass = np.exp(-np.maximum(d, 0) / .30); A[..., :3] += np.array([.015, .10, .115]) * (glass * sst(.35, .65, noise(1.8, .4, 4)))[..., None]
+    lace = sst(.60, .70, noise(.55, .10, 21, 5)) * np.exp(-np.maximum(d, 0) / .55) * sst(.45, .60, noise(5., 5., 22, 2)); mix(lace * .75, (.70, .76, .78))
+    M[..., 1] = np.clip(.75 * glass, 0, 1) * hit; M[..., 2] = M[..., 2] * sst(1., .25, d / (y1 - y0) * 1.25)
+bg = M[..., 2] < .004; M[bg] = 0
 save(pa, A); save(pm, M)

@@ -60,7 +60,7 @@ Shader "Starlings/Bird"
         o.ws = float4(w, perched > 0.5 ? px * 2.3 : px);
         o.id = float4(b.kind, b.seed, perched > 0.5 ? 0 : b.shade, perched);
         float behind = BehindLuma(b.pos), dens = perched > 0.5 ? 0 : FlockDensity(b.pos.xy);
-        o.lit = float4(saturate(behind * 2.6), saturate(dens), saturate(1 - behind * 5.5), abs(i.p.x) * 2);
+        o.lit = float4(saturate(behind * 2.6), saturate(dens), smoothstep(0.038, 0.022, behind * (0.82 + 0.36 * b.seed)), abs(i.p.x) * 2);
         o.uv = i.uv; o.col = i.col.rgb; o.cs = TransformWorldToHClip(w);
         return o;
     }
@@ -93,8 +93,8 @@ Shader "Starlings/Bird"
                 // the barbs catch light one by one
                 if (LAB_NORMAL > 0.5 && _BirdHasNrm < 0.5 && px > 40)
                 {
-                    float a = perched > 0.5 ? (i.obj.y * 0.7 - i.obj.z) * 110 : sheet ? (abs(i.obj.x) * 60 - i.obj.z * 160) : i.obj.z * 210; float k = smoothstep(40, 110, px) * 0.20;
-                    N = normalize(N + float3(cos(a), sin(a * 0.7 + 1), 0) * k);
+                    float2 q = perched > 0.5 ? float2(i.obj.x + i.obj.z, i.obj.y) * 15 : sheet ? float2(i.obj.x * 34, i.obj.z * 12) : i.obj.xz * float2(60, 44);
+                    float4 w = PNoiseLod(q * 0.21 + seed * 7, 0); N = normalize(N + (UNITY_MATRIX_V[0].xyz * (w.g - 0.5) + UNITY_MATRIX_V[1].xyz * (w.r - 0.5)) * smoothstep(40, 110, px) * 0.42);
                 }
                 float nv = saturate(dot(N, Vw));
                 Plumage m = Feathers(kind, seed, i.obj.xyz, part, top, nv, px, perched);
@@ -109,7 +109,7 @@ Shader "Starlings/Bird"
                 float ink = i.lit.x, dens = i.lit.y, lift = i.lit.z, big = smoothstep(16, 80, px), night = saturate(_SunCol.a);
                 float3 L = _SunDir.xyz; float nl = dot(N, L), back = saturate(dot(-Vw, L)); float b2 = back * back; b2 *= b2;
                 float shut = 1 - 0.85 * smoothstep(0.1, 0.9, shade);                                  // the black wave takes the light away
-                float inside = lerp(1, 0.40, smoothstep(0.35, 0.95, dens) * (1 - big));                // deep in the flock it is dark
+                float inside = lerp(1, 0.40, smoothstep(0.35, 0.95, dens) * (1 - big) * (1 - 0.75 * lift));                // deep in the flock it is dark
 
                 // sky all round, then the low light, then lamps
                 float3 sky = lerp(_AmbBot.rgb, _AmbTop.rgb, N.y * 0.5 + 0.5);
@@ -119,14 +119,20 @@ Shader "Starlings/Bird"
 
                 // sheen: the sky seen in oil. It lives where the bird leans away from us
                 float3 refl = reflect(-Vw, N); float3 env = lerp(_AmbBot.rgb, lerp(_SkyHor.rgb, _SkyZen.rgb, saturate(refl.y)), saturate(refl.y * 1.5 + 0.6));
+                env *= lerp(0.36, 1.0, smoothstep(-0.7, 0.6, refl.z));                                  // the light is behind them: what faces us mirrors the dim side of the sky
                 float3 H = normalize(G + Vw); float hl = pow(saturate(dot(N, H)), lerp(26, 9, rough));
                 float graze = 0.16 + 0.84 * pow(1 - nv, 1.6);
-                c += m.sheen * (env * graze * 0.55 + (_SunCol.rgb * 0.30 + env * 0.25 + lamps * 0.6) * hl) * ao * (0.35 + 0.65 * big) * (0.55 + 0.45 * (1 - rough));
+                c += m.sheen * (env * graze * 0.40 + (_SunCol.rgb * 0.30 + env * 0.25 + lamps * 0.6) * hl) * ao * (0.35 + 0.65 * big) * (0.55 + 0.45 * (1 - rough));
 
                 // light through the feathers, strongest where the sun stands behind the wing
                 float thin = m.trans * lerp(0.55, 1, saturate(i.lit.w)) * LAB_SSS;
-                float3 through = kind == K_STARLING || kind == K_JACKDAW || kind == K_SWIFT ? float3(0.42, 0.17, 0.055) : m.albedo * 0.9 + float3(0.12, 0.05, 0.02);
-                c += through * _SunCol.rgb * thin * (0.05 + 0.75 * b2) * lerp(0.35, 1, big) * lerp(1, 0.4, ink * (1 - big));
+                if (part < 1.5 && _BirdHasExt < 0.5)
+                {   // coverts lie three deep and stay dark, the flight feathers behind them glow
+                    float ax = abs(i.obj.x), le = 0.12 - saturate((ax - 0.2) / 0.3) * 0.20, ch = (le - i.obj.z) / max(0.235 - saturate((ax - 0.2) / 0.3) * 0.17, 0.03); thin *= 0.12 + 0.88 * smoothstep(0.38, 0.72, ch);
+                }
+                bool dark = kind == K_STARLING || kind == K_JACKDAW || kind == K_SWIFT || kind == K_ROSE;
+                float3 through = dark ? (_BirdHasExt > 0.5 ? float3(0.040, 0.018, 0.0075) : float3(0.060, 0.026, 0.0105)) : m.albedo * 0.30 + float3(0.02, 0.009, 0.004);
+                c += through * _SunCol.rgb * thin * (0.10 + 1.5 * b2 * back * back) * lerp(0.30, 1, big) * lerp(1, 0.4, ink * (1 - big));
 
                 // the bright line round a backlit bird
                 float rim = pow(1 - nv, 3.2) * saturate(0.55 + nl * 0.7) * LAB_RIM * ao;
@@ -136,8 +142,8 @@ Shader "Starlings/Bird"
                 float small = 1 - big;
                 c *= lerp(1, 0.42, ink * small * 0.9);
                 float edge = 1 - smoothstep(0.05, 0.55, dens);
-                float3 glow = (_SkyHor.rgb * 0.55 + _AmbTop.rgb * 0.5 + _SunCol.rgb * 0.10 + _LampCol.rgb * 0.06);
-                c += glow * lift * (0.10 + 0.16 * saturate(N.y) + 0.22 * pow(1 - nv, 2)) * lerp(1.15, 0.6, big) * lerp(1, 0.45, saturate(dens));
+                float3 glow = (_SkyHor.rgb * 0.55 + _AmbTop.rgb * 0.5 + _SunCol.rgb * 0.05 + _LampCol.rgb * 0.008);
+                c += glow * lift * (0.22 + 0.34 * saturate(N.y * 0.7 + 0.3) + 0.40 * pow(1 - nv, 2)) * lerp(2.3, 0.55, big) * lerp(1, 0.62, saturate(dens));
                 c += _SkyHor.rgb * ink * small * edge * 0.045;                                          // the thin edge of the flock lets a little sky in
                 c *= inside * shut;
                 if (kind == K_WHITE) c += _SkyHor.rgb * 0.10 * small + _SunCol.rgb * 0.03;

@@ -27,7 +27,7 @@ float line(float X,out float lit){lit=0.;float m=win(X,-3.,1.5),t=win(X,1.55,3.1
  y+=k*(.03+.15*smoothstep(3.5,4.25,X)*(.86+.14*vn(vec2(X*9.,8.))));
  y+=c*towers(X);lit=t+c;return y;}
 // Maud's pier: boards, legs, a lamp, and somebody small sitting at the end of it
-float pier(vec2 p,out float lamp){lamp=0.;float e=.1,a=0.;if(p.x<e){a=max(a,step(abs(p.y+.036),.0048));a=max(a,step(abs(p.y+.012),.0016)*step(p.x,e-.07));float f=abs(fract((p.x-e)/.085+.12)-.5)*.085;a=max(a,step(f,.0032)*step(p.y,-.034)*step(-.118,p.y));a=max(a,step(f,.0018)*step(-.036,p.y)*step(p.y,-.011)*step(p.x,e-.07));float bx=fract((p.x-e)/.085+.62)*.085,by=(p.y+.1)/.06;a=max(a,step(abs(bx-.0425-(by-.5)*.07),.0016)*step(0.,by)*step(by,1.));}
+float pier(vec2 p,out float lamp){lamp=0.;float e=.1*min(1.,px.x/px.y/1.5),a=0.;if(p.x<e){a=max(a,step(abs(p.y+.036),.0048));a=max(a,step(abs(p.y+.012),.0016)*step(p.x,e-.07));float f=abs(fract((p.x-e)/.085+.12)-.5)*.085;a=max(a,step(f,.0032)*step(p.y,-.034)*step(-.118,p.y));a=max(a,step(f,.0018)*step(-.036,p.y)*step(p.y,-.011)*step(p.x,e-.07));float bx=fract((p.x-e)/.085+.62)*.085,by=(p.y+.1)/.06;a=max(a,step(abs(bx-.0425-(by-.5)*.07),.0016)*step(0.,by)*step(by,1.));}
  vec2 m=p-vec2(e-.028,-.014);a=max(a,step(length(m*vec2(1.25,.82)),.0125));a=max(a,step(length(m-vec2(.002,.0205)),.0072));a=max(a,step(length((m-vec2(.0015,.0255))*vec2(.7,2.)),.0072));a=max(a,step(abs(m.y+.009),.0026)*step(abs(m.x-.011),.012));a=max(a,step(abs(m.x-.021),.0022)*step(abs(m.y+.017),.0095));
  vec2 l=p-vec2(e-.105,.0);a=max(a,step(abs(l.x),.0018)*step(-.036,p.y)*step(p.y,.044));a=max(a,step(length(l-vec2(0.,.047)),.0052));lamp=exp(-length(l-vec2(0.,.045))*70.);return a;}
 float mill(vec2 p){float w=mix(.0165,.0105,clamp(p.y/.1,0.,1.)),a=step(abs(p.x),w)*step(p.y,.1);a=max(a,step(length((p-vec2(0.,.1))*vec2(1.,1.2)),.0125));vec2 h=p-vec2(0.,.103);float t=.5+T*.05,c=cos(t),s=sin(t);h=vec2(h.x*c-h.y*s,h.x*s+h.y*c);if(abs(h.y)>abs(h.x))h=h.yx*vec2(1.,-1.);float L=abs(h.x),sd=h.y*sign(h.x);a=max(a,step(L,.074)*step(-.0016,sd)*step(sd,L<.016?.0016:.0115)*step(.12,fract(L/.0125))+step(L,.076)*step(abs(sd),.0017));return min(a,1.);}
@@ -72,8 +72,9 @@ export const HOURS = [
   K(.13, '#fb9f62', '#b46c74', '#3f5474', '#ffc884', '#6d5a76', '#2e2a38', '#43546c', [.3, .05, 1, 1], [.55, .66, .75, 0], '#120f12', '#c07f62'),
   K(.27, '#e8714c', '#7d4e6b', '#2b3a5e', '#ffa468', '#4d4364', '#231f30', '#2e3b58', [.24, -.02, .85, 0], [.9, .7, .6, 0], '#0e0c12', '#a86a72'),
   K(.42, '#a75862', '#4a4371', '#1d2a50', '#e98a78', '#383a63', '#191829', '#22305a', [.1, -.08, .5, 0], [1, .74, .5, .35], '#0a0911', '#7f6aa0'),
-  K(.56, '#5f6f9c', '#2a3b6e', '#172343', '#c8d3ea', '#34456f', '#121526', '#1b2c55', [.36, .36, .36, .9], [1, .58, .5, .8], '#05060d', '#8fa3cf'),
-  K(.8, '#4f6c9a', '#203768', '#131f40', '#dbe4f2', '#2d4470', '#0f1424', '#16294f', [.5, .5, .42, 1], [1, .5, .45, 1], '#04050c', '#9fb4dc'),
+  K(.56, '#5f6f9c', '#2a3b6e', '#172343', '#c8d3ea', '#34456f', '#121526', '#1b2c55', [-.6, .3, .36, .9], [1, .58, .5, .8], '#05060d', '#8fa3cf'),
+  K(.68, '#5872a2', '#263a6e', '#152143', '#d2dcee', '#314670', '#111525', '#192b53', [.03, .64, .38, 1], [1, .54, .48, .9], '#05060d', '#97abd6'),
+  K(.8, '#4f6c9a', '#203768', '#131f40', '#dbe4f2', '#2d4470', '#0f1424', '#16294f', [.5, .52, .42, 1], [1, .5, .45, 1], '#04050c', '#9fb4dc'),
   K(.9, '#b98a97', '#59618f', '#2a3a63', '#f0c3a6', '#5a5f86', '#1c2033', '#3a4a72', [.42, -.03, .55, 0], [.4, .6, .7, .3], '#0a0a12', '#b5a0b8'),
   K(1, '#ffd2a2', '#e9a9a2', '#7f95b6', '#ffe6b8', '#b98f9c', '#3b3f52', '#8695ae', [.36, .1, 1, 1], [0, .66, .9, 0], '#17141c', '#d8a27c'),
 ];

@@ -84,40 +84,44 @@ priv fn Hull.at(h: Hull, u: f32, t: f32) -> bloodshot.V3 {
     let w = h.b * mn(1.0, e) * mn(1.0, s) * mixf(0.55, 1.0, powf(ht, 0.55 / h.fat))
     v(mixf(-0.5, 0.5, u) * h.l + powf(c01((u - 0.7) / 0.3), 2.0) * 0.75 * (ht - 0.3) - powf(c01((0.15 - u) / 0.15), 2.0) * 0.4 * ht, y, w)
 }
+priv fn Hull.dk(h: Hull, x: f32) -> f32 { h.top(c01(x / h.l + 0.5)) - 0.28 }
+priv fn hull_ink(_h: Hull, hue: bloodshot.V3, cream: bloodshot.V3, p: bloodshot.V3) -> bloodshot.V3 {
+    let a = mixv(v(0.16, 0.045, 0.035), hue, sst(0.10, 0.13, p.y)); a = mixv(a, cream, sst(0.10, 0.12, p.y) * sst(0.24, 0.22, p.y))
+    let r = f3(p.x * 1.4, p.y * 0.25, 3.0, 3u32); a = mixv(a, v(0.30, 0.125, 0.05), 0.75 * sst(0.16, 0.42, r) * sst(0.25, 0.6, p.y))
+    mixv(a, v(0.07, 0.09, 0.03), 0.8 * sst(0.10, -0.1, p.y))
+}
 priv fn boat(mut k: Kit, kind: u64) {
     let h = if kind == 0 { Hull { l: 8.6, b: 1.55, sheer: 1.05, bow: 1.15, stern: 0.22, fat: 1.1 } } else { Hull { l: 7.0, b: 1.30, sheer: 0.92, bow: 0.80, stern: 0.35, fat: 1.0 } }
     let hue = if kind == 0 { v(0.055, 0.175, 0.255) } else { v(0.34, 0.085, 0.055) }; let cream = v(0.62, 0.59, 0.50)
-    let dye = |p: bloodshot.V3| { let u = c01(p.x / h.l + 0.5); let t = h.top(u); let a = mixv(v(0.16, 0.045, 0.035), hue, sst(0.10, 0.13, p.y)); a = mixv(a, cream, sst(0.10, 0.12, p.y) * sst(0.24, 0.22, p.y)); let r = f3(p.x * 1.4, p.y * 0.25, 3.0, 3u32); a = mixv(a, v(0.30, 0.125, 0.05), 0.75 * sst(0.16, 0.42, r) * sst(0.25, 0.6, p.y)); a = mixv(a, v(0.07, 0.09, 0.03), 0.8 * sst(0.10, -0.1, p.y)); let _z = t; a }
-    k.sheet(SMOOTH, 90, 22, |u, t| h.at(u, t), dye)
-    k.sheet(SMOOTH, 90, 22, |u, t| { let p = h.at(1.0 - u, t); v(p.x, p.y, -p.z) }, dye)
+    k.sheet(SMOOTH, 90, 22, |u, t| h.at(u, t), |p| hull_ink(h, hue, cream, p))
+    k.sheet(SMOOTH, 90, 22, |u, t| { let p = h.at(1.0 - u, t); v(p.x, p.y, -p.z) }, |p| hull_ink(h, hue, cream, p))
     // planking lines, rubbing strakes, gunwale
     for t in [0.55f32, 0.66, 0.77, 0.88] { let ks = Vec.with_capacity<bloodshot.Sweep3D>(40); for i in 0..37u64 { let p = h.at(0.02 + 0.97 * i.to_f32() / 36.0, t); ks.push(sec(p, 0.010, 0.012)) }; k.inkv(hue.mul(0.45)); k.sw(SMOOTH, ks.view_of(), v(0.0, 1.0, 0.0), 5, 2) }
     for q in [(1.0f32, 0.055f32, 0.0f32), (0.93, 0.04, 1.0)] { for s in [1.0f32, -1.0] { let ks = Vec.with_capacity<bloodshot.Sweep3D>(40); for i in 0..37u64 { let p = h.at(0.004 + 0.99 * i.to_f32() / 36.0, q.0); ks.push(sec(v(p.x, p.y, p.z * s), q.1, q.1 * 0.8)) }; k.inkv(if q.2 > 0.5 { cream } else { v(0.27, 0.18, 0.095) }); k.sw(SMOOTH, ks.view_of(), v(0.0, 1.0, 0.0), 7, 2) } }
     k.ink(0.30, 0.22, 0.13); k.sheet(SOLID, 40, 6, |u, t| { let p = h.at(mixf(0.04, 0.96, u), 1.0); v(p.x, p.y - 0.28, mixf(p.z, -p.z, t)) }, |_p| v(0.30, 0.23, 0.14))
-    let d = |x: f32| h.top(c01(x / h.l + 0.5)) - 0.28
     let white = v(0.63, 0.62, 0.57)
     if kind == 0 {
         // wheelhouse aft of the middle, a light left on
-        k.inkv(white); k.bb(SMOOTH, -2.3, d(-1.5), -0.75, -0.55, 2.85, 0.75, 0.04); k.inkv(hue.mul(1.2)); k.bb(SMOOTH, -2.45, 2.82, -0.88, -0.38, 2.96, 0.90, 0.04)
+        k.inkv(white); k.bb(SMOOTH, -2.3, h.dk(-1.5), -0.75, -0.55, 2.85, 0.75, 0.04); k.inkv(hue.mul(1.2)); k.bb(SMOOTH, -2.45, 2.82, -0.88, -0.38, 2.96, 0.90, 0.04)
         pane2(mut k, -1.92, 2.05, 0.76, 0.52, 0.52, true); pane2(mut k, -1.25, 2.05, 0.76, 0.58, 0.52, true); k.ink(0.27, 0.18, 0.10); k.bb(SMOOTH, -2.2, 1.0, 0.74, -1.65, 1.95, 0.78, 0.01)
         k.ink(0.26, 0.11, 0.05); k.tb(METAL, v(-2.05, 2.9, 0.1), v(-2.05, 3.9, 0.1), 0.09, 0.08); k.tb(METAL, v(-2.05, 3.85, 0.1), v(-1.86, 4.02, 0.1), 0.09, 0.09)
-        k.ink(0.31, 0.215, 0.12); k.tb(SOLID, v(0.5, d(0.5), 0.0), v(0.42, 6.0, 0.0), 0.085, 0.055); k.tb(SOLID, v(0.48, 2.2, 0.0), v(2.9, 4.6, 0.0), 0.06, 0.045); k.tb(SOLID, v(-3.7, d(-3.7), 0.0), v(-3.75, 3.6, 0.0), 0.06, 0.04)
+        k.ink(0.31, 0.215, 0.12); k.tb(SOLID, v(0.5, h.dk(0.5), 0.0), v(0.42, 6.0, 0.0), 0.085, 0.055); k.tb(SOLID, v(0.48, 2.2, 0.0), v(2.9, 4.6, 0.0), 0.06, 0.045); k.tb(SOLID, v(-3.7, h.dk(-3.7), 0.0), v(-3.75, 3.6, 0.0), 0.06, 0.04)
         k.ink(0.05, 0.05, 0.055); for q in [(v(0.43, 5.85, 0.0), v(4.9, 2.25, 0.0)), (v(0.43, 5.85, 0.0), v(-0.6, 2.95, 0.7)), (v(0.43, 5.85, 0.0), v(-3.75, 3.55, 0.0)), (v(0.44, 5.3, 0.0), v(2.9, 4.6, 0.0)), (v(0.43, 5.6, 0.0), v(1.3, 1.2, 1.4)), (v(2.9, 4.6, 0.0), v(2.75, 1.9, 0.2)), (v(-3.75, 3.5, 0.0), v(-4.4, 1.2, 0.0))] { k.ln(METAL, q.0, q.1, 0.014) }
         k.ink(0.98, 0.72, 0.36); k.el(LIT, 0.52, 4.7, 0.10, 0.07, 0.09, 0.07)
         // net drum and heap, floats
         k.ink(0.28, 0.115, 0.05); k.ring(METAL, -3.2, 1.55, 0.7, 0.46, 0.04); k.ring(METAL, -3.2, 1.55, 0.3, 0.46, 0.04); k.vary = 0.4; for j in 0..70u64 { let a = rnd(j * 3) * 6.28; let r = 0.36 * rnd(j * 3 + 1); k.inkv(if j % 6 == 0 { v(0.55, 0.26, 0.06) } else { v(0.055, 0.20, 0.17) }); k.el(CLOTH, -3.2 + r * cosf(a), 1.55 + r * sinf(a), 0.5 + 0.2 * sr(j), 0.16, 0.08, 0.10) }
-        for j in 0..46u64 { let x = 1.7 + 0.75 * sr(j + 100); k.inkv(if j % 5 == 0 { v(0.55, 0.26, 0.06) } else { v(0.05, 0.165, 0.18) }); k.el(CLOTH, x, d(x) + 0.28 + 0.38 * rnd(j + 101) * (1.0 - ab(x - 1.7)), 0.75 + 0.3 * sr(j + 102), 0.22, 0.10, 0.16) }; k.vary = 0.18
+        for j in 0..46u64 { let x = 1.7 + 0.75 * sr(j + 100); k.inkv(if j % 5 == 0 { v(0.55, 0.26, 0.06) } else { v(0.05, 0.165, 0.18) }); k.el(CLOTH, x, h.dk(x) + 0.28 + 0.38 * rnd(j + 101) * (1.0 - ab(x - 1.7)), 0.75 + 0.3 * sr(j + 102), 0.22, 0.10, 0.16) }; k.vary = 0.18
         // tyres along the side
         for x in [-2.6f32, -0.5, 1.7] { let u = x / h.l + 0.5; let p = h.at(u, 0.78); k.ink(0.035, 0.036, 0.04); k.ring(SOLID, x, p.y - 0.08, p.z + 0.10, 0.24, 0.085); k.ink(0.34, 0.28, 0.18); k.ln(SOLID, v(x, p.y + 0.12, p.z + 0.12), v(x, h.top(u) + 0.02, p.z + 0.1), 0.014) }
         flag(mut k, -3.76, 3.55, 0.0, 0.7, 0.42, v(0.50, 0.10, 0.07), v(0.09, 0.13, 0.30))
     } else {
         // an old lugger with her tan sail half stowed
-        k.ink(0.33, 0.23, 0.13); k.tb(SOLID, v(0.7, d(0.7), 0.0), v(0.55, 6.6, 0.0), 0.09, 0.05); k.tb(SOLID, v(-2.6, d(-2.6), 0.0), v(-2.72, 4.2, 0.0), 0.06, 0.035); k.tb(SOLID, v(-2.1, 2.0, 0.12), v(2.2, 2.35, 0.12), 0.05, 0.04)
+        k.ink(0.33, 0.23, 0.13); k.tb(SOLID, v(0.7, h.dk(0.7), 0.0), v(0.55, 6.6, 0.0), 0.09, 0.05); k.tb(SOLID, v(-2.6, h.dk(-2.6), 0.0), v(-2.72, 4.2, 0.0), 0.06, 0.035); k.tb(SOLID, v(-2.1, 2.0, 0.12), v(2.2, 2.35, 0.12), 0.05, 0.04)
         k.sheet(CLOTH, 46, 26, |u, t| { let x = mixf(-2.0, 2.05, u); let top = 2.42 + 1.5 * powf(1.0 - ab(u - 0.62) / 0.62, 0.8); let y = mixf(2.03 + 0.08 * u, top, t); v(x - 0.25 * t, y, 0.22 + 0.16 * sinf(u * 26.0 + t * 3.0) * (1.0 - 0.7 * t) + 0.10 * sinf(u * 9.0)) }, |p| mixv(v(0.40, 0.135, 0.055), v(0.27, 0.085, 0.045), 0.5 + n3(p.x * 2.0, p.y * 0.8, 0.0)))
         for j in 0..9u64 { let x = -1.8 + 0.46 * j.to_f32(); k.ink(0.48, 0.42, 0.30); k.ln(SOLID, v(x, 1.95 + 0.08 * j.to_f32() * 0.11, 0.2), v(x + 0.05, 2.5, 0.42), 0.018) }
         k.ink(0.05, 0.05, 0.055); for q in [(v(0.56, 6.4, 0.0), v(3.9, 1.8, 0.0)), (v(0.56, 6.4, 0.0), v(-2.72, 4.1, 0.0)), (v(0.56, 6.4, 0.0), v(-0.5, 0.95, 1.2)), (v(0.56, 6.4, 0.0), v(1.6, 1.1, 1.1)), (v(-2.72, 4.1, 0.0), v(-3.6, 1.2, 0.0)), (v(0.56, 4.4, 0.05), v(-2.05, 2.05, 0.12))] { k.ln(METAL, q.0, q.1, 0.013) }
-        k.inkv(white); k.bb(SMOOTH, -1.6, d(-1.0), -0.55, -0.1, 1.55, 0.55, 0.05); k.ink(0.05, 0.07, 0.09); k.bb(GLASS, -1.35, 1.12, 0.53, -0.95, 1.38, 0.57, 0.02); k.bb(GLASS, -0.75, 1.12, 0.53, -0.35, 1.38, 0.57, 0.02)
-        for q in [(1.9f32, 0.0f32), (2.2, 0.35), (2.45, -0.1)] { k.ink(0.60, 0.25, 0.06); k.el(SMOOTH, q.0, d(q.0) + 0.42 + q.1 * 0.3, 0.5, 0.20, 0.22, 0.20) }
+        k.inkv(white); k.bb(SMOOTH, -1.6, h.dk(-1.0), -0.55, -0.1, 1.55, 0.55, 0.05); k.ink(0.05, 0.07, 0.09); k.bb(GLASS, -1.35, 1.12, 0.53, -0.95, 1.38, 0.57, 0.02); k.bb(GLASS, -0.75, 1.12, 0.53, -0.35, 1.38, 0.57, 0.02)
+        for q in [(1.9f32, 0.0f32), (2.2, 0.35), (2.45, -0.1)] { k.ink(0.60, 0.25, 0.06); k.el(SMOOTH, q.0, h.dk(q.0) + 0.42 + q.1 * 0.3, 0.5, 0.20, 0.22, 0.20) }
         for x in [-1.9f32, 0.4, 2.0] { let u = x / h.l + 0.5; let p = h.at(u, 0.72); k.ink(0.58, 0.56, 0.50); k.el(SMOOTH, x, p.y - 0.1, p.z + 0.10, 0.11, 0.24, 0.11); k.ink(0.34, 0.28, 0.18); k.ln(SOLID, v(x, p.y + 0.12, p.z + 0.12), v(x, h.top(u) + 0.02, p.z + 0.1), 0.014) }
         flag(mut k, 0.55, 6.5, 0.0, 0.62, 0.3, v(0.60, 0.42, 0.10), v(0.60, 0.42, 0.10))
     }
@@ -134,14 +138,14 @@ priv fn wood_sweep(mut k: Kit, pts: [bloodshot.V3], r0: f32, r1: f32, flat: f32)
     let ks = Vec.with_capacity<bloodshot.Sweep3D>(pts.len); for i in 0..pts.len { let t = i.to_f32() / (pts.len.to_f32() - 1.0); let r = mixf(r0, r1, t) * (1.0 + 0.10 * sr(i * 3 + (pts[0].x * 50.0 + 900.0).to_u64())); ks.push(sec(pts[i], r, r * flat)) }
     k.sw(SOLID, ks.view_of(), v(0.0, 0.0, 1.0), 9, 6)
 }
+priv fn gr_h(x: f32) -> f32 { 2.15 - 0.105 * (x + 6.0) }
+priv fn gr_col(y: f32, g: f32) -> bloodshot.V3 { let c = mixv(v(0.225 * g, 0.20 * g, 0.165 * g), v(0.10 * g, 0.13 * g, 0.04 * g), sst(1.15, 0.35, y)); mixv(c, v(0.045, 0.05, 0.035), sst(0.35, -0.2, y)) }
 priv fn groyne(mut k: Kit) {
-    let hgt = |x: f32| 2.15 - 0.105 * (x + 6.0)
-    let col = |y: f32, g: f32| { let c = v(0.225 * g, 0.20 * g, 0.165 * g); c = mixv(c, v(0.10 * g, 0.13 * g, 0.04 * g), sst(1.15, 0.35, y)); mixv(c, v(0.045, 0.05, 0.035), sst(0.35, -0.2, y)) }
-    for b in 0..8u64 { let y = -0.6 + 0.27 * b.to_f32(); for s in 0..4u64 { let x0 = -6.2 + 3.1 * s.to_f32(); let x1 = x0 + 3.06; if y + 0.25 > hgt(x1) - 0.12 { continue }; if b == 5 && s == 1 { continue }; k.inkv(col(y + 0.2, 0.75 + 0.5 * rnd(b * 9 + s))); k.at(0.5 * (x0 + x1), y + 0.125, 0.0, 0.0); k.bb(SOLID, -1.53, -0.122, -0.05 + 0.02 * sr(b + s * 7), 1.53, 0.122, 0.05, 0.02); k.home() } }
+    for b in 0..8u64 { let y = -0.6 + 0.27 * b.to_f32(); for s in 0..4u64 { let x0 = -6.2 + 3.1 * s.to_f32(); let x1 = x0 + 3.06; if y + 0.25 > gr_h(x1) - 0.12 { continue }; if b == 5 && s == 1 { continue }; k.inkv(gr_col(y + 0.2, 0.75 + 0.5 * rnd(b * 9 + s))); k.at(0.5 * (x0 + x1), y + 0.125, 0.0, 0.0); k.bb(SOLID, -1.53, -0.122, -0.05 + 0.02 * sr(b + s * 7), 1.53, 0.122, 0.05, 0.02); k.home() } }
     for j in 0..10u64 {
-        let x = -6.1 + 1.36 * j.to_f32(); let t = hgt(x) + 0.32 + 0.22 * sr(j + 7); let l = 0.09 * sr(j + 17); let r = 0.15 + 0.03 * rnd(j + 27)
-        for q in 0..6u64 { let a = q.to_f32() / 6.0; let b = (q.to_f32() + 1.02) / 6.0; let ya = mixf(-0.8, t, a); let yb = mixf(-0.8, t, b); k.inkv(col((ya + yb) * 0.5, 0.85 + 0.35 * rnd(j + 37))); k.tb(SOLID, v(x + l * a, ya, 0.18), v(x + l * b, yb, 0.18), r * (1.06 - 0.12 * a), r * (1.06 - 0.12 * b)) }
-        k.ink(0.20, 0.09, 0.045); k.el(METAL, x + l * 0.6, hgt(x) - 0.3, 0.18 + r, 0.05, 0.05, 0.03); k.el(METAL, x + l * 0.4, hgt(x) - 1.0, 0.18 + r, 0.05, 0.05, 0.03)
+        let x = -6.1 + 1.36 * j.to_f32(); let t = gr_h(x) + 0.32 + 0.22 * sr(j + 7); let l = 0.09 * sr(j + 17); let r = 0.15 + 0.03 * rnd(j + 27)
+        for q in 0..6u64 { let a = q.to_f32() / 6.0; let b = (q.to_f32() + 1.02) / 6.0; let ya = mixf(-0.8, t, a); let yb = mixf(-0.8, t, b); k.inkv(gr_col((ya + yb) * 0.5, 0.85 + 0.35 * rnd(j + 37))); k.tb(SOLID, v(x + l * a, ya, 0.18), v(x + l * b, yb, 0.18), r * (1.06 - 0.12 * a), r * (1.06 - 0.12 * b)) }
+        k.ink(0.20, 0.09, 0.045); k.el(METAL, x + l * 0.6, gr_h(x) - 0.3, 0.18 + r, 0.05, 0.05, 0.03); k.el(METAL, x + l * 0.4, gr_h(x) - 1.0, 0.18 + r, 0.05, 0.05, 0.03)
     }
     // weed in skirts, mussels in the joints
     for j in 0..3600u64 { let x = -6.3 + 12.5 * rnd(j * 3 + 1); let y = -0.15 + 1.1 * powf(rnd(j * 3 + 2), 1.3) + 0.22 * n3(x * 0.9, 1.0, 0.0); let g = 0.55 + 0.9 * rnd(j * 3); k.blade(LEAF, v(x, y, 0.10 + 0.26 * rnd(j + 4000)), -0.16 - 0.34 * rnd(j + 9000), 0.05, 0.35 * sr(j + 9100), 0.2, if rnd(j + 77) > 0.6 { v(0.19 * g, 0.135 * g, 0.022 * g) } else { v(0.075 * g, 0.115 * g, 0.025 * g) }) }
@@ -149,20 +153,20 @@ priv fn groyne(mut k: Kit) {
     // the beacon at the end
     k.ink(0.20, 0.17, 0.13); k.tb(SOLID, v(6.0, -0.8, 0.0), v(6.12, 4.6, 0.0), 0.13, 0.085); k.ink(0.055, 0.21, 0.13); k.turn(METAL, [pf(0.0, 4.55), pf(0.42, 4.55), pf(0.38, 4.62), pf(0.03, 5.32), pf(0.0, 5.34)], 6.12, 0.0, 0.0, 20); k.ink(0.16, 0.08, 0.04); for a in 0..5u64 { k.st(METAL, v(5.86, 1.2 + 0.5 * a.to_f32(), 0.12), v(6.30, 1.2 + 0.5 * a.to_f32(), 0.12), 0.02, 0.02) }
 }
+priv fn wr_col(y: f32, g: f32) -> bloodshot.V3 { mixv(v(0.060 * g, 0.066 * g, 0.036 * g), v(0.19 * g, 0.165 * g, 0.135 * g), sst(0.0, 1.5, y)) }
 priv fn wreck(mut k: Kit) {
     k.vary = 0.32
-    let col = |y: f32, g: f32| mixv(v(0.060 * g, 0.066 * g, 0.036 * g), v(0.19 * g, 0.165 * g, 0.135 * g), sst(0.0, 1.5, y))
     for s in [-1.0f32, 1.0] { for j in 0..10u64 {
         let x = -4.5 + 0.95 * j.to_f32(); let w = 1.9 * powf(mx(0.0, 1.0 - powf(ab(x + 0.3) / 5.6, 2.4)), 0.7); let full = (1.5 + 2.7 * rnd(j * 3 + (s + 2.0).to_u64() * 40)) * (if s > 0.0 { 0.72 } else { 1.0 }) + 0.4 * ab(x) * 0.3
-        let g = 0.75 + 0.5 * rnd(j + 60); k.inkv(col(1.6, g)); let rake = 0.05 * x
+        let g = 0.75 + 0.5 * rnd(j + 60); k.inkv(wr_col(1.6, g)); let rake = 0.05 * x
         let pts = Vec.with_capacity<bloodshot.V3>(8)
         for q in 0..7u64 { let t = q.to_f32() / 6.0; let y = -0.6 + (full + 0.6) * t; let z = s * w * (0.45 + 0.75 * powf(c01((y + 0.6) / 3.4), 0.55) - 0.12 * powf(c01((y - 1.6) / 2.0), 2.0)); pts.push(v(x + rake * t + 0.10 * s + 0.05 * sr(j * 11 + q), y, z)) }
         wood_sweep(mut k, pts.view_of(), 0.155, 0.075, 0.8)
     } }
     // stem and stern posts, keel, a few strakes that held
-    k.inkv(col(1.4, 1.0)); wood_sweep(mut k, [v(4.6, -0.6, 0.0), v(5.0, 0.6, 0.0), v(5.35, 1.9, 0.0), v(5.85, 3.3, 0.0), v(6.25, 4.25, 0.0)], 0.22, 0.12, 0.7); wood_sweep(mut k, [v(-5.0, -0.6, 0.0), v(-5.15, 0.8, 0.0), v(-5.3, 2.1, 0.0), v(-5.35, 2.75, 0.0)], 0.22, 0.15, 0.7)
-    k.inkv(col(0.2, 1.0)); wood_sweep(mut k, [v(-5.2, 0.02, 0.0), v(-2.0, -0.05, 0.0), v(2.0, -0.02, 0.0), v(4.9, 0.15, 0.0)], 0.2, 0.2, 1.0)
-    for q in [(0.45f32, -4.7f32, 1.4f32), (0.85, -4.2, 0.2), (1.25, 1.0, 4.5), (0.65, 0.6, 4.9), (1.7, -4.3, -2.0)] { let g = 0.8 + 0.4 * rnd((q.0 * 100.0).to_u64()); k.inkv(col(q.0 + 0.6, g)); let ks = Vec.with_capacity<bloodshot.Sweep3D>(8); for i in 0..7u64 { let x = mixf(q.1, q.2, i.to_f32() / 6.0); let w = 1.9 * powf(mx(0.0, 1.0 - powf(ab(x + 0.3) / 5.6, 2.4)), 0.7); ks.push(sec(v(x, q.0 + 0.018 * x * x, w * (0.45 + 0.75 * powf(c01((q.0 + 0.6) / 3.4), 0.55)) + 0.12), 0.035, 0.15)) }; k.sw(SOLID, ks.view_of(), v(0.0, 0.0, 1.0), 8, 6) }
+    k.inkv(wr_col(1.4, 1.0)); wood_sweep(mut k, [v(4.6, -0.6, 0.0), v(5.0, 0.6, 0.0), v(5.35, 1.9, 0.0), v(5.85, 3.3, 0.0), v(6.25, 4.25, 0.0)], 0.22, 0.12, 0.7); wood_sweep(mut k, [v(-5.0, -0.6, 0.0), v(-5.15, 0.8, 0.0), v(-5.3, 2.1, 0.0), v(-5.35, 2.75, 0.0)], 0.22, 0.15, 0.7)
+    k.inkv(wr_col(0.2, 1.0)); wood_sweep(mut k, [v(-5.2, 0.02, 0.0), v(-2.0, -0.05, 0.0), v(2.0, -0.02, 0.0), v(4.9, 0.15, 0.0)], 0.2, 0.2, 1.0)
+    for q in [(0.45f32, -4.7f32, 1.4f32), (0.85, -4.2, 0.2), (1.25, 1.0, 4.5), (0.65, 0.6, 4.9), (1.7, -4.3, -2.0)] { let g = 0.8 + 0.4 * rnd((q.0 * 100.0).to_u64()); k.inkv(wr_col(q.0 + 0.6, g)); let ks = Vec.with_capacity<bloodshot.Sweep3D>(8); for i in 0..7u64 { let x = mixf(q.1, q.2, i.to_f32() / 6.0); let w = 1.9 * powf(mx(0.0, 1.0 - powf(ab(x + 0.3) / 5.6, 2.4)), 0.7); ks.push(sec(v(x, q.0 + 0.018 * x * x, w * (0.45 + 0.75 * powf(c01((q.0 + 0.6) / 3.4), 0.55)) + 0.12), 0.035, 0.15)) }; k.sw(SOLID, ks.view_of(), v(0.0, 0.0, 1.0), 8, 6) }
     for j in 0..1400u64 { let i = (rnd(j * 7) * 10.0).to_u64(); let x = -4.5 + 0.95 * i.to_f32() + 0.13 * sr(j * 7 + 1); let y = 0.1 + 1.25 * powf(rnd(j * 7 + 2), 1.4); let w = 1.9 * powf(mx(0.0, 1.0 - powf(ab(x + 0.3) / 5.6, 2.4)), 0.7); let z = w * (0.45 + 0.75 * powf(c01((y + 0.6) / 3.4), 0.55)) + 0.14; let g = 0.6 + 0.8 * rnd(j * 7 + 3); k.blade(LEAF, v(x + 0.10, y, z), -0.16 - 0.36 * rnd(j * 7 + 4), 0.045, 0.3 * sr(j * 7 + 5), 0.2, v(0.12 * g, 0.11 * g, 0.022 * g)) }
     // the sand drawn up round her
     k.sheet(SOLID, 120, 14, |u, t| { let x = mixf(-6.7, 6.9, u); let e = sst(0.0, 0.12, u) * sst(1.0, 0.88, u); v(x, -0.62 + (0.52 + 0.20 * n3(x * 0.5, 2.0, 0.0) + 0.05 * n3(x * 2.2, 5.0, 0.0)) * e * sst(0.0, 0.7, t) + 0.1 * t, 2.6 - 1.2 * t) }, |p| mixv(v(0.15, 0.135, 0.11), v(0.33, 0.285, 0.20), sst(-0.5, 0.05, p.y)))
@@ -197,6 +201,7 @@ priv fn promlamp(mut k: Kit) {
     }
     k.ink(0.42, 0.28, 0.10); k.el(METAL, 0.0, 4.78, 0.0, 0.06, 0.09, 0.06)
 }
+priv fn sock(u: f32) -> bloodshot.V3 { v(0.16 + 2.7 * u, 9.72 - 0.42 * u * u + 0.05 * sinf(u * 9.0), 0.0) }
 priv fn mast(mut k: Kit) {
     k.ink(0.36, 0.345, 0.31); k.bb(SOLID, -0.55, -0.3, -0.55, 0.55, 0.30, 0.55, 0.04); k.ink(0.31, 0.12, 0.05); k.tb(METAL, v(0.0, 0.3, 0.0), v(0.0, 0.42, 0.0), 0.19, 0.19)
     k.ink(0.62, 0.60, 0.55); k.tb(SMOOTH, v(0.0, 0.35, 0.0), v(0.0, 10.4, 0.0), 0.095, 0.05); k.st(SMOOTH, v(-1.5, 7.2, 0.0), v(1.5, 7.2, 0.0), 0.045, 0.045); k.ink(0.55, 0.38, 0.12); k.el(METAL, 0.0, 10.48, 0.0, 0.10, 0.10, 0.10)
@@ -208,8 +213,7 @@ priv fn mast(mut k: Kit) {
     for i in 0..3u64 { flag(mut k, 1.38 - 0.17 * i.to_f32(), 6.85 - 0.72 * i.to_f32(), 0.0, 0.72, 0.5, a[i], b[i]) }
     // the windsock, full of wind
     k.ink(0.05, 0.05, 0.055); k.at(0.12, 9.75, 0.0, 0.0); k.home()
-    let axis = |u: f32| v(0.16 + 2.7 * u, 9.72 - 0.42 * u * u + 0.05 * sinf(u * 9.0), 0.0)
-    k.sheet(CLOTH, 50, 28, |u, t| { let c = axis(u); let r = mixf(0.36, 0.15, u) * (1.0 + 0.05 * sinf(u * 22.0)); let q = t * 2.0 * PI; v(c.x + 0.14 * r * sinf(q), c.y + r * cosf(q), r * sinf(q)) }, |p| if ((p.x - 0.16) / 0.54).to_u64() % 2 == 0 { v(0.56, 0.115, 0.06) } else { v(0.66, 0.64, 0.58) })
+    k.sheet(CLOTH, 50, 28, |u, t| { let c = sock(u); let r = mixf(0.36, 0.15, u) * (1.0 + 0.05 * sinf(u * 22.0)); let q = t * 2.0 * PI; v(c.x + 0.14 * r * sinf(q), c.y + r * cosf(q), r * sinf(q)) }, |p| if ((p.x - 0.16) / 0.54).to_u64() % 2 == 0 { v(0.56, 0.115, 0.06) } else { v(0.66, 0.64, 0.58) })
     k.ink(0.30, 0.13, 0.06); let s = k.m[METAL].positions.len(); k.m[METAL].push_mesh(bloodshot.mesh_torus(0.37, 0.022, 30, 7), bloodshot.transform_axis_angle(v(0.0, 0.0, 1.0), PI * 0.5)); for j in s..k.m[METAL].positions.len() { k.m[METAL].positions[j] = k.m[METAL].positions[j].add(v(0.16, 9.72, 0.0)) }; k.done(METAL, s); k.ln(METAL, v(0.0, 9.95, 0.0), v(0.16, 10.06, 0.0), 0.014); k.ln(METAL, v(0.0, 9.5, 0.0), v(0.16, 9.38, 0.0), 0.014)
 }
 priv fn gorse(mut k: Kit) {
@@ -244,7 +248,7 @@ priv fn thorn(mut k: Kit) {
     let tips: Vec<(bloodshot.V3, bloodshot.V3, f32, u64)> = []
     k.ink(0.105, 0.090, 0.075)
     let t: [bloodshot.BranchKnot3D; 6] = [bn(-2.1, -0.2, 0.0, 0.30), bn(-1.95, 0.5, 0.05, 0.22), bn(-1.45, 1.25, 0.0, 0.185), bn(-0.75, 1.95, 0.1, 0.16), bn(0.25, 2.45, 0.0, 0.125), bn(1.5, 2.85, 0.05, 0.08)]
-    let s = k.m[SOLID].positions.len(); k.m[SOLID].branch(t.view_of(), 5u64, 14); k.done(SOLID, s)
+    let s = k.m[SOLID].positions.len(); k.m[SOLID].branch(t, 5u64, 14); k.done(SOLID, s)
     for j in 0..13u64 { let a = 0.28 + 0.70 * j.to_f32() / 12.0; let i = mn(4.0, a * 5.0).to_u64(); let p = t[i].center.lerp(t[i + 1].center, a * 5.0 - i.to_f32()); let up = 0.75 * sr(j + 3) + 0.42; tips.push((p, v(0.75 + 0.35 * rnd(j + 5), up, 0.8 * sr(j + 7)).unit(), 1.7 - 0.55 * a, j + 10)) }
     let n = 0u64
     while n < tips.len() && n < 420 {
@@ -381,10 +385,4 @@ priv fn ground(mut k: Kit, kind: u64) fails { bloodshot.Error } {
         for j in 0..30000u64 { let x = -w + 2.0 * w * rnd(j * 6 + 1); let y = -w + 2.0 * w * rnd(j * 6 + 2); if f3(x * 0.9 + 5.0, y * 1.2, 1.0, 4u32) > 0.18 { continue }; let g = 0.6 + 0.8 * rnd(j * 6 + 3); let m = 0.5 + 0.9 * f3(x * 0.6, y * 0.6, 9.0, 3u32); k.blade(LEAF, v(x, y, 0.02), 0.10 + 0.14 * rnd(j * 6 + 4), 0.018, 0.35 + 0.5 * sr(j * 6 + 5), 0.5, mixv(v(0.115 * g, 0.165 * g, 0.045 * g), v(0.33 * g, 0.275 * g, 0.105 * g), m)) }
         for j in 0..130u64 { let x = -w + 2.0 * w * rnd(j * 6 + 1); let y = -w + 2.0 * w * rnd(j * 6 + 2); k.inkv(if j % 3 == 0 { v(0.58, 0.26, 0.38) } else if j % 3 == 1 { v(0.66, 0.64, 0.56) } else { v(0.66, 0.44, 0.05) }); k.el2(LEAF, x, y, 0.16, 0.022, 0.022, 0.02) }
     }
-}
-priv fn model(mut k: Kit, card: u32) fails { bloodshot.Error } {
-    if card == 0u32 { mole(mut k) } else if card == 1u32 { crane(mut k) } else if card == 2u32 { boat(mut k, 0) } else if card == 3u32 { boat(mut k, 1) }
-    else if card == 4u32 { groyne(mut k) } else if card == 5u32 { wreck(mut k) } else if card == 6u32 { seawall(mut k, false) } else if card == 7u32 { seawall(mut k, true) }
-    else if card == 8u32 { promlamp(mut k) } else if card == 9u32 { mast(mut k) } else if card == 10u32 { gorse(mut k) } else if card == 11u32 { thrift(mut k) } else if card == 12u32 { thorn(mut k) }
-    else if card == 13u32 { maud(mut k)? } else if card == 14u32 { wheel(mut k) } else if card == 15u32 { wheelframe(mut k) } else if card <= 18u32 { ground(mut k, (card - 16u32).to_u64())? }
 }

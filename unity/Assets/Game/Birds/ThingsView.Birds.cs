@@ -28,10 +28,8 @@ namespace Starlings
             string name = KindName(kind);
             for (int tr = 0; tr < 3 && !b.mesh; tr++)
             {
-                string path = lod == 3 ? (tr > 0 ? null : $"Birds/{name}_perch") : $"Birds/{name}_l{(tr == 0 ? lod : tr == 1 ? 1 : 0)}"; if (path == null) break;
-                var go = Resources.Load<GameObject>(path); if (!go) continue; var mf = go.GetComponentInChildren<MeshFilter>(true); if (!mf || !mf.sharedMesh) continue;
-                b.mesh = mf.sharedMesh; b.fix = go.transform.worldToLocalMatrix * mf.transform.localToWorldMatrix; var r = mf.GetComponent<MeshRenderer>(); var m = r ? r.sharedMaterial : null;
-                if (m) { tex = Grab(m, "baseColorTexture", "_BaseMap", "_MainTex", out st); nrm = Grab(m, "normalTexture", "_BumpMap", "_NormalMap", out _); }
+                string path = lod == 3 ? (kind == FalconKind ? (tr == 0 ? "falcon_stoop" : tr == 1 ? "falcon_stoop_l0" : null) : tr > 0 ? null : name + "_perch") : name + "_l" + (tr == 0 ? lod : tr == 1 ? 1 : 0); if (path == null) break;
+                var ba = BirdAsset.Load(path); if (ba == null) continue; b.mesh = ba.Mesh; tex = ba.Col; nrm = ba.Nrm; if (!tex) { var top = BirdAsset.Load(name + "_l0"); if (top != null) { tex = top.Col; nrm = null; } }
             }
             if (!b.mesh)
             {
@@ -42,17 +40,11 @@ namespace Starlings
             if (tex) { b.mat.SetTexture("_BaseMap", tex); b.mat.SetVector("_BaseMap_ST", st); } if (nrm) b.mat.SetTexture("_NrmMap", nrm);
             return b;
         }
-        static Texture Grab(Material m, string a, string b, string c, out Vector4 st)
-        {
-            st = new Vector4(1, 1, 0, 0); foreach (var n in new[] { a, b, c }) if (m.HasProperty(n)) { var t = m.GetTexture(n); if (t) { var s = m.GetTextureScale(n); var o = m.GetTextureOffset(n); st = new Vector4(s.x, s.y, o.x, o.y); return t; } }
-            return null;
-        }
-
         /// One flying bird. (fx,fy) is where the beak points on the flock plane, turn leans the nose to (-) or from (+) the viewer, roll shows the back (+) or the belly (-).
         void Bird(int kind, float x, float y, float z, float fx, float fy, float turn, float roll, float span, float wing, float glide, float fold, float fade, float call)
         {
             if (fade <= 0.01f) return; if (kind != FalconKind) { float fl = 5f / Mathf.Sqrt(fx * fx + fy * fy + 1e-4f); D.Birds.DrawFlying(new Vector3(x, y, z), new Vector3(fx * fl, fy * fl, turn * 5f), (BirdKind)kind, span * Fx.Out(fade), wing, glide, roll, 0, ++slotN); return; }
-            float vh = D.Rig.ViewHeight, px = span / vh; int lod = px > .11f ? 0 : px > .035f ? 1 : 2; var b = GetBatch(kind, lod);
+            float vh = D.Rig.ViewHeight, px = span / vh; int lod = px > .11f ? 0 : px > .035f ? 1 : 2; var b = GetBatch(kind, lod); if (fold > .7f) { var sb = GetBatch(kind, 3); if (!sb.fallback) { b = sb; fold = 0; } }   // his own folded shape for the stoop, when it is there
             float l = Mathf.Sqrt(fx * fx + fy * fy); if (l < 1e-4f) { fx = 1; fy = 0; } else { fx /= l; fy /= l; }
             float sg = fx < 0 ? -1 : 1; var up = new Vector3(-fy * sg, fx * sg, 0); var f = new Vector3(fx, fy, turn).normalized; up = (up - f * Vector3.Dot(up, f)).normalized; var side = Vector3.Cross(up, f);
             float c = Mathf.Cos(roll), s = Mathf.Sin(roll) * sg; var up2 = up * c + side * s; if (up2.z * roll > 0) up2 = up * c - side * s; var sd2 = Vector3.Cross(up2, f);
@@ -62,7 +54,7 @@ namespace Starlings
         void Perched(int kind, float x, float y, float z, float face, float height, float lean, float fade, float call)
         {
             if (fade <= 0.01f) return; if (kind != FalconKind) { D.Birds.DrawPerched(++slotN, new Vector3(x, y, z), face, (BirdKind)kind, height * Fx.Out(fade), T + slotN * 3.7f); return; }
-            var b = GetBatch(kind, 3); float c = Mathf.Cos(lean) * height, s = Mathf.Sin(lean) * height; float dir = b.fallback ? face : -face;   // glTF import mirrors X
+            var b = GetBatch(kind, 3); float c = Mathf.Cos(lean) * height, s = Mathf.Sin(lean) * height; float dir = face;
             Push(b, kind, new Vector3(x, y, z), new Vector3(c * dir, s, 0), new Vector3(-s * dir, c, 0), new Vector3(0, 0, height * dir), new Vector4(0, 1, 0, fade), call);
         }
         void Push(Batch b, int kind, Vector3 p, Vector3 X, Vector3 Y, Vector3 Z, Vector4 a, float call)

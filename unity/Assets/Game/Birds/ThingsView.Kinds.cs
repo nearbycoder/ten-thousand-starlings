@@ -17,7 +17,7 @@ namespace Starlings
             float dx = G.Flock.CenterX - t.X, dy = G.Flock.CenterY - t.Y, dl = Mathf.Sqrt(dx * dx + dy * dy) + .01f; dx /= dl; dy /= dl;
             // the soft light they stand in, a loose brush ring, and the call itself, aimed at you
             paint.Add = .75f; paint.Lit = 0; paint.Pic(t.X, t.Y, .9f, (1.25f + .25f * hot) * U * (1 + spread * .3f), t.Id, FxCanvas.Pool, Gold.FxA(a * (.26f + .30f * hot)));
-            paint.Add = .25f; float rr = (.95f + spread * .55f) * U * (1.0f - .12f * s.near); paint.Ring(t.X, t.Y, .6f, rr, .055f * U * (1 + .8f * hot), T * .35f + t.Id, 5.0f, t.Id & 7, Cream.FxA(a * (.38f + .5f * hot)), .12f);
+            paint.Add = .25f; float rr = (.95f + spread * .55f) * U * (1.0f - .12f * s.near); paint.Ring(t.X, t.Y, .6f, rr, .085f * U * (1 + .5f * hot), T * .35f + t.Id, 4.6f, t.Id & 7, Cream.FxA(a * (.26f + .55f * hot)), .16f);
             if (beat < .5f && !Soft || beat < .8f && Soft) { float p = beat / (Soft ? .8f : .5f), r = (.55f + .75f * p) * U; paint.Pic(t.X + dx * r, t.Y + dy * r, -.6f, .62f * U * (.6f + .5f * p), Mathf.Atan2(dy, dx), FxCanvas.Chirp, Cream.FxK(1.2f).FxA(a * (1 - p)), p * .5f); }
             paint.Add = .8f; paint.Pic(t.X + .35f * size, t.Y + (.55f * size) + .1f, -.7f, .42f * U * (.35f + .65f * hot), .2f + .1f * Mathf.Sin(T * 2), FxCanvas.Glint, Cream.FxK(1.7f).FxA(a * (.35f + .65f * hot)));
             paint.Add = 0; paint.Lit = 1;
@@ -54,19 +54,19 @@ namespace Starlings
         void DrawMidges(Seen s, float dt)
         {
             var t = s.t; float left = Mathf.Clamp01(t.Amount / Mathf.Max(.01f, t.Max)), R = Mathf.Max(.8f, t.R), a = s.fade; int full = (int)(Mathf.Clamp(70 + R * 34, 80, 260) * (q == Quality.Low ? .35f : q == Quality.Medium ? .6f : 1)), n = (int)(full * left + .5f);
-            float bx = Mathf.Sin(T * .43f + t.Id) * R * .22f, by = Mathf.Sin(T * .61f + t.Id * 2) * R * .16f, sz = Mathf.Lerp(.055f, .16f, Mathf.Clamp01((D.Rig.ViewHeight - 9) / 45));
+            float bx = Mathf.Sin(T * .43f + t.Id) * R * .22f, by = Mathf.Sin(T * .61f + t.Id * 2) * R * .16f, sz = Mathf.Lerp(.052f, .17f, Mathf.Clamp01((D.Rig.ViewHeight - 9) / 45));
             var f = G.Flock; float px = f.CenterX - t.X, py = f.CenterY - t.Y, pl = Mathf.Sqrt(px * px + py * py) + .01f; px /= pl; py /= pl; float pull = s.near * R * .35f;
             paint.Add = .8f; paint.Lit = 0; paint.Pic(t.X + bx, t.Y + by, 1.2f, R * 1.35f, t.Id, FxCanvas.Pool, Gold.FxA(a * (.12f + .20f * left)));
             float speed = Calm ? .5f : 1f;
             for (int i = 0; i < n; i++)
             {
-                float h = Fx.H(t.Id, i), h2 = Fx.H(i, t.Id + 3), w = (.7f + 1.5f * h) * speed, a1 = T * w + h2 * 6.28f, a2 = T * w * 1.37f + h * 40, r = R * (.25f + .85f * Mathf.Sqrt(h2)), jx = Mathf.Sin(T * 7.3f * speed + h * 90) * .09f, jy = Mathf.Cos(T * 8.9f * speed + h2 * 70) * .09f;
+                float h = Fx.H(t.Id, i), h2 = Fx.H(i, t.Id + 3), w = (.7f + 1.5f * h) * speed, a1 = T * w + h2 * 6.28f, a2 = T * w * 1.37f + h * 40, r = R * (.30f + .95f * h2), a3 = T * w * .61f + h * 77, jx = Mathf.Sin(T * 7.3f * speed + h * 90) * .09f, jy = Mathf.Cos(T * 8.9f * speed + h2 * 70) * .09f;
                 float column = Mathf.Sin(T * 1.7f * speed + h * 6.28f) * .25f * R; // midges dance up and down together
-                float x = t.X + bx + Mathf.Cos(a1) * r * .95f + jx + px * pull * h, y = t.Y + by + Mathf.Sin(a2) * r * .6f + column + jy + py * pull * h, z = Mathf.Sin(a1) * R * .35f;
+                float x = t.X + bx + (Mathf.Cos(a1) * .62f + Mathf.Cos(a3) * .48f) * r + jx + px * pull * h, y = t.Y + by + (Mathf.Sin(a2) * .42f + Mathf.Sin(a3 * 1.3f + 2) * .34f) * r + column + jy + py * pull * h, z = Mathf.Sin(a1) * R * .35f;
                 float vx = -Mathf.Sin(a1) * r * w + Mathf.Cos(T * 7.3f + h * 90) * .5f, vy = Mathf.Cos(a2) * r * .7f * w - Mathf.Sin(T * 8.9f + h2 * 70) * .5f, v = Mathf.Sqrt(vx * vx + vy * vy) + .01f;
-                float lit = .55f + .45f * Mathf.Sin(T * (3 + 5 * h) + h2 * 50); var c = (h > .72f ? Cream : h > .3f ? Gold : Amber).FxK(1.15f + (Soft ? .4f : .9f) * lit); float sc = sz * (.7f + .8f * h2);
+                float lit = .5f + .5f * Mathf.Sin(T * (3 + 5 * h) + h2 * 50); lit *= lit; var c = (h > .72f ? Cream : h > .3f ? Gold : Amber).FxK(1.2f + (Soft ? .5f : 1.5f) * lit); float sc = sz * (.65f + .9f * h2 * h2);
                 if (Zoomed && (i % 5) == 0) { paint.Add = .35f; paint.Pic(x, y, z, sc * 1.5f, Mathf.Sin(T * 3 + h * 9) * .5f, FxCanvas.Midge + ((int)(T * 21 + h * 9) & 1), c.FxA(a)); }
-                else { paint.Add = .6f; float l = sc * (.9f + Mathf.Min(1.4f, v * .22f)); paint.Mark(x, y, z, vx / v * l, vy / v * l, sc * .42f, FxCanvas.Spark, c.FxA(a)); }
+                else { paint.Add = .5f; float l = sc * (1.05f + Mathf.Min(1.1f, v * .16f)); paint.Mark(x, y, z, vx / v * l, vy / v * l, sc * .78f, FxCanvas.Dab + i % 6, c.FxA(a)); if ((i & 7) == 3) { paint.Add = .9f; paint.Pic(x, y, z + .1f, sc * 4.5f, 0, FxCanvas.Pool, Gold.FxA(a * .35f * (.4f + lit))); } }
             }
             Eaten(s, full, left, R, 0, sz, bx, by);
         }
@@ -86,7 +86,7 @@ namespace Starlings
         // ---- thistledown ---------------------------------------------------------------------------------------------------
         void DrawSeeds(Seen s, float dt)
         {
-            var t = s.t; float left = Mathf.Clamp01(t.Amount / Mathf.Max(.01f, t.Max)), R = Mathf.Max(.8f, t.R), a = s.fade; int full = (int)(Mathf.Clamp(14 + R * 9, 16, 54) * (q == Quality.Low ? .6f : 1)), n = Mathf.CeilToInt(full * left); float sz = .30f * Mathf.Sqrt(U), wind = 1 + s.near;
+            var t = s.t; float left = Mathf.Clamp01(t.Amount / Mathf.Max(.01f, t.Max)), R = Mathf.Max(.8f, t.R), a = s.fade; int full = (int)(Mathf.Clamp(14 + R * 9, 16, 54) * (q == Quality.Low ? .6f : 1)), n = Mathf.CeilToInt(full * left); float sz = .26f * Mathf.Sqrt(U), wind = 1 + s.near;
             bool head = t.Variant == 0 && G.S.Act == ActId.Marsh && s.aimY < 3.4f; if (head) Thistle(s.aimX, 1.7f + .5f * Fx.H(t.Id), a, left, t.Id);
             for (int i = 0; i < n; i++)
             {
@@ -116,7 +116,7 @@ namespace Starlings
         {
             var t = s.t; float left = Mathf.Clamp01(t.Amount / Mathf.Max(.01f, t.Max)), R = Mathf.Max(.7f, t.R), a = s.fade; int full = Mathf.Clamp((int)(5 + R * 4), 6, 18), n = Mathf.CeilToInt(full * left); float sway = Mathf.Sin(T * .8f + t.Id) * .06f, sz = Mathf.Clamp(.30f * Mathf.Sqrt(U), .28f, .7f);
             paint.Lit = 1; paint.Add = 0;
-            bool air = t.Variant == 1; float foot = t.Y - R * .55f; if (!air && t.Y < 6) for (int k = 0; k < 3; k++) { paint.Path(); for (int j = 0; j <= 5; j++) { float u = j / 5f; paint.To(t.X + (k - 1) * .35f * (1 - u) + sway * u * .5f, Mathf.Lerp(-.1f, foot + .1f, u), .5f, .085f * (1.3f - .6f * u)); } paint.Pull(k * 2 + 1, Fx.Lin(.22f, .15f, .13f).FxA(a), 0, .06f, .7f); }
+            bool air = t.Variant == 1 || t.Y > 5; float foot = t.Y - R * .55f; if (!air && t.Y < 6) for (int k = 0; k < 3; k++) { paint.Path(); for (int j = 0; j <= 5; j++) { float u = j / 5f; paint.To(t.X + (k - 1) * .5f * (1 - u) * (1 - u) + Mathf.Sin(u * 3.1f + k * 2) * .14f + sway * u * .5f, Mathf.Lerp(-.1f, foot + .1f, u), .5f + k * .05f, .085f * (1.3f - .6f * u)); } paint.Pull(k * 2 + 1, Fx.Lin(.22f, .15f, .13f).FxA(a), 0, .06f, .7f); }
             for (int b = 0; b < (air ? 1 : 3); b++)
             {   // arching twigs
                 float an = 2.5f - b * .95f + Fx.H(t.Id, b) * .3f, len = R * (1.1f + .3f * Fx.H(b, t.Id)); paint.Path(); for (int k = 0; k <= 8; k++) { float u = k / 8f; paint.To(t.X + Mathf.Cos(an) * len * u + sway * u, t.Y - R * .55f + Mathf.Sin(an) * len * u - u * u * R * .35f, .4f, .06f * (1.1f - u)); } paint.Pull(b * 2, Fx.Lin(.26f, .17f, .14f).FxA(a), 0, .06f, .75f);
@@ -167,8 +167,8 @@ namespace Starlings
             for (int i = 0; i < n; i++)
             {
                 float u = i / (float)n, an = u * 6.2832f + Mathf.PI * .5f, cs = Mathf.Cos(an), sn = Mathf.Sin(an), pw = .72f, ex = Mathf.Sign(cs) * Mathf.Pow(Mathf.Abs(cs), pw), ey = Mathf.Sign(sn) * Mathf.Pow(Mathf.Abs(sn), sn > 0 ? 1f : pw); // round at the top, squarer at the foot
-                float shine = Mathf.Pow(.5f + .5f * Mathf.Sin(u * 12.57f - T * (Calm ? .8f : 2.4f)), 6), h = Fx.H(t.Id, i), l = .20f * Mathf.Sqrt(U) * (.8f + .5f * h), tx = -Mathf.Sin(an) * hw, ty = Mathf.Cos(an) * hh, tl = Mathf.Sqrt(tx * tx + ty * ty) + .001f; float k = .30f + .45f * shine + e;
-                paint.Add = .25f + .45f * e; paint.Mark(t.X + ex * hw * (1 + .03f * (h - .5f)), t.Y + ey * hh, (h - .5f) * .6f, tx / tl * l, ty / tl * l, .065f * Mathf.Sqrt(U) * (.7f + .6f * h + e * .5f), FxCanvas.Fat + (i & 7), Color.Lerp(Cream, Gold.FxK(1.7f), e).FxA(a * done * Mathf.Min(1, k)));
+                float shine = Mathf.Pow(.5f + .5f * Mathf.Sin(u * 12.57f - T * (Calm ? .8f : 2.4f)), 6), h = Fx.H(t.Id, i), h3 = Fx.H(i, t.Id), jit = (h3 - .5f) * .5f, l = .23f * Mathf.Sqrt(U) * (.5f + 1.1f * h), tx = -Mathf.Sin(an + jit) * hw, ty = Mathf.Cos(an + jit) * hh, tl = Mathf.Sqrt(tx * tx + ty * ty) + .001f; float k = .10f + .26f * h3 * h3 + .45f * shine * (.4f + .6f * s.near) + e;
+                paint.Add = .25f + .45f * e; paint.Mark(t.X + ex * hw * (1 + .09f * (h3 - .5f)), t.Y + ey * hh * (1 + .07f * (h - .5f)), (h - .5f) * .6f, tx / tl * l, ty / tl * l, .065f * Mathf.Sqrt(U) * (.7f + .6f * h + e * .5f), FxCanvas.Fat + (i & 7), Color.Lerp(Cream, Gold.FxK(1.7f), e).FxA(a * done * Mathf.Min(1, k)));
             }
             // little pulls of the brush through the gap say which way
             for (int i = 0; i < 3; i++) { float u = T * .45f * (Calm ? .5f : 1) + i / 3f; u -= Mathf.Floor(u); float dir = G.Flock.CenterX < t.X ? 1 : -1; paint.Add = .4f; paint.Mark(t.X + dir * (u - .5f) * hw * 1.7f, t.Y + (i - 1) * hh * .22f, .3f, dir * hw * .20f, 0, .05f * U, i * 2, Cream.FxA(a * done * Fx.Hump(u) * (.35f + .4f * e))); }
@@ -181,8 +181,8 @@ namespace Starlings
             var t = s.t; float a = s.fade, on = Mathf.Clamp01(t.Amount / Mathf.Max(.01f, t.Max)), R = Mathf.Max(1, t.R), z = Mathf.Min(t.Z, 2f) - .5f, dimming = Mathf.Clamp01(t.Charge), fl = 1 - .12f * dimming * (Soft ? 0 : 1) * (.5f + .5f * Mathf.Sin(T * 17)); paint.Lit = 0;
             if (on > .02f)
             {
-                paint.Add = .9f; paint.Pic(t.X, t.Y, z + .3f, R * (.55f + .55f * on), t.Id, FxCanvas.Pool, Amber.FxK(1.1f).FxA(a * on * .40f * fl)); paint.Pic(t.X, t.Y, z, .38f * U * (.4f + .6f * on), .4f, FxCanvas.Star8, Gold.FxK(2.2f).FxA(a * on * fl));
-                paint.Add = .3f; paint.Ring(t.X, t.Y, z - .1f, R * .62f, .05f * U, 1.57f, 6.28f * on, 2, Gold.FxK(1.1f).FxA(a * (.22f + .6f * s.near)), .1f); // how much light is left, as a ring that empties
+                paint.Add = .9f; paint.Pic(t.X, t.Y, z + .3f, R * (.28f + .34f * on), t.Id, FxCanvas.Pool, Amber.FxK(1.1f).FxA(a * on * (.20f + .2f * s.near) * fl)); paint.Pic(t.X, t.Y, z, .38f * U * (.4f + .6f * on), .4f, FxCanvas.Star8, Gold.FxK(2.2f).FxA(a * on * fl));
+                paint.Add = .3f; paint.Ring(t.X, t.Y, z - .1f, R * .62f, .10f * U, 1.57f, 6.1f * on, 2, Gold.FxK(1.1f).FxA(a * .8f * Fx.S(.15f, .7f, s.near)), .12f); // how much light is left, as a ring that empties
             }
             int n = Mathf.RoundToInt(Mathf.Lerp(3, 12, Mathf.Max(dimming, 1 - on)) * (t.State == 2 ? .5f : 1)); paint.Add = .55f;
             for (int i = 0; i < n; i++) { float h = Fx.H(t.Id, i), an = T * (1.1f + h) * (h > .5f ? 1 : -1) * (Calm ? .5f : 1) + h * 40, r = R * (.18f + .35f * h) * (1 + .3f * Mathf.Sin(T * 2.3f + h * 9)); paint.Pic(t.X + Mathf.Cos(an) * r, t.Y + Mathf.Sin(an * 1.3f) * r * .8f + (1 - on) * R * .4f, z - .2f, .11f * U * (.8f + .4f * h), Mathf.Sin(T * 2 + h * 9) * .5f, FxCanvas.Moth + ((int)(T * 11 + h * 7) & 1), Cream.FxK(1.3f).FxA(a * .8f), 0, .6f + .4f * Mathf.Sin(T * 19 + h * 30)); }
@@ -199,9 +199,9 @@ namespace Starlings
                 for (int j = 0; j <= m; j++)
                 {
                     float w = j / (float)m, along, off; if (curl && w > .62f) { float q2 = (w - .62f) / .38f, an = -1.57f + q2 * 4.9f, rr = cr * (1 - .62f * q2); along = .62f * L * .75f + Mathf.Cos(an) * rr; off = (Mathf.Sin(an) * rr + cr) * dir; } else { along = w * L * .75f; off = 0; }
-                    float px = -L + u0 * L * 1.45f + along - L * .1f, wv = Mathf.Sin(px * .35f + T * .9f + h * 6) * H * .14f + row + off; paint.To(t.X + dx * px - dy * wv, t.Y + dy * px + dx * wv, (h - .5f) * 2, .075f * U * (.6f + .7f * h) * Fx.Hump(w * .95f + .03f));
+                    float px = -L + u0 * L * 1.45f + along - L * .1f, wv = Mathf.Sin(px * .35f + T * .9f + h * 6) * H * .14f + row + off; paint.To(t.X + dx * px - dy * wv, t.Y + dy * px + dx * wv, (h - .5f) * 2, .115f * U * (.6f + .8f * h) * Fx.Hump(w * .95f + .03f));
                 }
-                paint.Add = .30f + .2f * e; paint.Pull(i & 7, Silver.FxA(a * k * (.34f + .5f * e)));
+                paint.Add = .30f + .2f * e; paint.Pull(i & 7, Cream.FxA(a * k * (.45f + .45f * e)));
             }
             paint.Lit = 1; for (int i = 0; i < 9; i++) { float h = Fx.H(t.Id + 8, i), sp = s.tt * (1.1f + h) + h * 7, u = sp - Mathf.Floor(sp), px = (u * 2 - 1) * L, wv = (Fx.H(i, 4) * 2 - 1) * H * .8f + Mathf.Sin(u * 14 + h * 9) * .5f; paint.Add = 0; paint.Pic(t.X + dx * px - dy * wv, t.Y + dy * px + dx * wv, -.5f, .13f * U, u * 22 + h * 6, FxCanvas.Leaf + i % 3, Rust.FxA(a * Fx.Hump(u)), 0, .4f + .6f * Mathf.Abs(Mathf.Sin(u * 20))); }
             paint.Add = 0;
@@ -226,7 +226,7 @@ namespace Starlings
         void DrawRival(Seen s, float dt)
         {
             var t = s.t; float a = s.fade, R = Mathf.Max(2, t.R), ch = Mathf.Clamp01(t.Charge); int n = (int)(Mathf.Clamp(40 + Mathf.Sqrt(Mathf.Max(1, t.Amount)) * 9, 40, 230) * (q == Quality.Low ? .35f : q == Quality.Medium ? .65f : 1)), kind = (int)t.Bird; var shape = (FlockShape)Mathf.Clamp(t.Variant, 0, 5); float sp = (Calm ? .5f : 1) * (1 + .6f * ch), size = KindSpan[kind] * BirdSize * .8f;
-            paint.Lit = 0; paint.Add = .7f; paint.Pic(t.X, t.Y, 2f, R * 1.7f, 0, FxCanvas.Pool, Violet.FxA(a * (.16f + .3f * ch))); paint.Add = .3f; paint.Ring(t.X, t.Y, 1.2f, R * 1.45f, .06f * U, 1.57f, Mathf.Lerp(.9f, 6.28f, ch), 5, Color.Lerp(Silver, Gold.FxK(1.4f), ch).FxA(a * .6f), .1f); paint.Lit = 1; paint.Add = 0;
+            paint.Lit = 0; paint.Add = .7f; paint.Pic(t.X, t.Y, 2f, R * 1.7f, 0, FxCanvas.Pool, Violet.FxA(a * (.16f + .3f * ch))); paint.Add = .3f; if (ch > .03f) paint.Ring(t.X, t.Y, 1.2f, R * 1.45f, .13f * U, 1.57f, -6.1f * ch, 5, Color.Lerp(Silver, Gold.FxK(1.4f), ch).FxA(a * .7f), .1f); paint.Lit = 1; paint.Add = 0;
             float facing = t.VX < 0 ? -1 : 1;
             for (int i = 0; i < n; i++)
             {

@@ -17,7 +17,7 @@ namespace Starlings
     /// Builds the painted place of one act out of its cards. Missing pictures are painted by the shader until they arrive.
     public sealed class ActLoader
     {
-        public readonly List<Card> Cards = new List<Card>(); public readonly List<Lamp> Lamps = new List<Lamp>(); public readonly List<GroundFile> Grounds = new List<GroundFile>(); public ActFile File; public Texture2D Shore; public Vector4 ShoreRect;
+        public readonly List<Card> Cards = new List<Card>(); public readonly List<Card> Movers = new List<Card>(); public readonly List<Lamp> Lamps = new List<Lamp>(); public readonly List<GroundFile> Grounds = new List<GroundFile>(); public ActFile File; public Texture2D Shore; public Vector4 ShoreRect;
         readonly Transform _root; readonly Shader _card, _ground; readonly Mesh _quad; readonly List<UnityEngine.Object> _made = new List<UnityEngine.Object>();
         static readonly int Col = Shader.PropertyToID("_Col"), Nrm = Shader.PropertyToID("_Nrm"), Ext = Shader.PropertyToID("_Ext"), Tint = Shader.PropertyToID("_Tint"), SizeId = Shader.PropertyToID("_Size"), Anim = Shader.PropertyToID("_Anim"), Opt = Shader.PropertyToID("_Opt"), LampIx = Shader.PropertyToID("_LampIx"), Shift = Shader.PropertyToID("_Shift");
         public const int MaxLamps = 48;
@@ -31,7 +31,7 @@ namespace Starlings
         }
         public void Clear()
         {
-            foreach (var o in _made) if (o != null) UnityEngine.Object.Destroy(o); _made.Clear(); Cards.Clear(); Lamps.Clear(); Grounds.Clear(); File = null;
+            foreach (var o in _made) if (o != null) UnityEngine.Object.Destroy(o); _made.Clear(); Cards.Clear(); Movers.Clear(); Lamps.Clear(); Grounds.Clear(); File = null;
         }
         static Color Hex(string s) => !string.IsNullOrEmpty(s) && ColorUtility.TryParseHtmlString(s[0] == '#' ? s : "#" + s, out var c) ? c : Color.white;
         static float Rnd(int a, float b) { double d = Math.Sin(a * 12.9898 + b * 78.233) * 43758.5453; return (float)(d - Math.Floor(d)); }
@@ -56,12 +56,13 @@ namespace Starlings
         }
         void AddLayer(LayerFile l, float width, ref int k)
         {
-            var col = Resources.Load<Texture2D>("Cards/" + l.card + "_col"); var nrm = Resources.Load<Texture2D>("Cards/" + l.card + "_nrm"); var ext = Resources.Load<Texture2D>("Cards/" + l.card + "_ext");
+            var col = Resources.Load<Texture2D>("Cards/" + l.card + "_col"); if (col == null && !(l.z >= 60 && l.w > 50 && l.y < 1) && !l.card.Contains("reed")) return;    // only the far land gets a stand-in; a missing prop is simply not there yet
+            var nrm = Resources.Load<Texture2D>("Cards/" + l.card + "_nrm"); var ext = Resources.Load<Texture2D>("Cards/" + l.card + "_ext");
             float w = l.w > 0 ? l.w : 8, h = col != null ? w * col.height / col.width : w * 0.4f; int from = 0, to = Mathf.Max(1, l.repeat); float step = Mathf.Max(0.5f, w + l.gap);
             if (l.repeat > 1 && l.z > 90) { float half = 74f * (1 + l.z / 108f); while (l.x + from * step > -half && from > -40) from--; while (l.x + to * step < width + half && to < 60) to++; }   // the horizon has no ends
             for (int i = from; i < to; i++)
             {
-                float r1 = Rnd(i + k * 7, l.z), r2 = Rnd(i * 3 + k, l.x); bool flip = l.flip ^ ((i & 1) != 0); float jx = (r1 - 0.5f) * l.jitter * step, s = 1 + (r2 - 0.5f) * 0.3f * l.jitter;
+                float r1 = Rnd(i + k * 7, l.z), r2 = Rnd(i * 3 + k, l.x); bool flip = l.flip ^ ((i & 1) != 0); float jx = (r1 - 0.5f) * l.jitter, s = 1 + (r2 - 0.5f) * 0.24f * Mathf.Min(1, l.jitter * 0.3f);
                 Make(col, nrm, ext, 0, new Vector3(l.x + i * step + jx, l.y, l.z), w * s, h * s, flip, l, Rnd(k++, 9));
             }
         }
@@ -71,13 +72,13 @@ namespace Starlings
             var o = new GameObject(string.IsNullOrEmpty(l.card) ? "Stand-in" : l.card); o.transform.SetParent(_root, false); o.transform.position = at; o.AddComponent<MeshFilter>().sharedMesh = _quad; var r = o.AddComponent<MeshRenderer>(); var m = new Material(_card) { hideFlags = HideFlags.DontSave }; _made.Add(m); _made.Add(o);
             if (col == null && kind == 0) kind = l.sway > 0.3f && w < 30 ? 2 : 1;
             if (col != null) m.SetTexture(Col, col); if (nrm != null) m.SetTexture(Nrm, nrm); if (ext != null) m.SetTexture(Ext, ext);
-            bool front = at.z < -0.5f; string tag = l.tag ?? ""; float spin = tag.Contains("sails") ? 0.16f : tag.Contains("spin") ? 0.4f : 0, bob = tag.Contains("boat") || tag.Contains("ship") ? 1 : tag.Contains("buoy") ? 2.2f : 0, sway = l.sway; if (tag.Contains("smoke")) sway = Mathf.Max(sway, 1.4f);
+            bool front = at.z < -0.5f; string tag = l.tag ?? ""; float spin = tag.Contains("sails") ? 0.16f : tag.Contains("spin") ? 0.4f : 0, bob = tag == "boat" ? 1 : tag.Contains("ship") ? 0.3f : tag.Contains("buoy") ? 2.2f : 0, sway = l.sway; if (tag.Contains("smoke")) sway = Mathf.Max(sway, 1.4f);
             bool soft = front || tag.Contains("smoke"); m.SetFloat("_Src", soft ? (float)BlendMode.SrcAlpha : 1); m.SetFloat("_Dst", soft ? (float)BlendMode.OneMinusSrcAlpha : 0); m.SetFloat("_A2C", soft ? 0 : 1); m.renderQueue = soft ? 3000 : 2450;
             m.SetVector(SizeId, new Vector4(w, h, flip ? -1 : 1, seed)); m.SetVector(Anim, new Vector4(sway, spin, bob, l.blur > 0 ? l.blur : front ? 0.8f : 0)); m.SetVector(Opt, new Vector4(l.glow, nrm != null && ext != null ? 1 : 0, kind, Mathf.Min(1.2f, w * 0.05f))); m.SetVector(Shift, Vector4.zero);
             var c = Hex(l.tint); if (front) c = new Color(c.r * 0.72f, c.g * 0.72f, c.b * 0.76f, c.a); m.SetColor(Tint, c); m.SetVector(LampIx, Nearest(at + new Vector3(0, h * 0.5f, 0), Mathf.Max(w, h) * 0.5f));
             r.sharedMaterial = m; r.shadowCastingMode = l.shadow && at.z < 80 && at.z > -3 && !soft ? ShadowCastingMode.TwoSided : ShadowCastingMode.Off; r.receiveShadows = true; r.lightProbeUsage = LightProbeUsage.Off; r.reflectionProbeUsage = ReflectionProbeUsage.Off;
             float pad = Mathf.Max(w, h) * (spin != 0 ? 0.5f : 0.12f) + 1; r.localBounds = new Bounds(new Vector3(0, h * 0.5f, 0), new Vector3(w + pad * 2, h + pad * 2, 1)); o.layer = 0;
-            Cards.Add(new Card { T = o.transform, R = r, M = m, Tag = tag, At = at, W = w, H = h, Sway = sway, Seed = seed, Front = front });
+            var card = new Card { T = o.transform, R = r, M = m, Tag = tag, At = at, W = w, H = h, Sway = sway, Seed = seed, Front = front }; Cards.Add(card); if (tag == "swell" || tag == "wave" || tag == "whale" || tag == "cloud") Movers.Add(card);
         }
         Vector4 Nearest(Vector3 at, float half)
         {

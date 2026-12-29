@@ -34,6 +34,24 @@ GraphicsSettings:
   - {fileID: 10753, guid: 0000000000000000f000000000000000, type: 0}
   - {fileID: 10770, guid: 0000000000000000f000000000000000, type: 0}
   - {fileID: 10783, guid: 0000000000000000f000000000000000, type: 0}
+  - {fileID: 4800000, guid: 6f83e8bb99df85f0b9d993586e4807f1, type: 3}
+  - {fileID: 4800000, guid: 0ea825083730553e68878fd3f13fb2f1, type: 3}
+  - {fileID: 4800000, guid: 09f7a3b0f1baf304691dbfebdde780ef, type: 3}
+  - {fileID: 4800000, guid: 37856162df86ccb93b96fdbf3ce1c964, type: 3}
+  - {fileID: 4800000, guid: 3a30dd2d5821eaa22967e3a205f12fc8, type: 3}
+  - {fileID: 4800000, guid: 675d806b803c86ce1b0b93539d12d292, type: 3}
+  - {fileID: 4800000, guid: ff1b4c5ee590166b49acb09344a1688e, type: 3}
+  - {fileID: 4800000, guid: 2e50d082442d89699a1f4a1f3a188292, type: 3}
+  - {fileID: 4800000, guid: 173ba496ee640193c93ddefeb5275a28, type: 3}
+  - {fileID: 4800000, guid: 548884eb45e84d5018cc42484314abd2, type: 3}
+  - {fileID: 4800000, guid: 66eea47d5fc7d4679b0f9a4d9f8b5eb2, type: 3}
+  - {fileID: 4800000, guid: d3a5c5ba7713be6bba33c5d2904687b2, type: 3}
+  - {fileID: 4800000, guid: 9ee5cb2604bb33d86a40a3144a87a89a, type: 3}
+  - {fileID: 4800000, guid: a60314929b768b93c9b4638a6e943825, type: 3}
+  - {fileID: 4800000, guid: cb1e16276e5ce1882911a629086beead, type: 3}
+  - {fileID: 4800000, guid: 060cff7ac8010b9d9aa629b1d258764b, type: 3}
+  - {fileID: 4800000, guid: 10fa2cde546ffa4bb9306ec37c7a024b, type: 3}
+  - {fileID: 4800000, guid: 5eca26c42f664b78487524b8477cdea3, type: 3}
   m_PreloadedShaders: []
   m_PreloadShadersBatchTimeLimit: -1
   m_GraphicsStateCollection: {fileID: 0}
@@ -48,7 +66,7 @@ GraphicsSettings:
   m_SpritesDefaultMaterial: {fileID: 10754, guid: 0000000000000000f000000000000000, type: 0}
   m_SkinningComputeShader: {fileID: 300, guid: 0000000000000000f000000000000000, type: 0}
   m_BlendShapeComputeShader: {fileID: 301, guid: 0000000000000000f000000000000000, type: 0}
-  m_CustomRenderPipeline: {fileID: 11400000, guid: bc79181e14bd3fa05abf03dfcb7a2c2b, type: 2}
+  m_CustomRenderPipeline: {fileID: 11400000, guid: 04a872c23c9e58d2bbb0a7ba8ba3f178, type: 2}
   m_TransparencySortMode: 0
   m_TransparencySortAxis: {x: 0, y: 0, z: 1}
   m_DefaultRenderingPath: 1

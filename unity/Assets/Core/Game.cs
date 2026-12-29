@@ -121,9 +121,12 @@ namespace Starlings.Core
 
         /// The most the number may be right now. The last of them wait at the far shore.
         public double FlockCap => S.GoalsDone[4] ? 10000 : 9940;
+        /// What brought the last birds in (for the balance bot).
+        public string LastJoin { get; private set; } = "";
         /// Birds join at x,y. Returns how many did.
-        double Join(double n, float x, float y, BirdKind k, bool cap = true)
+        double Join(double n, float x, float y, BirdKind k, bool cap = true, string why = "other")
         {
+            LastJoin = why;
             n = Math.Floor(Good(n) + 1e-6); double room = (cap ? FlockCap : 10000) - S.Flock; if (n > room) { double over = n - Math.Max(0, room); n = Math.Max(0, room); GainSeed(over * 3); }
             if (n < 1) return 0; double before = S.FlockEver; S.Flock = Math.Min(10000, Math.Floor(S.Flock + n + 0.5)); S.FlockEver = Math.Max(S.FlockEver, S.Flock); if (Phase == Phase.Evening) EveningBirds += n;
             int want = Shown - Flock.Count, one = Math.Min(want, 48); float r = 0.4f + 0.25f * Flock.RadiusFor((int)Math.Min(n, 10000));

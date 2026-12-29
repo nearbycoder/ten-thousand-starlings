@@ -38,7 +38,7 @@ namespace Starlings
         // wingbeats per starling wingbeat
         static readonly float[] KindBeat = { 1f, 1f, 1.35f, 0.8f, 1.15f, 0.42f, 1.1f, 0.6f, 0.36f, 0.42f, 0.34f, 1f, 1f };
 
-        sealed class Chunk { public Mesh Mesh; public int PerChunk; public Material Mat; }
+        sealed class Chunk { public Mesh Mesh; public int PerChunk; public Material Mat; public Vector4 Head = new Vector4(0.12f, 0.70f, 0.84f, 0); }
         readonly Chunk[] chunks = new Chunk[KindCount * Lods];      // sculpted, may be empty
         readonly Chunk[] drawn = new Chunk[Lods];                   // drawn in code, always there
         Mesh smearMesh; const int SmearPerChunk = 2048;
@@ -69,6 +69,7 @@ namespace Starlings
                         var orm = Resources.Load<Texture2D>("Birds/" + name + "_orm"); if (orm != null) { m.SetTexture("_BirdOrm", orm); m.SetFloat("_BirdHasOrm", 1); }
                         c.Mat = m;
                     }
+                    if (l == 3) c.Head = g.Neck();
                     chunks[k * Lods + l] = c;
                     Resources.UnloadAsset(bytes);
                 }
@@ -142,7 +143,7 @@ namespace Starlings
                     float x = xs[i], f = At(Wf, x), b = At(Wb, x);
                     if (feathers && i > 0 && i < nx - 1 && x > 0.06f)
                     {   // each quill ends in its own rounded tip
-                        float q = x < 0.2f ? x * 46f : x * 34f; q -= Mathf.Floor(q); b += (x < 0.2f ? 0.007f : 0.013f) * Mathf.Abs(q * 2 - 1) * Mathf.Abs(q * 2 - 1);
+                        float q = x < 0.2f ? x * 46f : x * 34f; q -= Mathf.Floor(q); b += (x < 0.2f ? 0.003f : 0.007f) * Mathf.Abs(q * 2 - 1) * Mathf.Abs(q * 2 - 1);
                     }
                     for (int j = 0; j <= ny; j++)
                     {
@@ -258,6 +259,14 @@ namespace Starlings
                 g.Normals(); return g;
             }
             static void Shift(Geo g, int last, float dx) { for (int i = g.P.Count - last; i < g.P.Count; i++) g.P[i] += new Vector3(dx, 0, 0); }
+
+            /// Where a sculpted perched bird turns its head: over the middle of the skull.
+            public Vector4 Neck()
+            {
+                float top = 0; for (int i = 0; i < P.Count; i++) if (Part[i] < 0.5f) top = Mathf.Max(top, P[i].y);
+                float sum = 0; int n = 0; for (int i = 0; i < P.Count; i++) if (Part[i] < 0.5f && P[i].y > top * 0.80f) { sum += P[i].z; n++; }
+                return new Vector4(n > 0 ? sum / n : 0.12f, top * 0.68f, top * 0.86f, 0);
+            }
 
             void Normals()
             {

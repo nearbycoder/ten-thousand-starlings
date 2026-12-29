@@ -1,0 +1,19 @@
+{
+  "slug": "ten-thousand-starlings",
+  "title": "Ten Thousand Starlings",
+  "tagline": "You are one starling at dusk. By the end, there are ten thousand of you.",
+  "description": "Your hand is a thought, and the flock follows it a moment later. Go slowly and they pool, flick and they whip, draw a circle and they bloom. Gather strays over a marsh, thread a viaduct, dance with a falcon who always misses, and bring everyone home to a bare winter tree. Maud Petrie has counted these birds since 1971, and tonight she writes 1. The number is the flock, the flock is the number, and it has an ending.",
+  "verb": "Lead a flock",
+  "length": "A few hours, with an ending",
+  "view": "2D",
+  "dimension": "2D painted sky",
+  "accent": "#f2a65a",
+  "colors": ["#ffc27a", "#d98f7c", "#55708c", "#203768", "#17110f"],
+  "version": "1.0.0",
+  "play": "https://nearbycoder.github.io/ten-thousand-starlings/play/",
+  "site": "https://nearbycoder.github.io/ten-thousand-starlings/",
+  "repo": "https://github.com/nearbycoder/ten-thousand-starlings",
+  "release": "https://github.com/nearbycoder/ten-thousand-starlings/releases/tag/v1.0.0",
+  "media": { "card": "card.jpg", "loop": "loop.mp4", "shots": ["shot-1.jpg", "shot-2.jpg", "shot-3.jpg", "shot-4.jpg"], "logo": "logo.svg", "logoLight": "logo-light.svg" },
+  "downloads": {}
+}

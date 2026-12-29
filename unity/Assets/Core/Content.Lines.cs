@@ -79,7 +79,7 @@ namespace Starlings.Core
             Q(When.Lamp, T, 0, "The lamp believes it is winning. Crowd it.");
             Q(When.Lamp, T, 4, "People have stopped on the pavement. One of them has put his shopping down.");
             Q(When.Thread, T, 0, "Under the bridge and out the other side. A man on a narrow boat says one word.");
-            Q(When.GoalStep, T, 0, "Six hundred. That is darker than a street lamp is bright. Try the high street.");
+            Q(When.GoalStep, T, 0, "That is enough of you to be darker than a street lamp is bright. Try the high street.");
             Q(When.GoalStep, T, 1, "The 17:52 is late. It is always late. Get behind it.");
             N(When.GoalDone, T, 0, "The whole high street, out. Then the train, then them, through every arch. I stood up. I do not stand up.");
             Q(When.ActOpened, C, 0, "You can smell the sea from the last arch. It has something on its mind.");
@@ -95,6 +95,7 @@ namespace Starlings.Core
             Q(When.Storm, C, 0, "That is not a cloud. That is the front. Stand in its way, all of you, side by side.");
             Q(When.Storm, C, 1, "It has noticed you. It has slowed down to look.");
             Q(When.Storm, C, 2, "It leans. You lean back.");
+            Q(When.Storm, C, 3, "It gave a little. It would like you to know that it did not have to.");
             N(When.GoalDone, C, 0, "It turned. I watched it turn. The radio will say it was a change in pressure.");
             Q(When.ActOpened, Y, 0, "Past the headland the sky is the wrong colour. That is four hundred thousand people leaving a light on.");
 

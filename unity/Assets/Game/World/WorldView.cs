@@ -104,9 +104,26 @@ namespace Starlings
             Now = ColorScript.At(_act, Dusk);
             if (_ph == Phase.Ending || _ph == Phase.Credits) { _endT += vdt; var e = ColorScript.Sample(ColorScript.Ending, _endT / 55f); Now = Light0.Mix(Now, e, Mathf.SmoothStep(0, 1, _endT / 9f)); }
             float az = Now.SunAz * Mathf.Deg2Rad, el = Now.SunEl * Mathf.Deg2Rad; var q = new Vector2(Mathf.Tan(az), Mathf.Tan(el) / Mathf.Cos(az)); SunDir = new Vector3(q.x, q.y, 1).normalized; _light = new Vector3(q.x, Mathf.Max(q.y, 0.20f), 1).normalized; _sun.transform.rotation = Quaternion.LookRotation(-_light); _sun.color = Color.white;
-            Storms(vdt); Lamps(vdt); FlockField(vdt); Rings(vdt); Globals(q); Follow(cam, rig); _sky.Tick(vdt); if (_jump) { _jump = false; } Mirror(cam); Post();
+            Move(); Storms(vdt); Lamps(vdt); FlockField(vdt); Rings(vdt); Globals(q); Follow(cam, rig); _sky.Tick(vdt); if (_jump) { _jump = false; } Mirror(cam); Post();
         }
 
+        /// Waves come and go, clouds slide, and now and then a whale breathes.
+        void Move()
+        {
+            var m = Place.Movers; float calm = D.O.ReducedMotion ? 0.4f : 1;
+            for (int i = 0; i < m.Count; i++)
+            {
+                var c = m[i]; var p = c.At; float s = c.Seed * 6.28f + p.x * 0.05f + p.z * 0.11f;
+                switch (c.Tag)
+                {
+                    case "swell": p.x += Mathf.Sin(_time * 0.21f + s) * 1.6f * calm; p.y += (Mathf.Sin(_time * 0.55f + s) * 0.24f - 0.05f) * calm * Mathf.Min(1.6f, c.W / 40f); break;
+                    case "wave": { float u = Mathf.Repeat(_time * 0.085f + c.Seed, 1); p.x += (u - 0.5f) * 5f * calm; p.y += (Mathf.Sin(u * Mathf.PI) - 0.8f) * c.H * 0.55f * calm; break; }
+                    case "whale": { float u = Mathf.Repeat(_time / 19f + c.Seed, 1); p.y -= c.H * 1.1f * (1 - Mathf.SmoothStep(0, 1, Mathf.Clamp01(Mathf.Sin(u * Mathf.PI) * 2.2f - 0.7f))); p.x += (u - 0.5f) * 7f; break; }
+                    case "cloud": p.x += Mathf.Sin(_time * 0.013f + s) * 6f + _stormBroken * 26f; p.y += Mathf.Sin(_time * 0.05f + s) * 0.8f; break;
+                }
+                c.T.position = p;
+            }
+        }
         void Storms(float dt)
         {
             Thing st = null; var th = G.Things; for (int i = 0; i < th.Count; i++) if (th[i].Kind == ThingKind.Storm && th[i].Alive) { st = th[i]; break; }
@@ -122,7 +139,7 @@ namespace Starlings
             for (int i = 0; i < n; i++)
             {
                 var a = l[i]; float on = Now.Lamps > a.At ? 1 : 0; _lampOn[i] = _jump ? on : Mathf.MoveTowards(_lampOn[i], on, dt * (on > _lampOn[i] ? 1.6f : 0.8f)); float k = _lampOn[i]; if (k > 0.02f && k < 0.9f && on > 0) k *= Mathf.Sin(_time * 47 + a.Seed) > -0.2f ? 1 : 0.25f;   // they stutter as they catch
-                k *= 0.94f + 0.06f * Mathf.Sin(_time * 7.3f + a.Seed) * Mathf.Sin(_time * 3.1f + a.Seed * 2); if (a.Tag.Contains("neon") || a.Tag.Contains("sign")) k *= Mathf.PerlinNoise(_time * 2.2f, a.Seed) > 0.24f ? 1 : 0.35f; if (a.Tag.Contains("house") || a.Tag.Contains("beacon")) k *= 0.35f + 1.1f * Mathf.Pow(0.5f + 0.5f * Mathf.Sin(_time * 0.9f + a.Seed), 6);
+                k *= 0.94f + 0.06f * Mathf.Sin(_time * 7.3f + a.Seed) * Mathf.Sin(_time * 3.1f + a.Seed * 2); if (a.Tag.Contains("neon") || a.Tag.Contains("sign")) k *= Mathf.PerlinNoise(_time * 2.2f, a.Seed) > 0.24f ? 1 : 0.35f; if (a.Tag == "red") k *= Mathf.Sin(_time * 1.5f + a.Pos.x * 0.35f) > -0.3f ? 1 : 0.12f; if (a.Tag == "lighthouse" || a.Tag.Contains("beacon")) k *= 0.35f + 1.1f * Mathf.Pow(0.5f + 0.5f * Mathf.Sin(_time * 0.9f + a.Seed), 6);
                 for (int j = 0; j < dims; j++) { float dd = new Vector2(a.Pos.x - _dims[j].x, a.Pos.y - _dims[j].y).magnitude / _dims[j].z; k *= 1 - _dims[j].w * Mathf.SmoothStep(1, 0, Mathf.Clamp01((dd - 0.6f) / 0.6f)); }
                 _lampPos[i] = a.Pos; _lampRgb[i] = V(a.Rgb * k); float q = (new Vector2(a.Pos.x, a.Pos.y) - f).sqrMagnitude + a.Pos.z * a.Pos.z; int s = q < d0 ? 0 : q < d1 ? 1 : q < d2 ? 2 : q < d3 ? 3 : 4; if (s == 4) continue;
                 for (int m = 3; m > s; m--) { _nearPos[m] = _nearPos[m - 1]; _nearRgb[m] = _nearRgb[m - 1]; } _nearPos[s] = _lampPos[i]; _nearRgb[s] = _lampRgb[i]; if (s <= 2) d3 = d2; if (s <= 1) d2 = d1; if (s == 0) d1 = d0; if (s == 0) d0 = q; else if (s == 1) d1 = q; else if (s == 2) d2 = q; else d3 = q;
@@ -146,7 +163,7 @@ namespace Starlings
             var o = D.O; float L(Tech t) => o.On(t) ? 1 : 0; Shader.SetGlobalVector(Id.Lab0, new Vector4(L(Tech.Noise), L(Tech.NormalMap), L(Tech.Roughness), L(Tech.AO))); Shader.SetGlobalVector(Id.Lab1, new Vector4(L(Tech.SoftShadows), L(Tech.Subsurface), L(Tech.PlanarReflection), L(Tech.Caustics))); Shader.SetGlobalVector(Id.Lab2, new Vector4(L(Tech.FresnelRim), L(Tech.VolumetricFog), L(Tech.Bloom), L(Tech.ACES)));
             Shader.SetGlobalVector(Id.SunDir, V(SunDir, Now.SunSize)); Shader.SetGlobalVector(Id.LightDir, V(_light)); Shader.SetGlobalVector(Id.SunCol, V(Now.Sun, Now.Moon)); Shader.SetGlobalVector(Id.AmbTop, V(Now.AmbTop)); Shader.SetGlobalVector(Id.AmbBot, V(Now.AmbBot)); Shader.SetGlobalVector(Id.SkyHor, V(Now.Hor)); Shader.SetGlobalVector(Id.SkyMid, V(Now.Mid)); Shader.SetGlobalVector(Id.SkyZen, V(Now.Zen)); Shader.SetGlobalVector(Id.SkyGlow, V(Now.Glow));
             Shader.SetGlobalVector(Id.CloudLit, V(Now.CloudLit)); Shader.SetGlobalVector(Id.CloudDark, V(Now.CloudDark)); Shader.SetGlobalVector(Id.FogCol, V(Now.Fog)); Shader.SetGlobalVector(Id.FogParams, new Vector4(Now.FogDens, Now.FogFall, Now.FogStart, Now.FogMax)); Shader.SetGlobalFloat(Id.Exposure, Now.Exposure); Shader.SetGlobalVector(Id.LampCol, V(Now.Lamp, Now.Lamps)); Shader.SetGlobalFloat(Id.Dusk, Dusk); Shader.SetGlobalVector(Id.WaterTint, V(Now.Water)); Shader.SetGlobalFloat(Id.PaintTime, _time + 40);
-            Shader.SetGlobalVector(Id.SkyPar, new Vector4(Now.Cover, Now.Stars, Now.Aurora, _act == ActId.Coast ? 0.45f * (1 - 0.6f * _stormBroken) : 0)); Shader.SetGlobalVector(Id.SkySun, new Vector4(q.x, q.y, Now.SunSize, Now.Moon)); int a = (int)_act; Shader.SetGlobalVector(Id.SkyShape, new Vector4(new[] { 2.6f, 2.2f, 1.7f, 2.4f, 2.8f }[a], new[] { 0.62f, 0.70f, 0.80f, 0.62f, 0.55f }[a], new[] { 0.8f, 1.0f, 1.8f, 0.9f, 1.0f }[a], a * 0.37f + 0.1f));
+            Shader.SetGlobalVector(Id.SkyPar, new Vector4(Now.Cover, Now.Stars, Now.Aurora, _act == ActId.Coast ? 0.26f * (1 - 0.6f * _stormBroken) : 0)); Shader.SetGlobalVector(Id.SkySun, new Vector4(q.x, q.y, Now.SunSize, Now.Moon)); int a = (int)_act; Shader.SetGlobalVector(Id.SkyShape, new Vector4(new[] { 2.6f, 2.0f, 1.5f, 2.4f, 2.8f }[a], new[] { 0.62f, 0.70f, 0.80f, 0.62f, 0.55f }[a], new[] { 0.75f, 0.8f, 1.15f, 0.8f, 0.9f }[a], a * 0.37f + 0.1f));
             Shader.SetGlobalVector(Id.Flash, new Vector4(Flash, _flashX, _flashSeed, _bolt)); Shader.SetGlobalVector(Id.Wind, new Vector4(Now.Wind * (o.ReducedMotion ? 0.4f : 1), 0, 1, 0)); float rough = _act == ActId.Coast ? 1.15f : _act == ActId.Crossing ? 1.0f : _act == ActId.Marsh ? 0.55f : 0.72f; Shader.SetGlobalVector(Id.ReflPar, new Vector4(o.On(Tech.PlanarReflection) ? 1 : 0, rough, 0, 0)); Shader.SetGlobalVector(Id.WaterPar, new Vector4(Now.Swell, Now.Foam, 1, 0)); Shader.SetGlobalVectorArray(Id.Rings, _rings); int live = 0; for (int i = 0; i < _rings.Length; i++) if (_rings[i].w > 0.01f) live = i + 1; Shader.SetGlobalFloat(Id.RingCount, live);
             Shader.SetGlobalVector(Id.MistPar, new Vector4(Now.Mist, 0, 0, 0)); Shader.SetGlobalVector(Id.ShaftPar, new Vector4(Now.Shaft, 0, 0, 0)); Shader.SetGlobalVector(Id.RainPar, new Vector4(Now.Rain, _act == ActId.Coast ? 0.42f : 0.12f, 0, 0));
         }

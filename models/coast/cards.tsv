@@ -11,3 +11,24 @@ ledge	coastland	8	-9.4	-0.55	9.4	4.2	1280	--stroke 0.9
 head_a	coastland	9	-42	-0.8	42	15.5	1024	--stroke 1.6
 head_b	coastland	10	-42	-0.8	42	13	1024	--stroke 1.6
 head_c	coastland	11	-42	-0.8	42	9	1024	--stroke 1.6
+huts	coastall	0	-9.3	-0.35	9.3	4.2	2048	--stroke 0.75
+cottage	coastall	1	-7.9	-0.35	6.9	8.8	1536	--stroke 0.8
+shelter	coastall	2	-5.8	-0.35	5.8	5.8	1536	--stroke 0.7
+pier	coastall	3	-12.3	-0.9	11.8	16.2	1920	--stroke 0.75
+wreck_arch	coastall	4	-9.2	-0.85	9.8	13.6	1536	--stroke 0.9
+mole	coastall	10	-13.6	-0.8	13.6	8.2	2048	--stroke 0.85
+crane	coastall	11	-2.5	-0.2	7.4	8.8	1024	--stroke 0.7
+boat_a	coastall	12	-5.2	-0.75	5.8	6.4	1024	--stroke 0.7
+boat_b	coastall	13	-4.4	-0.75	4.8	7	1024	--stroke 0.7
+groyne	coastall	14	-6.8	-0.75	6.8	5.6	1280	--stroke 0.8
+wreck	coastall	15	-7.2	-0.75	7.4	4.9	1280	--stroke 0.85
+seawall	coastall	16	-7	-0.72	7	3.7	1280	--stroke 0.8 --keep
+seawall_b	coastall	17	-7	-0.72	7	4.3	1280	--stroke 0.8 --keep
+lamp	coastall	18	-1.5	-0.05	1.5	5	768	--stroke 0.6
+mast	coastall	19	-2.6	-0.35	3.4	10.8	1024	--stroke 0.6
+gorse	coastall	20	-4	-0.25	4	2.9	1024	--stroke 0.8
+thrift	coastall	21	-2.6	-0.1	2.7	1.2	768	--stroke 0.6
+thorn	coastall	22	-3.8	-0.3	5.4	5.6	1280	--stroke 0.8
+maud	coastall	23	-0.5	-0.03	0.8	1.76	640	--stroke 0.55 --detail 1.2
+wheel_rim	coastall	24	-12.4	-0.4	12.4	24.8	1792	--stroke 0.6
+wheel_frame	coastall	25	-8.6	-0.3	8.6	13.8	1280	--stroke 0.7

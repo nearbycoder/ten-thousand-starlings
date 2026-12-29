@@ -38,7 +38,7 @@ pub fn perched(p: Bird, rows: u64, ring: u64) -> bloodshot.Mesh3D {
     for e in 0..2 { let t = if e == 0 { 0.0f32 } else { 1.0f32 }; let q = sp_at(s.view_of(), t); let c = m.positions.len(); let uv = body_uv(t, 0.5); m.vertex(q.c.add(q.u.mul(p.st(t).y * 0.6)), q.f, uv.u, uv.v); let r = (if e == 0 { 0 } else { rows }) * w; for side in 0..2 { for k in 0..half { let a = r + side * (half + 1) + k; tri(mut m, a, a + 1, c, q.f.mul(if e == 0 { 1.0 } else { -1.0 })) } } }
     add(mut o, soft(m, 89.0))
     // shut wings
-    let nt = 7u64; let ns = 3u64; let t0 = p.lz_t(p.le0 * 0.75); let over = 1.0 + mx(p.tlen * 0.55 - 0.03, 0.02) * p.wing_over()
+    let nt = 6u64; let ns = 3u64; let t0 = p.lz_t(p.le0 * 0.75); let over = 1.0 + mx(p.tlen * 0.55 - 0.03, 0.02) * p.wing_over()
     for side in 0..2 { let sg = if side == 0 { 1.0 } else { -1.0 }
         for face in 0..2 { let g = bloodshot.Mesh3D {}
             for i in 0..nt + 1 { let q = i.to_f32() / nt.to_f32(); let t = lp(t0, over, q)
@@ -48,7 +48,7 @@ pub fn perched(p: Bird, rows: u64, ring: u64) -> bloodshot.Mesh3D {
             for i in lo..nt { for j in 0..ns { let a = i * (ns + 1) + j; let b = a + ns + 1; tri(mut g, a, b, b + 1, out); tri(mut g, a, b + 1, a + 1, out) } }
             add(mut o, soft(g, 70.0)) } }
     // shut tail
-    let e = sp_at(s.view_of(), 1.0); let tg = bloodshot.Mesh3D {}; let drop = 0.10; let tl = p.tlen * (1.0 + mx(p.tfork, 0.0) * 0.9) + p.streamer + (p.tz0 - p.body[p.body.len() - 1].z) * 1.0; let dir = e.f.mul(-1.0).sub(e.u.mul(drop)).unit(); let up = e.u
+    let e = sp_at(s.view_of(), 1.0); let tg = bloodshot.Mesh3D {}; let drop = 0.10; let tl = p.tlen * (1.0 + mx(p.tfork, 0.0) * 0.9) + p.streamer - (p.tz0 - p.body[p.body.len() - 1].z); let dir = e.f.mul(-1.0).sub(e.u.mul(drop)).unit(); let up = e.u
     for face in 0..2 { let y = if face == 0 { 0.0016 } else { -0.0016 }; let b0 = tg.positions.len()
         for i in 0..3 { let q = i.to_f32() / 2.0; for j in 0..3 { let k = j.to_f32() - 1.0; let hw = lp(0.013, p.thw * 0.42, q) * (if p.streamer > 0.0 { lp(1.0, 0.45, q) } else { 1.0 }); let c = e.c.add(e.f.mul(0.022)).add(dir.mul((tl + 0.022) * q * (if i == 2 && p.tfork > 0.0 && k == 0.0 { 1.0 - 0.6 * p.tfork } else { 1.0 }))).add(up.mul(y - 0.004 * ab(k) + (if q == 0.0 { 0.002 } else { 0.0 }))).add(v(0.0, 0.0, hw * k)); let uv = rin(if face == 0 { R_TT } else { R_TB }, lp(0.12, 0.97, q), 0.04 + 0.50 * ab(k)); tg.vertex(c, up.mul(if face == 0 { 1.0 } else { -1.0 }), uv.u, uv.v) } }
         for i in 0..2 { for j in 0..2 { let a = b0 + i * 3 + j; let out = up.mul(if face == 0 { 1.0 } else { -1.0 }); tri(mut tg, a, a + 1, a + 4, out); tri(mut tg, a, a + 4, a + 3, out) } } }

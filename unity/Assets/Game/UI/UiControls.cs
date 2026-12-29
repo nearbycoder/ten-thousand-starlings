@@ -56,7 +56,7 @@ namespace Starlings
     {
         protected readonly Label Word, Value; protected readonly VisualElement right; protected RowCtl(string text, string note, bool narrow)
         {
-            onPaper = true; style.minHeight = 48; this.Pad(8, 5); if (narrow) this.Col(); else this.Row(Align.Center, Justify.SpaceBetween); var left = Ui.Box(); left.style.flexShrink = 1; left.style.flexGrow = narrow ? 0 : 1; left.style.marginRight = narrow ? 0 : 14; Word = Ui.T(text, 17, Ui.Ink, Face.Bold); left.Add(Word); if (note != null) left.Add(Ui.T(note, 14.5f, Ui.InkSoft)); Add(left);
+            onPaper = true; Key = text; style.minHeight = 48; this.Pad(8, 5); if (narrow) this.Col(); else this.Row(Align.Center, Justify.SpaceBetween); var left = Ui.Box(); left.style.flexShrink = 1; left.style.flexGrow = narrow ? 0 : 1; left.style.marginRight = narrow ? 0 : 14; Word = Ui.T(text, 17, Ui.Ink, Face.Bold); left.Add(Word); if (note != null) left.Add(Ui.T(note, 14.5f, Ui.InkSoft)); Add(left);
             right = Ui.Box().Row(Align.Center, narrow ? Justify.FlexStart : Justify.FlexEnd); right.style.flexShrink = 0; Add(right); Value = Ui.T("", 17, Ui.Ink, Face.Text, TextAnchor.MiddleRight, false); generateVisualContent += m => { float w = layout.width, h = layout.height; if (!(w > 2)) return; if (Focused) Draw.Loop(m.painter2D, Ui.Rose, Ui.Strong ? 3.4f : 2.2f, new Rect(-4, 0, w + 8, h), seed); else Draw.Line(m.painter2D, Ui.Ink.A(Hot ? .5f : .14f), Hot ? 1.6f : 1, new Vector2(8, h - 1), new Vector2(w - 8, h - 1), seed, .8f); };
         }
         public RowCtl K(string key) { Key = key; return this; }
@@ -64,19 +64,20 @@ namespace Starlings
     /// A pencil line with a bird sitting on it. Slide the bird.
     public sealed class Slide : RowCtl
     {
-        readonly Sketch rail; readonly Func<float> get; readonly Action<float> set; readonly float lo, hi, step; readonly Func<float, string> say; bool drag;
-        public Slide(string text, string note, Func<float> get, Action<float> set, float lo, float hi, float step, Func<float, string> say, bool narrow) : base(text, note, narrow)
+        readonly Sketch rail; readonly Func<float> get; readonly Action<float> set; readonly float lo, hi, step; readonly Func<float, string> say; bool drag; readonly bool lazy; float held = float.NaN; float Now => float.IsNaN(held) ? get() : held;
+        public Slide(string text, string note, Func<float> get, Action<float> set, float lo, float hi, float step, Func<float, string> say, bool narrow, bool lazy = false) : base(text, note, narrow)
         {
+            this.lazy = lazy;
             this.get = get; this.set = set; this.lo = lo; this.hi = hi; this.step = step; this.say = say;
-            rail = new Sketch((p, w, h) => { float t = Mathf.InverseLerp(lo, hi, get()), x = 12 + t * (w - 24), y = h * .62f; Draw.Line(p, Ui.Ink.A(.35f), 1.6f, new Vector2(8, y), new Vector2(w - 8, y), 5, 1); Draw.Line(p, Ui.Ink, 2.6f, new Vector2(8, y), new Vector2(x, y), 5, 1); Perched(p, new Vector2(x, y), Focused || Hot || drag ? 1.15f : 1); }, 190, 46) { pickingMode = PickingMode.Position };
+            rail = new Sketch((p, w, h) => { float t = Mathf.InverseLerp(lo, hi, Now), x = 12 + t * (w - 24), y = h * .62f; Draw.Line(p, Ui.Ink.A(.35f), 1.6f, new Vector2(8, y), new Vector2(w - 8, y), 5, 1); Draw.Line(p, Ui.Ink, 2.6f, new Vector2(8, y), new Vector2(x, y), 5, 1); Perched(p, new Vector2(x, y), Focused || Hot || drag ? 1.15f : 1); }, 190, 46) { pickingMode = PickingMode.Position };
             Value.style.width = 58 * Ui.Scale; right.With(rail, Value); Say(); Nudge = d => { Put(get() + d * step); return true; };
             rail.RegisterCallback<PointerDownEvent>(e => { drag = true; rail.CapturePointer(e.pointerId); At(e.localPosition.x); e.StopPropagation(); }); rail.RegisterCallback<PointerMoveEvent>(e => { if (drag) { At(e.localPosition.x); e.StopPropagation(); } });
-            rail.RegisterCallback<PointerUpEvent>(e => { if (drag) { drag = false; rail.ReleasePointer(e.pointerId); Heard?.Invoke(this, 3); rail.Again(); } e.StopPropagation(); }); rail.RegisterCallback<PointerCaptureOutEvent>(_ => drag = false);
+            rail.RegisterCallback<PointerUpEvent>(e => { if (drag) { drag = false; rail.ReleasePointer(e.pointerId); if (!float.IsNaN(held)) { float v = held; held = float.NaN; set(v); } Heard?.Invoke(this, 3); rail.Again(); } e.StopPropagation(); }); rail.RegisterCallback<PointerCaptureOutEvent>(_ => drag = false);
         }
         static void Perched(Painter2D p, Vector2 o, float s) { s *= 11; Vector2 V(float x, float y) => o + new Vector2(x, y) * s; p.fillColor = Ui.Ink; p.BeginPath(); p.MoveTo(V(1.05f, -1.28f)); p.LineTo(V(.62f, -1.48f)); p.BezierCurveTo(V(.30f, -1.75f), V(-.02f, -1.45f), V(-.10f, -1.15f)); p.BezierCurveTo(V(-.45f, -.95f), V(-.80f, -.40f), V(-1.25f, .35f)); p.LineTo(V(-.92f, .38f)); p.LineTo(V(-.42f, -.18f)); p.BezierCurveTo(V(.10f, -.02f), V(.55f, -.45f), V(.60f, -1.05f)); p.ClosePath(); p.Fill(); Draw.Dot(p, Ui.Hex(0xE9DDC2), V(.40f, -1.32f), 1.3f); Draw.Pen(p, Ui.Ink, 1.3f); p.BeginPath(); p.MoveTo(V(0, -.15f)); p.LineTo(V(.05f, 0)); p.MoveTo(V(.18f, -.2f)); p.LineTo(V(.22f, 0)); p.Stroke(); }
         void At(float x) => Put(Mathf.Lerp(lo, hi, Mathf.InverseLerp(12, rail.contentRect.width - 12, x)));
-        void Put(float v) { v = Mathf.Clamp(Mathf.Round(v / step) * step, lo, hi); if (Mathf.Abs(v - get()) > 1e-4f) set(v); Say(); }
-        void Say() { Value.text = say(get()); rail.Again(); }
+        void Put(float v) { v = Mathf.Clamp(Mathf.Round(v / step) * step, lo, hi); if (drag && lazy) held = v; else if (Mathf.Abs(v - get()) > 1e-4f) set(v); Say(); }
+        void Say() { Value.text = say(Now); rail.Again(); }
         public override void Press() { }
         public override void Look() { base.Look(); rail?.Again(); }
     }

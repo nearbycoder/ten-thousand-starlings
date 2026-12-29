@@ -55,15 +55,16 @@ namespace Starlings
             _safe = Ui.Box().At(_area.x, _area.y, _area.width, _area.height); _play = Ui.Box().Fill(); _pop = Ui.Box().Fill(); _cap = Ui.Box().Fill(); _stage = Ui.Box().Fill(); _veil = Ui.Box().Fill(); _veil.style.backgroundColor = Ui.Plum; _veil.Fade(0); _menu = Ui.Box().Fill();
             _root.With(_pop, _safe, _veil, _menu); _safe.With(_play, _stage, _cap); BuildEvening(); BuildCaptions(); BuildPops();
             string scene = _scene?.Id; _scene = null; if (scene != null) { SetScene(scene); if (_scene != null) _scene.A = 1; }
-            for (int i = 0; i < _menus.Count; i++) { var m = _menus[i]; var n = m.Again(); n.Again = m.Again; n.A = 1; n.OnClose = m.OnClose; _menus[i] = n; _menu.Add(n.E); n.E.See(i == _menus.Count - 1); }
+            for (int i = 0; i < _menus.Count; i++) { var m = _menus[i]; var n = m.Again(); n.Again = m.Again; n.A = 1; n.OnClose = m.OnClose; if (m.Roll != null && n.Roll != null) { var at = m.Roll.V.scrollOffset; var nr = n.Roll; nr.V.schedule.Execute(() => nr.V.scrollOffset = at).ExecuteLater(40); } _menus[i] = n; _menu.Add(n.E); n.E.See(i == _menus.Count - 1); }
             if (f != null) _wantFocus = f; _veilA = -1;
         }
         string _wantFocus; float _veilA;
+        bool OverUi() { var pt = Pointer.current; if (pt == null || _root.panel == null) return false; var p = pt.position.ReadValue(); var hit = _root.panel.Pick(new Vector2(p.x / _scale, (_sh - p.y) / _scale)); return hit != null && hit != _root; }
 
         // ---------------------------------------------------------------- every frame
         public override void Tick(float dt)
         {
-            if (_root == null) return; float real = Mathf.Clamp(Time.unscaledDeltaTime, 0, .1f); if (D.Args.Has("shot")) real = Mathf.Max(real, dt);
+            if (_root == null) return; float real = dt;
             Measure(false); bool show = !(Hush || (D.Capturing && !D.Args.Flag("hud"))); _root.See(show);
             if (!ReferenceEquals(_argsWas, D.Args)) { _argsWas = D.Args; Stage(D.Args.Get("ui", "")); }
             _t += real; ReadKeys(real);
@@ -74,8 +75,7 @@ namespace Starlings
             TickEvening(dt, real); TickCaptions(real); TickPops(dt, real); TickStory(real);
             if (_wantFocus != null) { var c = Find(_wantFocus); if (c != null && c.layout.width > 0) { Focus(c, true); _wantFocus = null; } }
             // Tell the flock when the pointer is on a button.
-            bool over = false; if (_root.panel != null && show) { var pt = Pointer.current; if (pt != null) { var p = pt.position.ReadValue(); var hit = _root.panel.Pick(new Vector2(p.x / _scale, (_sh - p.y) / _scale)); over = hit != null && hit != _root; } }
-            D.PointerOverUi = over || MenuOpen;
+            D.PointerOverUi = MenuOpen || (show && OverUi());
         }
         float _t; Args _argsWas;
         /// For pictures and tests: ui=pause, settings, controls, lab, save, wipe, credits, away, south, lastone, or a roost id. ui=...,keys shows the focus.
@@ -108,7 +108,7 @@ namespace Starlings
         }
         void Close()
         {
-            if (_menus.Count == 0) return; var s = _menus[_menus.Count - 1]; _menus.RemoveAt(_menus.Count - 1); _leaving.Add(s); Kill(s.E); Clicked?.Invoke(5); Focus(null); s.OnClose?.Invoke();
+            if (_menus.Count == 0) return; Typing = false; var s = _menus[_menus.Count - 1]; _menus.RemoveAt(_menus.Count - 1); _leaving.Add(s); Kill(s.E); Clicked?.Invoke(5); Focus(null); s.OnClose?.Invoke();
             if (_menus.Count > 0) { var t = _menus[_menus.Count - 1]; t.E.See(true); _wantFocus = _lastFocus.TryGetValue(t.Id, out var k) ? k : t.First; } else { D.Paused = _pausedBefore && false; if (_scene != null && _lastFocus.TryGetValue(_scene.Id, out var k)) _wantFocus = k; }
         }
         void CloseAll() { while (_menus.Count > 0) Close(); foreach (var s in _leaving) s.A = Mathf.Min(s.A, .5f); }
@@ -151,7 +151,7 @@ namespace Starlings
             bool bdown = false; if (pad != null)
             {
                 bdown = pad.buttonEast.wasPressedThisFrame; start |= pad.startButton.wasPressedThisFrame; ok |= pad.buttonSouth.wasPressedThisFrame; var s = pad.leftStick.ReadValue(); var dp = pad.dpad.ReadValue(); if (s.x < -.5f || dp.x < -.5f) v.x = -1; else if (s.x > .5f || dp.x > .5f) v.x = 1; if (s.y > .5f || dp.y > .5f) v.y = -1; else if (s.y < -.5f || dp.y < -.5f) v.y = 1;
-                float r = pad.rightStick.ReadValue().y; if (Mathf.Abs(r) > .2f) (_menus.Count > 0 ? _menus[_menus.Count - 1] : _scene)?.Roll?.By(-r * 900 * dt); if (lead && pad.buttonNorth.wasPressedThisFrame) GoHome();
+                float r = pad.rightStick.ReadValue().y; if (Mathf.Abs(r) > .2f) (_menus.Count > 0 ? _menus[_menus.Count - 1] : _scene)?.Roll?.By(-r * 900 * dt); if (pad.buttonNorth.wasPressedThisFrame) { if (lead) GoHome(); else if (_scene?.Id == "roost" && _menus.Count == 0) { _keys = true; _treeMode = false; var f = Find("fly"); if (f != null) Focus(f); } }
             }
             if (start) { if (_menus.Count > 0) CloseAll(); else if (G.Phase != Phase.Ending || kb != null) OpenPause(); return; }
             if (esc || (bdown && nav)) { if (!Back() && G.Phase != Phase.Credits) OpenPause(); return; }

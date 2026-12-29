@@ -44,7 +44,7 @@ Shader "Starlings/BirdEcho"
             float4 Frag(V i) : SV_Target
             {
                 float3 v = normalize(_WorldSpaceCameraPos - i.ws), n = normalize(i.n); if (dot(n, v) < 0) n = -n;
-                float behind = BehindLuma(i.ws), lift = saturate(1 - behind * 5.5);
+                float behind = BehindLuma(i.ws), lift = smoothstep(0.038, 0.022, behind);
                 float3 c = lerp(_AmbBot.rgb, _AmbTop.rgb, n.y * 0.5 + 0.5) * 0.05 + (_SkyHor.rgb * 0.35 + _AmbTop.rgb * 0.2) * lift * 0.35;
                 c += (_SunCol.rgb * 0.18 + _SkyHor.rgb * 0.2) * pow(1 - saturate(dot(n, v)), 3) * LAB_RIM; c *= 1 - 0.6 * i.d;
                 float3 fog = FogColour(i.ws); float f = min(FogAmount(i.ws), 0.62);             // never quite lost in the haze

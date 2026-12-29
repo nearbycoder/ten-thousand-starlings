@@ -1,0 +1,9 @@
+# Python 3.13 environment for tools/*.py and models/*/*.py. Point PY at it: export PY=/path/to/.venv/bin/python
+brotli==1.2.1
+fonttools==4.69.1
+numpy==2.6.0
+opencv-python-headless==5.1.0.95
+openexr==3.5.5
+pillow==13.0.0
+scipy==1.18.1
+soundfile==0.14.0

@@ -16,7 +16,7 @@ priv fn expose(r: Rig, mut s: bloodshot.Scene3D) {
         fov_y_deg: 2.0 * std.f32.atan(0.5 * r.st.h / dist) * 180.0 / PI, focus_distance: dist
     }
     s.begin(cam, bloodshot.Trace3D {
-        spp: if mask { 24u32 } else { 64u32 }, bounces: if mask { 1u32 } else { 4u32 }
+        spp: if mask { 16u32 } else { 48u32 }, bounces: if mask { 1u32 } else { 3u32 }
         sample_key: .Some(191u64), denoise_passes: 2u32, coverage_filter: 0.62
         environment: if mask { v(0.0, 0.0, 0.0) } else { v(0.60, 0.60, 0.62) }
         zenith: if mask { v(0.0, 0.0, 0.0) } else { v(1.20, 1.20, 1.24) }
@@ -30,7 +30,7 @@ priv fn expose(r: Rig, mut s: bloodshot.Scene3D) {
         } else {
             bloodshot.Material3D {
                 albedo: v(1.0, 1.0, 1.0), roughness: p.rough
-                weather: bloodshot.Weathering { mottle: p.mottle, roughness_breakup: 0.45, micro_bump: p.bump, scale: p.scale }
+                weathering: 0.55 * p.mottle, texture_strength: p.bump, texture_scale: p.scale
             }
         }
         s.instance(r.ids[i], bloodshot.Transform3D {}, mat)

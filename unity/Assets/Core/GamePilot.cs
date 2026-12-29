@@ -47,7 +47,7 @@ namespace Starlings.Core
             if (careful || R() < 0.75f) switch (s.Act)
             {
                 case ActId.Town:
-                    if (!s.GoalsDone[1] && s.Flock >= 600)
+                    if (!s.GoalsDone[1] && s.Flock >= (s.Flags.ContainsKey("town.lamps") ? 600 : Content.TownLampFlock))
                     {
                         if (g.SetPiece && g.Train != null) { Thing best = null; float bd = 1e9f; foreach (var a in g.Things) if (a.Kind == ThingKind.Arch && a.Variant >= 1 && a.X < g.Train.X + 3 && a.T0 <= 0) { float d = Math.Abs(a.X - cx); if (d < bd) { bd = d; best = a; } } if (best != null) { float dir = best.X > cx ? 1 : -1; Go(best.X + dir * (14 + fr), best.Y); return; } Go(112, 7); return; }
                         if (s.Flags.ContainsKey("town.lamps")) { if (g.EveningT > 10) { Go(108, 7); return; } } else if (Lamp(g, 0)) return;
@@ -60,7 +60,7 @@ namespace Starlings.Core
                     {
                         int leg = g.ShipsRested; if (leg >= 5) { if (s.Flock >= Content.LandfallFlock) { Go(cx + 40, 16); return; } break; }
                         Thing star = null; int lit = 0; foreach (var a in g.Things) if (a.Kind == ThingKind.Star && a.Variant / 3 == leg) { if (a.State == 1) lit++; else if (star == null || a.Variant < star.Variant) star = a; }
-                        if (star != null && s.Flock * (s.Flags.ContainsKey("home.white") ? 2 : 1) >= Content.StarFlock(star.Variant)) { Go(star.X, star.Y, Math.Abs(star.X - cx) < 8 + fr && Math.Abs(star.Y - cy) < 8 + fr ? 1 : 0); return; }
+                        if (star != null && s.Flock >= Content.StarFlock(star.Variant)) { Go(star.X, star.Y, Math.Abs(star.X - cx) < 8 + fr && Math.Abs(star.Y - cy) < 8 + fr ? 1 : 0); return; }
                         if (lit == 3) { var sh = Content.Ships[leg]; bool there = Math.Abs(sh.X - cx) < 7 + fr * 0.5f; Go(sh.X, sh.Y + 5 + fr * 0.4f, there ? 3 : 0); return; }
                     }
                     break;

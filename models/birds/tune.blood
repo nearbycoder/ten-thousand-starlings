@@ -1,0 +1,110 @@
+/// Every measurement and colour as a command-line number, so a bird can be tuned without compiling: `--set wz=0.09 --set c_belly=15781850`.
+/// Made from the field lists in bird.blood and paint.blood.
+namespace bloodshot.birds
+
+priv fn num(mut p: bloodshot.FilmParams, name: str, x: f32) -> f32 fails { bloodshot.Error } { p.float(bloodshot.FloatParam { name: name.clone(), domain: .Geo, initial: x.to_f64(), min: -400.0, max: 400.0, help: "measurement" })?.to_f32() }
+priv fn ink(mut p: bloodshot.FilmParams, name: str, x: u32) -> u32 fails { bloodshot.Error } { p.float(bloodshot.FloatParam { name: name.clone(), domain: .Look, initial: x.to_f64(), min: 0.0, max: 16777215.0, help: "sRGB as one number" })?.to_u32() }
+pub fn tune_bird(mut p: bloodshot.FilmParams, move b0: Bird) -> Bird fails { bloodshot.Error } {
+    let b = move b0
+    b.tor[0] = num(mut p, "t_front", b.tor[0])?
+    b.tor[1] = num(mut p, "t_headz", b.tor[1])?
+    b.tor[2] = num(mut p, "t_headr", b.tor[2])?
+    b.tor[3] = num(mut p, "t_neckz", b.tor[3])?
+    b.tor[4] = num(mut p, "t_neckr", b.tor[4])?
+    b.tor[5] = num(mut p, "t_chestz", b.tor[5])?
+    b.tor[6] = num(mut p, "t_chestr", b.tor[6])?
+    b.tor[7] = num(mut p, "t_bellyz", b.tor[7])?
+    b.tor[8] = num(mut p, "t_bellyr", b.tor[8])?
+    b.tor[9] = num(mut p, "t_rumpz", b.tor[9])?
+    b.tor[10] = num(mut p, "t_rumpr", b.tor[10])?
+    b.tor[11] = num(mut p, "t_endz", b.tor[11])?
+    b.tor[12] = num(mut p, "t_deep", b.tor[12])?
+    b.tor[13] = num(mut p, "t_heady", b.tor[13])?
+    b.bill_len = num(mut p, "bill_len", b.bill_len)?
+    b.bill_w = num(mut p, "bill_w", b.bill_w)?
+    b.bill_h = num(mut p, "bill_h", b.bill_h)?
+    b.bill_hook = num(mut p, "bill_hook", b.bill_hook)?
+    b.bill_drop = num(mut p, "bill_drop", b.bill_drop)?
+    b.bill_flat = num(mut p, "bill_flat", b.bill_flat)?
+    b.eye_z = num(mut p, "eye_z", b.eye_z)?
+    b.eye_y = num(mut p, "eye_y", b.eye_y)?
+    b.eye_r = num(mut p, "eye_r", b.eye_r)?
+    b.sx = num(mut p, "sx", b.sx)?
+    b.le0 = num(mut p, "le0", b.le0)?
+    b.te0 = num(mut p, "te0", b.te0)?
+    b.wx = num(mut p, "wx", b.wx)?
+    b.wz = num(mut p, "wz", b.wz)?
+    b.hx = num(mut p, "hx", b.hx)?
+    b.hz = num(mut p, "hz", b.hz)?
+    b.tx = num(mut p, "tx", b.tx)?
+    b.tz = num(mut p, "tz", b.tz)?
+    b.jx = num(mut p, "jx", b.jx)?
+    b.jz = num(mut p, "jz", b.jz)?
+    b.cx = num(mut p, "cx", b.cx)?
+    b.cz = num(mut p, "cz", b.cz)?
+    b.sharp = num(mut p, "sharp", b.sharp)?
+    b.fw = num(mut p, "fw", b.fw)?
+    b.finger = num(mut p, "finger", b.finger)?
+    b.arch = num(mut p, "arch", b.arch)?
+    b.thick = num(mut p, "thick", b.thick)?
+    b.wy = num(mut p, "wy", b.wy)?
+    b.tz0 = num(mut p, "tz0", b.tz0)?
+    b.tlen = num(mut p, "tlen", b.tlen)?
+    b.thw = num(mut p, "thw", b.thw)?
+    b.tfork = num(mut p, "tfork", b.tfork)?
+    b.tround = num(mut p, "tround", b.tround)?
+    b.twide = num(mut p, "twide", b.twide)?
+    b.streamer = num(mut p, "streamer", b.streamer)?
+    b.crest = num(mut p, "crest", b.crest)?
+    b.hackle = num(mut p, "hackle", b.hackle)?
+    b.feet = num(mut p, "feet", b.feet)?
+    b.lean = num(mut p, "lean", b.lean)?
+    b.head_lean = num(mut p, "head_lean", b.head_lean)?
+    b.leg = num(mut p, "leg", b.leg)?
+    b.puff = num(mut p, "puff", b.puff)?
+    b.np = num(mut p, "np", b.np.to_f32())?.to_u32()
+    b.ns = num(mut p, "ns", b.ns.to_f32())?.to_u32()
+    b.tn = num(mut p, "tn", b.tn.to_f32())?.to_u32()
+    b.body = torso(b.tor); b
+}
+pub fn tune_pal(mut p: bloodshot.FilmParams, q0: Pal) -> Pal fails { bloodshot.Error } {
+    let q = q0
+    q.edgek = num(mut p, "k_edgek", q.edgek)?
+    q.ctipk = num(mut p, "k_ctipk", q.ctipk)?
+    q.sh = num(mut p, "k_sh", q.sh)?
+    q.sb = num(mut p, "k_sb", q.sb)?
+    q.sl = num(mut p, "k_sl", q.sl)?
+    q.under = num(mut p, "k_under", q.under)?
+    q.gloss = num(mut p, "k_gloss", q.gloss)?
+    q.vary = num(mut p, "k_vary", q.vary)?
+    q.crown = ink(mut p, "c_crown", q.crown)?
+    q.nape = ink(mut p, "c_nape", q.nape)?
+    q.mantle = ink(mut p, "c_mantle", q.mantle)?
+    q.rump = ink(mut p, "c_rump", q.rump)?
+    q.chin = ink(mut p, "c_chin", q.chin)?
+    q.throat = ink(mut p, "c_throat", q.throat)?
+    q.breast = ink(mut p, "c_breast", q.breast)?
+    q.belly = ink(mut p, "c_belly", q.belly)?
+    q.vent = ink(mut p, "c_vent", q.vent)?
+    q.lesser = ink(mut p, "c_lesser", q.lesser)?
+    q.cov = ink(mut p, "c_cov", q.cov)?
+    q.sec = ink(mut p, "c_sec", q.sec)?
+    q.pri = ink(mut p, "c_pri", q.pri)?
+    q.edge = ink(mut p, "c_edge", q.edge)?
+    q.ctip = ink(mut p, "c_ctip", q.ctip)?
+    q.ucov = ink(mut p, "c_ucov", q.ucov)?
+    q.ufl = ink(mut p, "c_ufl", q.ufl)?
+    q.tail = ink(mut p, "c_tail", q.tail)?
+    q.tedge = ink(mut p, "c_tedge", q.tedge)?
+    q.utail = ink(mut p, "c_utail", q.utail)?
+    q.spot = ink(mut p, "c_spot", q.spot)?
+    q.g1 = ink(mut p, "c_g1", q.g1)?
+    q.g2 = ink(mut p, "c_g2", q.g2)?
+    q.g3 = ink(mut p, "c_g3", q.g3)?
+    q.bill = ink(mut p, "c_bill", q.bill)?
+    q.bill2 = ink(mut p, "c_bill2", q.bill2)?
+    q.leg = ink(mut p, "c_leg", q.leg)?
+    q.iris = ink(mut p, "c_iris", q.iris)?
+    q.crest = ink(mut p, "c_crest", q.crest)?
+    q
+}

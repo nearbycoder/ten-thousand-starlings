@@ -187,6 +187,17 @@ def lic(noise, ang, n=9, step=1.2):
 
 # ---------------------------------------------------------------- cards
 
+def unmix(alb, dif, alpha):
+    """Where two pieces share a pixel bloodshot writes white into the albedo pass and leaves the colour in the diffuse pass.
+    Borrow the light from the neighbours and take the true colour back out. Without this every joint is a white line."""
+    mix = (alb.min(2) > .96) & (alpha > 0)
+    if not mix.any() or dif is None: return alb
+    ok = ((~mix) & (alpha > .5) & (alb.max(2) > .004)).astype(np.float32)
+    irr = np.clip(dif / np.maximum(alb, .004), 0, 4) if ok.sum() > 50 else None
+    if irr is None: L = np.full_like(dif, max(np.percentile(dif[mix], 99.5), .2))
+    else: L = np.maximum(blur(bleed(irr, ok), 1.5), .12 * np.percentile(lum(irr[ok > 0]), 95))
+    return np.where(mix[..., None], np.clip(dif / L, 0, .95), alb)
+
 def load_views(a):
     alb = aov(a.paint, "albedo", True); dif = aov(a.paint, "diffuse"); nrm = aov(a.paint, "normal", True)
     dep = aov(a.paint, "depth", True)[..., 0]; rgh = aov(a.paint, "roughness")
@@ -202,12 +213,21 @@ def load_views(a):
         emit, tran = np.clip(mk[..., 0], 0, 1) * cover, np.clip(mk[..., 1], 0, 1) * cover
         alpha = cover
         if mk[miss > .5].size and mk[miss > .5].max() < .02: alpha = np.clip(mk[..., 2], 0, 1)
+        md = aov(a.mask, "diffuse")
+        if md is not None and md[..., 2].max() > .05:           # lit mask pass: blue is white, so the ratio is exact even at joints
+            q = md / np.maximum(md[..., 2:3], .02) * np.array([1.12, 1.08, 1], np.float32); hit = (md[..., 2] > .02) & (cover > .5)
+            emit, tran = [np.where(hit, np.clip(sst(.02, .98, q[..., i]) if i == 0 else q[..., i], 0, 1), 0).astype(np.float32) for i in (0, 1)]
+        else:                                                    # joints read as white here too: take the neighbour's word
+            bad = (mk.min(2) > .96) & (cover > .5)
+            if bad.any():
+                f = bleed(np.dstack([emit, tran, tran]), ((cover > .5) & ~bad).astype(np.float32)); emit = np.where(bad, f[..., 0], emit); tran = np.where(bad, f[..., 1], tran)
     else:
         alpha = 1 - dep_miss(dep); emit = tran = np.zeros((H, W), np.float32)
     if a.lit:
         l = aov(a.lit, "beauty")
         if l is None: l = aov(a.lit, "diffuse", True) * alb
         emit = np.maximum(emit, np.clip(lum(l) / max(a.litmax, 1e-3), 0, 1) * alpha)
+    alb = unmix(alb, dif, alpha)
     return alb, dif, nrm, dep, rgh, alpha.astype(np.float32), emit.astype(np.float32), tran.astype(np.float32)
 
 def dep_miss(d):
@@ -221,6 +241,7 @@ def finish(alb, dif, nrm, dep, rgh, alpha, emit, tran, a, ground=False):
     A3 = alpha[..., None]
     op = alpha > .5
     n = nrm / np.maximum(np.linalg.norm(nrm, axis=2, keepdims=True), 1e-5)
+    n = np.where(n[..., 2:3] < 0, -n, n)                         # thin things seen from behind
     n = np.where(A3 > .02, n, np.array([0, 0, 1], np.float32))
     n[..., 2] = np.maximum(n[..., 2], .02)
     if dif is not None:

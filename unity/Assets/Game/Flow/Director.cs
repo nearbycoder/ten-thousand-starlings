@@ -248,7 +248,7 @@ namespace Starlings
         {
             Args = a; Capturing = !a.Flag("hud"); for (int i = 0; i < 12; i++) O.Lab[i] = true; ApplyLabArgs();
             Speed = Mathf.Max(0.01f, a.Float("speed", 1)); Script = null; ScriptTime = 0; Paused = false; Curtain.Clear();
-            var q = a.Enum("quality", Quality.High); if (q != Q) SetQuality(q);
+            G = new Game(a.ULong("seed", 7)); var q = a.Enum("quality", Quality.High); if (q != Q) SetQuality(q); else G.VisibleCap = Governor.Cap(q);
             O.TextScale = a.Float("text", 1f); O.ReducedMotion = a.Flag("calm"); O.Touch();
             ApplyState(a);
         }

@@ -22,11 +22,19 @@ def render(s, scale, spp):
     if r.returncode or not os.path.exists(d + '/st/f1.exr'): print(r.stdout[-1500:], r.stderr[-3000:]); sys.exit(1)
     print(s.name, f'{w}x{h}', f'{time.time() - t:.1f}s', len(s.w), 'parts', flush=True); json.dump(info, open(d + '/info.json', 'w')); return info
 
+def unmix(alb, dep):
+    """Bloodshot writes plain white where one pixel holds two things; give those pixels to a neighbour or every edge is drawn in chalk."""
+    hit = dep < 5.9e4; white = alb.min(2) > .97
+    return np.where((hit & white)[..., None], T.bleed(alb, (hit & ~white).astype(np.float32)), alb).astype(np.float32)
+
 def bake(name, a):
     s = get(name); size = s.px; d = os.path.join(OUT, name); info = json.load(open(d + '/info.json')) if a.post else render(s, a.scale, a.spp)
     if s.opts.get('ground'): return ground(s, d)
     g = lambda t, n: T.exr(f'{d}/aov/{t}_{n}.exr')
     alb, nrm, dep, rgh, dif = g('f0', 'albedo'), g('f0', 'normal'), g('f0', 'depth')[..., 0], g('f0', 'roughness'), g('f0', 'diffuse')
+    alb = unmix(alb, dep)
+    # what the sky delivers with the paint divided out: open to it = 1, tucked away = 0 (from the beauty, so brass counts too)
+    sky = np.maximum(T.exr(d + '/st/f0.exr'), 0); q = cv2.medianBlur(np.clip(T.lum(sky) / np.maximum(T.lum(alb), .03), 0, 1.05).astype(np.float32), 5)
     lit = np.maximum(T.exr(d + '/st/f1.exr'), 0); alpha = (dep < 5.9e4).astype(np.float32); H, W = alpha.shape
     # light, softened just enough to lose the grain in the spill but not the glazing bars
     mx = lit.max(2); lit = np.where((mx < .25)[..., None], cv2.bilateralFilter(lit.astype(np.float32), 9, .05, 4), lit); mx = lit.max(2)
@@ -35,6 +43,8 @@ def bake(name, a):
     glowcol = hue ** .85 * np.clip(.30 + .55 * np.clip(mx, 0, 1.2), 0, .95)[..., None]
     alb = alb * (1 - k) + glowcol * k
     if s.opts.get('dim'): alb = alb * s.opts['dim']
+    q = q * (1 - k[..., 0]) + k[..., 0]      # a lit room is not in anybody's shade
+    dif = q[..., None] * np.maximum(alb, .006) * np.array([.97, 1., 1.04], np.float32)      # finish() divides it again
     tran = np.zeros_like(alpha); ys, xs = np.where(alpha > .02); pad = 6
     y0, y1, x0, x1 = max(0, ys.min() - pad), min(H, ys.max() + 1 + pad), max(0, xs.min() - pad), min(W, xs.max() + 1 + pad)
     if s.opts.get('keepx'): x0, x1 = 0, W

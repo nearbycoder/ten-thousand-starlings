@@ -97,9 +97,25 @@ impl bloodshot.Painter for Rig {
         v.stack("card", ui.Box { w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut _v => expose(r, mut stage.scene3d) }
     }
 }
-priv fn film(st: Settings) -> bloodshot.Scene<Rig> fails { bloodshot.Error } {
+priv fn film(st: Settings) -> bloodshot.Scene<Rig> fails { bloodshot.Error } { stand(model(st.card), st)? }
+priv fn rd(bytes: [u8], i: u64) -> f32 { std.f32.from_bits(std.bytes.load_u32_le(bytes, i * 4)) }
+/// A model from a sheet of little-endian f32 words: frame, then for each paint slot its vertices and triangles.
+priv fn sheet(bytes: [u8]) -> Kit {
+    let at = 0u64
+    let k = new_kit(rd(bytes, 0), rd(bytes, 1), rd(bytes, 2), rd(bytes, 3)); at = 4
+    for i in 0..NMAT {
+        let nv = rd(bytes, at).to_u64(); let ni = rd(bytes, at + 1).to_u64(); at += 2
+        for _q in 0..nv {
+            k.m[i].vertex(v(rd(bytes, at), rd(bytes, at + 1), rd(bytes, at + 2)), v(rd(bytes, at + 3), rd(bytes, at + 4), rd(bytes, at + 5)), rd(bytes, at + 6), rd(bytes, at + 7))
+            k.t[i].push(bloodshot.Paint3D { tint: v(rd(bytes, at + 8), rd(bytes, at + 9), rd(bytes, at + 10)), source: v(rd(bytes, at), rd(bytes, at + 1), rd(bytes, at + 2)) }); at += 11
+        }
+        for q in 0..ni / 3 { k.m[i].triangle(rd(bytes, at + q * 3).to_u64(), rd(bytes, at + q * 3 + 1).to_u64(), rd(bytes, at + q * 3 + 2).to_u64()) }
+        at += ni
+    }
+    k
+}
+priv fn stand(move k: Kit, st: Settings) -> bloodshot.Scene<Rig> fails { bloodshot.Error } {
     let g = bloodshot.Geometry3D {}
-    let k = model(st.card)
     if st.x1 > st.x0 { k.x0 = st.x0; k.y0 = st.y0; k.x1 = st.x1; k.y1 = st.y1 }
     let ids: Vec<bloodshot.MeshId> = []; let slot: Vec<u64> = []; let maps: Vec<bloodshot.Map3D> = []; let bumps: Vec<bloodshot.Map3D> = []
     for i in 0..NMAT {
@@ -124,5 +140,13 @@ priv fn film(st: Settings) -> bloodshot.Scene<Rig> fails { bloodshot.Error } {
 priv fn bind_controls(mut p: bloodshot.FilmParams) -> Result<Settings, bloodshot.Error> { try { .Ok(controls(mut p)?) } catch { e => .Err(e) } }
 priv fn build_film(s: Settings) -> Result<bloodshot.Scene<Rig>, bloodshot.Error> { try { .Ok(film(s)?) } catch { e => .Err(e) } }
 pub fn main() -> u8 {
-    provide { bloodshot.FilmHost } { bloodshot.run_parametric_cli(std.os.args(), bind_controls, build_film) }
+    provide { bloodshot.FilmHost } {
+        let path = std.sys.Env.var("TTS_MESH") ?? ""
+        if path.len == 0 { return bloodshot.run_parametric_cli(std.os.args(), bind_controls, build_film) }
+        try {
+            let raw = std.sys.Fs.read(path)?
+            let mode = if (std.sys.Env.var("TTS_PASS") ?? "") == "1" { 1u32 } else { 0u32 }
+            bloodshot.run_cli(stand(sheet(raw.view_of()), Settings { card: 0, mode, x0: 0.0, y0: 0.0, x1: 0.0, y1: 0.0 })?)
+        } catch { _ => { std.sys.Stdio.eprintln("cannot read sheet '$path'"); 1u8 } }
+    }
 }

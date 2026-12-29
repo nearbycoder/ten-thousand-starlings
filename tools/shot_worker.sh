@@ -27,6 +27,10 @@ sync_copy(){ # $1 = project copy
   rsync -a --delete --include='*/' --include='*.cs' --exclude='*' "$G/" "$P/Assets/" 2>/dev/null
 }
 
+# Editors are niced to 9 on this machine while everything else in the thread runs at -4: a scope of its own, inside the thread's slice, gives them a fair share.
+share(){ command -v busctl >/dev/null || return 0; local sl p t l=(); sl=$(sed -n 's#.*/\(app-t3code-agents-[^/]*\.slice\)/.*#\1#p' /proc/self/cgroup); [ -n "$sl" ] || return 0
+  for t in $(seq 20); do p=$(pgrep -f -- "-projectPath $P( |\$)" | tail -1); [ -n "$p" ] && [ "$(cat /proc/$p/comm 2>/dev/null)" != bash ] && break; sleep 0.5; done; [ -n "$p" ] || return 0
+  busctl --user call org.freedesktop.systemd1 /org/freedesktop/systemd1 org.freedesktop.systemd1.Manager StartTransientUnit 'ssa(sv)a(sa(sv))' "tts-$U-$$-$(date +%s).scope" fail 3 PIDs au 1 "$p" Slice s "$sl" CPUWeight t 70 0 >/dev/null 2>&1; }
 PID=""; alive(){ [ -n "$PID" ] && kill -0 "$PID" 2>/dev/null; }
 stop(){ if alive; then touch "$B/quit"; for i in $(seq 60); do alive || break; sleep 0.5; done; alive && { pkill -TERM -f -- "-projectPath $P( |\$)"; sleep 3; pkill -KILL -f -- "-projectPath $P( |\$)"; }; fi; PID=""; rm -f "$B/quit"; echo "$(date +%T) $U ends"; }
 trap stop EXIT
@@ -38,7 +42,7 @@ while :; do
   t0=$(date +%s); sync_copy "$P"; echo "$(date +%T) $U: ${#T[@]} jobs, synced in $(($(date +%s) - t0)) s"; note=""
   [ -n "$BROKEN" ] && note="$(printf 'NOTE: some C# does not compile right now, so the last good files of these parts were used:\n%s' "$(tr -s '\n' <<<"$BROKEN" | awk 'NF && !s[$0]++' | sed "s#$U.cand/##" | head -8)")"
   rm -f "$B/finished"; (IFS=:; echo "${T[*]/%/.run}") > "$B/go.tmp"; mv "$B/go.tmp" "$B/go"
-  if ! alive; then rm -f "$P/Temp/UnityLockfile"; TTS_DRAFT=1 TTS_SHOT_BOX="$B" PROJ="$P" LOG="$L" NOQUIT=1 "$R/tools/unity.sh" Starlings.EditorTools.Shot.Run >"$B/unity.txt" 2>&1 9>&- & PID=$!; fi
+  if ! alive; then rm -f "$P/Temp/UnityLockfile"; TTS_DRAFT=1 TTS_SHOT_BOX="$B" PROJ="$P" LOG="$L" NOQUIT=1 "$R/tools/unity.sh" Starlings.EditorTools.Shot.Run >"$B/unity.txt" 2>&1 9>&- & PID=$!; share; fi
   t0=$(date +%s); LIMIT=$((420 + 40 * ${#T[@]}))
   while [ ! -f "$B/finished" ] && alive && [ $(($(date +%s) - t0)) -lt $LIMIT ]; do
     # hand each picture over as soon as it is made

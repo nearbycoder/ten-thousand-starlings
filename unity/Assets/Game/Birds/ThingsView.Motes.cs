@@ -53,6 +53,12 @@ namespace Starlings
             int i = gestN < gest.Length ? gestN++ : (int)(R01() * (gest.Length - 1)); gest[i] = new Gesture { k = k, x = x, y = y, r = r, w = w, dur = dur, c = c, add = add, x2 = x2, y2 = y2, t = -delay, seed = R01(), follow = follow };
         }
 
+        /// The path just made, as one body stroke and two loose hairs beside it: a ribbon of light, not a banner.
+        void Strands(in Gesture g, in Color c, float gone)
+        {
+            int a = (int)(g.seed * 7.9f); paint.Pull(a, c.FxA(.62f), .12f + gone * .6f); paint.Pull((a + 3) & 7, c.FxA(.8f), .05f + gone * .6f, 0, 1, .22f, 1.5f); paint.Pull((a + 5) & 7, c.FxA(.6f), .1f + gone * .6f, 0, 1, .16f, -1.9f);
+        }
+
         void TickGestures(float dt)
         {
             var f = G.Flock; float calm = Calm ? .6f : 1f; float flow = f.CenterX, floh = f.CenterY;
@@ -73,17 +79,22 @@ namespace Starlings
                             for (int k = 0; k <= n; k++) { float u = Mathf.Lerp(tail, head, k / (float)n), e = Fx.Hump(u), lp = Mathf.Sin(u * 7.5f) * g.r * .55f * (1 - u) + e * g.r * .5f; paint.To(g.x + dx * u + nx * lp * sg + Mathf.Sin(u * 9f) * g.r * .1f, g.y + dy * u + ny * lp * sg + e * g.r * .35f, -.4f, g.w * Fx.Hump(k / (float)n * .92f + .06f)); }
                             paint.Pull((int)(g.seed * 7.9f), c, gone * .6f, 0, .9f); break;
                         }
-                    case Gk.Ripple:  // the wave of dark: broad ink pulls that open like a stone in a pond
+                    case Gk.Ripple:  // the wave of dark: soft touches of ink that open like a stone in a pond
                         {
-                            for (int k = 0; k < 3; k++) { float q = Mathf.Clamp01(p * 1.25f - k * .11f); if (q <= 0) continue; float r = g.r * (.10f + .90f * Fx.Out(q)); paint.Add = 0; paint.Ring(g.x, g.y, .8f + k * .1f, r, g.w * (1.15f - q) * (1 - k * .25f), s0 + k * 2.1f, 5.7f, (k * 3 + 2) & 7, c.FxA(1 - k * .28f), Fx.S(.3f, 1f, q)); }
-                            paint.Add = .65f; float rr = g.r * (.10f + .90f * Fx.Out(Mathf.Clamp01(p * 1.25f))) + g.w * 1.1f; paint.Ring(g.x, g.y, .7f, rr, g.w * .16f, s0 + 1, 5.6f, 4, Rim.FxA(.55f), gone); break;
+                            paint.Add = 0; float q2 = Mathf.Clamp01(p * 1.1f), r = g.r * (.10f + .90f * Fx.Out(q2)); int n = (int)Mathf.Clamp(20 + g.r * 1.8f, 24, 56);
+                            for (int k = 0; k < n; k++)
+                            {   // no two touches the same distance out: a shiver, not a target
+                                float h = Fx.H(k, (int)(g.seed * 997)), h2 = Fx.H((int)(g.seed * 811), k), h3 = Fx.H(k, k + 5), a = (k + h) * 6.2832f / n + s0, rr = r * (.70f + .42f * h2), l = r * (.10f + .20f * h3), t = a + 1.5708f + (h - .5f) * .5f;
+                                paint.Mark(g.x + Mathf.Cos(a) * rr, g.y + Mathf.Sin(a) * rr * .86f, .6f + h, Mathf.Cos(t) * l, Mathf.Sin(t) * l * .86f, g.w * (.22f + .75f * h3 * h3) * (1.2f - .6f * q2), k & 7, c.FxA(.35f + .65f * h), Mathf.Clamp01(Fx.S(.12f, 1f, q2) * (.75f + .6f * h2)));
+                            }
+                            break;
                         }
                     case Gk.Murmur:  // ribbons of light the flock leaves in the air
                         {
                             float hx = f.HeadingX, hy = f.HeadingY, hl = Mathf.Sqrt(hx * hx + hy * hy); if (hl < .1f) { hx = 1; hy = 0; } else { hx /= hl; hy /= hl; }
                             float cx = g.follow ? g.x : g.x, L = g.r, head = Fx.S(0, .5f, p), tail = Fx.S(.3f, 1f, p); paint.Path(); const int n = 34;
                             for (int k = 0; k <= n; k++) { float u = Mathf.Lerp(tail, head, k / (float)n), a = (u - .5f) * 2 * L, wv = Mathf.Sin(u * 6.6f + s0 + g.t * 1.3f * calm) * g.r * .20f + Mathf.Sin(u * 13f + s0 * 2) * g.r * .05f + (g.seed - .5f) * g.r * .5f; paint.To(cx + hx * a - hy * wv, g.y + hy * a + hx * wv, -.5f + g.seed, g.w * Fx.Hump(k / (float)n * .94f + .04f) * (.7f + .5f * Mathf.Sin(u * 9 + s0))); }
-                            paint.Pull((int)(g.seed * 7.9f), c, gone * .55f); break;
+                            Strands(g, c, gone); break;
                         }
                     case Gk.Streak:  // one fast pull from x,y towards x2,y2
                         { float a = Fx.Out(Mathf.Clamp01(p * 1.6f)), b = Fx.S(.2f, 1f, p); float ax = Mathf.Lerp(g.x, g.x2, b), ay = Mathf.Lerp(g.y, g.y2, b), bx = Mathf.Lerp(g.x, g.x2, a), by = Mathf.Lerp(g.y, g.y2, a); paint.Mark((ax + bx) * .5f, (ay + by) * .5f, -.4f, (bx - ax) * .5f, (by - ay) * .5f, g.w * (1 - .5f * p), (int)(g.seed * 7.9f), c, gone * .7f); break; }
@@ -94,14 +105,14 @@ namespace Starlings
                             float head = Fx.Out(p * 1.3f), tail = Fx.S(.35f, 1f, p); paint.Path(); const int n = 60; for (int k = 0; k <= n; k++) { float u = Mathf.Lerp(tail, head, k / (float)n), a = s0 + u * 11f + g.t * .8f * calm, r = g.r * (.12f + .88f * u); paint.To(g.x + Mathf.Cos(a) * r, g.y + Mathf.Sin(a) * r * .8f, -.4f, g.w * Fx.Hump(k / (float)n * .94f + .03f)); }
                             paint.Pull(3, c, gone * .5f); break;
                         }
-                    case Gk.Petals:
-                        { int n = 14; for (int k = 0; k < n; k++) { float a = s0 + k * 6.2832f / n, r0 = g.r * (.25f + .55f * o), l = g.r * .22f * Fx.Hump(p * .9f + .08f), cs = Mathf.Cos(a), sn = Mathf.Sin(a); paint.Mark(g.x + cs * r0, g.y + sn * r0, -.4f, cs * l, sn * l, g.w * (1 - .4f * p), FxCanvas.Fat + (k & 7), c, gone); } break; }
+                    case Gk.Petals:  // the flock opens: curved strokes leaning one way, like a flower
+                        { int n = 22; for (int k = 0; k < n; k++) { float h = Fx.H(k, (int)(g.seed * 997)), h2 = Fx.H(k, 19), a = s0 + (k + .7f * h) * 6.2832f / n + o * .35f, r0 = g.r * (.30f + .50f * o) * (.75f + .5f * h2), l = g.r * (.10f + .16f * h) * Fx.Hump(p * .9f + .08f), lean = a + .55f; paint.Mark(g.x + Mathf.Cos(a) * r0, g.y + Mathf.Sin(a) * r0, -.4f, Mathf.Cos(lean) * l, Mathf.Sin(lean) * l, g.w * (.5f + .8f * h2) * (1 - .4f * p), k & 7, c.FxA(.5f + .5f * h), gone); } break; }
                     case Gk.Bell:  // sound you can see: each ring is a struck note
                         { for (int k = 0; k < 4; k++) { float q = Mathf.Clamp01(p * 1.6f - k * .2f); if (q <= 0 || q >= 1) continue; paint.Ring(g.x, g.y, .4f, g.r * (.08f + .92f * q), g.w * (1.2f - q), s0 + k, 6.1f, (k * 2 + 1) & 7, c.FxA(1 - .15f * k), Fx.S(.35f, 1, q), g.r * .035f * (1 - q), 18, .92f); } break; }
                     case Gk.Link:
                         { float h = Fx.S(0, .5f, p); paint.Mark(Mathf.Lerp(g.x, (g.x + g.x2) * .5f, h), Mathf.Lerp(g.y, (g.y + g.y2) * .5f, h), .5f, (g.x2 - g.x) * .5f * h, (g.y2 - g.y) * .5f * h, g.w, 5, c, gone * .4f); break; }
-                    case Gk.Rays:
-                        { int n = 22; for (int k = 0; k < n; k++) { float a = s0 + (k + .4f * Fx.H(k, i)) * 6.2832f / n, l = g.r * (.35f + .65f * Fx.H(k, 7)), r0 = l * (.25f + .75f * o), hl = l * .26f * Fx.Hump(p * .85f + .12f), cs = Mathf.Cos(a), sn = Mathf.Sin(a); paint.Mark(g.x + cs * r0, g.y + sn * r0, -.4f, cs * hl, sn * hl, g.w * (.6f + .8f * Fx.H(k, 3)), k & 7, c, gone); } break; }
+                    case Gk.Rays:  // flicks of a rigger brush, thick where they start and gone where they end
+                        { int n = 34; for (int k = 0; k < n; k++) { float h = Fx.H(k, (int)(g.seed * 997)), a = s0 + (k + .6f * h) * 6.2832f / n, l = g.r * (.30f + .70f * Fx.H(k, 7) * Fx.H(k, 8) * 1.4f), r0 = l * (.30f + .70f * o), hl = l * .20f * Fx.Hump(p * .85f + .12f), cs = Mathf.Cos(a), sn = Mathf.Sin(a); paint.Mark(g.x + cs * r0, g.y + sn * r0, -.4f, -cs * hl, -sn * hl, g.w * (.45f + .7f * Fx.H(k, 3)), FxCanvas.Spark, c.FxA(.5f + .5f * h), gone); } break; }
                     case Gk.Edge:  // sparks run round a painted opening. r half width, x2 half height
                         { int n = 30; for (int k = 0; k < n; k++) { float a = k * 6.2832f / n + p * 1.6f * calm, cs = Mathf.Cos(a), sn = Mathf.Sin(a), q = 1 + o * .22f * Fx.H(k, 5), l = .32f * U * Fx.Hump(p); paint.Mark(g.x + cs * g.r * q, g.y + sn * g.x2 * q, -.4f, -sn * l, cs * l, g.w, FxCanvas.Spark, c, gone); } break; }
                 }

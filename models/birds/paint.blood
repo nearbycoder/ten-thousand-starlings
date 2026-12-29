@@ -6,13 +6,13 @@ namespace bloodshot.birds
 
 @derive(Copy)
 pub struct Pal {
-    pub crown: u32 = 0x2A2036u32, pub nape: u32 = 0x2C2440u32, pub mantle: u32 = 0x24382Fu32, pub rump: u32 = 0x2A3A3Au32
-    pub chin: u32 = 0x332A3Eu32, pub throat: u32 = 0x35274Au32, pub breast: u32 = 0x23403Eu32, pub belly: u32 = 0x2C2A38u32, pub vent: u32 = 0x37322Eu32
-    pub lesser: u32 = 0x263A34u32, pub cov: u32 = 0x2E3230u32, pub sec: u32 = 0x33302Eu32, pub pri: u32 = 0x2B2927u32, pub edge: u32 = 0xB08A58u32, pub edgek: f32 = 0.85, pub ctip: u32 = 0xC79A63u32, pub ctipk: f32 = 0.8
+    pub crown: u32 = 0x1F1B24u32, pub nape: u32 = 0x211C2Au32, pub mantle: u32 = 0x1F2524u32, pub rump: u32 = 0x25292Bu32
+    pub chin: u32 = 0x2A2430u32, pub throat: u32 = 0x261E31u32, pub breast: u32 = 0x1D2727u32, pub belly: u32 = 0x23232Au32, pub vent: u32 = 0x2C2927u32
+    pub lesser: u32 = 0x222A2Au32, pub cov: u32 = 0x2A2B2Bu32, pub sec: u32 = 0x302C29u32, pub pri: u32 = 0x282523u32, pub edge: u32 = 0xA07C4Eu32, pub edgek: f32 = 0.70, pub ctip: u32 = 0xB28A58u32, pub ctipk: f32 = 0.55
     pub ucov: u32 = 0x5A5148u32, pub ufl: u32 = 0x5C554Eu32
     pub tail: u32 = 0x2C2B2Cu32, pub tedge: u32 = 0xA9845Au32, pub utail: u32 = 0x575049u32
     pub spot: u32 = 0xE9D9B8u32, pub sh: f32 = 0.55, pub sb: f32 = 1.0, pub sl: f32 = 0.72, pub under: f32 = 0.5
-    pub gloss: f32 = 1.0, pub g1: u32 = 0x5A2E86u32, pub g2: u32 = 0x1F7A5Au32, pub g3: u32 = 0x2E5A8Au32
+    pub gloss: f32 = 1.0, pub g1: u32 = 0x3A2352u32, pub g2: u32 = 0x174034u32, pub g3: u32 = 0x203650u32
     pub bill: u32 = 0x3A3531u32, pub bill2: u32 = 0x6A5B48u32, pub leg: u32 = 0x9A5E46u32, pub iris: u32 = 0x3A2616u32, pub crest: u32 = 0x2A2036u32
     pub vary: f32 = 1.0
 }
@@ -87,13 +87,13 @@ pub fn Paint.skin_look(k: Paint, l: f32, a: f32) -> Look {
     let zone = fbm(l * 5.0 + 2.0, a * 3.0, 8.0) + 0.35 * nz
     let gcol = mixc(mixc(hx(p.g1), hx(p.g2), ramp(0.24, 0.44, t + 0.20 * (zone - 0.5))), hx(p.g3), ramp(0.62, 0.80, t + 0.22 * (zone - 0.5)))
     let gl = p.gloss * (0.55 + 0.45 * ramp(0.1, 0.8, sc.t)) * (1.0 - 0.35 * ramp(0.6, 0.95, t) * kd)
-    c = mixc(c, gcol, 0.42 * gl * (0.55 + 0.9 * ab(nz)))
+    c = mixc(c, gcol, 0.55 * gl * (0.45 + 1.0 * ab(nz)) * ramp(0.15, 0.55, sc.t))
     c = c.mul(1.0 + p.vary * (0.34 * nz + 0.35 * wob))
     // pale chevrons at the tips
     let amount = if t < 0.30 { lp(p.sh, p.sb, ramp(0.18, 0.34, t) * kd) } else { lp(p.sl, p.sb, kd) }
     let head = 1.0 - ramp(0.16, 0.34, t)
     let want = ramp(1.05 - amount, 1.12 - amount, 0.14 + 0.86 * sc.id + 0.05)
-    let vee = ramp(0.50, 0.60, sc.t + 0.10 * ab(sc.s)) * (1.0 - ramp(0.16, 0.30 + 0.08 * head, sc.e)) * (1.0 - 0.75 * ramp(0.10, 0.02, sc.t - 0.42))
+    let arrow = sc.t + 0.30 * ab(sc.s) - 0.06 * head; let vee = ramp(0.80, 0.88, arrow) * (1.0 - ramp(0.10 + 0.05 * kd, 0.20 + 0.10 * kd, sc.e)) * ramp(0.66 - 0.10 * head, 0.46 - 0.10 * head, ab(sc.s) + 0.10 * (sc.id - 0.5))
     let size = lp(0.95, 0.72, head)
     let spot = c01(vee * want * size)
     c = mixc(c, mixc(hx(p.spot), hx(p.edge), (1.0 - kd) * 0.55 + 0.2 * sc.id), spot)
@@ -136,7 +136,7 @@ pub fn Paint.covert(k: Paint, sc: Sc, q: f32, x: f32, under: bool) -> Look {
     let gl = if under { 0.10 * p.gloss } else { p.gloss * 0.85 }
     if !under { c = mixc(c, mixc(hx(p.g2), hx(p.g1), ramp(0.35, 0.75, vn(x * 16.0, q * 3.0, 2.0))), 0.34 * gl * (0.6 + 0.8 * ab(nz))) }
     c = c.mul(1.0 + 0.30 * nz * p.vary)
-    let rim = 1.0 - ramp(0.04, 0.20 + 0.05 * great, sc.e); rim = rim * ramp(0.40, 0.62, sc.t)
+    let rim = 1.0 - ramp(0.04, 0.20 + 0.05 * great, sc.e); rim = rim * ramp(0.50, 0.78, sc.t) * (0.45 + 0.55 * sc.id)
     c = mixc(c, hx(if under { p.spot } else { p.ctip }), rim * p.ctipk * (if under { 0.45 } else { 1.0 }))
     let rach = 1.0 - ramp(0.03, 0.09, ab(sc.s)); let barb = sn((ab(sc.s) * 14.0 - sc.t * 34.0) * 1.3)
     c = c.mul(1.0 + 0.07 * barb - 0.22 * rach)
@@ -152,8 +152,8 @@ pub fn Paint.flight(k: Paint, f: Fe, t: f32, s: f32, under: bool) -> Look {
     // the inner vane is paler, the tip darker
     c = c.mul(1.0 + (if s < 0.0 { 0.16 } else { -0.05 }) - 0.16 * ramp(0.6, 1.0, t))
     let gl = if under { 0.08 } else { p.gloss * 0.55 * (if s > -0.15 { 1.0 } else { 0.5 }) }
-    if !under { c = mixc(c, mixc(hx(p.g2), hx(p.g1), 0.5 + 0.5 * sn(t * 5.0 + f.i)), 0.20 * gl) }
-    let rim = (if s > 0.0 { 1.0 - ramp(0.10, 0.34, edge_d) } else { 0.55 * (1.0 - ramp(0.03, 0.12, edge_d)) }) * ramp(0.05, 0.20, t); rim = mx(rim, 0.75 * ramp(0.965, 0.99, t))
+    if !under { c = mixc(c, mixc(hx(p.g2), hx(p.g1), 0.5 + 0.5 * sn(t * 5.0 + f.i)), 0.34 * gl) }
+    let rim = (if s > 0.0 { 1.0 - ramp(0.05, 0.22, edge_d) } else { 0.55 * (1.0 - ramp(0.03, 0.12, edge_d)) }) * ramp(0.05, 0.20, t); rim = mx(rim, 0.75 * ramp(0.965, 0.99, t))
     let ek = p.edgek * (if under { 0.35 } else if f.g == 1u32 { 0.78 } else { 1.0 })
     c = mixc(c, hx(if f.g == 2u32 { p.tedge } else { p.edge }), rim * ek)
     let rach = 1.0 - ramp(0.03, 0.085 - 0.03 * t, ab(s) * mx(w, 0.3)); c = mixc(c, if under { hx(p.spot).mul(0.8) } else { c.mul(0.42) }, rach * 0.72)
@@ -195,7 +195,7 @@ pub fn Paint.small_look(k: Paint, u: f32, w: f32) -> Look {
         if k.b.kind == 8u32 { c = mixc(c, hx(0xC23A22u32), ramp(0.14, 0.08, rt((a - 0.78) * (a - 0.78) + (b - 0.2) * (b - 0.2)))) }
         return Look { c, h: 0.5 - 0.3 * gape - 0.3 * no + 0.2 * nz, r: 0.34 + 0.2 * nz, ao: 1.0 - 0.4 * gape, tr: 0.12 }
     }
-    if cell == 1u32 { let sc = sn(b * 70.0); let c = hx(p.leg).mul(1.0 + 0.14 * sc + 0.4 * nz); if b > 0.93 { c = mixc(c, hx(0x15110Fu32), ramp(0.93, 0.96, b)) }; if b < 0.16 { c = mixc(hx(p.belly), c, ramp(0.05, 0.16, b)) }; return Look { c, h: 0.5 + 0.2 * sc, r: 0.52, tr: 0.10 } }
+    if cell == 1u32 { let sc = sn(b * 70.0); let c = hx(p.leg).mul(1.0 + 0.05 * sc + 0.4 * nz); if b > 0.93 { c = mixc(c, hx(0x15110Fu32), ramp(0.93, 0.96, b)) }; if b < 0.16 { c = mixc(hx(p.belly), c, ramp(0.05, 0.16, b)) }; return Look { c, h: 0.5 + 0.08 * sc, r: 0.52, tr: 0.10 } }
     if cell == 2u32 {
         let pupil = if k.b.kind == 10u32 || k.b.kind == 13u32 { 0.36 } else { 0.50 }
         let c = mixc(hx(p.iris), hx(0x050404u32), ramp(pupil - 0.05, pupil + 0.04, b)); let rim = ramp(0.20, 0.10, b)

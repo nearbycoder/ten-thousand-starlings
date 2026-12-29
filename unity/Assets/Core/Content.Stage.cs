@@ -9,11 +9,11 @@ namespace Starlings.Core
     {
         public static readonly ArchSpot[][] Arches =
         {
-            new[] { new ArchSpot(26, 2.6f, 2.2f, 2.4f, "pier"), new ArchSpot(78, 3.2f, 2.4f, 2.6f, "boathouse"), new ArchSpot(128, 4.2f, 2.6f, 3.2f, "tree") },
+            new[] { new ArchSpot(25, 5.6f, 3f, 2.2f, "pier"), new ArchSpot(78, 6.2f, 3.4f, 3.2f, "mill"), new ArchSpot(102, 2.3f, 2.9f, 1.9f, "bridge"), new ArchSpot(139.5f, 2.4f, 2f, 1.8f, "hide"), new ArchSpot(161.4f, 4.6f, 2.4f, 3.4f, "trees") },
             new[] { new ArchSpot(38, 3.4f, 4f, 3f, "canal"), new ArchSpot(116, 7f, 4.2f, 5.6f, "viaduct"), new ArchSpot(127, 7f, 4.2f, 5.6f, "viaduct"), new ArchSpot(138, 7f, 4.2f, 5.6f, "viaduct"), new ArchSpot(149, 7f, 4.2f, 5.6f, "viaduct") },
             new[] { new ArchSpot(30, 5f, 4f, 4f, "pier"), new ArchSpot(96, 8f, 6f, 7f, "seaarch"), new ArchSpot(150, 6f, 4f, 5f, "wreck") },
             new[] { new ArchSpot(44, 8f, 9f, 7f, "bridge"), new ArchSpot(112, 13f, 6f, 8f, "gantry"), new ArchSpot(172, 9f, 9f, 8f, "bridge") },
-            new[] { new ArchSpot(236, 9f, 7f, 8f, "rig"), new ArchSpot(575, 10f, 8f, 9f, "berg") },
+            new[] { new ArchSpot(236, 7f, 7f, 7f, "rig"), new ArchSpot(575, 9f, 8f, 9f, "berg") },
         };
         public static readonly LampSpot[][] Lamps =
         {

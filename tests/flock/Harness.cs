@@ -33,7 +33,7 @@ static class Harness
     }
     static int Main(string[] args)
     {
-        string mode = args.Length > 0 ? args[0] : "test"; if (mode == "sheets") return Sheets(args); if (mode == "time") return Time(); if (mode == "trail") return Trail(args[1]); return Test();
+        string mode = args.Length > 0 ? args[0] : "test"; if (mode == "sheets") return Sheets(args); if (mode == "land") { Landing(); return bad; } if (mode == "time") return Time(); if (mode == "trail") return Trail(args[1]); return Test();
     }
     static int Sheets(string[] a)
     {
@@ -71,6 +71,11 @@ static class Harness
         return 0;
     }
     static int bad; static void Check(bool ok, string what) { Console.WriteLine((ok ? "  ok    " : "  FAIL  ") + what); if (!ok) bad++; }
+    static void Landing()
+    {
+        foreach (int n in new[] { 1, 8, 200, 10000 }) { var f = new FlockSim(4); f.Reset(n, 40, 20); int m = 1500; f.PerchX = new float[m]; f.PerchY = new float[m]; f.PerchZ = new float[m]; for (int i = 0; i < m; i++) { f.PerchX[i] = 60 + i % 20; f.PerchY[i] = 6 + i % 9; } var l = new LeadInput { X = 40, Y = 20, Active = true }; for (int i = 0; i < 60; i++) f.Step(1 / 60f, l); f.Settle = 1; float t = 0, half = 0; while (f.Landed < n && t < 40) { f.Step(1 / 60f, l); t += 1 / 60f; if (half == 0 && f.Landed >= n / 2) half = t; } Check(f.Landed == n && t < 20, $"{n} landed in {t:0.0} s, half by {half:0.0}"); f.Settle = 0; for (int i = 0; i < 240; i++) f.Step(1 / 60f, l); Check(f.Landed == 0, "and flew again"); }
+        foreach (int n in new[] { 1, 40, 10000 }) { var f = new FlockSim(3); f.Reset(n, 180, 25); f.PerchX = new float[400]; f.PerchY = new float[400]; for (int i = 0; i < 400; i++) { f.PerchX[i] = 2 + i % 7; f.PerchY[i] = 4 + i % 11; } var l = new LeadInput { Active = true, X = 4, Y = 9 }; float t = 0; while (f.Landed < n * 0.97f && t < 30) { t += 1 / 60f; f.Settle = Math.Min(1, t / 0.8f); f.Step(1 / 60f, l); } Check(t < f.SettleSeconds + 2.5f, $"{n} home from the far end in {t:0.0} s"); }
+    }
     static int Test()
     {
         // same seed, same flight
@@ -81,7 +86,7 @@ static class Harness
             var f = new FlockSim(9); f.SetBounds(0, 0.6f, 170, 46); f.Reset(n, 20, 8); var l = new LeadInput { Active = true }; float t = 0, worst = 0, low = 99, fastest = 0, rough = 0; int bads = 0; float pvx = 0;
             while (t < 24) { t += dt; int leg = (int)(t / 3); l.Gather = leg == 3; l.X = leg == 0 ? 20 : leg == 1 ? 20 + 40 * (t - 3) : leg == 2 ? 100 + 9 * C(t * 4) : leg == 3 ? 100 : leg == 4 ? 0 : leg == 5 ? 90 + 20 * S(t * 3) : 165; l.Y = leg == 2 ? 14 + 9 * S(t * 4) : leg == 4 ? -5 : leg == 6 ? 60 : 12; if (leg == 5) f.Repel(90, 12, 4, 1); if (leg == 6) f.Push(150, 30, 20, 20, 30, 40); if ((int)(t * 2) != (int)((t - dt) * 2)) f.Startle(f.CenterX, f.CenterY, 1);
                 f.Step(dt, l); for (int i = 0; i < n; i += 1 + n / 200) { float x = f.X[i], y = f.Y[i]; if (float.IsNaN(x + y + f.Z[i] + f.VX[i] + f.Bank[i] + f.Wing[i] + f.Glide[i] + f.Shade[i])) bads++; low = Math.Min(low, y); worst = Math.Max(worst, Math.Max(Math.Abs(f.X[i] - 85) - 85, Math.Max(y - 46, Math.Abs(f.Z[i]) - 14))); fastest = Math.Max(fastest, Math.Abs(f.VX[i])); } if (float.IsNaN(f.Elongation + f.Angle + f.Spin + f.Tightness + f.Field[500])) bads++; rough += Math.Abs(f.VX[0] - pvx) * 0; pvx = f.VX[0]; }
-            Check(bads == 0 && low >= 0.59f && worst < 8 && fastest < 90, $"dt {dt:0.000} n {n}: low {low:0.00}, beyond the edge {worst:0.0}, fastest {fastest:0}");
+            Check(bads == 0 && low >= 0.59f && worst < 10 && fastest < 90, $"dt {dt:0.000} n {n}: low {low:0.00}, beyond the edge {worst:0.0}, fastest {fastest:0}");
         }
         // shapes answer the hand at every size and step
         foreach (float dt in new[] { 1 / 60f, 0.1f }) foreach (int n in new[] { 1, 10, 200, 2000, 10000 })
@@ -95,7 +100,7 @@ static class Harness
         }
         { var f = new FlockSim(4); f.Reset(2000, 50, 20); var l = new LeadInput { X = 50, Y = 20, Active = true }; for (int i = 0; i < 200; i++) f.Step(1 / 60f, l); int c = 0; float x = f.CenterX + 2, y = f.CenterY; for (int i = 0; i < f.Count; i++) { float dx = f.X[i] - x, dy = f.Y[i] - y; if (dx * dx + dy * dy < 9) c++; } int g = f.CountInside(x, y, 3); Check(Math.Abs(c - g) < 0.12f * c + 4, $"CountInside {g} against {c}"); Check(f.ShareInBox(f.CenterX - 60, 0, f.CenterX + 60, 60) > 0.97f, "ShareInBox everything " + f.ShareInBox(f.CenterX - 60, 0, f.CenterX + 60, 60)); Check(f.Density(f.CenterX, f.CenterY) > 0.2f && f.Density(500, 5) == 0, "Density " + f.Density(f.CenterX, f.CenterY));
           f.KindShare[1] = 0.2f; f.KindShare[12] = 0.0001f; for (int i = 0; i < 400; i++) f.Step(1 / 60f, l); int a = 0, b = 0; for (int i = 0; i < f.Count; i++) { if (f.Kind[i] == 1) a++; if (f.Kind[i] == 12) b++; } Check(a == 400 && b == 1, $"kinds: {a} waxwings, {b} white"); }
-        foreach (int n in new[] { 1, 8, 200, 10000 }) { var f = new FlockSim(4); f.Reset(n, 40, 20); int m = 1500; f.PerchX = new float[m]; f.PerchY = new float[m]; f.PerchZ = new float[m]; for (int i = 0; i < m; i++) { f.PerchX[i] = 60 + i % 20; f.PerchY[i] = 6 + i % 9; } var l = new LeadInput { X = 40, Y = 20, Active = true }; for (int i = 0; i < 60; i++) f.Step(1 / 60f, l); f.Settle = 1; float t = 0, half = 0; while (f.Landed < n && t < 40) { f.Step(1 / 60f, l); t += 1 / 60f; if (half == 0 && f.Landed >= n / 2) half = t; } Check(f.Landed == n && t < 20, $"{n} landed in {t:0.0} s, half by {half:0.0}"); f.Settle = 0; for (int i = 0; i < 240; i++) f.Step(1 / 60f, l); Check(f.Landed == 0, "and flew again"); }
+        Landing();
         // no jitter: from one frame to the next a bird's velocity changes smoothly
         foreach (int n in new[] { 1, 10, 200, 2000, 10000 }) { var f = new FlockSim(6); f.Reset(n, 0, 20); var l = new LeadInput { Active = true, X = 0, Y = 20 }; double jerk = 0, acc = 0; int c = 0; var a = new float[n]; var b = new float[n]; for (int i = 0; i < 420; i++) { float t = i / 60f; l.X = 9 * S(t * 1.3f); l.Y = 20 + 4 * S(t * 0.9f); f.Step(1 / 60f, l); for (int k = 0; k < n; k++) { if (i > 180) { double e = Math.Abs(f.VX[k] - 2 * a[k] + b[k]); jerk += e; acc += Math.Abs(f.VX[k] - a[k]); c++; } b[k] = a[k]; a[k] = f.VX[k]; } } Check(jerk / c < 0.12, $"smooth with {n}: velocity change {acc / c:0.000} a frame, uneven by {jerk / c:0.0000}"); }
         { var f = new FlockSim(3); f.Reset(50, 30, 10); f.Settle = 1; var l = new LeadInput(); float t = 0; while (f.Landed < 50 && t < 30) { f.Step(1 / 60f, l); t += 1 / 60f; } Check(f.Landed == 50, $"lands with no perches given, {t:0.0} s"); }

@@ -64,6 +64,6 @@ finish(paper(h,w),m,core,'slip.png',(5,8),10)
 h,w=300,1200; yy,xx=np.mgrid[0:h,0:w].astype(float); v=(yy-h/2)/(h*.36)+G1(line(w,260,3),8)[None]*.05
 str_=G1(rng.standard_normal((h,1)),1.6,axis=0); str_/=str_.std(); lng=G1(G1(rng.standard_normal((h,w)),130,axis=1),1.3,axis=0); lng/=lng.std(); br=str_*.45+lng*.75; ends0=64+np.abs(noise(h,1,7,3))*22+v**2*46; ends1=w-(50+np.abs(noise(h,1,4,4))*70+v**2*60)
 m=np.clip((1-np.abs(v)+br*.035)*16,0,1)*np.clip((xx-ends0)/7,0,1)*np.clip((ends1-xx)/30,0,1); dry=np.clip((xx-w*.52)/(w*.44),0,1)**1.4; m*=np.clip(1-(dry*1.9-.75-br*.42)*2.2,0,1)
-hg=G(br*.55+noise(h,w,3,3,18)*.35,.8)+G(m,5)*2.2; gy,gx=np.gradient(hg); lit=np.clip(.80-gy*.75-gx*.3+br*.02,.42,1.0); a=m
+hg=G(br*.55+noise(h,w,3,3,18)*.35,.8)+G(m,5)*2.2; gy,gx=np.gradient(hg); lit=np.clip(.90-gy*.42-gx*.2+br*.015,.66,1.0); a=m
 im=np.dstack([lit,lit,lit,a]); s=np.roll(G(m,8),7,0)*.4; al=a+(1-a)*s; rgb=np.where(a[...,None]>.001,(im[...,:3]*a[...,None]+.05*((1-a)*s)[...,None])/np.maximum(al,1e-4)[...,None],.05)
 Image.fromarray((np.dstack([np.clip(rgb,0,1),np.clip(al,0,1)])*255+.5).astype(np.uint8)).save(os.path.join(OUT,'stroke.png'),optimize=True); print('stroke.png')

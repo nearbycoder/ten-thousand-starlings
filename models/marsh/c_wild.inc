@@ -44,14 +44,14 @@ priv fn willow(mut k: Kit) {
 priv fn scrub(mut k: Kit) {
     for q in 0..11 { let x = -2.6 + 0.52 * q.to_f32(); k.shade(v(0.150, 0.085, 0.055), 0.35); k.branch(BARK, v(x, -0.25, k.rr(-0.5, 0.5)), v(k.rr(-0.5, 0.6), 1.0, k.rr(-0.2, 0.2)), k.rr(0.9, 1.55) * (1.0 - 0.10 * absf(x)), k.rr(0.035, 0.055), 4, 0.35, 1.05) }
     let n = k.m[BARK].positions.len()
-    for _q in 0..1300 { let i = (k.r() * n.to_f32()).to_u64() % n; let p = k.m[BARK].positions[i]; if p.y < 0.4 { continue } k.shade(if k.r() < 0.5 { v(0.30, 0.10, 0.035) } else { v(0.22, 0.17, 0.045) }, 0.5); k.leaf(p, v(k.rr(-1.0, 1.0), k.rr(-0.8, 0.5), k.rr(-0.2, 0.9)), k.rr(0.05, 0.11)) }
-    for _q in 0..90 { let i = (k.r() * n.to_f32()).to_u64() % n; let p = k.m[BARK].positions[i]; if p.y < 0.6 { continue } k.shade(v(0.42, 0.045, 0.020), 0.3); k.sp(PLAIN, p.x, p.y - 0.03, p.z + 0.03, k.rr(0.018, 0.028)) }
+    for _q in 0..1300 { let i = (k.r() * n.to_f32()).to_u64() % n; let p = k.m[BARK].positions[i]; if p.y < 0.4 { continue }; k.shade(if k.r() < 0.5 { v(0.30, 0.10, 0.035) } else { v(0.22, 0.17, 0.045) }, 0.5); k.leaf(p, v(k.rr(-1.0, 1.0), k.rr(-0.8, 0.5), k.rr(-0.2, 0.9)), k.rr(0.05, 0.11)) }
+    for _q in 0..90 { let i = (k.r() * n.to_f32()).to_u64() % n; let p = k.m[BARK].positions[i]; if p.y < 0.6 { continue }; k.shade(v(0.42, 0.045, 0.020), 0.3); k.sp(PLAIN, p.x, p.y - 0.03, p.z + 0.03, k.rr(0.018, 0.028)) }
     tump(mut k, -3.3, 3.3)
 }
 /// Far reed belt: a long low band made to repeat.
 priv fn reeds_far(mut k: Kit) {
     for q in 0..4200 { let x = k.rr(-10.2, 10.2); let h = 1.45 + 0.75 * NZ.fbm3(x * 0.35, 1.0, 1.0, 3u32) + k.rr(-0.25, 0.45); let l = 0.10 + k.rr(-0.06, 0.08); k.shade(straw(), 0.5); k.ln(REED, v(x, -0.4, k.rr(-1.0, 1.0)), v(x + l * h, h, k.rr(-1.0, 1.0)), 0.013)
-        if q % 2 == 0 { k.shade(plume(), 0.4); k.el(REED, x + l * h + 0.05, h + 0.09, 0.3, 0.036, 0.13, 0.03) } if q % 3 == 0 { k.shade(straw(), 0.5); k.blade(REED, v(x + l * h * 0.5, h * 0.5, 1.0), v(k.rr(-0.6, 0.9), 1.0, 0.1), k.rr(0.4, 0.8), 0.022, k.rr(0.5, 1.6), k.rr(-0.6, 0.6)) } }
+        if q % 2 == 0 { k.shade(plume(), 0.4); k.el(REED, x + l * h + 0.05, h + 0.09, 0.3, 0.036, 0.13, 0.03) }; if q % 3 == 0 { k.shade(straw(), 0.5); k.blade(REED, v(x + l * h * 0.5, h * 0.5, 1.0), v(k.rr(-0.6, 0.9), 1.0, 0.1), k.rr(0.4, 0.8), 0.022, k.rr(0.5, 1.6), k.rr(-0.6, 0.6)) } }
     k.ink(0.060, 0.054, 0.032); k.bx(EARTH, -10.3, -0.5, -1.2, 10.3, -0.02, 0.0)
 }
 /// The church at Petrie's end of the marsh: flint tower, long lead roof, yews, a lit window.
@@ -60,8 +60,8 @@ priv fn church(mut k: Kit) {
     k.ink(0.335, 0.320, 0.285); k.bb(STONE, -5.2, 0.0, -2.4, -1.0, 13.2, 2.4, 0.05); k.bb(STONE, -1.0, 0.0, -2.6, 10.2, 5.4, 2.6, 0.05); k.bb(STONE, 10.2, 0.0, -2.0, 14.6, 4.2, 2.0, 0.05)
     for q in 0..4 { let x = -5.35 + 1.45 * q.to_f32(); k.bb(STONE, x, 13.2, -2.5, x + 0.80, 14.15, 2.55, 0.03) }
     k.ink(0.40, 0.38, 0.34); k.bb(STONE, -5.45, 13.0, -2.6, -0.75, 13.28, 2.65, 0.03); k.bb(STONE, -5.35, 7.6, -2.5, -0.85, 7.80, 2.55, 0.03); k.bb(STONE, -5.5, 0.0, 2.2, -4.7, 10.8, 3.1, 0.05); k.bb(STONE, -1.5, 0.0, 2.2, -0.7, 10.8, 3.1, 0.05)
-    k.ink(0.02, 0.02, 0.026); lancet(mut k, PLAIN, -3.1, 9.2, 1.0, 2.4, 2.47); k.ink(0.16, 0.15, 0.14); for q in 0..6 { k.bx(WOOD, -3.58, 9.35 + 0.34 * q.to_f32(), 2.44, -2.62, 9.45 + 0.34 * q.to_f32(), 2.56) } k.ink(0.03, 0.03, 0.04); lancet(mut k, PLAIN, -3.1, 3.4, 0.62, 2.0, 2.47)
-    for q in 0..4 { let x = 0.9 + 2.5 * q.to_f32(); k.ink(0.42, 0.40, 0.36); lancet(mut k, STONE, x, 1.6, 1.30, 2.60, 2.68); if q == 2 || q == 3 { k.ink(1.0, 0.50, 0.17); lancet(mut k, GLOW, x, 1.75, 0.98, 2.30, 2.74) } else { k.ink(0.04, 0.05, 0.07); lancet(mut k, GLASS, x, 1.75, 0.98, 2.30, 2.74) } k.ink(0.40, 0.38, 0.34); k.bx(STONE, x - 0.05, 1.7, 2.70, x + 0.05, 4.0, 2.78); k.bb(STONE, x + 1.10, 0.0, 2.5, x + 1.45, 4.4, 3.2, 0.04) }
+    k.ink(0.02, 0.02, 0.026); lancet(mut k, PLAIN, -3.1, 9.2, 1.0, 2.4, 2.47); k.ink(0.16, 0.15, 0.14); for q in 0..6 { k.bx(WOOD, -3.58, 9.35 + 0.34 * q.to_f32(), 2.44, -2.62, 9.45 + 0.34 * q.to_f32(), 2.56) }; k.ink(0.03, 0.03, 0.04); lancet(mut k, PLAIN, -3.1, 3.4, 0.62, 2.0, 2.47)
+    for q in 0..4 { let x = 0.9 + 2.5 * q.to_f32(); k.ink(0.42, 0.40, 0.36); lancet(mut k, STONE, x, 1.6, 1.30, 2.60, 2.68); if q == 2 || q == 3 { k.ink(1.0, 0.50, 0.17); lancet(mut k, GLOW, x, 1.75, 0.98, 2.30, 2.74) } else { k.ink(0.04, 0.05, 0.07); lancet(mut k, GLASS, x, 1.75, 0.98, 2.30, 2.74) }; k.ink(0.40, 0.38, 0.34); k.bx(STONE, x - 0.05, 1.7, 2.70, x + 0.05, 4.0, 2.78); k.bb(STONE, x + 1.10, 0.0, 2.5, x + 1.45, 4.4, 3.2, 0.04) }
     k.ink(0.185, 0.195, 0.215); k.roof(SLATE, -1.05, 10.4, 5.3, 9.3, 0.0, 2.95, 0.10); k.roof(SLATE, 10.2, 14.9, 4.1, 7.0, 0.0, 2.35, 0.08)
     k.ink(0.30, 0.28, 0.25); k.cut(STONE, [px(10.15, 5.3), px(10.45, 5.3), px(10.45, 9.6), px(10.15, 9.6)], [], 0.4, 0.8, 0.02); k.ln(METAL, v(-3.1, 13.2, 0.0), v(-3.1, 17.4, 0.0), 0.05); k.ink(0.42, 0.30, 0.09); k.bar(METAL, v(-3.7, 16.7, 0.0), v(-2.4, 16.7, 0.0), v(0.0, 1.0, 0.0), 0.14, 0.02, 0.0)
     for q in 0..7 { let x = [-9.0f32, -7.4, 15.8, 17.4, 19.2, -11.0, 12.6][q]; let h = [4.6f32, 3.2, 5.4, 4.2, 2.8, 2.6, 2.0][q]; k.shade(v(0.040, 0.055, 0.030), 0.3); for w in 0..9 { k.lump(LEAF, v(x + k.rr(-0.8, 0.8), h * (0.12 + 0.095 * w.to_f32()), k.rr(0.5, 3.0)), 1.35 - 0.10 * w.to_f32(), h * 0.16, 1.1, 0.75) } }
@@ -70,7 +70,7 @@ priv fn church(mut k: Kit) {
 }
 priv fn lancet(mut k: Kit, i: u64, x: f32, y: f32, w: f32, h: f32, z: f32) {
     let p: Vec<bloodshot.Point2> = [px(x - w * 0.5, y), px(x + w * 0.5, y)]; let sp = y + h - w * 0.86
-    for q in 0..7 { let a = PI / 3.0 * q.to_f32() / 6.0; p.push(px(x - w * 0.5 + w * cosf(a), sp + w * sinf(a))) } for q in 1..7 { let a = PI / 3.0 * (1.0 - q.to_f32() / 6.0); p.push(px(x + w * 0.5 - w * cosf(a), sp + w * sinf(a))) }
+    for q in 0..7 { let a = PI / 3.0 * q.to_f32() / 6.0; p.push(px(x - w * 0.5 + w * cosf(a), sp + w * sinf(a))) }; for q in 1..7 { let a = PI / 3.0 * (1.0 - q.to_f32() / 6.0); p.push(px(x + w * 0.5 - w * cosf(a), sp + w * sinf(a))) }
     k.cut(i, p.view_of(), [], z, 0.15, 0.0)
 }
 /// Far tree line: elms, poplars and hedges on a low bank, made to repeat. 60 m.
@@ -78,9 +78,7 @@ priv fn treeline(mut k: Kit) {
     k.vary = 0.5
     k.ink(0.060, 0.062, 0.040); k.lump(EARTH, v(0.0, -2.6, -1.0), 34.0, 3.2, 3.0, 0.18)
     for q in 0..64 { let x = -29.0 + 58.0 * k.r(); let kind = k.r(); let e = sst(29.5, 22.0, absf(x))
-        if kind < 0.16 { let h = k.rr(6.0, 10.5) * (0.4 + 0.6 * e); k.ink(0.055, 0.045, 0.036); k.pole(BARK, v(x, 0.0, k.rr(-1.0, 1.0)), v(x + 0.2, h, 0.0), 0.16, 0.03, 0.2); for w in 0..46 { let u = k.r(); k.shade(v(0.075, 0.056, 0.036), 0.4); let y = h * (0.16 + 0.82 * u); let r = 0.85 * sinf(PI * (0.12 + 0.86 * u)); let a = k.rr(-1.0, 1.0); k.ln(BARK, v(x + 0.1, y * 0.86, 0.0), v(x + a * r, y + k.rr(0.3, 1.2), k.rr(-0.5, 0.5)), 0.022); if w > 90 { return } } }
-        else if kind < 0.52 { let h = k.rr(3.6, 6.2) * (0.45 + 0.55 * e); k.shade(v(0.060, 0.047, 0.036), 0.3); k.branch(BARK, v(x, -0.2, k.rr(-1.5, 1.0)), v(k.rr(-0.15, 0.2), 1.0, 0.0), h * 0.52, h * 0.042, 4, 0.45, 1.0) }
-        else { k.shade(v(0.062, 0.055, 0.034), 0.4); let h = k.rr(0.7, 1.9); k.lump(LEAF, v(x, h * 0.5, 1.5), k.rr(1.4, 3.4), h, 1.0, 0.75) } }
+        if kind < 0.16 { let h = k.rr(6.0, 10.5) * (0.4 + 0.6 * e); k.ink(0.055, 0.045, 0.036); k.pole(BARK, v(x, 0.0, k.rr(-1.0, 1.0)), v(x + 0.2, h, 0.0), 0.16, 0.03, 0.2); for w in 0..46 { let u = k.r(); k.shade(v(0.075, 0.056, 0.036), 0.4); let y = h * (0.16 + 0.82 * u); let r = 0.85 * sinf(PI * (0.12 + 0.86 * u)); let a = k.rr(-1.0, 1.0); k.ln(BARK, v(x + 0.1, y * 0.86, 0.0), v(x + a * r, y + k.rr(0.3, 1.2), k.rr(-0.5, 0.5)), 0.022); if w > 90 { return } } } else if kind < 0.52 { let h = k.rr(3.6, 6.2) * (0.45 + 0.55 * e); k.shade(v(0.060, 0.047, 0.036), 0.3); k.branch(BARK, v(x, -0.2, k.rr(-1.5, 1.0)), v(k.rr(-0.15, 0.2), 1.0, 0.0), h * 0.52, h * 0.042, 4, 0.45, 1.0) } else { k.shade(v(0.062, 0.055, 0.034), 0.4); let h = k.rr(0.7, 1.9); k.lump(LEAF, v(x, h * 0.5, 1.5), k.rr(1.4, 3.4), h, 1.0, 0.75) } }
     k.ink(0.40, 0.37, 0.32); k.bb(STONE, 8.0, 0.4, 0.8, 11.4, 2.6, 2.0, 0.05); k.ink(0.24, 0.10, 0.06); k.roof(SLATE, 7.8, 11.6, 2.55, 4.3, 0.6, 1.5, 0.08); k.ink(1.0, 0.54, 0.18); k.bx(GLOW, 8.9, 1.2, 1.9, 9.35, 1.8, 2.03); k.ink(0.22, 0.10, 0.06); k.bb(BRICK, 10.6, 3.4, 0.3, 11.1, 5.2, 0.8, 0.03)
 }
 /// Low hills far off, two folds with hedges and a road of light. 160 m, made to repeat.
@@ -90,7 +88,7 @@ priv fn hills(mut k: Kit) {
         for j in 0..ny + 1 { for q in 0..nx + 1 { let x = -84.0 + 168.0 * q.to_f32() / nx.to_f32(); let a = x / 168.0 * 2.0 * PI; let f = r.to_f32()
             let top = [13.5f32, 9.2, 5.0][r] + [4.6f32, 3.2, 1.7][r] * (0.6 * sinf(a * 1.0 + f * 2.1) + 0.42 * sinf(a * 2.0 + 1.1 + f * 1.7) + 0.20 * sinf(a * 5.0 + f)) + 0.10 * NZ.fbm3(x * 0.6, f * 5.0, 0.0, 3u32) * sst(84.0, 76.0, absf(x)); let w = j.to_f32() / ny.to_f32()
             k.m[EARTH].vertex(v(x, mixf(-3.0, top, w), z - 9.0 * w * w), v(0.12 * cosf(a * 2.0 + f), 0.55 + 0.35 * w, 0.75 - 0.3 * w).unit(), x * t * 0.35, (mixf(0.0, top, w) + f * 3.0) * t) } }
-        for j in 0..ny { for q in 0..nx { let o = s + j * (nx + 1) + q; k.m[EARTH].triangle(o, o + 1, o + nx + 2); k.m[EARTH].triangle(o, o + nx + 2, o + nx + 1) } } k.done(EARTH, s)
+        for j in 0..ny { for q in 0..nx { let o = s + j * (nx + 1) + q; k.m[EARTH].triangle(o, o + 1, o + nx + 2); k.m[EARTH].triangle(o, o + nx + 2, o + nx + 1) } }; k.done(EARTH, s)
         // hedges and copses along the folds
         for q in 0..[60u64, 90, 120][r] { let x = -82.0 + 164.0 * k.r(); let a = x / 168.0 * 2.0 * PI; let f = r.to_f32(); let top = [13.5f32, 9.2, 5.0][r] + [4.6f32, 3.2, 1.7][r] * (0.6 * sinf(a * 1.0 + f * 2.1) + 0.42 * sinf(a * 2.0 + 1.1 + f * 1.7) + 0.20 * sinf(a * 5.0 + f)); let d = k.r(); let hs = [0.35f32, 0.55, 0.85][r]
             k.shade([v(0.090, 0.092, 0.088), v(0.062, 0.066, 0.046), v(0.045, 0.048, 0.028)][r], 0.35); let yy = if q % 3 == 0 { top } else { top * (1.0 - 0.55 * d) }; k.lump(LEAF, v(x, yy, z + 0.6 - 9.0 * (yy / top) * (yy / top)), hs * k.rr(0.8, 3.4), hs * k.rr(0.5, 1.2), hs, 0.6) } }

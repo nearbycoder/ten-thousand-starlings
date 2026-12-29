@@ -10,6 +10,7 @@ TEXTURE2D(_BirdOrm); SAMPLER(sampler_BirdOrm);
 TEXTURE2D(_BirdExt); float _BirdHasExt;
 float _BirdBase, _BirdCount, _BirdLod, _BirdMorph, _BirdHasTex, _BirdHasNrm, _BirdHasOrm;
 float _BirdMinPx;
+float4 _BirdHead;             // perched birds: where the neck turns (z), where the head begins and ends (y)
 float4 _BirdView;             // view height, span of a starling, zoom 0..1, high contrast
 float4 _KindShape[13], _KindShape2[13];
 
@@ -108,10 +109,10 @@ void Flap(Bird b, float4 k1, float4 k2, float part, inout float3 p, inout float3
 void Perch(Bird b, float part, inout float3 p, inout float3 n)
 {
     float t = b.wing * 0.7 + b.seed * 40, breath = 1 + 0.014 * sin(t * 4.1);
-    float head = smoothstep(0.70, 0.84, p.y);
+    float head = smoothstep(_BirdHead.y, _BirdHead.z, p.y);
     float k = floor(t * 0.55), f = smoothstep(0, 0.12, frac(t * 0.55));                    // quick turns of the head, then still
-    float a = lerp(PHash1(k - 1 + b.seed * 91), PHash1(k + b.seed * 91), f) * 2 - 1; a *= 1.15 * head;
-    float c = cos(a), s = sin(a); float2 h = p.xz - float2(0, 0.12); h = float2(h.x * c + h.y * s, -h.x * s + h.y * c); p.xz = h + float2(0, 0.12);
+    float a = lerp(PHash1(k - 1 + b.seed * 91), PHash1(k + b.seed * 91), f) * 2 - 1; a *= 0.95 * head;
+    float c = cos(a), s = sin(a); float2 h = p.xz - float2(0, _BirdHead.x); h = float2(h.x * c + h.y * s, -h.x * s + h.y * c); p.xz = h + float2(0, _BirdHead.x);
     n.xz = float2(n.x * c + n.z * s, -n.x * s + n.z * c);
     float ruffle = pow(saturate(sin(t * 0.31 + b.seed * 20)), 24) * 0.10;
     if (part < 0.5 || part > 4.5) p.x *= breath + ruffle * (1 - head);
@@ -138,8 +139,8 @@ Plumage Feathers(int kind, float seed, float3 o, float part, float top, float nv
     if (folded > 0.5) wing = 1;
 
     m.albedo = float3(0.020, 0.017, 0.021); m.gloss = 0.7; m.trans = wing * 0.55 + tail * 0.45;
-    float region = head * 0.05 + wing * 0.52 + tail * 0.60 + (1 - head) * (1 - wing) * 0.36;
-    m.sheen = Sheen(region + nv * 0.42 + seed * 0.10 + o.z * 0.35) * (1 - 0.35 * wing);
+    float region = head * 0.74 + wing * 0.46 + tail * 0.52 + (1 - head) * (1 - wing) * (1 - tail) * 0.10;
+    m.sheen = Sheen(region + nv * 0.30 + seed * 0.08 + along * 0.25) * (1 - 0.68 * wing) * (1 - 0.5 * tail);
     float3 billCol = float3(0.62, 0.47, 0.06), legCol = float3(0.30, 0.12, 0.07);
 
     if (kind == K_WAXWING)
@@ -153,7 +154,7 @@ Plumage Feathers(int kind, float seed, float3 o, float part, float top, float nv
     else if (kind == K_SWALLOW)
     {
         m.albedo = float3(0.018, 0.026, 0.070); m.albedo = lerp(m.albedo, float3(0.66, 0.55, 0.42), belly); m.albedo = lerp(m.albedo, float3(0.42, 0.10, 0.04), head * (1 - top));
-        m.albedo = lerp(m.albedo, float3(0.30, 0.26, 0.22), wing * (1 - top) * (1 - quill) * 0.8); m.sheen = float3(0.08, 0.18, 0.75) * top; billCol = 0.02;
+        m.albedo = lerp(m.albedo, float3(0.30, 0.26, 0.22), wing * (1 - top) * (1 - quill) * 0.8); m.sheen = float3(0.05, 0.11, 0.42) * top * (1 - 0.6 * wing); billCol = 0.02;
     }
     else if (kind == K_GOLDFINCH)
     {
@@ -165,7 +166,7 @@ Plumage Feathers(int kind, float seed, float3 o, float part, float top, float nv
     {
         m.albedo = lerp(float3(0.022, 0.050, 0.036), float3(0.80, 0.78, 0.74), belly); m.albedo = lerp(m.albedo, float3(0.78, 0.76, 0.72), wing * (1 - top) * (1 - smoothstep(0.24, 0.29, ax)));
         m.albedo = lerp(m.albedo, 0.75, wing * smoothstep(0.455, 0.475, ax)); m.albedo = lerp(m.albedo, float3(0.02, 0.02, 0.02), head); m.albedo = lerp(m.albedo, 0.8, tail * smoothstep(-0.25, -0.22, o.z));
-        m.sheen = lerp(m.sheen, float3(0.10, 0.60, 0.34), 0.7) * top; billCol = 0.02;
+        m.sheen = lerp(m.sheen, float3(0.07, 0.36, 0.20), 0.7) * top * (1 - 0.65 * wing); billCol = 0.02;
     }
     else if (kind == K_DUNLIN)
     {

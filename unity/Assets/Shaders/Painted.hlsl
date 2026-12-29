@@ -94,10 +94,10 @@ float CausticNet(float2 p) {
 /// Light to ADD (multiply by albedo). Strong on undersides and faces near the water line.
 float3 Caustics(float3 posWS, float3 nWS) {
     float h = max(posWS.y, 0);
-    float m = exp(-h * 0.42) * saturate(0.75 - nWS.y * 0.9) * LAB_CAUST;
+    float m = exp(-h * 0.50) * saturate(0.75 - nWS.y * 0.9) * LAB_CAUST;
     if (m < 0.004) return 0;
     float2 p = float2(posWS.x + posWS.z * 0.6, posWS.y * 1.25 + posWS.z * 0.35);
-    return CausticNet(p) * m * (_SunCol.rgb * 0.22 + _SkyHor.rgb * 0.45 + _LampCol.rgb * 0.10);
+    return CausticNet(p) * m * (_SunCol.rgb * 0.13 + _SkyHor.rgb * 0.24 + _LampCol.rgb * _LampCol.a * 0.035);
 }
 
 // ---- Lamps ----
@@ -129,7 +129,7 @@ float3 PaintedLightEx(PaintedSurface s, float3 lamps) {
     float3 c = s.albedo * (sky + _SunCol.rgb * (dif * sh * ao + rake * 0.20 * lerp(1, fl, 0.7) * ao) + lamps * lerp(1, ao, 0.5));
     // Light through reeds, leaves, cloth
     float back = saturate(dot(-V, L) * 0.5 + 0.5); back *= back;
-    c += (s.albedo * 0.75 + s.albedo * s.albedo * 1.2) * _SunCol.rgb * (s.trans * (0.25 + 0.95 * back * back) * sh * LAB_SSS);
+    c += (s.albedo * 0.75 + s.albedo * s.albedo * 1.2) * _SunCol.rgb * (s.trans * (0.16 + 0.50 * back * back) * sh * LAB_SSS);
     // Gloss
     float3 H = normalize(L + V); float a = max(rough * rough, 0.02), nh = saturate(dot(N, H));
     float dn = nh * nh * (a * a - 1) + 1; float D = a * a / (dn * dn * 3.14159);
@@ -138,7 +138,7 @@ float3 PaintedLightEx(PaintedSurface s, float3 lamps) {
     c += _SkyHor.rgb * (1 - rough) * (1 - rough) * (0.04 + 0.6 * fre) * ao * s.spec;
     // Rim: the bright edge a backlit thing has
     float rim = pow(1 - saturate(dot(N, V)), 3) * saturate(0.45 + nl * 0.8) * LAB_RIM;
-    c += (_SunCol.rgb * 0.55 * sh + _SkyHor.rgb * 0.35) * rim * (0.35 + s.albedo) * lerp(0.4, 1, ao);
+    c += (_SunCol.rgb * 0.42 * sh + _SkyHor.rgb * 0.28) * rim * (0.22 + s.albedo) * lerp(0.4, 1, ao);
     c += _Flash.x * (s.albedo * 1.6 + 0.12) * float3(0.75, 0.82, 1.0) * saturate(0.4 + N.y * 0.4 + rim);
     return c;
 }

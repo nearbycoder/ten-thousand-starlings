@@ -303,9 +303,9 @@ priv fn Kit.bed(mut k: Kit, x0: f32, x1: f32, y: f32, z0: f32, z1: f32, n: u64, 
     for i in 0..n {
         let u = k.r(); let x = mixf(x0, x1, u); let z = mixf(z0, z1, k.r())
         let e = sst(0.0, 0.18, u) * sst(0.0, 0.18, 1.0 - u)
-        let clump = 0.72 + 0.45 * NZ.fbm3(x * 0.8, z * 0.5, 4.0, 2u32)
-        let h = mixf(h0, h1, k.r()) * mixf(0.42, 1.0, e) * clump
-        if k.r() > 0.35 + 0.65 * e { continue }
+        let clump = 0.80 + 0.55 * NZ.fbm3(x * 0.8, z * 0.5, 4.0, 2u32)
+        let h = mixf(h0, h1, k.r()) * mixf(0.72, 1.0, e) * clump
+        if k.r() > 0.25 + 0.75 * e { continue }
         k.reed(x, y, z, h, lean, base, plume)
         if i > 9000 { return }
     }

@@ -43,7 +43,7 @@ namespace Starlings
 
         static readonly int IdTex = Shader.PropertyToID("_BirdTex"), IdBase = Shader.PropertyToID("_BirdBase"), IdCount = Shader.PropertyToID("_BirdCount"),
             IdLod = Shader.PropertyToID("_BirdLod"), IdMorph = Shader.PropertyToID("_BirdMorph"), IdMin = Shader.PropertyToID("_BirdMinPx"),
-            IdShape = Shader.PropertyToID("_KindShape"), IdShape2 = Shader.PropertyToID("_KindShape2"), IdLift = Shader.PropertyToID("_BirdLift"), IdView = Shader.PropertyToID("_BirdView");
+            IdShape = Shader.PropertyToID("_KindShape"), IdShape2 = Shader.PropertyToID("_KindShape2"), IdLift = Shader.PropertyToID("_BirdLift"), IdView = Shader.PropertyToID("_BirdView"), IdHead = Shader.PropertyToID("_BirdHead");
 
         // ----------------------------------------------------------------------------------------------- set up
 
@@ -125,7 +125,7 @@ namespace Starlings
             if (cam) { camZ = cam.transform.position.z; focal = ph * 0.5f / Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad); }
             // Small flock, close camera: big birds. Ten thousand: about 10 pixels each at 1080p.
             float zoom = Mathf.Clamp01(Mathf.Log(Mathf.Max(vh, 1f) / 9f) / Mathf.Log(58f / 9f));
-            Span = Mathf.Lerp(1.25f, 0.56f, zoom);
+            Span = Mathf.Lerp(1.3f, 0.62f, zoom);
             Shader.SetGlobalFloat(IdMin, Mathf.Clamp(ph * 0.0072f, 4.5f, 10f));
             Shader.SetGlobalVector(IdView, new Vector4(vh, Span, zoom, D.O != null && D.O.HighContrastCues ? 1 : 0));
 
@@ -221,7 +221,7 @@ namespace Starlings
                 for (int done = 0; done < n; done += cm.PerChunk)
                 {
                     var mpb = b.Block(); mpb.SetTexture(IdTex, b.Tex); mpb.SetFloat(IdBase, bucketStart[key] + done); mpb.SetFloat(IdCount, Mathf.Min(cm.PerChunk, n - done));
-                    mpb.SetFloat(IdLod, lod); mpb.SetFloat(IdMorph, morph ? 1 : 0);
+                    mpb.SetFloat(IdLod, lod); mpb.SetFloat(IdMorph, morph ? 1 : 0); if (lod == 3) mpb.SetVector(IdHead, cm.Head);
                     rp.matProps = mpb; Graphics.RenderMesh(rp, cm.Mesh, 0, Matrix4x4.identity);
                 }
             }

@@ -30,12 +30,14 @@ hills|20|0|170|-1|40|2048|--detail 1.4 --stroke .8 --keep
 railings|21|0|12|-1.2|2.4|1536|--detail 1.3 --stroke .8 --keep
 branches|22|-8|8|-6|1|1280|--detail 1.3 --stroke .8
 starlight|23|0|12|-2.4|0.4|1024|--detail 1.4 --stroke .7 --keep
+cobbles|50|0|4|0|4|512|GROUND --detail 1.2
+quay_stone|51|0|4|0|4|512|GROUND --detail 1.2
 '
 one() {
   IFS='|' read -r name card x0 x1 y0 y1 size opts <<< "$1"
   read -r W H cx cy h <<< "$("$py" -c "
 import math
-x0,x1,y0,y1,s=$x0,$x1,$y0,$y1,$size*(0.5 if '${QUICK:-}' else 1.5)
+x0,x1,y0,y1,s=$x0,$x1,$y0,$y1,$size*(0.5 if '${QUICK:-}' else ${SS:-1.0})
 w,h=x1-x0,y1-y0; k=min(s/max(w,h),3072/max(w,h)); W=int(round(w*k/8))*8; H=int(round(h*k/8))*8
 print(W,H,(x0+x1)/2,(y0+y1)/2,(x1-x0)*H/W)")"
   film=a; [ "$card" -ge 12 ] && film=b
@@ -44,16 +46,18 @@ print(W,H,(x0+x1)/2,(y0+y1)/2,(x1-x0)*H/W)")"
   cd "$bs"
   for p in "0 paint albedo,diffuse,normal,depth,roughness" "1 mask albedo,depth" ; do
     set -- $p
-    BLOODSHOT_AOV=$3 BLOODSHOT_AOV_DIR=$o/$2 ./target/town_$film --still "$o/$2.png" --set pass=$1 $common >"$o/$2.log" 2>&1 || { echo "FAIL $name $2"; tail -3 "$o/$2.log"; return 1; }
+    sp=${SPP:-24}; [ $1 = 1 ] && sp=8
+    BLOODSHOT_SPP=$sp BLOODSHOT_AOV=$3 BLOODSHOT_AOV_DIR=$o/$2 ./target/town_$film --still "$o/$2.png" --set pass=$1 $common >"$o/$2.log" 2>&1 || { echo "FAIL $name $2"; tail -3 "$o/$2.log"; return 1; }
   done
-  ./target/town_$film --stills "$o/lit" --negative --set pass=2 $common >"$o/lit.log" 2>&1 || { echo "FAIL $name lit"; tail -3 "$o/lit.log"; }
+  BLOODSHOT_SPP=16 ./target/town_$film --stills "$o/lit" --negative --set pass=2 $common >"$o/lit.log" 2>&1 || { echo "FAIL $name lit"; tail -3 "$o/lit.log"; }
   lit="$(find "$o/lit" -name '*.exr' | head -1)"
   cd "$root"
   s=$size; [ -n "$QUICK" ] && s=$((size/2))
+  case "$opts" in GROUND*) "$py" tools/cards.py ground "town/$name" --paint "$o/paint" --size $size ${opts#GROUND}; [ -z "$KEEP" ] && rm -rf "$o"; return;; esac
   "$py" tools/cards.py card "town/$name" --paint "$o/paint" --mask "$o/mask" ${lit:+--lit "$lit"} --litmax 1.2 --size $s --bounds="$x0,$y0,$x1,$y1" $opts
   [ -z "$KEEP" ] && rm -rf "$o"
 }
-export -f one; export here root bs py QUICK KEEP
+export -f one; export here root bs py QUICK KEEP SPP SS
 rows=""
 for n in "$@"; do if [ "$n" = all ]; then rows="$table"; else rows="$rows
 $(echo "$table" | grep "^$n|")"; fi; done

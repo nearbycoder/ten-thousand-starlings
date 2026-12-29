@@ -36,7 +36,7 @@ namespace Starlings
             float hw = D.Rig.ViewWidth * .5f + 3, hh = D.Rig.ViewHeight * .5f + 3; x0 = D.Rig.Focus.x - hw; x1 = D.Rig.Focus.x + hw; y0 = D.Rig.Focus.y - hh; y1 = D.Rig.Focus.y + hh;
             paint.Begin(); mark++; slotN = 0;
             bool out_ = G.Phase == Phase.Evening || G.Phase == Phase.Settling || G.Phase == Phase.Ending || G.Phase == Phase.Title || G.Phase == Phase.Migration;
-            bool want = D.Args.Has("fxdemo"); if (want != showDemo) { showDemo = want; demo.Clear(); } if (showDemo) TickDemo(dt);
+            bool want = D.Args.Has("fxdemo"); if (want != showDemo) { showDemo = want; demoReady = false; demo.Clear(); } if (showDemo) TickDemo(dt);
             if (out_) { Note(G.Things); if (showDemo) Note(demo); }
             for (int i = 0; i < seen.Count; i++)
             {

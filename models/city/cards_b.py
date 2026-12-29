@@ -27,7 +27,7 @@ def glassa():
     s.bev(mul, .2, 3.0, -2, w + 1.4, 3.3, .8, .04); s.box(s.glow((1., .9, .75), 3.), 5., 2.95, -.5, 9.2, 3.0, .7)
     for px in (3.1, 6.6, 7.2, 11.): s.person(px, .35, -1.2 + .3 * (px % 1), 1.5)
     for px in (2.2, 12.2): s.lathe(con, px, .35, .1, [(0, 0), (.35, 0), (.42, .45), (0, .45)], 20); [s.rock(s.mat((.045, .10, .05), .85), (px + s.r.uniform(-.4, .4), 1.0 + s.r.uniform(0, .8), .1), s.r.uniform(.16, .28), 1, 1, 1.1, .8) for _ in range(9)]
-    s.opts['floor'] = 0.; return s
+    s.opts.update(floor=0., col=1.15); return s
 
 def glassb():
     s = Sheet('glassb', 1792, 43, 72); gl = s.mat((.070, .060, .050), .12, .3); mul = s.mat((.42, .27, .12), .32, .85); con = s.mat(DARKST, .7, tex=4)
@@ -42,7 +42,7 @@ def glassb():
     s.lamp(9.3, 25.3, -.9, .08); s.lamp(8.1, 25.1, -.9, .08)
     s.box(con, 0, 0, -5, 12, 2.8, -.9); s.bev(con, 0, 2.55, -5, 12, 2.9, .3, .04)
     for i in range(6): a = .6 + i * 1.9; s.quad(s.glow(s.r.choice(W_WHT + C_FLU), .95, 1), a, .3, a + 1.5, 2.45, -.86); s.box(s.frame, a + .73, .3, -.85, a + .77, 2.45, -.78); s.box(con, a - .4, 0, -.9, a, 2.55, .1); (s.person(a + .4, .3, -.8, 1.35) if i % 3 == 1 else None)
-    s.box(con, 11.6, 0, -.9, 12, 2.55, .1); s.opts['floor'] = 0.; return s
+    s.box(con, 11.6, 0, -.9, 12, 2.55, .1); s.opts.update(floor=0., col=1.15); return s
 
 def hotel():
     s = Sheet('hotel', 1792, 53, 80); r = s.r; st = s.mat((.52, .42, .33), .75, tex=3, bump=.5); tr = s.mat((.58, .52, .44), .65, tex=4, bump=.4); iron = s.mat((.05, .075, .07), .45, .5); aw = [s.mat(c, .85, trans=.3) for c in ((.36, .045, .04), (.52, .46, .38))]
@@ -50,7 +50,7 @@ def hotel():
     def each(i, j, x, y):
         if (i + j) % 2 == 0: railing(s, iron, x - .14, x + 1.36, y - .06, z + .32, .52, .10, .012); s.box(tr, x - .18, y - .17, z, x + 1.4, y - .05, z + .4)
         if j % 3 == 2: s.poly(tr, [(x - .15, y + 2.02), (x + 1.37, y + 2.02), (x + .61, y + 2.38)], z - .02, .14, .02)
-    s.facade(0, 4.4, W, 18.6, z, 9, 5, 1.22, 1.88, st, .34, .62, 'home', (1, 1), s.mat((.40, .36, .30), .6), sill=tr, lintel=tr, back=6, each=each, uv=.22, power=1.1)
+    s.facade(0, 4.4, W, 18.6, z, 9, 5, 1.22, 1.88, st, .34, .62, 'home', (1, 1), s.mat((.40, .36, .30), .6), sill=tr, lintel=tr, back=6, each=each, uv=.22, power=1.15, litf=lambda i, j: .74)
     for j in range(1, 5): s.box(tr, -.04, 4.4 + 2.84 * j - .1, z, W + .04, 4.4 + 2.84 * j, z + .07)
     for i in range(10): a = W * i / 9; s.box(tr, max(0, a - .17), 4.4, z, min(W, a + .17), 18.6, z + .09, .3); s.bev(tr, max(-.05, a - .26), 18.1, z - .1, min(W + .05, a + .26), 18.6, z + .22, .03)
     s.bev(tr, -.3, 18.6, -6, W + .3, 18.95, z + .45, .05); s.bev(tr, -.5, 18.95, -6, W + .5, 19.25, z + .7, .05); [s.box(tr, k * .44 - .1, 18.45, z, k * .44 + .1, 18.95, z + .38) for k in range(1, 48)]
@@ -311,7 +311,7 @@ def power():
     s.opts['floor'] = 0.; return s
 
 def tankf():
-    s = Sheet('tankf', 1280, 101, 72); tank(s, 1.6, 0, 0, 1.45, 2.3, 1.9); s.box(s.mat(TAR, .85, tex=5), -.3, -.5, -2, 3.5, 0, 1.6); s.opts['dim'] = .55; s.lamp(.55, 1.72, 1.2, .07, p=6.); return s
+    s = Sheet('tankf', 1280, 101, 72); tank(s, 1.6, 0, 0, 1.45, 2.3, 1.9); s.box(s.mat(TAR, .85, tex=5), -.3, -.5, -2, 3.5, 0, 1.6); s.opts['dim'] = .8; s.lamp(.55, 1.72, 1.2, .07, p=6.); return s
 
 def clutter():
     s = Sheet('clutter', 1536, 103, 72); r = s.r; tar = s.mat(TAR, .85, tex=5); met = s.mat((.22, .235, .25), .45, .5, tex=7); bk = s.mat(BRICK2, .85, tex=2); W = 12.
@@ -321,18 +321,18 @@ def clutter():
     s.pipe(met, [(6.3, 1.1, -.8), (6.3, 2.5, -.8), (6.75, 2.85, -.8), (7.2, 2.5, -.8), (7.2, 2.25, -.8)], .15, 14); s.lathe(met, 8.0, 1.1, -1., [(.2, 0), (.2, 1.1), (.34, 1.15), (.40, 1.45), (.34, 1.75), (.0, 1.85)], 20); [s.box(s.frame, 8. + .37 * math.cos(math.tau * k / 14) - .02, 2.28, -1. + .37 * math.sin(math.tau * k / 14) - .02, 8. + .37 * math.cos(math.tau * k / 14) + .02, 2.8, -1. + .37 * math.sin(math.tau * k / 14) + .02) for k in range(14)]
     s.poly(met, [(9., 1.1), (11.4, 1.1), (11.4, 2.0), (10.2, 2.7), (9., 2.0)], -2., 1.1, .03); [s.quad(s.glow((1., .72, .38), .9, 1), 9.12 + k * .56, 1.3, 9.6 + k * .56, 1.95, -.88) for k in range(4)]
     antenna(s, 3.4, 1.1, -1.2, 3.4); antenna(s, 11.6, 1.1, -.8, 2.6, 4); s.cable(s.black, (3.4, 4.3, -1.2), (11.6, 3.5, -.8), .5, .014, 20); s.lathe(s.mat((.4, .4, .4), .5), 5.0, 3.9, -.7, [(0, 0), (.4, .16), (.42, .19), (0, .05)], 20)
-    s.opts['dim'] = .6; s.opts['floor'] = 0.; return s
+    s.opts['dim'] = .8; s.opts['floor'] = 0.; return s
 
 def wall():
     s = Sheet('wall', 2048, 107, 72); r = s.r; st = s.mat((.30, .285, .27), .72, tex=3, bump=1.); cap = s.mat((.38, .36, .33), .65, tex=4); iron = s.mat((.045, .06, .06), .45, .5); weed = s.mat((.035, .07, .035), .7, tex=5); W = 28.
-    s.box(st, 0, -1.2, -3, W, 3.0, 0, .2); s.box(weed, 0, -1.2, 0, W, .42, .05, .3); s.bev(cap, 0, 2.95, -3, W, 3.25, .22, .05); s.box(st, 0, 3.2, -.9, W, 3.9, -.3, .25); s.bev(cap, 0, 3.88, -1.0, W, 4.08, -.16, .05)
+    s.box(st, 0, -1.2, -3, W, 3.0, 0, .2); s.box(s.mat((.055, .06, .05), .35, tex=5), 0, -1.2, 0, W, .30, .03, .3); [s.rock(r.choice([weed, s.mat((.05, .075, .03), .6, tex=5), s.mat((.03, .05, .035), .4, tex=5)]), (q * .11 + r.uniform(-.06, .06), .16 + .20 * math.sin(q * .13) * math.sin(q * .047) + r.uniform(-.55, .10) * r.random(), .06 + (.29 if (q * .11 - 2.) % 4 < .5 or (q * .11 - 2.) % 4 > 3.5 else 0)), r.uniform(.05, .13), 1, r.uniform(.8, 1.5), r.uniform(.8, 2.4), .4, r.uniform(0, 6)) for q in range(255)]; s.bev(cap, 0, 2.95, -3, W, 3.25, .22, .05); s.box(st, 0, 3.2, -.9, W, 3.9, -.3, .25); s.bev(cap, 0, 3.88, -1.0, W, 4.08, -.16, .05)
     for k in range(7):
         a = 2. + k * 4.; s.bev(st, a - .5, -1.2, -.5, a + .5, 3.0, .28, .05); s.bev(cap, a - .6, 3.88, -1.1, a + .6, 4.2, .02, .05)
         s.lathe(iron, a, 4.2, -.55, [(.30, 0), (.30, .12), (.16, .22), (.10, .5), (.13, .62), (.07, .72), (.055, 1.6), (.10, 1.66), (.05, 1.76), (.05, 2.0), (.14, 2.06)], 16)
         s.lathe(s.glow((1., .68, .32), 4.), a, 6.28, -.55, [(0, 0), (.15, .02), (.24, .3), (.20, .5), (0, .54)], 18); s.lathe(iron, a, 6.8, -.55, [(.24, 0), (.10, .14), (.03, .2), (.03, .36), (0, .38)], 14); [s.tube(iron, (a + .2 * math.cos(t), 6.27, -.55 + .2 * math.sin(t)), (a + .24 * math.cos(t), 6.82, -.55 + .24 * math.sin(t)), .014, seg=5) for t in (0, 1.2, 2, 3.14)]
         s.ring(iron, a, 1.5, .36, .24, .045, n=20, seg=6); s.ball(iron, a, 1.76, .32, .1)      # mooring rings
         s.cable(iron, (a, 1.3, .4), (min(W, a + 4), 1.3, .4), .5, .035, 18)
-    for a in (10., 22.): s.box(s.black, a - .7, -.1, -.1, a + .7, .95, .02); s.ring(cap, a, .5, .06, .75, .1, 0, math.pi, 14, 6)
+    for a in (12., 24.): s.box(s.black, a - .62, -.3, -.02, a + .62, .9, .06); s.ball(s.black, a, .9, .02, .62, 2, 1, 1, .08); s.ring(cap, a, .9, .08, .70, .12, 0, math.pi, 16, 6); [s.bev(cap, a + q - .1, -.4, 0, a + q + .1, .92, .18, .03) for q in (-.72, .72)]; [s.tube(iron, (a + q, -.3, .1), (a + q, 1.4 - abs(q) * .5, .1), .025, seg=6) for q in (-.36, -.12, .12, .36)]
     a = 14.; [s.bev(cap, a - 1.3 + .0 * k, -1.2, 0, a + 1.3 - .0 * k, 2.7 - k * .42, .3 + k * .22, .02) for k in range(9)] if False else None
     [s.box(iron, 18.35 + q, -.8, .1, 18.41 + q, 3.6, .16) for q in (0, .5)]; [s.box(iron, 18.35, -.6 + k * .32, .1, 18.91, -.56 + k * .32, .16) for k in range(13)]
     s.person(7.6, 3.6, -1.6, 1.5); s.person(8.1, 3.6, -1.6, 1.4); s.person(19.4, 3.6, -1.5, 1.45)
@@ -402,17 +402,31 @@ def train():
 def skyline(name, seed, W, H, px, wsize, dens, lit, tone, landmarks, dim=1.):
     s = Sheet(name, px, seed, 40); r = s.r; cols = [s.mat([q * tone * k for q in c], .85, tex=4, bump=.3) for c in ((.30, .29, .31), (.33, .24, .20), (.24, .27, .32), (.36, .32, .27)) for k in (1., .75, .55)]; x = -4.
     gl = [s.glow(c, p) for c in W_AMB + W_WHT + W_AMB + C_FLU for p in (.7, 1.2, 1.8)] + [s.glow(C_TV[1], .8), s.glow((1., .25, .6), 1.2)]; red = s.glow((1., .10, .05), 8.); layer = 0
+    back = [s.mat([q * tone * k for q in (.22, .23, .30)], .9, tex=4, bump=.3) for k in (.8, .6)]; far = [s.glow(c, p) for c in W_AMB[:3] + W_WHT for p in (.35, .6)]; bx = -5.
+    while bx < W + 3:
+        bw = r.uniform(2.2, 5.5); bh = H * r.uniform(.42, .74); m = r.choice(back); s.box(m, bx, 0, -20, bx + bw, bh, -14, .15); q = r.random()
+        if q < .3: s.box(m, bx + bw * .25, bh, -19, bx + bw * .75, bh + H * .05, -14.3, .15); s.tube(m, (bx + bw / 2, bh, -15), (bx + bw / 2, bh + H * .16, -15), .08, .03, 6)
+        elif q < .45: s.poly(m, [(bx, bh), (bx + bw, bh), (bx + bw / 2, bh + bw * .5)], -18, 3)
+        elif q < .55: s.poly(m, [(bx, bh), (bx + bw, bh), (bx + bw, bh + bw * .35)], -18, 3)
+        g = wsize * 1.5; L = lit * r.uniform(.5, 1.6)
+        for j in range(int(bh * .5 / g), int((bh - .3) / g)):
+            for i in range(int((bw - .3) / g)):
+                if r.random() < L: a, b = bx + .22 + i * g, .3 + j * g; s.quad(r.choice(far), a, b, a + wsize * .75, b + wsize * .85, -13.98)
+        bx += bw + r.choice([-.8, .2, 1.4, 3.])
     while x < W + 2:
         w = r.uniform(2.6, 7.5); e = abs(((x + w / 2) / W) * 2 - 1); h = H * (r.uniform(.22, .52) + (.40 * r.random() ** 3)) ; z = -r.uniform(0, 9); m = r.choice(cols); x1 = x + w; s.box(m, x, 0, z - 4, x1, h, z, .15); y = h
         q = r.random()
-        if q < .30: s.box(m, x + w * .18, h, z - 3, x1 - w * .18, h + H * .07, z - .4, .15); y += H * .07; (s.box(m, x + w * .32, y, z - 3, x1 - w * .32, y + H * .06, z - .8, .15) if r.random() < .5 else None); y += H * .06; s.tube(m, (x + w / 2, y - .1, z - 1.6), (x + w / 2, y + H * r.uniform(.05, .18), z - 1.6), .10, .03, 6)
+        if q < .30: s.box(m, x + w * .18, h, z - 3, x1 - w * .18, h + H * .07, z - .4, .15); y += H * .07; two = r.random() < .5; (s.box(m, x + w * .32, y, z - 3, x1 - w * .32, y + H * .06, z - .8, .15) if two else None); y += H * .06 if two else 0; s.tube(m, (x + w / 2, y - .1, z - 1.6), (x + w / 2, y + H * r.uniform(.05, .18), z - 1.6), .10, .03, 6)
         elif q < .44: s.poly(m, [(x, h), (x1, h), (x + w / 2, h + w * .36)], z - 3, 3)
         elif q < .56 and w > 3: tank(s, x + w * .6, h, z - 1.5, .8, 1.3, 1.)
         elif q < .66: s.poly(m, [(x, h), (x1, h), (x1, h + w * .5)], z - 3, 3)
         elif q < .74: s.lathe(m, x + w / 2, h, z - 2.4, [(w * .34, 0), (w * .34, .6), (w * .3, 1.2), (w * .16, 1.9), (.12, 2.4), (.05, 3.4), (0, 3.4)], 20)
         else: [s.box(m, x + r.uniform(.2, w - .9), h, z - 2, x + w - .2, h + r.uniform(.3, .9), z - 1, .15) for _ in range(2)]
         if h > H * .62: s.ball(red, x + w * .5, h + H * .2, z, .14 * wsize / .34, 1); s.tube(m, (x + w * .5, h, z - .1), (x + w * .5, h + H * .2, z - .1), .05, seg=5)
-        dx, dy = wsize * r.uniform(1.45, 2.1), wsize * r.uniform(1.7, 2.3); nx, ny = int((w - .3) / dx), int((h - .6) / dy); L = lit * r.uniform(.35, 1.5); st = r.random()
+        for _ in range(3):
+            a = x + r.uniform(.3, w - .4)
+            if q >= .74 or q < .30: s.tube(m, (a, h - .1, z - .6), (a, h + r.uniform(.5, 1.6) + (H * .07 if q < .30 and w * .18 < a - x < w * .82 else 0), z - .6), .045, seg=5)
+        dx, dy = wsize * r.uniform(1.4, 1.95), wsize * r.uniform(1.6, 2.2); nx, ny = int((w - .3) / dx), int((h - .6) / dy); L = lit * r.uniform(.35, 1.5); st = r.random()
         for j in range(ny):
             Lj = L if r.random() < .85 else min(.95, L * 2.6)
             for i in range(nx):

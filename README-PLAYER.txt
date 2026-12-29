@@ -1,9 +1,9 @@
 You are one starling at dusk. By the end, there are ten thousand of you.
 
-Move the mouse, a finger or a stick: the flock follows your thought.
-  Slow pools it. A flick cracks it like a whip. A circle winds it into a spiral.
-  Hold (mouse button, second finger, Space or the right trigger) to gather into a ball.
-Keyboard: arrows or WASD to lead, Space to gather, Esc for the menu.
-Gamepad: left stick to lead, A or the right trigger to gather, Start for the menu.
+  Mouse      move to lead, hold a button (or Space) to gather
+  Touch      drag to lead, keep still or add a second finger to gather
+  Keyboard   WASD or arrows to lead, Space to gather
+  Gamepad    left stick to lead, A or right trigger to gather
 
-Nothing is ever lost, and nothing is timed against you. The falcon always misses.
+Go slowly and they pool. Flick and they whip. Draw a circle and they bloom.
+Nobody is ever lost. The falcon always misses.

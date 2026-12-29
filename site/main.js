@@ -19,7 +19,8 @@ function read() {
 // They fly round the words where the words are in ink, and at the bottom of the page they go to bed.
 let words = [];
 function manners() {
-  flock.avoid = null; for (const e of words) { const r = e.getBoundingClientRect(); if (r.bottom > 0 && r.top < H) { flock.avoid = { x0: r.left - 60, x1: Math.min(r.right + 40, W < 700 ? W * 1.1 : W), y0: r.top - 40, y1: r.bottom + 34, side: e.classList.contains('hero-words') && W > 700 ? 1 : 0 }; break; } }
+  if (still) return;
+  flock.avoid = null; for (const e of words) { const r = e.getBoundingClientRect(); if (r.bottom > 0 && r.top < H) { flock.avoid = { x0: r.left - 60, x1: Math.min(r.right + 40, W < 900 ? W * 1.1 : W), y0: r.top - 40, y1: r.bottom + 34, side: e.classList.contains('hero-words') && W >= 900 ? 1 : 0 }; break; } }
   const f = $('.foot-in').getBoundingClientRect(), low = f.top < innerHeight * .93; if (low) { flock.roost ??= {}; flock.roost.x0 = f.left + 4; flock.roost.x1 = f.right - 4; flock.roost.y = f.top + 1; } else flock.roost = null;
 }
 
@@ -35,17 +36,17 @@ const birdSize = n => clamp(Math.sqrt(W * H) * .0082, 6.2, 13) * (1 + 2.6 / (1 +
 
 // With nobody at the page they fly themselves, and show what a hand can do: drift, flick, circle, drift.
 function wander(t) {
-  const left = now.id === 'tree', mid = now.id === 'end', small = W < 700, top = now.id === 'top', cx = small ? .5 : mid ? .74 : left ? .3 : top ? .73 : .69, cy = mid ? .4 : small ? (top ? .68 : .42) : top ? .42 : .36, R = Math.min(W, H), c = t % 19; let x = cx * W + Math.sin(t * .37) * W * (small ? .24 : top ? .1 : .15), y = cy * H + Math.sin(t * .53 + 1) * H * .13;
+  const left = now.id === 'tree', mid = now.id === 'end', small = W < 900, top = now.id === 'top', cx = small ? .5 : mid ? .74 : left ? .3 : top ? .73 : .69, cy = mid ? .4 : small ? (top ? .68 : .42) : top ? .42 : .36, R = Math.min(W, H), c = t % 19; let x = cx * W + Math.sin(t * .37) * W * (small ? .24 : top ? .1 : .15), y = cy * H + Math.sin(t * .53 + 1) * H * .13;
   if (c > 8 && c < 11.4) { const a = (c - 8) * 4.2, r = R * .15 * Math.min(1, (c - 8) * 3) * Math.min(1, (11.4 - c) * 3); x += Math.cos(a) * r; y += Math.sin(a) * r; }
   if (c > 15 && c < 15.5) { const s = Math.sin((c - 15) / .5 * Math.PI); x += s * W * .16; y -= s * H * .1; }
   return [x, y];
 }
-let paintAt = 0, last = 0, slow = 0, frames = 0, born = 0;
+let paintAt = 0, last = 0, slow = 0, frames = 0, age = 0;
 function frame(ms) {
-  requestAnimationFrame(frame); const dt = Math.min(.05, (ms - last) / 1000 || .016); last = ms; if (document.hidden || sky.lost) return; T += dt; if (!born) born = T;
+  requestAnimationFrame(frame); const real = Math.min(.25, (ms - last) / 1000 || .016), dt = Math.min(.05, real); last = ms; if (document.hidden || sky.lost) return; T += dt; age += real;
   // a tired machine gets fewer birds, not a slideshow
   if (++frames > 40) { slow = mix(slow, dt, .03); if (frames > 160 && slow > .026 && cap > 1500) { cap = Math.round(cap * .72); frames = 60; slow = .016; } }
-  const age = T - born, up = age < 1.1 ? 1 : age < 6 ? Math.round(Math.pow(birds, ease(clamp((age - 1.1) / 4.4)))) : birds; flock.want = Math.min(cap, up); flock.from = now.id === 'top' && W > 700 ? 1 : .5;
+  const up = age < 1.1 ? 1 : age < 6 ? Math.round(Math.pow(birds, ease(clamp((age - 1.1) / 4.4)))) : birds; flock.want = Math.min(cap, up); flock.from = now.id === 'top' && W >= 900 ? 1 : .5;
   if (T - pointerAt > 4) { const [x, y] = wander(T), k = Math.min(1, dt * 2.4 + (T - pointerAt > 5.5 ? 1 : 0)); hand.move(mix(flock.tx, x, k), mix(flock.ty, y, k), T); flock.gather = false; } flock.shy = T - pointerAt < 1.5 ? [flock.tx, flock.ty] : null;
   if (hawk) stoop(dt); flock.step(dt); shown += (up - shown) * Math.min(1, dt * 7); if (Math.abs(up - shown) < 1.5) shown = up; const say = commas(shown); if (count.textContent !== say) count.textContent = say;
   if (ms - paintAt > (dirty ? 33 : 95)) { paint(); paintAt = ms; dirty = false; }
@@ -104,7 +105,7 @@ function tree(cv) {
     const limb = (x, y, a, len, wd, dep) => {
       const n = 7; let px = x, py = y, turn = (R() - .5) * .16; for (let i = 0; i < n; i++) { a += turn + (R() - .5) * .2 + Math.cos(a) * -.018 * (dep > 1 ? 1 : 0); const nx = px + Math.cos(a) * len / n, ny = py + Math.sin(a) * len / n, w0 = wd * (1 - i / n * .5); c.lineWidth = Math.max(.7, w0); c.beginPath(); c.moveTo(px, py); c.lineTo(nx, ny); c.stroke(); if (dep > 1 && w0 < S * .02 && Math.abs(Math.cos(a)) > .3) P.push([nx, ny - w0 * .5 - 1]); px = nx; py = ny; if (dep > 0 && dep < 6 && i > 1 && R() < .34) limb(px, py, a + (R() < .5 ? -1 : 1) * (.5 + R() * .5), len * (.42 + R() * .25), w0 * .5, dep + 2); }
       if (dep < 6) { const k = dep === 0 ? 4 : 2; for (let i = 0; i < k; i++) limb(px, py, a + (k === 4 ? (i - 1.5) * .47 + (R() - .5) * .15 : (i ? 1 : -1) * (.24 + R() * .34)), len * (dep === 0 ? .86 : .74 + R() * .12), wd * (dep === 0 ? .5 : .56), dep + 1); }
-    }; limb(w * .5, h * .955, -Math.PI / 2, S * .2, S * .044, 0); P = P.filter(p => p[0] > 8 && p[0] < w - 8 && p[1] > 10).sort(() => R() - .5).slice(0, 340); B = P.map((p, i) => ({ p, x: R() < .5 ? -20 : w + 20, y: h * R() * .5, vx: 0, vy: 0, st: 0, at: .5 + i * .035 + R() * .4, s: Math.max(4.2, S * .0098) * (.85 + R() * .4), f: R() < .5 ? -1 : 1, k: R(), ph: R() * 9 }));
+    }; limb(w * .5, h * .955, -Math.PI / 2, S * .2, S * .044, 0); P = P.filter(p => p[0] > 8 && p[0] < w - 8 && p[1] > 10).sort(() => R() - .5).slice(0, 340); B = P.map((p, i) => ({ p, x: R() < .5 ? -20 : w + 20, y: h * R() * .5, vx: 0, vy: 0, st: 0, at: .3 + i * .014 + R() * .5, s: Math.max(4.2, S * .0098) * (.85 + R() * .4), f: R() < .5 ? -1 : 1, k: R(), ph: R() * 9 }));
   };
   const shoo = (x, y, r) => { for (const b of B) if (b.st === 2 && Math.hypot(b.x - x, b.y - y) < r) { b.st = 1; b.at = t + .8 + R() * 1.8; const a = Math.atan2(b.y - y, b.x - x) + (R() - .5); b.vx = Math.cos(a) * 160; b.vy = Math.sin(a) * 120 - 90; } };
   const pt = (e, r) => { const q = cv.getBoundingClientRect(); shoo(e.clientX - q.left, e.clientY - q.top, r); }; cv.addEventListener('pointermove', e => pt(e, w * .075)); cv.addEventListener('pointerdown', e => pt(e, w * .3));
@@ -151,9 +152,9 @@ if (sky) {
     for (const n of ['touchstart', 'touchmove']) addEventListener(n, e => { const t = e.touches[0]; if (t) { lead(t.clientX, t.clientY); if (n === 'touchstart') flock.gather = true; else flock.gather = e.touches.length > 1; } }, { passive: true });
     for (const n of ['touchend', 'touchcancel']) addEventListener(n, () => { flock.gather = false; }, { passive: true });
     addEventListener('pointerdown', e => { if (e.pointerType !== 'touch' && !e.target.closest('a,button,input,summary,video,canvas[data-sketch]')) { flock.gather = true; lead(e.clientX, e.clientY); } }); addEventListener('pointerup', () => { flock.gather = false; }); addEventListener('blur', () => { flock.gather = false; });
-    $('#stoop').hidden = false; $('#stoop').addEventListener('click', send); new IntersectionObserver(([e]) => { if (e.isIntersecting) setTimeout(send, 1100); }, { threshold: .55 }).observe($('#falcon')); requestAnimationFrame(frame);
+    $('#stoop').hidden = false; $('#stoop').addEventListener('click', send); new IntersectionObserver(([e]) => { if (e.isIntersecting) setTimeout(() => { if (now.id === 'falcon') send(); }, 1000); }, { threshold: .55 }).observe($('#falcon')); requestAnimationFrame(frame);
   } else {   // reduced motion: one good moment, held still
-    flock.n = flock.want = cap; flock.scatter(); flock.lead(W * (W < 700 ? .5 : .68), H * .36); for (let i = 0; i < 240; i++) flock.step(1 / 60); const once = () => { flock.n = Math.min(cap, birds); count.textContent = commas(birds); paint(); sky.show(flock, 0, birdSize(flock.n), null, 1); }; addEventListener('scroll', () => requestAnimationFrame(once), { passive: true }); addEventListener('resize', () => requestAnimationFrame(once)); once();
+    words = []; flock.avoid = flock.roost = null; const cx = W * (W < 900 ? .5 : .74), cy = H * (W < 900 ? .6 : .38); flock.n = flock.want = cap; flock.start(cx, cy); flock.scatter(); for (let i = 0; i < 200; i++) flock.step(1 / 60); const bx = flock.x.slice(), by = flock.y.slice(); const once = () => { flock.n = Math.min(cap, birds); const k = Math.sqrt(flock.n / cap) * 1.1; for (let i = 0; i < flock.n; i++) { flock.x[i] = cx + (bx[i] - cx) * k; flock.y[i] = cy + (by[i] - cy) * k; } count.textContent = commas(birds); paint(); sky.show(flock, 0, birdSize(flock.n), null, 1); }; addEventListener('scroll', () => requestAnimationFrame(once), { passive: true }); addEventListener('resize', () => requestAnimationFrame(once)); once();
   }
 }
 addEventListener('scroll', () => { read(); tint(); dirty = true; }, { passive: true });
@@ -163,6 +164,7 @@ get('assets/media.json').then(m => {
   if (!m) return; const save = navigator.connection?.saveData;
   if (m.trailer) { $('#trailer').hidden = false; const v = $('#trailer-video'); v.poster = 'assets/trailer.jpg'; v.src = 'assets/trailer.mp4'; new IntersectionObserver(([e]) => { if (e.isIntersecting && v.preload === 'none' && !save) v.preload = 'metadata'; if (!e.isIntersecting && !v.paused) v.pause(); }, { rootMargin: '200px' }).observe(v); }
   if (m.graphics?.length) lab(m.graphics); measure(); read(); dirty = true;
+  if (m.hero && m.heroDark && !save && !still) root.classList.add('dusk');
   if (m.hero && !still && !save) { const v = $('#hero-video'), tall = m.heroTall && innerHeight > innerWidth * 1.2, start = () => { v.src = tall ? 'assets/hero-tall.mp4' : 'assets/hero.mp4'; v.preload = 'auto'; v.addEventListener('playing', () => { hero = true; dirty = true; }, { once: true }); const play = () => scrollY < innerHeight * 1.1 && !document.hidden ? v.play().catch(() => { }) : v.pause(); play(); addEventListener('scroll', play, { passive: true }); document.addEventListener('visibilitychange', play); }; if (document.readyState === 'complete') start(); else addEventListener('load', start, { once: true }); }
 });
 window.__page = { get flock() { return flock; }, get birds() { return birds; }, send, get cap() { return cap; } };

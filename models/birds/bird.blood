@@ -34,6 +34,7 @@ pub struct St { pub z: f32, pub y: f32, pub w: f32, pub hu: f32, pub hd: f32 }
 /// Every measurement in wingspans.
 pub struct Bird {
     pub kind: u32
+    pub tor: [f32; 14]
     pub body: Vec<St> = []
     pub bill_len: f32 = 0.056, pub bill_w: f32 = 0.0100, pub bill_h: f32 = 0.0100, pub bill_hook: f32 = 0.0, pub bill_drop: f32 = 0.004, pub bill_flat: f32 = 0.0
     pub eye_z: f32 = 0.128, pub eye_y: f32 = 0.019, pub eye_r: f32 = 0.0062

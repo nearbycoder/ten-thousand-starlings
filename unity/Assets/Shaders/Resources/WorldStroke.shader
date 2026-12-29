@@ -17,7 +17,7 @@ Shader "Starlings/World/Stroke"
         float cover, detail; float3 c = SkyPaint(q, cover, detail);
         float near = saturate(q.y / 0.34);
         float2 f = SkyFlow(q);
-        float len = lerp(0.012, 0.040, near) * lerp(0.7, 1.4, h2.x) * _Batch.z * lerp(1, 0.68, detail), wid = lerp(0.0016, 0.0060, near) * lerp(0.7, 1.35, h2.y) * _Batch.z * lerp(1, 0.78, detail);
+        float len = lerp(0.012, 0.038, near) * lerp(0.7, 1.4, h2.x) * _Batch.z * lerp(1, 0.68, detail), wid = lerp(0.0021, 0.0088, near) * lerp(0.7, 1.35, h2.y) * _Batch.z * lerp(1, 0.78, detail);
         // pigment is never mixed the same way twice
         float3 j = float3(PHash(float2(i, _Batch.x + 91)), PHash(float2(i, _Batch.x + 57)), PHash(float2(i, _Batch.x + 33))) - 0.5;
         c *= 1 + j.x * 0.20; c *= 1 + float3(0.10, -0.03, -0.10) * j.y * 1.6;

@@ -1,0 +1,216 @@
+/// Key art. One starling on an old pier post, the sun low behind her, and everybody else far off over the marsh.
+/// Joined with models/birds/*.blood (the same starling the game flies) by key/build.sh.
+/// `--set shot=0` wide picture, `--set shot=1` square icon. One unit is the height of the bird, about 20 cm.
+namespace bloodshot.birds
+
+@derive(Copy)
+pub struct Setup { pub shot: u32, pub px: u32, pub spp: u32, pub birds: u32 }
+priv struct Piece { mesh: bloodshot.MeshId, mat: u64, at: bloodshot.Transform3D }
+pub struct Rig { pub s: Setup, pub ids: Vec<Piece>, pub paint: Vec<bloodshot.Material3D>, pub card: bloodshot.MeshId, pub sky: bloodshot.Map3D }
+priv const NZ: bloodshot.Noise = bloodshot.Noise { seed: 1971u32 }
+priv fn sst(a: f32, b: f32, x: f32) -> f32 { let t = c01((x - a) / (b - a)); t * t * (3.0 - 2.0 * t) }
+priv fn hs(i: u64, j: u64) -> f32 { NZ.hash2(i.to_i32(), j.to_i32()) }
+priv fn gs(i: u64, j: u64) -> f32 { (hs(i, j) + hs(i, j + 1) + hs(i, j + 2) + hs(i, j + 3) - 2.0) * 1.7 }
+priv const SUN: bloodshot.V3 = bloodshot.V3 { x: -0.115, y: 0.052, z: -0.992 }
+
+priv fn controls(mut p: bloodshot.FilmParams) -> Setup fails { bloodshot.Error } {
+    let shot = p.float(bloodshot.FloatParam { name: "shot", domain: .Camera, initial: 0.0, min: 0.0, max: 3.0, help: "0 wide, 1 square" })?
+    let px = p.float(bloodshot.FloatParam { name: "px", domain: .Look, initial: 2048.0, min: 64.0, max: 4096.0, help: "Feather map size" })?
+    let spp = p.float(bloodshot.FloatParam { name: "spp", domain: .Look, initial: 48.0, min: 1.0, max: 1024.0, help: "Samples" })?
+    let birds = p.float(bloodshot.FloatParam { name: "birds", domain: .Geo, initial: 14000.0, min: 0.0, max: 60000.0, help: "How many far off" })?
+    Setup { shot: shot.to_u32(), px: px.to_u32(), spp: spp.to_u32(), birds: birds.to_u32() }
+}
+priv fn finish_maps(mut g: bloodshot.Geometry3D, a: bloodshot.Color2D, e: bloodshot.Color2D, n: u32) -> bloodshot.Material3D fails { bloodshot.Error } {
+    let c = bloodshot.Color2D.fill(n, n, bloodshot.Rgba2D {}); let nm = bloodshot.Color2D.fill(n, n, bloodshot.Rgba2D {}); let orm = bloodshot.Color2D.fill(n, n, bloodshot.Rgba2D {})
+    let k = 2.6f32 * n.to_f32() / 1024.0; let last = n - 1u32
+    for y in 0u32..n { for x in 0u32..n {
+        let q = a.get(x, y); let r = e.get(x, y)
+        let xm = if x > 0u32 { x - 1u32 } else { x }; let xp = if x < last { x + 1u32 } else { x }; let ym = if y > 0u32 { y - 1u32 } else { y }; let yp = if y < last { y + 1u32 } else { y }
+        let dx = mx(mn((a.get(xp, y).a - a.get(xm, y).a) * 0.5 * k, 1.4), -1.4); let dy = mx(mn((a.get(x, ym).a - a.get(x, yp).a) * 0.5 * k, 1.4), -1.4)
+        let i = 1.0 / rt(dx * dx + dy * dy + 1.0)
+        c.set(x, y, bloodshot.Rgba2D { r: c01(q.r), g: c01(q.g), b: c01(q.b) }); nm.set(x, y, bloodshot.Rgba2D { r: 0.5 - 0.5 * dx * i, g: 0.5 - 0.5 * dy * i, b: 0.5 + 0.5 * i })
+        orm.set(x, y, bloodshot.Rgba2D { r: c01(r.g), g: mx(c01(r.r), 0.05), b: 0.0 })
+    } }
+    let mc = c.upload_srgb(mut g)?; let mm = nm.upload_linear(mut g)?; let mo = orm.upload_linear(mut g)?
+    bloodshot.Material3D { albedo: v(1.0, 1.0, 1.0), albedo_map: mc, normal_map: mm, metallic_roughness_map: mo, roughness: 0.82, metallic: 0.0 }
+}
+
+/// The evening. Apricot at the edge, rose above it, pewter blue overhead, long clouds lit from under.
+priv fn sky_at(d: bloodshot.V3) -> bloodshot.V3 {
+    let h = d.y; let s = c01(d.dot(SUN.unit())); let up = c01(h)
+    let low = v(2.05, 0.98, 0.40); let rose = v(1.02, 0.50, 0.42); let blue = v(0.30, 0.36, 0.50); let deep = v(0.105, 0.155, 0.27)
+    let c = low.lerp(rose, sst(0.0, 0.13, up)).lerp(blue, sst(0.07, 0.36, up)).lerp(deep, sst(0.28, 0.9, up))
+    let side = 0.5 + 0.5 * (d.dot(v(SUN.x, 0.0, SUN.z).unit()))
+    let cool = v(0.42, 0.42, 0.55).lerp(v(0.16, 0.21, 0.34), sst(0.0, 0.5, up))
+    c = cool.lerp(c, sst(0.10, 0.98, side))
+    // clouds: seen on a flat ceiling so that they gather towards the horizon
+    if h > 0.004 {
+        let k = 1.0 / (h + 0.045); let x = d.x * k; let z = -d.z * k
+        let a = NZ.fbm3(x * 0.42 + 3.0, z * 0.95, 0.5, 6u32); let b = NZ.fbm3(x * 1.3, z * 2.6, 4.0, 5u32); let t = a + 0.35 * b
+        let cov = sst(-0.02, 0.42, t) * sst(0.004, 0.05, h) * (1.0 - 0.45 * sst(0.45, 0.95, h))
+        let edge = 1.0 - absx(2.0 * sst(-0.02, 0.42, t) - 0.75); let glow = powx(s, 5.0)
+        let lit = v(1.55, 0.70, 0.40).mul(0.35 + 1.7 * glow).lerp(v(0.60, 0.42, 0.50), sst(0.12, 0.5, h)); let dark = v(0.30, 0.235, 0.30).lerp(v(0.115, 0.125, 0.19), sst(0.05, 0.5, h))
+        c = c.lerp(dark.lerp(lit, c01(edge * 0.95 + 0.10)), cov * 0.88)
+    }
+    let g1 = powx(s, 900.0) * 24.0; let g2 = powx(s, 90.0) * 2.1; let g3 = powx(s, 12.0) * 0.55
+    let ground = v(0.10, 0.075, 0.07); let r = c.add(v(1.0, 0.74, 0.42).mul(g1)).add(v(1.0, 0.56, 0.26).mul(g2 + g3))
+    if h < -0.01 { ground.lerp(r.mul(0.35), 0.4) } else { r }
+}
+priv fn absx(x: f32) -> f32 { if x < 0.0 { -x } else { x } }
+priv fn powx(a: f32, b: f32) -> f32 { if a <= 0.0 { 0.0 } else { std.f32.pow(a, b) } }
+
+/// A driven oak pile that has stood in the tide for a hundred years.
+priv fn pile(h: f32, r: f32, seed: f32, fine: bool) -> (bloodshot.Mesh3D, Vec<bloodshot.Paint3D>) {
+    let m = bloodshot.Mesh3D {}; let pt = Vec.with_capacity<bloodshot.Paint3D>(1000); let na = if fine { 720u64 } else { 96u64 }; let ny = if fine { 520u64 } else { 60u64 }; let nr = 40u64
+    let rad = fn_rad
+    for j in 0..ny + 1 { for i in 0..na + 1 {
+        let a = i.to_f32() / na.to_f32() * 2.0 * PI; let y = -0.6 + (h + 0.6) * j.to_f32() / ny.to_f32()
+        let (rr, cr, ch) = rad(a, y, h, r, seed); let e = sst(h - 0.10, h, y); let q = rr - 0.055 * r * e * e
+        m.vertex(v(q * cs(a), y - ch * e, q * sn(a)), v(cs(a), 0.0, sn(a)), a, y)
+        pt.push(oak(a, y, h, cr, 0.0, seed))
+    } }
+    for j in 0..ny { for i in 0..na { let a = j * (na + 1) + i; let b = a + na + 1; m.triangle(a, b, b + 1); m.triangle(a, b + 1, a + 1) } }
+    // the sawn top: rings, checks, a hollow where rain sits
+    let base = m.positions.len()
+    for k in 0..nr + 1 { for i in 0..na + 1 {
+        let a = i.to_f32() / na.to_f32() * 2.0 * PI; let t = 1.0 - k.to_f32() / nr.to_f32(); let (rr, cr, ch) = rad(a, h, h, r, seed); let q = (rr - 0.055 * r) * t
+        let ring = NZ.fbm2(q * 26.0 / r + 0.5 * NZ.fbm2(cs(a) * 2.0, sn(a) * 2.0, 2u32), seed, 2u32); let chk = sst(0.55, 0.85, cr) * sst(0.1, 0.9, t)
+        let y = h - ch * t * t + 0.012 * ring - 0.03 * (1.0 - t * t) - 0.05 * chk
+        m.vertex(v(q * cs(a), y, q * sn(a)), v(0.0, 1.0, 0.0), a, t); pt.push(oak(a, h + ring * 0.2, h, cr, 1.0, seed))
+    } }
+    for k in 0..nr { for i in 0..na { let a = base + k * (na + 1) + i; let b = a + na + 1; m.triangle(a, b, b + 1); m.triangle(a, b + 1, a + 1) } }
+    bloodshot.mesh_recompute_normals(mut m)
+    (move m, move pt)
+}
+priv fn fn_rad(a: f32, y: f32, h: f32, r: f32, seed: f32) -> (f32, f32, f32) {
+    let cx = cs(a); let cz = sn(a)
+    let grain = NZ.fbm3(cx * 9.0 + seed, cz * 9.0, y * 0.35, 4u32); let fineg = NZ.fbm3(cx * 26.0, cz * 26.0 + seed, y * 0.7, 3u32); let bump = NZ.fbm3(cx * 1.3, cz * 1.3, y * 0.5 + seed, 3u32)
+    let cr = NZ.ridged2(a * 2.6 + seed + 0.10 * NZ.fbm2(y * 1.1, seed, 3u32), y * 0.10, 3u32); let crack = sst(0.80, 0.97, cr)
+    let chip = 0.10 * r * sst(0.1, 0.6, NZ.fbm2(a * 3.0 + seed, 3.0, 3u32))
+    (r * (1.0 + 0.07 * bump + 0.040 * grain + 0.014 * fineg - 0.11 * crack), cr, chip)
+}
+priv fn oak(a: f32, y: f32, h: f32, cr: f32, top: f32, seed: f32) -> bloodshot.Paint3D {
+    let g = NZ.fbm3(cs(a) * 8.0 + seed, sn(a) * 8.0, y * 0.5, 5u32); let p = NZ.fbm3(cs(a) * 1.5, sn(a) * 1.5 + seed, y * 0.6, 4u32)
+    let silver = v(0.26, 0.225, 0.20); let brown = v(0.135, 0.090, 0.062); let c = brown.lerp(silver, c01(0.5 + 0.8 * g + 0.5 * p + 0.25 * top))
+    c = c.mul(1.0 - 0.75 * sst(0.78, 0.95, cr))
+    let wet = sst(1.35, 0.35, y + 0.35 * NZ.fbm3(cs(a) * 3.0, sn(a) * 3.0, 1.0, 3u32)); c = c.lerp(v(0.022, 0.026, 0.017), wet * 0.9)
+    let moss = sst(0.12, 0.5, NZ.fbm3(cs(a) * 2.2 + 8.0, sn(a) * 2.2, y * 1.2, 5u32)) * sst(2.2, 0.7, y); c = c.lerp(v(0.060, 0.082, 0.022), moss * 0.7)
+    let lime = sst(h - 0.55, h, y) * sst(0.18, 0.42, NZ.fbm3(cs(a) * 5.0 + 2.0, sn(a) * 5.0, y * 0.5 + seed, 4u32)); c = c.lerp(v(0.62, 0.60, 0.55), lime * 0.75)
+    bloodshot.Paint3D { tint: v(c01(c.x), c01(c.y), c01(c.z)), source: v(cs(a), y, sn(a)) }
+}
+
+/// The murmuration. A great ribbon that rises off the marsh, folds over itself and comes back.
+priv fn flock(b: bloodshot.Mesh3D, n: u64, sq: bool) -> bloodshot.Mesh3D {
+    let o = bloodshot.Mesh3D {}
+    // x, y in shares of the picture height from the middle of the horizon; r, spread; w, how many
+    let wide: Vec<[f32; 4]> = [ [-0.70, 0.045, 0.018, 0.5], [-0.62, 0.085, 0.030, 0.8], [-0.53, 0.15, 0.050, 1.1], [-0.45, 0.235, 0.070, 1.5], [-0.35, 0.315, 0.088, 2.0], [-0.22, 0.352, 0.092, 2.2], [-0.09, 0.325, 0.074, 1.9], [0.02, 0.268, 0.052, 1.5], [0.12, 0.226, 0.040, 1.3], [0.23, 0.228, 0.046, 1.3], [0.35, 0.285, 0.066, 1.5], [0.46, 0.385, 0.080, 1.7], [0.53, 0.485, 0.060, 1.3], [0.60, 0.560, 0.034, 0.7], [0.70, 0.602, 0.018, 0.35] ]
+    let icon: Vec<[f32; 4]> = [ [-0.48, 0.05, 0.016, 0.5], [-0.44, 0.10, 0.028, 0.8], [-0.39, 0.18, 0.045, 1.2], [-0.32, 0.28, 0.062, 1.7], [-0.21, 0.37, 0.074, 2.1], [-0.07, 0.42, 0.074, 2.1], [0.07, 0.43, 0.062, 1.7], [0.19, 0.405, 0.048, 1.4], [0.29, 0.35, 0.040, 1.1], [0.37, 0.285, 0.030, 0.8], [0.43, 0.235, 0.018, 0.4] ]
+    let k = if sq { icon } else { wide }; let m = k.len(); let tot = 0.0f32; for q in k { tot += q[3] }
+    for i in 0..n {
+        let t = hs(i, 1) * tot; let j = 0u64; while j + 1 < m && t > k[j][3] { t -= k[j][3]; j += 1 }
+        let f = hs(i, 2); let a = k[if j > 0 { j - 1 } else { 0 }]; let c = k[j]; let d = k[if j + 1 < m { j + 1 } else { j }]; let e = k[if j + 2 < m { j + 2 } else if j + 1 < m { j + 1 } else { j }]
+        let cr = fn_cr; let x = cr(a[0], c[0], d[0], e[0], f); let y = cr(a[1], c[1], d[1], e[1], f); let r = cr(a[2], c[2], d[2], e[2], f)
+        let tx = d[0] - c[0]; let ty = d[1] - c[1]; let tl = rt(tx * tx + ty * ty) + 0.0001; let nx = -ty / tl; let ny = tx / tl
+        // dense folds: birds crowd into bands across the ribbon
+        let s = gs(i, 5); let fold = sn((j.to_f32() + f) * 2.6 + s * 1.7); let w = s * 0.62 + 0.24 * fold * (1.0 - absx(s) * 0.5)
+        if hs(i, 12) < 0.05 { w = w * 2.1 }
+        let dist = 620.0 + 260.0 * gs(i, 9) * 0.4 + 90.0 * fold
+        let view = 2.0 * dist * std.f32.tan(0.5 * FOV * PI / 180.0); let px = (x + nx * r * w) * view; let py = (y + ny * r * w * 0.9) * view + EYE
+        if py < 5.0 { continue }
+        let sz = 1.9 * (0.85 + 0.3 * hs(i, 14)); let yaw = 90.0 * (if tx > 0.0 { 1.0 } else { -1.0 }) + 34.0 * gs(i, 16) * 0.6; let roll = 62.0 * fold + 26.0 * gs(i, 20) * 0.6; let pit = -std.f32.atan(ty / (absx(tx) + 0.001)) * 57.3 + 9.0 * gs(i, 24) * 0.6
+        let dg = PI / 180.0; let xf = bloodshot.Transform3D {}.rotated_about(v(0.0, 0.0, 1.0), roll * dg).rotated_about(v(1.0, 0.0, 0.0), pit * dg).rotated_about(v(0.0, 1.0, 0.0), yaw * dg)
+        // half the wings are up, half are down
+        let flap = (hs(i, 28) - 0.42) * 1.5; let bb = b.clone(); for q in 0..bb.positions.len() { let p = bb.positions[q]; let l = mx(absx(p.x) - 0.05, 0.0); bb.positions[q] = v((if p.x < 0.0 { -1.0 } else { 1.0 }) * (mn(absx(p.x), 0.05) + l * cs(flap)), p.y + l * sn(flap), p.z) }
+        o.push_mesh(bb, bloodshot.Transform3D { x: xf.x.mul(sz), y: xf.y.mul(sz), z: xf.z.mul(sz), origin: v(px, py, -dist) })
+    }
+    o
+}
+priv fn fn_cr(a: f32, b: f32, c: f32, d: f32, u: f32) -> f32 { 0.5 * (2.0 * b + (c - a) * u + (2.0 * a - 5.0 * b + 4.0 * c - d) * u * u + (3.0 * b - a - 3.0 * c + d) * u * u * u) }
+priv const FOV: f32 = 25.0
+priv const EYE: f32 = 3.55
+priv const TOP: f32 = 3.0
+
+priv fn reed_bed(mut m: bloodshot.Mesh3D, x0: f32, x1: f32, z: f32, dz: f32, n: u64, h: f32, seed: u64) {
+    for i in 0..n {
+        let x = lp(x0, x1, hs(i, seed)); let zz = z + dz * (hs(i, seed + 1) - 0.5); let env = 0.55 + 0.45 * NZ.fbm2(x * 0.35 + seed.to_f32(), 1.0, 3u32) + 0.35 * hs(i, seed + 2)
+        let hh = h * mx(env, 0.25); let ln = hh * (0.30 * (hs(i, seed + 3) - 0.35)); let w = 0.010 * h * (0.5 + hs(i, seed + 4)); let prev = v(x, -0.1, zz)
+        for s in 1..6 { let t = s.to_f32() / 5.0; let p = v(x + ln * t * t, hh * t, zz); let a = w * (1.0 - (t - 0.2) * 0.9); let b = w * (1.05 - t)
+            m.push_quad([v(prev.x - a, prev.y, prev.z), v(prev.x + a, prev.y, prev.z), v(p.x + b, p.y, p.z), v(p.x - b, p.y, p.z)], bloodshot.UV3D { u: 0.0, v: 0.0 }, bloodshot.UV3D { u: 1.0, v: 1.0 }); prev = p }
+        if hs(i, seed + 5) > 0.55 { for k in 0..9 { let q = k.to_f32() / 8.0; let c = prev.add(v(ln * 0.18 * q, h * 0.13 * q - 0.03 * h, 0.0)); let sw = h * 0.030 * (1.0 - q) * (0.5 + hs(i * 9 + k, 3)); let sg = if k % 2 == 0 { 1.0 } else { -1.0 }
+            m.push_quad([c, c.add(v(sg * sw * 0.7, 0.012 * h, 0.0)), c.add(v(sg * sw, 0.045 * h, 0.0)), c.add(v(0.0, 0.03 * h, 0.0))], bloodshot.UV3D { u: 0.0, v: 0.0 }, bloodshot.UV3D { u: 1.0, v: 1.0 }) } }
+    }
+}
+
+priv fn build(s: Setup, flat: Bird, pal: Pal) -> bloodshot.Scene<Rig> needs { std.tasks.Tasks } fails { bloodshot.Error } {
+    let g = bloodshot.Geometry3D {}; let ids: Vec<Piece> = []; let paint: Vec<bloodshot.Material3D> = []; let sq = s.shot == 1u32
+    let a = bloodshot.Color2D.bake_par(s.px, s.px, painter(flat, pal, s.px, 0u32)); let e = bloodshot.Color2D.bake_par(s.px, s.px, painter(flat, pal, s.px, 1u32))
+    let feathers = finish_maps(mut g, a, e, s.px)?
+    paint.push(bloodshot.Material3D { clearcoat: 0.22, coat_roughness: 0.34, film_thickness_nm: 0.0, ..feathers.clone() })                                              // 0 hero
+    paint.push(bloodshot.Material3D { albedo: v(0.020, 0.017, 0.020), roughness: 0.6 })                                                                               // 1 far flock
+    paint.push(bloodshot.Material3D { albedo: v(1.0, 1.0, 1.0), roughness: 0.80 })                                                                                    // 2 oak
+    let wave = bloodshot.fbm_tile(1024u32, 1024u32, 7u32, 6u32, 5u32); paint.push(bloodshot.Material3D { albedo: v(0.012, 0.015, 0.018), roughness: 0.035, base_ior: 1.40, normal_map: wave.to_normal(5.0, bloodshot.Wrap2D.Repeat).upload_normal16(mut g)?, normal_strength: 0.16, uv_scale: 1.0 })   // 3 water
+    paint.push(bloodshot.Material3D { albedo: v(0.20, 0.135, 0.050), roughness: 0.75, diffuse_transmission: 0.55 })                                                    // 4 reeds
+    paint.push(bloodshot.Material3D { albedo: v(0.040, 0.034, 0.036), roughness: 0.95 })                                                                               // 5 far land
+    paint.push(bloodshot.Material3D { albedo: v(0.27, 0.20, 0.12), roughness: 0.92 })                                                                                 // 6 rope
+    paint.push(bloodshot.Material3D { albedo: v(0.13, 0.055, 0.025), roughness: 0.75, metallic: 0.3 })                                                                 // 7 iron
+    // the bird, facing left into the light, on the near post
+    let hero_m = perched(flat, 110, 72); let bx = if sq { 0.0f32 } else { 1.22f32 }; let dg = PI / 180.0; let i0 = bloodshot.Transform3D {}
+    ids.push(Piece { mesh: g.add(hero_m), mat: 0, at: i0.rotated_about(v(0.0, 1.0, 0.0), 157.0 * dg).moved(v(bx, TOP - 0.028, 0.0)) })
+    let (m0, p0) = pile(TOP, 0.60, 3.0, true); ids.push(Piece { mesh: g.painted_mesh(move m0, p0.view_of())?, mat: 2, at: i0.moved(v(bx + 0.02, 0.0, 0.0)) })
+    // what is left of the pier goes away towards the sun
+    let (m1, p1) = pile(2.35, 0.52, 9.0, false); let far_post = g.painted_mesh(move m1, p1.view_of())?
+    for k in 1..9 { for q in 0..2 { if (k == 4 && q == 0) || (k == 6 && q == 1) { continue }; let z = -4.6 * k.to_f32() - 0.12 * k.to_f32() * k.to_f32(); let x = bx - 0.62 * k.to_f32() * (if sq { 0.9 } else { 1.15 }) - 3.4 * q.to_f32()
+        ids.push(Piece { mesh: far_post, mat: 2, at: i0.rotated_about(v(0.0, 1.0, 0.0), 1.7 * k.to_f32() + q.to_f32()).rotated_about(v(0.0, 0.0, 1.0), 0.05 * (hs(k, q) - 0.5)).moved(v(x, -0.35 * hs(k, 5 + q), z)) }) } }
+    // rope and a ring on the near post
+    let rope = bloodshot.Mesh3D {}
+    for c in 0..3 { let ks = Vec.with_capacity<bloodshot.Sweep3D>(80); for str_ in 0..1 { let _ = str_ }; for i in 0..73 { let t = i.to_f32() / 72.0 * 2.0 * PI; ks.push(bloodshot.section3d(v(0.655 * cs(t), 2.02 + 0.105 * c.to_f32() + 0.022 * sn(t + c.to_f32()), 0.655 * sn(t)), 0.052, 0.052)) }; rope.sweep(ks.view_of(), v(0.0, 1.0, 0.0), 12, 3)
+        for i in 0..110 { let t = i.to_f32() / 110.0 * 2.0 * PI; let q = t + 0.085; let y = 2.02 + 0.105 * c.to_f32() + 0.022 * sn(t + c.to_f32()); rope.push_tube(v(0.665 * cs(t) * 1.0, y - 0.048, 0.665 * sn(t)), v(0.700 * cs(q), y + 0.044, 0.700 * sn(q)), bloodshot.TubeOptions { r0: 0.022, r1: 0.022, segments: 6, cap: true }) } }
+    rope.sweep([bloodshot.section3d(v(-0.40, 2.05, 0.55), 0.05, 0.05), bloodshot.section3d(v(-0.47, 1.6, 0.62), 0.05, 0.05), bloodshot.section3d(v(-0.42, 1.12, 0.60), 0.048, 0.048), bloodshot.section3d(v(-0.46, 0.82, 0.61), 0.055, 0.055)], v(0.0, 0.0, 1.0), 12, 10)
+    ids.push(Piece { mesh: g.add(move rope), mat: 6, at: i0.moved(v(bx + 0.02, 0.0, 0.0)) })
+    // the marsh: mirror, two reed beds, a low far shore with a few trees and the mill
+    let wm = bloodshot.Mesh3D {}; wm.push_quad([v(-1500.0, 0.0, 40.0), v(1500.0, 0.0, 40.0), v(1500.0, 0.0, -2200.0), v(-1500.0, 0.0, -2200.0)], bloodshot.UV3D { u: 0.0, v: 0.0 }, bloodshot.UV3D { u: 300.0, v: 112.0 })
+    ids.push(Piece { mesh: g.add(move wm), mat: 3, at: i0 })
+    let rm = bloodshot.Mesh3D {}
+    reed_bed(mut rm, -46.0, -11.5, -46.0, 14.0, 1700, 4.4, 3); reed_bed(mut rm, 13.0, 60.0, -52.0, 16.0, 1800, 4.6, 31); reed_bed(mut rm, -120.0, 130.0, -150.0, 24.0, 5200, 5.2, 57); reed_bed(mut rm, 5.0, 11.0, -13.0, 4.0, 240, 3.0, 71)
+    if !sq { reed_bed(mut rm, -7.4, -4.0, 0.4, 1.4, 120, 2.7, 91); reed_bed(mut rm, 4.1, 6.6, 1.2, 1.2, 80, 2.4, 93) }
+    ids.push(Piece { mesh: g.add(move rm), mat: 4, at: i0 })
+    let land = bloodshot.Mesh3D {}
+    for q in 0..2 { let z = -900.0 - 500.0 * q.to_f32(); let nx = 400u64; let hgt = [9.0f32, 20.0f32][q]
+        for i in 0..nx { let x0 = -900.0 + 4.5 * i.to_f32(); let x1 = x0 + 4.5; let hh = fn_ridge; let y0 = hh(x0, hgt, q.to_f32()); let y1 = hh(x1, hgt, q.to_f32())
+            land.push_quad([v(x0, -1.0, z), v(x1, -1.0, z), v(x1, y1, z), v(x0, y0, z)], bloodshot.UV3D { u: 0.0, v: 0.0 }, bloodshot.UV3D { u: 1.0, v: 1.0 }) } }
+    for i in 0..26 { let x = -420.0 + 34.0 * i.to_f32() + 24.0 * gs(i, 3); let r = 4.0 + 5.0 * hs(i, 8); land.push_mesh(bloodshot.Mesh3D.icosphere(1.0, 3u32), i0.scaled(r * 1.3, r, r).moved(v(x, 8.0 + r * 0.6, -895.0))); land.push_tube(v(x, 4.0, -895.0), v(x, 9.0, -895.0), bloodshot.TubeOptions { r0: 0.9, r1: 0.7, segments: 6, cap: true }) }
+    let wx = if sq { 128.0f32 } else { -118.0f32 }; land.push_tube(v(wx, 3.0, -890.0), v(wx, 30.0, -890.0), bloodshot.TubeOptions { r0: 7.0, r1: 4.2, segments: 18, cap: true }); land.push_tube(v(wx, 30.0, -890.0), v(wx, 35.0, -890.0), bloodshot.TubeOptions { r0: 4.8, r1: 0.6, segments: 18, cap: true })
+    for i in 0..4 { let t = 0.6 + i.to_f32() * PI * 0.5; let c = v(wx - 2.0, 31.0, -884.0); let ed = v(cs(t), sn(t), 0.0); let sd = v(-sn(t), cs(t), 0.0); land.push_strut(c, c.add(ed.mul(26.0)), 0.35, 0.35); for r in 0..11 { let p = c.add(ed.mul(5.0 + 2.0 * r.to_f32())); land.push_strut(p, p.add(sd.mul(4.2)), 0.16, 0.16) }; land.push_strut(c.add(ed.mul(5.0)).add(sd.mul(4.2)), c.add(ed.mul(25.0)).add(sd.mul(4.2)), 0.16, 0.16) }
+    ids.push(Piece { mesh: g.add(move land), mat: 5, at: i0 })
+    ids.push(Piece { mesh: g.add(flock(far(flat), s.birds.to_u64(), sq)), mat: 1, at: i0 })
+    let card = g.add(bloodshot.Mesh3D.panel())
+    let dome = bloodshot.Color2D.fill(2048u32, 1024u32, bloodshot.Rgba2D {})
+    for y in 0u32..1024u32 { for x in 0u32..2048u32 { let ph = (0.5 - (x.to_f32() + 0.5) / 2048.0) * 2.0 * PI; let th = (y.to_f32() + 0.5) / 1024.0 * PI; let c = sky_at(v(sn(ph) * sn(th), cs(th), cs(ph) * sn(th))); dome.set(x, y, bloodshot.Rgba2D { r: c.x, g: c.y, b: c.z, a: 1.0 }) } }
+    let sky = dome.upload_env_hdr(mut g)?
+    let seq = bloodshot.Seq.new(); let _ = seq.beat("Key"); seq.seek(bloodshot.ms(100))
+    bloodshot.Scene<Rig> { title: "Ten Thousand Starlings", duration_ns: bloodshot.ms(100), rig: Rig { s, ids, paint, card, sky }, geometry: move g, spec: bloodshot.CanvasSpec.hd1080p60(), tl: seq.compile_timeline()?, audio: [] }
+}
+priv fn fn_ridge(x: f32, h: f32, q: f32) -> f32 { h * (0.45 + 0.55 * NZ.fbm2(x * 0.006 + 9.0 * q, 1.0, 3u32) + 0.22 * NZ.fbm2(x * 0.09, 5.0 + q, 3u32)) }
+pub fn bloodshot.Transform3D.moved(m: bloodshot.Transform3D, p: bloodshot.V3) -> bloodshot.Transform3D { let o = m; o.origin = m.origin.add(p); o }
+
+impl bloodshot.Painter for Rig {
+    fn draw(r: Rig, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut vw: ui.View<bloodshot.PreviewMsg>) {
+        vw.stack("key", ui.Box { w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut _v =>
+            let _ = sample; let s = r.s; let sq = s.shot == 1u32
+            // horizon below the middle, eye just above the post
+            let eye = v(0.0, EYE, if sq { 9.4 } else { 10.6 }); let up = std.f32.tan((if sq { 3.3f32 } else { 4.6f32 }) * PI / 180.0)
+            let cam = bloodshot.Camera3D { eye, target: eye.add(v(0.0, up, -1.0)), fov_y_deg: FOV, focus_distance: eye.z, lens_radius: 0.030 }
+            stage.scene3d.begin_shutter(cam, cam, bloodshot.Trace3D { spp: s.spp, bounces: 5u32, sample_key: .Some(7u64), denoise_passes: 2u32, hdri: bloodshot.Environment3D { image: r.sky, strength: 0.62, probability: 0.4 }, exposure: 1.0, coverage_filter: 0.62, firefly_limit: 10.0 })
+            for p in r.ids { stage.scene3d.instance(p.mesh, p.at, r.paint[p.mat].clone()) }
+            stage.scene3d.directional(r.card, SUN.mul(-1.0).unit(), 1.2, v(9.0, 5.0, 2.2))
+            // sky behind the camera, so the near side of her keeps its green and violet
+            stage.scene3d.area_light(r.card, v(-5.5, 7.0, 9.0), v(1.2, 3.4, 0.0), v(0.0, 1.0, 0.0), 5.0, 4.0, v(120.0, 138.0, 190.0))
+            stage.scene3d.area_light(r.card, v(7.0, 5.0, 6.0), v(1.2, 3.4, 0.0), v(0.0, 1.0, 0.0), 2.0, 3.0, v(46.0, 34.0, 60.0))
+        }
+    }
+}
+priv fn run(args: Vec<str>) -> u8 needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, std.sys.Clock, ui.WindowHost, bloodshot.Host, bloodshot.TextHost, std.tasks.Tasks } {
+    let p = try { bloodshot.FilmParams.parse(args)? } catch { u => { std.sys.Stdio.eprintln("key: ${u.message}"); return 2u8 } }
+    try { p.apply_cli_overrides()?; let s = controls(mut p)?; let .Some(opts) = p.finish()? else { return 0u8 }; bloodshot.run_scene_cli(build(s, make_bird(0u32), make_pal(0u32))?, opts) } catch { e => { std.sys.Stdio.eprintln("key: ${e.detail}"); 1u8 } }
+}
+pub fn main() -> u8 { provide { bloodshot.FilmHost, std.tasks.PoolTasks } { run(std.os.args()) } }

@@ -16,7 +16,7 @@ pub struct Rig { priv ids: Vec<bloodshot.MeshId>, priv used: Vec<bool>, priv t: 
 
 priv fn expose(r: Rig, mut s: bloodshot.Scene3D) {
     let d = r.st.h * 60.0
-    let up = if r.st.card >= 50u32 { true } else { false }
+    let up = if r.st.card >= 90u32 { true } else { false }
     let eye = if up { v(r.st.cx, d, r.st.cy) } else { v(r.st.cx, r.st.cy, d) }
     let aim = if up { v(r.st.cx, 0.0, r.st.cy) } else { v(r.st.cx, r.st.cy, 0.0) }
     let cam0 = bloodshot.Camera3D.photograph(eye, aim, d, 0.024, 0.024 * 60.0, 0.0)

@@ -53,7 +53,7 @@ Shader "Starlings/World/Card"
                 float2 m = uv * _Size.xy; float s = _Size.w * 31; tr = 0;
                 if (_Opt.z < 1.5)
                 {
-                    float x = m.x + s * 40; float top = 0.35 + 0.30 * PNoiseLod(float2(x * 0.0035, s), 0).r + 0.18 * PNoiseLod(float2(x * 0.011, s + 0.3), 0).g + 0.05 * PNoiseLod(float2(x * 0.06, s + 0.6), 0).g; top *= saturate(min(uv.x, 1 - uv.x) * 5) * 0.6 + 0.4;
+                    float x = m.x + s * 40; float top = 0.42 + 0.34 * (PNoiseLod(float2(x * 0.0016, s), 0).r - 0.4) + 0.10 * (PNoiseLod(float2(x * 0.0045, s + 0.3), 0).g - 0.4) + 0.05 * PNoiseLod(float2(x * 0.03, s + 0.6), 0).g; top *= saturate(min(uv.x, 1 - uv.x) * 5) * 0.6 + 0.4;
                     float a = saturate((top - uv.y) * _Size.y * 5); float4 d = PDabs(m * 0.05); n.xy = (d.rg - 0.5) * 1.3 + float2(0, 0.35 * exp(-(top - uv.y) * 6));
                     return float4(lerp(float3(0.10, 0.13, 0.13), float3(0.24, 0.22, 0.16), d.a) * (0.8 + 0.5 * uv.y), a);
                 }
@@ -75,7 +75,7 @@ Shader "Starlings/World/Card"
                     if (_Opt.y > 0.5)
                     {
                         float4 m = SAMPLE_TEXTURE2D_BIAS(_Nrm, sampler_Nrm, i.uv, lod); float3 e = SAMPLE_TEXTURE2D_BIAS(_Ext, sampler_Ext, i.uv, lod).rgb;
-                        n.xy = (m.rg * 2 - 1); if (_Size.z < 0) n.x = -n.x; n.z = sqrt(saturate(1 - dot(n.xy, n.xy))) + 0.05; rough = m.b; ao = m.a; em = e.r; tr = e.g; hgt = e.b;
+                        n.xy = (m.rg * 2 - 1); if (_Size.z < 0) n.x = -n.x; n.z = sqrt(saturate(1 - dot(n.xy, n.xy))) + 0.05; rough = m.b; ao = m.a; em = e.r * step(_Anim.x, 0.15); tr = e.g; hgt = e.b;
                     }
                 }
                 #if defined(SHADER_API_GLES3) || 1

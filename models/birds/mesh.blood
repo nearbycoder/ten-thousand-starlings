@@ -52,11 +52,11 @@ priv fn arm(mut o: bloodshot.Mesh3D, p: Bird, fl_: Bird, bx: Box2, nx: u64, nq: 
         let up = side == 0; let m0 = whole.positions.len()
         for i in 0..nx + 1 {
             let q = i.to_f32() / nx.to_f32()
-            let xp = lp(p.sx, p.hx + 0.020, q); let xf = lp(fl_.sx, fl_.hx + 0.020, q)
+            let stoop = p.tx < p.hx + 0.03; let xp = if stoop { lp(p.sx, p.hx, sn(q * PI * 0.5)) } else { lp(p.sx, p.hx + 0.020, q) }; let xf = lp(fl_.sx, fl_.hx + 0.020, q)
             let tk = p.thick * lp(1.0, 0.30, q) * (if i == nx { 0.45 } else { 1.0 })
             for j in 0..nq + 1 {
                 let c = pw(j.to_f32() / nq.to_f32(), 1.6)
-                let l = p.le(xp); let z = lp(l, p.cov(xp), c); let zf = lp(fl_.le(xf), fl_.cov(xf), c)
+                let turn = if stoop { ramp(0.45, 1.0, q) } else { 0.0 }; let l = p.le(xp) - 0.055 * turn * turn; let z = lp(l, lp(p.cov(xp), p.hz - 0.085, turn), c); let zf = lp(fl_.le(xf), fl_.cov(xf), c)
                 let h = tk * (1.9 * rt(c) * (1.0 - c) + 0.10 * c)
                 let base = p.sheet(xp, z) - (if j == 0 { tk * 0.22 } else { 0.0 })
                 let y = if j == 0 { base } else if up { base + h * 0.92 + 0.0021 } else { base - h * 0.62 - 0.0024 }

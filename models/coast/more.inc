@@ -5,9 +5,9 @@ priv fn sweepw(mut k: Kit, m: u64, pts: [bloodshot.V3], r0: f32, r1: f32, flat: 
     k.sw(m, ks.view_of(), v(0.0, 0.0, 1.0), 9, 6)
 }
 /// What is left of the West Pier: iron legs, one clear span, a kiosk nobody can reach.
+priv fn tide(c: bloodshot.V3, y: f32) -> bloodshot.V3 { mixv(mixv(c, v(0.10, 0.125, 0.045), 0.9 * sst(2.2, 0.8, y)), v(0.035, 0.045, 0.040), sst(0.9, -0.2, y)) }
 priv fn pier(mut k: Kit) {
     let deck = 9.6f32; let rust = v(0.215, 0.105, 0.060); let iron = v(0.085, 0.115, 0.125)
-    let tide = |c: bloodshot.V3, y: f32| mixv(mixv(c, v(0.10, 0.125, 0.045), 0.9 * sst(2.2, 0.8, y)), v(0.035, 0.045, 0.040), sst(0.9, -0.2, y))
     k.vary = 0.35
     let xs = [-10.6f32, -7.9, -4.7, 4.7, 7.9, 10.4]
     for i in 0..6u64 { for z in [1.6f32, -1.6] {
@@ -43,10 +43,10 @@ priv fn pier(mut k: Kit) {
     k.ink(0.04, 0.04, 0.045); k.cb(METAL, v(-3.0, deck - 0.4, 1.9), v(3.4, deck - 0.4, 1.9), 0.7, 0.022); k.ln(METAL, v(9.6, deck - 1.0, 1.8), v(9.9, 4.2, 1.8), 0.02)
 }
 /// The Harriet Lane, bow on: six frames of her, and one deck beam that never let go.
+priv fn col(y: f32, g: f32) -> bloodshot.V3 { mixv(mixv(v(0.040 * g, 0.046 * g, 0.034 * g), v(0.095 * g, 0.105 * g, 0.040 * g), sst(0.2, 1.4, y)), v(0.205 * g, 0.180 * g, 0.150 * g), sst(1.4, 3.6, y)) }
+priv fn shape(t: f32, w: f32, h: f32) -> bloodshot.V3 { v(w * (0.50 + 0.62 * powf(sinf(t * 2.35 + 0.18), 0.9)), -1.0 + h * powf(t, 0.92), 0.0) }
 priv fn wreckarch(mut k: Kit) {
     k.vary = 0.34
-    let col = |y: f32, g: f32| mixv(mixv(v(0.040 * g, 0.046 * g, 0.034 * g), v(0.095 * g, 0.105 * g, 0.040 * g), sst(0.2, 1.4, y)), v(0.205 * g, 0.180 * g, 0.150 * g), sst(1.4, 3.6, y))
-    let shape = |t: f32, w: f32, h: f32| v(w * (0.50 + 0.62 * powf(sinf(t * 2.35 + 0.18), 0.9)), -1.0 + h * powf(t, 0.92), 0.0)
     for f in [5u64, 4, 3, 2, 1, 0] { for s in [-1.0f32, 1.0] {
         let z = -1.7 * f.to_f32(); let w = 5.0 - 0.10 * f.to_f32(); let lean = 0.42 * f.to_f32() * (if s > 0.0 { 1.25 } else { 0.95 }) * s; let h = (12.4 - 0.75 * f.to_f32()) * (0.80 + 0.24 * rnd(f * 5 + (s + 2.0).to_u64())); if f == 0 { h = if s < 0.0 { 13.0 } else { 12.2 } }
         for seg in 0..6u64 { let pts = Vec.with_capacity<bloodshot.V3>(6); let ym = 0.0f32; for i in 0..5u64 { let t = (seg.to_f32() + i.to_f32() / 4.0 * 1.03) / 6.0; let q = shape(t, w, h); ym = q.y; pts.push(v(s * q.x + lean * (0.4 + 0.6 * t) + 0.07 * sr(f * 100 + seg * 10 + i), q.y, z)) }; k.inkv(col(ym, (1.05 - 0.10 * f.to_f32()) * (0.8 + 0.35 * rnd(f * 31 + seg)))); let r = 0.36 - 0.030 * seg.to_f32(); sweepw(mut k, SOLID, pts.view_of(), r, r - 0.030, 0.75, f * 97 + seg * 7 + 5000) }
@@ -70,11 +70,4 @@ priv fn Kit.sheet2(mut k: Kit, x0: f32, x1: f32) {
     let n = 120u64; let b = k.m[SOLID].positions.len()
     for i in 0..(n + 1) { let u = i.to_f32() / n.to_f32(); let x = mixf(x0, x1, u); let e = sst(0.0, 0.14, u) * sst(1.0, 0.86, u); for c in 0..3u64 { let t = c.to_f32() / 2.0; let y = -0.75 + e * (0.72 + 0.38 * sst(1.5, 5.0, ab(x)) + 0.22 * n3(x * 0.5, 2.0, 0.0) + 0.05 * n3(x * 2.4, 5.0, 0.0)) * t; let p = v(x, y, 2.8 - 1.3 * t); k.m[SOLID].vertex(p, v(0.0, 0.55, 0.83), u, t); let g = 1.0 + 0.3 * f3(x * 1.4, y * 4.0, 0.0, 3u32); let q = mixv(v(0.13, 0.115, 0.09), v(0.32, 0.275, 0.195), t); k.t[SOLID].push(bloodshot.Paint3D { tint: v(c01(q.x * g), c01(q.y * g), c01(q.z * g)), source: p }) } }
     for i in 0..n { for c in 0..2u64 { let q = b + i * 3 + c; k.m[SOLID].triangle(q, q + 3, q + 4); k.m[SOLID].triangle(q, q + 4, q + 1) } }
-}
-@derive(Copy)
-priv struct F { kind: u64 }
-impl bloodshot.SdfField for F { fn dist(_f: F, p: bloodshot.V3) -> f32 { p.length() - 0.5 } }
-priv fn model(mut k: Kit, card: u32) fails { bloodshot.Error } {
-    if card == 0u32 { pier(mut k) } else if card == 1u32 { wreckarch(mut k) }
-    if card == 99u32 { let f = F { kind: 0 }; k.sdf(SOLID, f, v(-1.0, -1.0, -1.0), v(1.0, 1.0, 1.0), 0.1, |p, _n| p)? }
 }

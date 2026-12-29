@@ -17,8 +17,8 @@ namespace Starlings
             // The corner of the page. It is stuck to the very corner of the screen, outside the safe margin.
             float cw = (tight ? 178 : 268) * Mathf.Lerp(1, s, .8f), ch = cw * .545f; _corner = Ui.Box().At(-_area.x - 2, -_area.y - 2, null, null, cw + _area.x, ch + _area.y); var paper = Ui.Box().Fill(); var t = Ui.Pic("corner"); if (t != null) { paper.style.backgroundImage = new StyleBackground(t); paper.style.backgroundSize = new BackgroundSize(Length.Percent(100), Length.Percent(100)); } else paper.style.backgroundColor = Ui.Hex(0xE9DDC2);
             _corner.Add(paper); _corner.style.transformOrigin = new TransformOrigin(0, 0); float px = _area.x + (tight ? 4 : 6), py = _area.y;
-            _place = Ui.T("", tight ? 15 : 19, Ui.InkSoft, Face.Hand, TextAnchor.UpperLeft, false).At(px, py + (tight ? 1 : 3)); _count = Ui.T("1", tight ? 44 : 68, Ui.Ink, Face.Hand, TextAnchor.UpperLeft, false).At(px, py + (tight ? 15 : 22) * s); _count.style.transformOrigin = new TransformOrigin(Length.Percent(0), Length.Percent(80)); _count.style.letterSpacing = 2;
-            _tally = new Sketch(PaintTally).At(px, py + (tight ? 62 : 98) * Mathf.Lerp(1, s, .9f), null, null, cw - (tight ? 46 : 66), tight ? 20 : 26); _corner.With(_place, _count, _tally); _play.Add(_corner);
+            _place = Ui.T("", tight ? 15 : 19, Ui.InkSoft, Face.Hand, TextAnchor.UpperLeft, false).At(px, py - (tight ? 3 : 4)).Fit(cw - (tight ? 34 : 50)); _count = Ui.T("1", tight ? 44 : 68, Ui.Ink, Face.Hand, TextAnchor.UpperLeft, false).At(px, py + (tight ? 2 : 1) * s); _count.style.transformOrigin = new TransformOrigin(Length.Percent(0), Length.Percent(80)); _count.style.letterSpacing = 2;
+            _tally = new Sketch(PaintTally).At(px, py + (tight ? 56 : 90) * Mathf.Lerp(1, s, .95f), null, null, cw - (tight ? 46 : 66), tight ? 20 : 26); _corner.With(_place, _count, _tally); _play.Add(_corner);
             // Seed and murmur, top right, beside the way out.
             _money = Ui.Box().At(null, 0, tight ? 48 : 58, null).Row(Align.Center, Justify.FlexEnd); _money.Add(new Smudge(.46f, 4).At(-34, -16, -26, -16));
             _seed = Ui.Over("0", tight ? 18 : 23, Ui.Cream, Face.Bold, TextAnchor.MiddleLeft, false); _murmur = Ui.Over("0", tight ? 18 : 23, Ui.Cream, Face.Bold, TextAnchor.MiddleLeft, false); _north = Ui.Over("0", tight ? 18 : 23, Ui.Cream, Face.Bold, TextAnchor.MiddleLeft, false); float ic = (tight ? 21 : 27) * Mathf.Lerp(1, s, .7f);
@@ -41,7 +41,7 @@ namespace Starlings
         void PaintTally(Painter2D p, float w, float h)
         {
             int n = Mathf.Min(60, Mathf.FloorToInt((float)_shown + .001f)); float fade = G.S.Flock > 60 ? Mathf.Clamp01(1 - (float)(_shown - 60) / 12) : 1; if (fade <= 0) { Draw.Line(p, Ui.Ink.A(.55f), 2, new Vector2(2, 5), new Vector2(Mathf.Min(w, _count.layout.width + 12), 4), 12, 1.6f); return; }
-            float gap = Mathf.Min(6.4f, (w - 4) / 75f * 1.18f), hh = h * .74f, x = 3; var c = Ui.Ink.A(.86f * fade); float lw = Mathf.Clamp(gap * .3f, 1.1f, 2f); int perRow = Mathf.Max(5, (int)((w - 4) / (gap * 5.6f)) * 5); int rows = Mathf.CeilToInt(n / (float)perRow); if (rows > 1) hh = h * .46f;
+            float gap = Mathf.Min(6.2f, (w - 4) / (6 * 5.6f)), hh = h * .74f, x = 3; var c = Ui.Ink.A(.86f * fade); float lw = Mathf.Clamp(gap * .3f, 1.1f, 2f); int perRow = 30; int rows = Mathf.CeilToInt(n / (float)perRow); if (rows > 1) hh = h * .46f;
             for (int i = 0; i < n; i++)
             {
                 int row = i / perRow, k = i % perRow; int g = k / 5, m = k % 5; float gx = x + g * gap * 5.6f, y = 2 + row * (hh + 3), u = i == n - 1 ? Mathf.Clamp01(_newStroke) : 1; float j = Draw.Hash(i * 7) - .5f, q = Draw.Hash(i * 13 + 1) - .5f;
@@ -82,7 +82,7 @@ namespace Starlings
             Hints(dt, real); Milestone(real);
         }
         bool GoalHintOn => (G.EveningT % 34f) < 15f && !G.S.GoalsDone[(int)G.S.Act];
-        string PlaceLine() => G.S.Endless ? G.Act.Name + ", any evening" : G.Act.Name + (G.S.Evenings > 0 ? ", evening " + Ui.Count(Mathf.Max(1, G.S.Evenings)) : "");
+        string PlaceLine() => G.S.Endless ? G.Act.Name + ", any evening" : G.Act.Name;
         void Total(Label l, ref double shown, double v, ref long was, ref float kick, VisualElement icon, float dt)
         {
             double gap = v - shown; if (gap != 0) { double step = Math.Max(dt * 14, Math.Abs(gap) * (1 - Math.Exp(-dt * 7))); shown = Math.Abs(gap) <= step ? v : shown + Math.Sign(gap) * step; } long k = (long)Math.Floor(shown + 1e-6); if (k != was) { if (k > was && was >= 0) kick = 1; was = k; l.text = Ui.Num(shown); }
@@ -93,7 +93,7 @@ namespace Starlings
             if (_mileT < 0) return; _mileT += dt; float a = _mileT < .4f ? _mileT / .4f : _mileT > 4.6f ? 1 - (_mileT - 4.6f) / .9f : 1; _mile.Fade(Ui.Ease(a)); if (!D.O.ReducedMotion) _milestone.Zoom(1 + .14f * (1 - Ui.Out(_mileT / .5f))).Turn(-2); if (_mileT < 1.3f) _mile.Q("line")?.MarkDirtyRepaint(); if (_mileT > 5.5f) { _mileT = -1; _mile.Fade(0); }
         }
         void GoHome() { if (G.Phase == Phase.Evening) { Clicked?.Invoke(1); G.EndEveningEarly(); } }
-        void EveningPhase(Phase from, Phase to) { if (to == Phase.Evening) { _shown = Math.Floor(G.S.Flock); _countWas = -1; _hintT = 0; _hintId = null; _hintBox?.Fade(0); _goalWas = -1; _goalAct = -1; if (from != to) ActCard(); } if (from == to) { _shown = Math.Floor(G.S.Flock); _shownSeed = G.S.Seed; _shownMurmur = G.S.Murmur; } }
+        void EveningPhase(Phase from, Phase to) { if (to == Phase.Evening) { _roostLine = ""; _shown = Math.Floor(G.S.Flock); _countWas = -1; _hintT = 0; _hintId = null; _hintBox?.Fade(0); _goalWas = -1; _goalAct = -1; if (from != to) ActCard(); } if (from == to) { _shown = Math.Floor(G.S.Flock); _shownSeed = G.S.Seed; _shownMurmur = G.S.Murmur; } }
         void EveningEvent(in GameEvent e)
         {
             switch (e.Kind)

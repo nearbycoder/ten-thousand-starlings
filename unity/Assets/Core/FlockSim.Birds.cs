@@ -32,6 +32,7 @@ namespace Starlings.Core
             float ribbon = Math.Min(1.2f, wRibbon * Tuning.Ribbon), sheet = Math.Min(1.4f, wSheet * Tuning.Sheet), spiral = Math.Min(1f, wSpiral * (0.8f + 0.2f * Tuning.Swirl / 0.35f)), ball = Math.Min(1f, wBall), bloom = wBloom;
             float breathe = 1f + 0.06f * Sin(ph3 * 1.1f);
             float Ra = R * coh * breathe * 1.12f * (1 - 0.45f * Math.Min(1, ribbon)) * (1 + 0.22f * sheet), Rb = R * 1.18f * asp * coh / breathe * (1 - 0.50f * Math.Min(1, ribbon)) * (1 + 0.95f * sheet);
+            if (Draw) { Ra *= 0.58f; Rb *= 0.58f; }   // the birds waiting to be ink keep close to the pen, so the writing reads
             float depth = Math.Max(0.5f, Tuning.Depth) * Sat(0.35f + R / 9f);
             float lagT = Tuning.Lag * (0.62f + 0.085f * R) * (1 + 0.95f * ribbon) * (1 - 0.40f * Math.Min(1, sheet)) * (1 - 0.75f * ball) * (1 - 0.5f * spiral);
             float thick = Lerp(0.13f, 0.085f, size) + 0.22f * few + 0.03f * sheet;
@@ -44,7 +45,7 @@ namespace Starlings.Core
             float loop = few * still * (1 - ball * 0.6f), loopR = Lerp(1.0f, 0.8f, Sat(n / 40f)), loopT = time * 2.35f;
             float spacing = R * Sqrt(3.14159f * asp / Math.Max(n, 1)), wob = Math.Min(0.5f, spacing * 0.5f) * (0.6f + 0.6f * few);
             // ball
-            float ballR = R * (Lerp(0.60f, 0.50f, size) + 0.2f * few) / (float)Math.Pow(Clamp(Tuning.Ball, 0.5f, 3f), 0.3), rollC = Sin(ph0 * 2.3f + 1.5707963f), rollS = Sin(ph0 * 2.3f), roll2C = Sin(ph1 * 1.7f + 1.5707963f), roll2S = Sin(ph1 * 1.7f), ballZ = Math.Min(ballR, depth * 1.3f);
+            float ballR = R * (Lerp(0.60f, 0.53f, size) + 0.2f * few) / (float)Math.Pow(Clamp(Tuning.Ball, 0.5f, 3f), 0.3), rollC = Sin(ph0 * 2.3f + 1.5707963f), rollS = Sin(ph0 * 2.3f), roll2C = Sin(ph1 * 1.7f + 1.5707963f), roll2S = Sin(ph1 * 1.7f), ballZ = Math.Min(ballR, depth * 1.3f);
             // wheel
             float fuzzy = Lerp(0.95f, 0.86f, Sat(n / 8000f)), armW = Lerp(0.72f, 1f, Sat(n / 6000f)), armB = n < 400 ? 0.74f : 0.6f;
             float whOut = Math.Max(orbR * 1.05f, R * 1.02f), whIn = Math.Min(orbR * 0.35f, R * 0.2f), wind = 5.6f + 1.8f * size, cxw = Lerp(orbX, ax, 0.12f), cyw = Lerp(orbY, ay, 0.12f);
@@ -80,7 +81,7 @@ namespace Starlings.Core
                 }
                 float x = X[i], y = Y[i], z = Z[i], vx = VX[i], vy = VY[i], vz = VZ[i], r0 = h0[i], r1 = h1[i], r2 = h2[i], g = gx[i];
                 float rho = rhoA[i], rr = rho * rho;
-                float TX, TY, TZ, wn, zt, uvx, uvy, uvz; float lo = loose[i];
+                float TX, TY, TZ, wn, zt, uvx, uvy, uvz, air = 1; float lo = loose[i];
                 if (lite && ((i ^ frame) & 1) != 0 && !float.IsNaN(tx[i]))
                 {   // every other bird, every other step: carry on as before
                     uvx = ux[i]; uvy = uy[i]; uvz = uz[i]; TX = tx[i] + uvx * dt; TY = ty[i] + uvy * dt; TZ = tz[i] + uvz * dt; float s = us[i]; wn = wIn + (wOut - wIn) * s; zt = zIn + (zOut - zIn) * s; goto body;
@@ -116,7 +117,7 @@ namespace Starlings.Core
                 if (ball > 0.01f)
                 {   // a rolling ball: most birds near the skin, streaming round it
                     float q = r1 * r1; q = 1 - q * 0.62f; float zz = 2 * r0 - 1; float bx1 = th0c(i, ref zz, Sqrt(1 - zz * zz), rollC, rollS, out float by1);
-                    float by2 = by1 * roll2C - zz * roll2S, bz2 = by1 * roll2S + zz * roll2C; float lump = 1 + 0.10f * Sin(3f * bx1 + 2f * by2 + ph3 * 2f) + 0.10f * Sin(7f * bz2 + 5f * bx1 - ph3 * 3f) * q + 0.05f * g * (1 + Math.Abs(g));
+                    float by2 = by1 * roll2C - zz * roll2S, bz2 = by1 * roll2S + zz * roll2C; float lump = 1 + 0.07f * Sin(2.6f * bx1 + 1.8f * by2 + ph3 * 2f) + 0.07f * Sin(6f * bz2 + 4f * bx1 - ph3 * 3f) * q + 0.06f * g * (1 + 0.8f * Math.Abs(g)); if (r2 > 0.955f) lump *= 1.12f + 0.5f * r0;
                     float brx = ballR * q * lump; float sx1 = ax + brx * bx1 - avx * 0.05f, sy1 = ay + brx * 0.9f * by2 - avy * 0.05f, sz1 = ballZ * q * bz2;
                     TX += (sx1 - TX) * ball; TY += (sy1 - TY) * ball; TZ += (sz1 - TZ) * ball;
                 }
@@ -151,7 +152,7 @@ namespace Starlings.Core
                 if (settling)
                 {
                     int grp = (int)(r2 * ropes); float order = landO[i];
-                    if (st[i] == 0 && settleT > order * landTime * 0.66f && order <= Settle + 0.001f) { st[i] = 1; sx[i] = x; sy[i] = y; sz[i] = z; sT[i] = settleT; int p = perches > 0 ? i % perches : 0; float dx = perches > 0 ? PerchX[p] - x : 0, dy = perches > 0 ? PerchY[p] - y : 0; sD[i] = 1.0f + Sqrt(dx * dx + dy * dy) / (vMax * 0.8f) + 0.35f * r1; }
+                    if (st[i] == 0 && settleT > order * landTime * 0.66f && order <= Settle + 0.001f) { st[i] = 1; sx[i] = x; sy[i] = y; sz[i] = z; sT[i] = settleT; int p = perches > 0 ? i % perches : 0; float dx = perches > 0 ? PerchX[p] - x : 0, dy = perches > 0 ? PerchY[p] - y : 0; sD[i] = 1.0f + Sqrt(dx * dx + dy * dy) / (vMax * 0.8f) + 0.35f * r1; { float cap = Math.Max(1.6f, SettleSeconds * 0.5f); if (sD[i] > cap) sD[i] = cap - 0.4f * r1; } }
                     if (st[i] == 1 && perches > 0)
                     {
                         int p = i % perches; float hxx = PerchX[p], hyy = PerchY[p], hzz = PerchZ != null && p < PerchZ.Length ? PerchZ[p] : 0; float u = (settleT - sT[i]) / sD[i], e = u >= 1 ? 1 : u * u * (3 - 2 * u) * 0.4f + u * 0.6f;
@@ -159,10 +160,10 @@ namespace Starlings.Core
                         float gl = ropes > 1 ? 2f * grp / (ropes - 1) - 1 : 0, sway = Sin(time * 1.7f + grp * 2.1f), m = 1 - e, k0w = m * m * m, w1 = 3 * m * m * e, w2 = 3 * m * e * e, w3 = e * e * e, jx = 0.35f * g, jy = 0.35f * (r1 - 0.5f) * 2;
                         float c1x = treeX + (homeX - treeX) * (0.52f + 0.1f * gl) + jx, c1y = treeY + (homeY - treeY) * 0.62f + treeR * (0.5f + 0.9f * gl) + 0.5f * sway + jy, c2x = treeX + (hxx - treeX) * 0.55f + treeR * 0.7f * gl + jx, c2y = Math.Max(hyy, treeY) + treeR * (0.75f + 0.25f * gl) + jy;
                         TX = k0w * sx[i] + w1 * c1x + w2 * c2x + w3 * hxx; TY = k0w * sy[i] + w1 * c1y + w2 * c2y + w3 * hyy; TZ = k0w * sz[i] + (w1 + w2) * (gl * 2f + 0.5f * g) + w3 * hzz;
-                        wn = 5f + 4f * e; zt = 0.95f; lo = 0; float dx = hxx - x, dy = hyy - y, d2 = dx * dx + dy * dy;
-                        if (u > 1.0f && (d2 < 0.10f || u > 1.35f))
+                        wn = 5f + 5f * e; zt = 0.95f; lo = 0; air = 1 - e; float dx = hxx - x, dy = hyy - y, d2 = dx * dx + dy * dy;
+                        if (u > 0.97f && (d2 < 0.16f || u > 1.2f))
                         {
-                            if (d2 < 0.012f || u > 2.2f) { st[i] = 2; X[i] = hxx; Y[i] = hyy; Z[i] = hzz; VX[i] = VY[i] = VZ[i] = 0; Glide[i] = 2f; Bank[i] = 0; tx[i] = float.NaN; landed++; continue; }
+                            if (d2 < 0.02f || u > 1.5f) { st[i] = 2; X[i] = hxx; Y[i] = hyy; Z[i] = hzz; VX[i] = VY[i] = VZ[i] = 0; Glide[i] = 2f; Bank[i] = 0; tx[i] = float.NaN; landed++; continue; }
                             wn = 13f;
                         }
                     }
@@ -170,7 +171,7 @@ namespace Starlings.Core
                 else if (st[i] == 1) { st[i] = 0; }
 
                 float ox = tx[i];
-                if (ox == ox) { uvx = (TX - ox) * fdt; uvy = (TY - ty[i]) * fdt; uvz = (TZ - tz[i]) * fdt; float ul = uvx * uvx + uvy * uvy + uvz * uvz, um = vMax * 1.35f; if (ul > um * um) { ul = um / Sqrt(ul); uvx *= ul; uvy *= ul; uvz *= ul; } }
+                if (ox == ox) { uvx = (TX - ox) * fdt; uvy = (TY - ty[i]) * fdt; uvz = (TZ - tz[i]) * fdt; float ul = uvx * uvx + uvy * uvy + uvz * uvz, um = st[i] == 1 ? 140f : vMax * 1.35f; if (ul > um * um) { ul = um / Sqrt(ul); uvx *= ul; uvy *= ul; uvz *= ul; } }
                 else { uvx = vx; uvy = vy; uvz = vz; }
                 tx[i] = TX; ty[i] = TY; tz[i] = TZ; ux[i] = uvx; uy[i] = uvy; uz[i] = uvz; us[i] = s;
                 }
@@ -180,15 +181,15 @@ namespace Starlings.Core
                 float k2 = wn * wn, c2 = 2 * zt * wn; float fx = k2 * (TX - x) + c2 * ff * uvx, fy = k2 * (TY - y) + c2 * ff * uvy, fz = k2 * (TZ - z) + c2 * ff * uvz;
 
                 // --- neighbours, felt through the grid ---
-                float gxx = (x - fx0) * fsx, gyy = (y - fy0) * fsy; float al1 = ali;
+                float gxx = (x - fx0) * fsx, gyy = (y - fy0) * fsy; float al1 = ali * air, sp1 = sep * air;
                 if (gxx > 1 && gyy > 1 && gxx < FieldCols - 2 && gyy < FieldRows - 2 && !direct)
                 {
-                    int c = (int)gyy * FieldCols + (int)gxx; float d = dens[c]; fx -= sep * presX[c]; fy -= sep * presY[c];
+                    int c = (int)gyy * FieldCols + (int)gxx; float d = dens[c]; fx -= sp1 * presX[c]; fy -= sp1 * presY[c];
                     if (d > 0.02f && !draw) { fx += (fvx[c] - vx) * al1; fy += (fvy[c] - vy) * al1; c2 += 0; }
                 }
                 // wind in the feathers: a slow travelling ripple
-                fx += gustA * Sin(gk * y + g1 + 0.6f * gk * x); fy += gustA * Sin(gk * x * 1.3f - g2 - 0.4f * gk * y);
-                if (direct) { fx += nbX[i] * sep; fy += nbY[i] * sep; fz += nbZ[i] * sep; }
+                fx += air * gustA * Sin(gk * y + g1 + 0.6f * gk * x); fy += air * gustA * Sin(gk * x * 1.3f - g2 - 0.4f * gk * y);
+                if (direct) { float sp2 = sep * air; fx += nbX[i] * sp2; fy += nbY[i] * sp2; fz += nbZ[i] * sp2; }
 
                 // --- things that happen to it ---
                 for (int k = 0; k < repN; k++)
@@ -216,9 +217,9 @@ namespace Starlings.Core
                 }
                 loose[i] = lo;
 
-                float al = fx * fx + fy * fy + fz * fz, am = aLim + c2 * vMax * 0.6f; if (al > am * am) { al = am / Sqrt(al); fx *= al; fy *= al; fz *= al; }
+                float al = fx * fx + fy * fy + fz * fz, am = aLim + c2 * (st[i] == 1 ? 140f : vMax * 0.6f); if (al > am * am) { al = am / Sqrt(al); fx *= al; fy *= al; fz *= al; }
                 float ovx = vx, ovy = vy, inv = 1f / (1 + dt * c2); vx = (vx + fx * dt) * inv; vy = (vy + fy * dt) * inv; vz = (vz + fz * dt) * inv;
-                float v2 = vx * vx + vy * vy + vz * vz; if (v2 > vLim * vLim) { float k = vLim / Sqrt(v2); vx *= k; vy *= k; vz *= k; v2 = vLim * vLim; }
+                float v2 = vx * vx + vy * vy + vz * vz; float vl = st[i] == 1 ? 140f : vLim; if (v2 > vl * vl) { float k = vl / Sqrt(v2); vx *= k; vy *= k; vz *= k; v2 = vl * vl; }
                 x += vx * dt; y += vy * dt; z += vz * dt; if (y < by0) { y = by0 + 0.02f * r0; if (vy < 0) vy = 0.4f; }
                 if (!(x == x && y == y && z == z)) { x = ax; y = ay; z = 0; vx = vy = vz = 0; tx[i] = float.NaN; }
                 X[i] = x; Y[i] = y; Z[i] = z; VX[i] = vx; VY[i] = vy; VZ[i] = vz;

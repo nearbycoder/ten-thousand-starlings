@@ -32,7 +32,7 @@ namespace Starlings
         {
             bool n = Slim; var o = D.O; void Head(string s, bool first = false) => p.Add(Ui.T(s, 25, Ui.Rose, Face.Hand).Top(first ? 2 : 14)); string Pct(float v) => Mathf.RoundToInt(v * 100) + "%"; void Done() => o.Touch();
             Head("Sound", true); p.Add(new Slide("Everything", null, () => o.Master, v => { o.Master = v; Done(); }, 0, 1, .05f, Pct, n).K("s.master")); p.Add(new Slide("Music", null, () => o.Music, v => { o.Music = v; Done(); }, 0, 1, .05f, Pct, n)); p.Add(new Slide("Birds and effects", null, () => o.Sfx, v => { o.Sfx = v; Done(); }, 0, 1, .05f, Pct, n)); p.Add(new Slide("Wind and water", null, () => o.Ambience, v => { o.Ambience = v; Done(); }, 0, 1, .05f, Pct, n));
-            Head("Picture"); p.Add(new Pick("Quality", "Automatic follows how your machine is doing.", new[] { "Automatic", "Low", "Medium", "High", "Ultra" }, () => o.QualityChoice + 1, v => { o.QualityChoice = v - 1; Done(); }, n)); p.Add(new Slide("Text size", null, () => o.TextScale, v => { o.TextScale = v; Done(); }, .85f, 1.5f, .05f, Pct, n).K("s.text"));
+            Head("Picture"); p.Add(new Pick("Quality", "Automatic follows how your machine is doing.", new[] { "Automatic", "Low", "Medium", "High", "Ultra" }, () => o.QualityChoice + 1, v => { o.QualityChoice = v - 1; Done(); }, n)); p.Add(new Slide("Text size", null, () => o.TextScale, v => { o.TextScale = v; Done(); }, .85f, 1.5f, .05f, Pct, n, true).K("s.text"));
 #if !UNITY_ANDROID && !UNITY_IOS
             p.Add(new Tick("Full screen", null, () => Screen.fullScreen, v => Screen.fullScreen = v));
 #endif

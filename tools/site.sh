@@ -24,7 +24,10 @@ python3 - "$OUT" "$ROOT/dist" "$V" "$REPO" "$N" <<'P'
 import json,os,sys,glob
 out,dist,v,repo,n=sys.argv[1:]; A=out+'/assets/'; have=lambda f:os.path.exists(A+f)
 g=[f'{i:02}' for i in range(1,13) if have(f'graphics/{i:02}-on.jpg') and have(f'graphics/{i:02}-off.jpg')]
-json.dump({'hero':have('hero.mp4'),'heroTall':have('hero-tall.mp4'),'trailer':have('trailer.mp4'),'graphics':g},open(A+'media.json','w'))
+import subprocess
+lum=0.
+if have('hero.mp4'): lum=float(subprocess.run(['magick',A+'hero.jpg','-gravity','NorthWest','-crop','55%x60%+0+0','-colorspace','Gray','-format','%[fx:mean]','info:'],capture_output=True,text=True).stdout or 1)
+json.dump({'heroDark':have('hero.mp4') and lum<.42,'hero':have('hero.mp4'),'heroTall':have('hero-tall.mp4'),'trailer':have('trailer.mp4'),'graphics':g},open(A+'media.json','w'))
 r=out+'/.release.json'; files={}; sizes={}
 if os.path.exists(r):
     j=json.load(open(r)); v=j['tagName'].lstrip('v'); sizes={a['name']:a['size'] for a in j['assets']}; os.remove(r)

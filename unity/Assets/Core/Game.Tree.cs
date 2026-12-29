@@ -9,7 +9,7 @@ namespace Starlings.Core
         struct Fx
         {
             public float Join, Speed, Sweep, Food, Group, SeedPay, FastPay, LowPay, BerryPay, BerryRate, SeedRate, ThermalPay, ThermalRate, RareRate, RivalRate, FalconRate, Evening, WavePay, ArchPay, Beauty, EchoPay, StormPow, LampPow, LampNeed, StarPow, ShipPow, WindupPlus, ThermalSecs;
-            public int Slots, StoopPlus;
+            public int Slots, StoopPlus, Waiting;
             public bool Tight, Ribbon, Chain, ArchBirds, ArchJoin, Circle, Tumble, ThermalBirds, Charm, Quick, Trail, TrailEat, TrailRival, Dash, DashDrag, DashPerfect, Steal, Wake, Owl, EchoBirds, Sheet, TurnWave, Ride, Hang, GustFeed, Vee, BloomCall, RivalAny, White, WaveBirds, MurmurSeeds, ShapeBirds, Skein, Unblown, FalconHome;
         }
         Fx fx;
@@ -20,19 +20,19 @@ namespace Starlings.Core
         {
             var f = new Fx(); int L(string id) => Level(id); bool H(string id) => L(id) > 0;
             f.Join = 1f + 0.55f * L("starling.1"); f.Speed = 1f; f.Sweep = 1f + 0.5f * L("starling.2"); f.Food = (1f + 0.4f * L("starling.2")) * (1f + 0.5f * L("gull.2")) * (float)Math.Pow(2, L("north.2"));
-            f.Group = (1f + 0.5f * L("starling.3")) * (1f + 0.5f * L("north.1")); f.SeedPay = H("goldfinch.2") ? 2.5f : 1; f.FastPay = H("swift.2") ? 2f : 0.75f; f.LowPay = H("dunlin.3") ? 3 : 1;
+            f.Group = (1f + 0.4f * L("starling.3")) * (1f + 0.33f * L("north.1")); f.SeedPay = H("goldfinch.2") ? 2.5f : 1; f.FastPay = H("swift.2") ? 2f : 0.75f; f.LowPay = H("dunlin.3") ? 3 : 1;
             f.BerryPay = H("waxwing.2") ? 2 : 1; f.BerryRate = H("waxwing.2") ? 2 : 1; f.SeedRate = H("goldfinch.4") ? 2 : 1; f.ThermalPay = H("lapwing.2") ? 2 : 1; f.ThermalSecs = H("lapwing.2") ? 1.6f : 1; f.ThermalRate = H("jackdaw.3") ? 2 : 1;
-            f.RareRate = H("jackdaw.4") ? 3 : 1; f.RivalRate = H("goose.2") ? 2 : 1; f.FalconRate = H("starling.8") ? 2 : 1; f.Evening = 25f * L("starling.5"); f.WavePay = H("starling.6") ? 1.5f : 1; f.ArchPay = H("swallow.2") ? 2 : 1;
-            f.Beauty = (float)Math.Pow(2, L("north.4")); f.EchoPay = (H("owl.3") ? 2f : 1f) * (H("north.5") ? 3f : 1f); f.StormPow = H("dunlin.4") ? 1.5f : 1; f.LampPow = Lead("jackdaw.1") ? 2 : 1; f.ShipPow = H("goose.3") ? 2 : 1; f.StarPow = 1; f.LampNeed = 1;
+            f.RareRate = H("jackdaw.4") ? 3 : 1; f.RivalRate = H("goose.2") ? 2 : 1; f.FalconRate = H("starling.8") ? 2 : 1; f.Evening = 15f * L("starling.5"); f.WavePay = H("starling.6") ? 1.5f : 1; f.ArchPay = H("swallow.2") ? 2 : 1;
+            f.Beauty = (float)Math.Pow(2, L("north.4")); f.EchoPay = (H("owl.3") ? 2f : 1f) * (H("north.5") ? 2f : 1f); f.StormPow = H("dunlin.4") ? 1.5f : 1; f.LampPow = Lead("jackdaw.1") ? 2 : 1; f.ShipPow = H("goose.3") ? 2 : 1; f.StarPow = 1; f.LampNeed = 1;
             f.WindupPlus = H("owl.2") ? 0.8f : 0; f.StoopPlus = H("owl.2") ? 2 : 0;
             f.Slots = 1 + L("starling.4") + L("starling.7") + L("starling.9") + L("north.3"); if (f.Slots > 4) f.Slots = 4;
             f.Tight = H("starling.6"); f.Ribbon = Lead("swallow.1"); f.Chain = H("swallow.3"); f.ArchBirds = H("swallow.4"); f.Circle = Lead("lapwing.1"); f.Tumble = H("lapwing.3"); f.ThermalBirds = H("lapwing.4");
             f.Charm = Lead("goldfinch.1"); f.Quick = H("goldfinch.3"); f.Trail = Lead("waxwing.1"); f.TrailEat = H("waxwing.3"); f.TrailRival = H("waxwing.4"); f.Dash = Lead("swift.1"); f.DashDrag = H("swift.3"); f.DashPerfect = H("swift.4");
             f.Steal = Lead("jackdaw.1"); f.Wake = H("jackdaw.2"); f.Owl = Lead("owl.1"); f.EchoBirds = H("owl.4"); f.Sheet = Lead("dunlin.1"); f.TurnWave = H("dunlin.2"); f.Ride = Lead("gull.1"); f.Hang = H("gull.3"); f.GustFeed = H("gull.4");
-            f.Vee = Lead("goose.1"); f.BloomCall = Lead("rose.1"); f.RivalAny = H("rose.2"); f.White = Lead("white.1"); f.WaveBirds = H("white.2");
+            f.Vee = Lead("goose.1"); f.BloomCall = Lead("rose.1"); f.RivalAny = H("rose.2"); f.White = Lead("white.1"); f.WaveBirds = H("white.2"); f.Waiting = 30 * L("starling.10");
             if (f.Vee) f.Speed *= 1.12f; if (f.Ride) f.Speed *= 1.05f;
-            f.Skein = Flag("home.goose") > 0; f.ArchJoin = Flag("home.swallow") > 0; if (Flag("home.gull") > 0) f.Evening += 50; f.ShapeBirds = Flag("home.rose") > 0; f.MurmurSeeds = Flag("home.jackdaw") > 0;
-            if (Flag("home.white") > 0) { f.LampNeed = 0.5f; f.StarPow = 2; } if (Flag("home.swift") > 0) { f.Speed *= 1.25f; f.Unblown = true; } f.FalconHome = Flag("home.falcon") > 0;
+            f.Skein = Flag("home.goose") > 0; f.ArchJoin = Flag("home.swallow") > 0; if (Flag("home.gull") > 0) f.Evening += 30; f.ShapeBirds = Flag("home.rose") > 0; f.MurmurSeeds = Flag("home.jackdaw") > 0;
+            if (Flag("home.white") > 0) { f.LampPow *= 2; f.StarPow = 2; } if (Flag("home.swift") > 0) { f.Speed *= 1.25f; f.Unblown = true; } f.FalconHome = Flag("home.falcon") > 0;
             fx = f;
             while (S.Leaders.Count > f.Slots) S.Leaders.RemoveAt(S.Leaders.Count - 1);
             MixKinds();
@@ -98,7 +98,7 @@ namespace Starlings.Core
         }
 
         // ---- echoes ------------------------------------------------------------------------------------------
-        const float EchoShare = 0.22f;
+        const float EchoShare = 0.16f;
         readonly float[] echoT = new float[5];
         public double RatePerMinute(Currency c)
         {
@@ -118,7 +118,7 @@ namespace Starlings.Core
                 double s = Good(e.Seed * k), m = Good(e.Murmur * k); S.Seed = Math.Min(1e12, S.Seed + s); S.SeedEver = Math.Min(1e13, S.SeedEver + s); S.Murmur = Math.Min(1e12, S.Murmur + m); S.MurmurEver = Math.Min(1e13, S.MurmurEver + m);
                 int a = (int)e.Act; echoT[a] += dt; if (echoT[a] < e.Seconds) continue; echoT[a] = 0;
                 Emit(EventKind.EchoLanded, 0, 0, e.Seed * EchoShare * fx.EchoPay, a); if (S.Echoes.Count > 1 || (int)S.Act != a) Say(When.Echo);
-                if (fx.EchoBirds && Phase == Phase.Evening) Join(Math.Max(1, e.Birds * 0.12), Flock.CenterX - HalfW * 0.6f, Flock.CenterY + 3, BirdKind.Starling);
+                if (fx.EchoBirds && Phase == Phase.Evening) Join(Math.Max(1, e.Birds * 0.05), Flock.CenterX - HalfW * 0.6f, Flock.CenterY + 3, BirdKind.Starling, true, "echo");
             }
         }
 

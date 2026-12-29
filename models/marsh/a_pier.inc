@@ -62,17 +62,9 @@ priv fn staging(mut k: Kit, x0: f32, x1: f32, deck: f32, rail: bool) {
         if gap > 0.035 {
             k.shade(grey_wood(), 0.42)
             let over = k.rr(-0.05, 0.10)
-            k.bar(WOOD, v(x, deck + 0.022 + k.rr(-0.006, 0.010), -1.22 - over), v(x + k.rr(-0.02, 0.02), deck + 0.022 + k.rr(-0.006, 0.014), 1.22 + over), v(1.0, 0.0, 0.0), 0.078 + k.rr(-0.006, 0.004), 0.021, 0.02)
+            k.bar(WOOD, v(x, deck + 0.022 + k.rr(-0.006, 0.010), -1.22 - over), v(x + k.rr(-0.02, 0.02), deck + 0.022 + k.rr(-0.006, 0.014), 1.22 + over), v(1.0, 0.0, 0.0), 0.079 + k.rr(-0.006, 0.004), 0.031 + k.rr(-0.004, 0.006), 0.02)
         }
         x += 0.171
-    }
-    // edge board
-    x = x0
-    while x < x1 - 0.1 {
-        let e = minf(x1, x + k.rr(2.4, 3.4)); if x1 - e < 0.7 { e = x1 }
-        k.shade(grey_wood(), 0.30)
-        k.bar(WOOD, v(x + 0.01, deck - 0.03 + k.rr(-0.01, 0.01), 1.33), v(e - 0.01, deck - 0.03 + k.rr(-0.01, 0.01), 1.33), v(0.0, 1.0, 0.0), 0.066, 0.017, 0.03)
-        x = e
     }
     if rail {
         for b in 0..bays {

@@ -30,9 +30,9 @@ export async function chrome(o = {}) {
     `--user-data-dir=${prof}`, '--remote-debugging-port=0', `--window-size=${o.width ?? 1280},${o.height ?? 720}`];
   const env = { ...process.env }; delete env.WAYLAND_DISPLAY; delete env.DISPLAY;
   const bin = process.env.CHROME ?? ['/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/opt/google/chrome/chrome'].find(fs.existsSync), ch = spawn(bin, [...flags, 'about:blank'], { stdio: 'ignore', env, detached: true });
-  let port; for (let i = 0; i < 150 && !port; i++) { await sleep(100); try { port = +fs.readFileSync(path.join(prof, 'DevToolsActivePort'), 'utf8').split('\n')[0]; } catch { } }
+  let port; for (let i = 0; i < 600 && !port; i++) { await sleep(100); try { port = +fs.readFileSync(path.join(prof, 'DevToolsActivePort'), 'utf8').split('\n')[0]; } catch { } }
   if (!port) throw new Error('Chrome did not start');
-  let tgt; for (let i = 0; i < 100 && !tgt; i++) { try { tgt = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(t => t.type === 'page'); } catch { } if (!tgt) await sleep(100); }
+  let tgt; for (let i = 0; i < 300 && !tgt; i++) { try { tgt = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(t => t.type === 'page'); } catch { } if (!tgt) await sleep(100); }
   const ws = new WebSocket(tgt.webSocketDebuggerUrl); await new Promise(r => ws.onopen = r);
   let id = 0; const wait = new Map(), on = {}, C = {
     prof, on: (m, f) => (on[m] ??= []).push(f),

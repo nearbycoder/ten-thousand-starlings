@@ -17,8 +17,8 @@ namespace Starlings.EditorTools
         public static readonly string[] Tiers = { "Low", "Medium", "High", "Ultra" };
         const string Dir = "Assets/Settings";
 
-        [MenuItem("Starlings/Set up project")]
-        public static void Run()
+        /// The shared kit's setup (tools/build.sh runs it before every build) calls this last, so what we need here wins.
+        [Kit.EditorTools.SetupStep(50)] public static void Run()
         {
             Directory.CreateDirectory(Dir); AssetDatabase.Refresh(); var pipes = Tiers.Select((n, i) => Pipeline(n, i)).ToArray();
             Step("quality", () => Levels(pipes)); Step("player", Player); Step("layers", Layers); Step("shaders", Shaders); Step("scene", Scene);
@@ -124,9 +124,10 @@ namespace Starlings.EditorTools
 
         static void Scene()
         {
+            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene("Assets/Main.unity", true) }; if (File.Exists("Assets/Main.unity")) return;
             var s = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single); new GameObject("Director").AddComponent<Director>();
             RenderSettings.skybox = null; RenderSettings.ambientMode = AmbientMode.Flat; RenderSettings.ambientLight = Color.black; RenderSettings.fog = false; RenderSettings.defaultReflectionMode = DefaultReflectionMode.Custom;
-            EditorSceneManager.SaveScene(s, "Assets/Main.unity"); EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene("Assets/Main.unity", true) };
+            EditorSceneManager.SaveScene(s, "Assets/Main.unity");
         }
     }
 

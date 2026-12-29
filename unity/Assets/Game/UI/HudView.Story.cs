@@ -54,7 +54,7 @@ namespace Starlings
             }
         }
         bool _landed;
-        void TickStory(float dt) { if (_awayDue && _menus.Count == 0 && G.Phase != Phase.Ending && G.Phase != Phase.Settling && G.Phase != Phase.Migration && !(D.Curtain != null && D.Curtain.Holding)) { _awayDue = false; if (_awaySecs >= 120) Open("away", AwayPage); } }
+        void TickStory(float dt) { if (_awayDue && _menus.Count == 0 && G.Phase != Phase.Ending && G.Phase != Phase.Settling && G.Phase != Phase.Migration && !(D.Curtain != null && D.Curtain.Holding)) { _awayDue = false; if (_awaySecs >= 120 && D.Pilot == null) Open("away", AwayPage); } }
         Scr AwayPage() => Page(_awaySecs > 5400 ? "While you were out" : "Back already", "back", p =>
         {
             p.Add(Ui.T(_awaySecs >= 43200 ? "You were gone for half a day, at least. The birds managed." : "You were gone for " + Ui.Span(_awaySecs) + ". The birds managed.", 24, Ui.Ink, Face.Hand)); p.Add(Ui.T(string.IsNullOrEmpty(_awayText) ? "The evenings you flew went on without you." : _awayText, 17.5f, Ui.Ink).Top(10)); p.Add(Ui.T(G.Phase == Phase.Evening ? "They are still up. Where do you want to come in?" : "The light is about right. Where do you want to come in?", 16.5f, Ui.InkSoft, Face.Italic).Top(10)); bool side = !Slim && W > 640; var row = Ui.Box().Top(12); if (side) row.Row(Align.Stretch); else row.Col();

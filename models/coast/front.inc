@@ -212,10 +212,3 @@ priv fn shelter(mut k: Kit) {
     k.ink(0.06, 0.065, 0.07); k.ln(METAL, v(0.0, 2.9, 1.0), v(0.0, 2.52, 1.0), 0.018); k.tb(METAL, v(0.0, 2.42, 1.0), v(0.0, 2.54, 1.0), 0.19, 0.04); k.ink(0.98, 0.70, 0.34); k.el(LIT, 0.0, 2.38, 1.0, 0.115, 0.12, 0.115)
 }
 
-priv fn model(mut k: Kit, card: u32) fails { bloodshot.Error } {
-    if card == 0u32 { huts(mut k) } else if card == 1u32 { cottage(mut k) } else if card == 2u32 { shelter(mut k) }
-    if card == 99u32 { let f = F { kind: 0 }; k.sdf(SOLID, f, v(-1.0, -1.0, -1.0), v(1.0, 1.0, 1.0), 0.1, |p, _n| p)? }
-}
-@derive(Copy)
-priv struct F { kind: u64 }
-impl bloodshot.SdfField for F { fn dist(_f: F, p: bloodshot.V3) -> f32 { p.length() - 0.5 } }

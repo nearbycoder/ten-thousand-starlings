@@ -91,7 +91,7 @@ namespace Starlings.Core
                     {
                         shapeCool[i] = 9; chain = fx.Quick && chainT > 0 ? Math.Min(chain + 1, 3) : 0; chainT = 5.5f; double m = Beauty * 0.35 * (0.5 + 0.5 * Flock.ShapeQuality) * (1 + chain); GainMurmur(m * Slow, x, y, i);
                         if (fx.Charm) for (int k = 0; k < 3; k++) { var t = Spawn(ThingKind.Seeds, x + Rnd(-1, 1) * FR * 2.2f, Clamp(y + Rnd(-0.6f, 1) * FR * 1.6f, 1.5f, Act.Height - 4), 0.9f + FR * 0.28f); t.Variant = 2; t.Amount = t.Max = FoodValue * 0.55f; t.VX = Rnd(-1, 1); t.VY = -0.25f; t.Life = 14; }
-                        if (fx.ShapeBirds) Join(Math.Max(1, GroupSize * 0.4), x + FR, y + FR * 0.6f, BirdKind.Rose);
+                        if (fx.ShapeBirds) Join(Math.Max(1, GroupSize * 0.25), x + FR, y + FR * 0.6f, BirdKind.Rose, true, "shape");
                         if (sh == FlockShape.Bloom && fx.BloomCall) { bloomCallT = 3f; }
                     }
                 }

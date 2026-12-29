@@ -74,7 +74,8 @@ namespace Starlings
                 float u = x / (W - 1f), v = (y / (S - 1f) - 0.5f) * 2f; v += (VNoise(u * 3, q * 5, 64, 300 + q) - 0.5f) * 0.28f;
                 float br = 0.55f * VNoise(u * 1.5f + 3, v * 11 + 40, 256, 310 + q) + 0.45f * VNoise(u * 5, v * 23 + 60, 256, 320 + q);
                 float ends = Mathf.SmoothStep(0, 1, u / 0.10f + (br - 0.5f) * 0.9f) * Mathf.SmoothStep(0, 1, (1 - u) / 0.34f + (br - 0.55f) * 1.5f);
-                float side = Mathf.SmoothStep(0, 1, (1 - Mathf.Abs(v) - 0.05f) / 0.22f + (br - 0.5f) * 0.7f);
+                float tip = u < 0.16f ? Mathf.Sqrt(Mathf.Max(0.02f, 1 - (1 - u / 0.16f) * (1 - u / 0.16f))) : u > 0.70f ? 1 - (u - 0.70f) * 1.1f : 1;   // round where the brush lands, ragged where it lifts
+                float side = Mathf.SmoothStep(0, 1, (1 - Mathf.Abs(v) / tip - 0.05f) / 0.22f + (br - 0.5f) * 0.7f);
                 float a = ends * side * Mathf.Lerp(0.72f, 1f, Mathf.Clamp01(br * 1.6f)), hgt = Mathf.Clamp01(0.30f + 0.48f * br + 0.30f * Mathf.SmoothStep(0.45f, 0.95f, Mathf.Abs(v)) - 0.12f * u);
                 px[(q * S + y) * W + x] = new Color32(B(a), B(hgt), 0, 255);
             }

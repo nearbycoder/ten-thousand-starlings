@@ -46,16 +46,16 @@ Shader "Starlings/World/Sky"
                 float2 sd = q - _SkySun.xy; float ang = atan2(sd.y, sd.x), sr = length(sd);
                 float wob = (PNoise(float2(ang * 0.32 + 0.2, sr * 6)).g - 0.5) * 0.12; float R = max(_SkySun.z, 1e-4);
                 float disc = smoothstep(1.06, 0.90, sr / R + wob) * step(0.002, _SkySun.z) * (1 - 0.82 * smoothstep(0.35, 0.95, r.g) * (1 - 0.3 * _SkySun.w));
-                float3 sc = _SunCol.rgb * lerp(3.2, 2.6, _SkySun.w) * (0.86 + 0.30 * PNoise(float2(ang * 0.5, sr / R * 0.8)).g);
+                float3 sc = _SunCol.rgb * lerp(3.2, 1.05, _SkySun.w) * (0.86 + 0.30 * PNoise(float2(ang * 0.5, sr / R * 0.8)).g);
                 if (_SkySun.w > 0.5) { float2 m = sd / R; float mare = smoothstep(0.42, 0.62, PNoise(m * 0.13 + 0.62).r) * 0.38; sc *= 1 - mare; }
                 c = lerp(c, sc, disc);
-                c += _SkyGlow.rgb * exp(-max(sr - R, 0) * 30) * (1 - disc) * 0.35 * step(0.002, _SkySun.z);
+                c += _SkyGlow.rgb * exp(-max(sr - R, 0) * 30) * (1 - disc) * lerp(0.35, 0.5, _SkySun.w) * step(0.002, _SkySun.z);
                 // stars: small dabs that come out one by one
                 if (_SkyPar.y > 0.01 && q.y > 0.0)
                 {
-                    float2 sp = q * 46; float2 id = floor(sp), f = frac(sp) - 0.5; float h = PHash(id), h2 = PHash(id + 71.3); float2 off = (float2(PHash(id + 13), PHash(id + 29)) - 0.5) * 0.7; f -= off; f = float2(f.x * 0.8 + f.y * 0.6 * (h2 - 0.5), f.y);
+                    float2 sp = q * 64; float2 id = floor(sp), f = frac(sp) - 0.5; float h = PHash(id), h2 = PHash(id + 71.3); float2 off = (float2(PHash(id + 13), PHash(id + 29)) - 0.5) * 0.7; f -= off; f = float2(f.x * 0.8 + f.y * 0.6 * (h2 - 0.5), f.y);
                     float mag = pow(saturate((h - 0.62) / 0.38), 5); float on = step(0.62, h) * smoothstep(h2 * 0.85, h2 * 0.85 + 0.12, _SkyPar.y * 1.1);
-                    float tw = 0.75 + 0.25 * sin(_PaintTime * (1.2 + h2 * 2.6) + h * 90); float rad = 0.035 + 0.085 * mag; float s = exp(-dot(f, f) / (rad * rad)) + mag * 0.10 * exp(-abs(f.x) * 30) * exp(-abs(f.y) * 8) + mag * 0.10 * exp(-abs(f.y) * 30) * exp(-abs(f.x) * 8);
+                    float tw = 0.75 + 0.25 * sin(_PaintTime * (1.2 + h2 * 2.6) + h * 90); float rad = 0.028 + 0.070 * mag; float s = exp(-dot(f, f) / (rad * rad)) + mag * 0.10 * exp(-abs(f.x) * 30) * exp(-abs(f.y) * 8) + mag * 0.10 * exp(-abs(f.y) * 30) * exp(-abs(f.x) * 8);
                     c += s * on * tw * clear * smoothstep(0.01, 0.12, q.y) * lerp(float3(0.75, 0.85, 1.1), float3(1.15, 0.95, 0.75), h2) * (0.35 + 2.4 * mag);
                 }
                 // haze pools at the horizon

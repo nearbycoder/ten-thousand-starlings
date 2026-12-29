@@ -95,17 +95,17 @@ priv fn sails(mut k: Kit) {
         for r in 0..17 { let l = 1.5 + 0.328 * r.to_f32(); if q == 2 && (r == 9 || r == 13) { continue }
             k.shade(v(0.36, 0.32, 0.26), 0.3); k.bar(WOOD, d.mul(l).sub(e.mul(0.28)), d.mul(l + k.rr(-0.03, 0.03)).add(e.mul(1.24 + k.rr(-0.03, 0.05))), d, 0.024, 0.018, 0.03) }
         // canvas, reefed on two arms and in tatters on one
-        let from = if q == 0 { 1.55f32 } else if q == 1 { 3.6f32 } else if q == 3 { 5.0f32 } else { 9.0f32 }
-        if from < 8.0 {
+        let start = if q == 0 { 1.55f32 } else if q == 1 { 3.6f32 } else if q == 3 { 5.0f32 } else { 9.0f32 }
+        if start < 8.0 {
             let s = k.m[CLOTH].positions.len(); k.ink(0.42, 0.24, 0.13); let nu = 34u64; let nv = 9u64
             for j in 0..nv + 1 { for g in 0..nu + 1 {
-                let u = g.to_f32() / nu.to_f32(); let w = j.to_f32() / nv.to_f32(); let l = mixf(from, 6.72, u)
+                let u = g.to_f32() / nu.to_f32(); let w = j.to_f32() / nv.to_f32(); let l = mixf(start, 6.72, u)
                 let edge = if g == 0 { 0.28 * NZ.fbm3(w * 9.0, q.to_f32() * 3.0, 1.0, 3u32) } else { 0.0 }
                 let wave = 0.055 * sinf(u * 19.0 + w * 2.0) * w + 0.05 * NZ.fbm3(u * 8.0, w * 3.0, q.to_f32(), 2u32)
                 let p = d.mul(l + edge).add(e.mul(mixf(0.06, 1.20 + 0.07 * NZ.fbm3(u * 14.0, 2.0, q.to_f32(), 2u32), w))).add(v(0.0, 0.0, 0.05 + wave))
                 k.m[CLOTH].vertex(p, v(0.0, 0.0, 1.0).add(d.mul(-1.1 * cosf(u * 19.0 + w * 2.0) * w)).unit(), u, w)
             } }
-            for j in 0..nv { for g in 0..nu { if from > 3.0 && NZ.hash2(g.to_i32() + q.to_i32() * 77, j.to_i32()) < 0.07 { continue }
+            for j in 0..nv { for g in 0..nu { if start > 3.0 && NZ.hash2(g.to_i32() + q.to_i32() * 77, j.to_i32()) < 0.07 { continue }
                 let o = s + j * (nu + 1) + g; k.m[CLOTH].triangle(o, o + 1, o + nu + 2); k.m[CLOTH].triangle(o, o + nu + 2, o + nu + 1) } }
             k.done(CLOTH, s)
         }
@@ -124,9 +124,7 @@ priv fn boathouse(mut k: Kit) {
         let w = k.rr(0.085, 0.125); let c = x + w
         let door = c > -3.35 && c < -0.55; let win = c > 1.35 && c < 2.55
         k.shade(v(0.082, 0.062, 0.048), 0.55); let z = 1.80 + k.rr(-0.006, 0.010); let foot = y0 - k.rr(0.02, 0.16)
-        if door { k.bar(WOOD, v(c, 3.02, z), v(c, ye + 0.05, z), v(1.0, 0.0, 0.0), w, 0.016, 0.02) }
-        else if win { k.bar(WOOD, v(c, foot, z), v(c, 1.95, z), v(1.0, 0.0, 0.0), w, 0.016, 0.02); k.bar(WOOD, v(c, 2.88, z), v(c, ye + 0.05, z), v(1.0, 0.0, 0.0), w, 0.016, 0.02) }
-        else { k.bar(WOOD, v(c, foot, z), v(c + k.rr(-0.012, 0.012), ye + 0.05, z), v(1.0, 0.0, 0.0), w, 0.016, 0.02) }
+        if door { k.bar(WOOD, v(c, 3.02, z), v(c, ye + 0.05, z), v(1.0, 0.0, 0.0), w, 0.016, 0.02) } else if win { k.bar(WOOD, v(c, foot, z), v(c, 1.95, z), v(1.0, 0.0, 0.0), w, 0.016, 0.02); k.bar(WOOD, v(c, 2.88, z), v(c, ye + 0.05, z), v(1.0, 0.0, 0.0), w, 0.016, 0.02) } else { k.bar(WOOD, v(c, foot, z), v(c + k.rr(-0.012, 0.012), ye + 0.05, z), v(1.0, 0.0, 0.0), w, 0.016, 0.02) }
         x += 2.0 * w + 0.006
     }
     k.ink(0.012, 0.010, 0.010); k.bx(PLAIN, -4.6, y0, -1.6, 4.6, ye, 0.2)
@@ -135,7 +133,7 @@ priv fn boathouse(mut k: Kit) {
     for q in 0..5 { k.shade(v(0.075, 0.115, 0.105), 0.35); let cx = -0.36 + 0.15 * q.to_f32(); k.bar(PAINT, v(cx, 1.0 + k.rr(-0.04, 0.04), 1.92 + 0.05 * q.to_f32()), v(cx, 3.0, 1.92 + 0.05 * q.to_f32()), v(1.0, 0.0, 0.3), 0.073, 0.016, 0.01) }
     k.win(true, v(0.36, 0.34, 0.30), 1.95, 1.98, 1.84, 0.98, 0.80)
     // the slip and a boat nose
-    k.tide = 0.45; for q in 0..14 { k.shade(grey_wood(), 0.4); let u = q.to_f32() / 13.0; k.bar(WOOD, v(-3.3, mixf(y0 - 0.1, -0.35, u), 1.9 + 2.2 * u), v(-0.6, mixf(y0 - 0.1, -0.35, u) + 0.01, 1.9 + 2.2 * u), v(0.0, 0.3, 1.0), 0.078, 0.02, 0.02) } k.tide = -99.0
+    k.tide = 0.45; for q in 0..14 { k.shade(grey_wood(), 0.4); let u = q.to_f32() / 13.0; k.bar(WOOD, v(-3.3, mixf(y0 - 0.1, -0.35, u), 1.9 + 2.2 * u), v(-0.6, mixf(y0 - 0.1, -0.35, u) + 0.01, 1.9 + 2.2 * u), v(0.0, 0.3, 1.0), 0.078, 0.02, 0.02) }; k.tide = -99.0
     k.at(-1.95, 1.15, 1.3, 1.32); hull(mut k, 3.6, 0.62, 0.42, v(0.10, 0.17, 0.20), v(0.40, 0.36, 0.28)); k.home()
     // roof
     k.ink(0.150, 0.128, 0.105); k.roof(SLATE, -5.15, 5.15, ye - 0.05, 5.55, 0.0, 2.15, 0.06)
@@ -146,7 +144,7 @@ priv fn boathouse(mut k: Kit) {
     for _q in 0..30 { k.shade(v(0.10, 0.125, 0.035), 0.4); let u = k.rr(0.05, 0.95); let w = k.rr(0.0, 0.95); k.lump(PLAIN, v(mixf(-5.0, 5.0, u), mixf(ye, 5.55, w) + 0.10, 2.15 * (1.0 - w) + 0.05), k.rr(0.05, 0.16), 0.035, k.rr(0.04, 0.10), 0.4) }
     for q in 0..2 { k.shade(v(0.36, 0.28, 0.17), 0.2); let ox = 3.35 + 0.22 * q.to_f32(); k.ln(WOOD, v(ox, 1.0, 2.02), v(ox + 0.25, 3.25, 1.90), 0.024); k.bar(WOOD, v(ox + 0.21, 2.75, 1.92), v(ox + 0.27, 3.42, 1.89), v(1.0, 0.0, 0.0), 0.07, 0.012, 0.0) }
     for q in 0..7 { k.shade(if q % 3 == 0 { v(0.42, 0.10, 0.045) } else { v(0.40, 0.33, 0.20) }, 0.2); k.sp(PLAIN, 0.35 + 0.14 * q.to_f32(), 2.55 - 0.16 * absf(sinf(q.to_f32() * 2.1)) - 0.05 * q.to_f32(), 1.90, 0.075) }
-    k.ink(0.055, 0.085, 0.075); for q in 0..13 { let xx = 0.25 + 0.085 * q.to_f32(); k.cb(CLOTH, v(xx, 2.62, 1.86), v(xx + 0.10, 1.35 + 0.2 * sinf(q.to_f32()), 1.88), 0.04, 0.006) } for q in 0..9 { k.cb(CLOTH, v(0.25, 2.55 - 0.13 * q.to_f32(), 1.87), v(1.32, 2.50 - 0.13 * q.to_f32(), 1.87), 0.07, 0.006) }
+    k.ink(0.055, 0.085, 0.075); for q in 0..13 { let xx = 0.25 + 0.085 * q.to_f32(); k.cb(CLOTH, v(xx, 2.62, 1.86), v(xx + 0.10, 1.35 + 0.2 * sinf(q.to_f32()), 1.88), 0.04, 0.006) }; for q in 0..9 { k.cb(CLOTH, v(0.25, 2.55 - 0.13 * q.to_f32(), 1.87), v(1.32, 2.50 - 0.13 * q.to_f32(), 1.87), 0.07, 0.006) }
 }
 /// Clinker hull along X, bow at +X, keel at y = 0, centred on x = 0.
 priv fn hull(mut k: Kit, len: f32, beam: f32, depth: f32, outc: bloodshot.V3, inc: bloodshot.V3) {
@@ -224,14 +222,14 @@ priv fn fence(mut k: Kit) {
     for q in 0..6 { let x = 0.8 + 1.72 * q.to_f32() + k.rr(-0.18, 0.18); let t = k.rr(1.02, 1.42); let l = k.rr(-0.16, 0.16); k.shade(dark_wood(), 0.4); k.tide = 0.35; k.pole(BARK, v(x, -1.0, 0.0), v(x + l, t, 0.0), k.rr(0.06, 0.09), k.rr(0.045, 0.07), 0.08); k.tide = -99.0; tops[q] = t; xs[q] = x + l }
     k.ink(0.13, 0.065, 0.035)
     for w in 0..3 { let f = 0.86 - 0.26 * w.to_f32()
-        for q in 0..5 { if w == 1 && q == 3 { continue } let a = v(xs[q], tops[q] * f, 0.07); let b = v(xs[q + 1], tops[q + 1] * f, 0.07); k.cb(METAL, a, b, k.rr(0.03, 0.10), 0.0075); for t in 1..6 { let p = a.lerp(b, t.to_f32() / 6.0).sub(v(0.0, 0.05, 0.0)); k.ln(METAL, p.add(v(-0.025, 0.02, 0.0)), p.add(v(0.025, -0.025, 0.0)), 0.004) } }
+        for q in 0..5 { if w == 1 && q == 3 { continue }; let a = v(xs[q], tops[q] * f, 0.07); let b = v(xs[q + 1], tops[q + 1] * f, 0.07); k.cb(METAL, a, b, k.rr(0.03, 0.10), 0.0075); for t in 1..6 { let p = a.lerp(b, t.to_f32() / 6.0).sub(v(0.0, 0.05, 0.0)); k.ln(METAL, p.add(v(-0.025, 0.02, 0.0)), p.add(v(0.025, -0.025, 0.0)), 0.004) } }
     }
     for _q in 0..46 { k.shade(v(0.42, 0.39, 0.34), 0.3); let q = (k.r() * 4.9).to_u64(); let u = k.r(); let x = mixf(xs[q], xs[q + 1], u); k.blade(CLOTH, v(x, mixf(tops[q], tops[q + 1], u) * 0.86 - 0.05, 0.07), v(-0.6 - k.r(), k.rr(-0.6, 0.5), 0.0), k.rr(0.05, 0.16), 0.005, 0.5, k.rr(-0.6, 0.6)) }
 }
+priv fn rad(u: f32) -> f32 { 0.17 * (if u < 0.12 { 1.0 + 0.5 * (0.12 - u) / 0.12 } else if u < 0.62 { mixf(0.86, 1.0, sinf((u - 0.12) / 0.5 * PI)) } else { mixf(0.86, 0.16, (u - 0.62) / 0.38) }) }
 /// Eel traps: long withy baskets drying on a rack, a stack of them below.
 priv fn eel(mut k: Kit, x: f32, y: f32, z: f32, len: f32, ang: f32) {
     let d = v(cosf(ang), sinf(ang), 0.0); let e = v(0.0 - sinf(ang), cosf(ang), 0.0)
-    let rad = |u: f32| -> f32 { 0.17 * (if u < 0.12 { 1.0 + 0.5 * (0.12 - u) / 0.12 } else if u < 0.62 { mixf(0.86, 1.0, sinf((u - 0.12) / 0.5 * PI)) } else { mixf(0.86, 0.16, (u - 0.62) / 0.38) }) }
     for q in 0..18 { let a = 2.0 * PI * q.to_f32() / 18.0; k.shade(v(0.25, 0.155, 0.075), 0.4)
         for g in 0..12 { let u = g.to_f32() / 12.0; let u1 = (g + 1).to_f32() / 12.0; let r = rad(u); let r1 = rad(u1)
             k.ln(REED, v(x, y, z).add(d.mul(u * len)).add(e.mul(r * cosf(a))).add(v(0.0, 0.0, r * sinf(a))), v(x, y, z).add(d.mul(u1 * len)).add(e.mul(r1 * cosf(a))).add(v(0.0, 0.0, r1 * sinf(a))), 0.0062) } }
@@ -242,17 +240,17 @@ priv fn eel_rack(mut k: Kit) {
     for q in 0..3 { k.tide = 0.4; k.shade(dark_wood(), 0.3); let x = -1.9 + 1.9 * q.to_f32(); k.pole(BARK, v(x, -1.1, 0.0), v(x + k.rr(-0.06, 0.06), 1.95, 0.0), 0.075, 0.055, 0.05); k.tide = -99.0 }
     k.shade(grey_wood(), 0.2); k.pole(BARK, v(-2.25, 1.82, 0.08), v(2.3, 1.90, 0.08), 0.05, 0.04, 0.03); k.pole(BARK, v(-2.2, 1.05, 0.08), v(2.2, 1.02, 0.08), 0.045, 0.04, 0.03)
     for q in 0..5 { eel(mut k, -1.62 + 0.80 * q.to_f32() + k.rr(-0.06, 0.06), 1.80, 0.16, k.rr(1.15, 1.35), -1.57 + k.rr(-0.10, 0.10)) }
-    k.ink(0.055, 0.085, 0.075); for q in 0..16 { let x = 0.95 + 0.075 * q.to_f32(); k.cb(CLOTH, v(x, 1.86, 0.02), v(x + 0.05, 0.35 + 0.18 * sinf(q.to_f32() * 0.8), 0.03), 0.02, 0.005) } for q in 0..14 { k.cb(CLOTH, v(0.95, 1.78 - 0.10 * q.to_f32(), 0.02), v(2.10, 1.76 - 0.10 * q.to_f32(), 0.02), 0.06, 0.005) }
+    k.ink(0.055, 0.085, 0.075); for q in 0..16 { let x = 0.95 + 0.075 * q.to_f32(); k.cb(CLOTH, v(x, 1.86, 0.02), v(x + 0.05, 0.35 + 0.18 * sinf(q.to_f32() * 0.8), 0.03), 0.02, 0.005) }; for q in 0..14 { k.cb(CLOTH, v(0.95, 1.78 - 0.10 * q.to_f32(), 0.02), v(2.10, 1.76 - 0.10 * q.to_f32(), 0.02), 0.06, 0.005) }
 }
+priv fn dk(x: f32) -> f32 { 1.75 + 1.45 * cosf(x / 7.0 * PI * 0.5) }
 /// Plank footbridge on trestles, a good arch to fly under. 14 m long, deck 3.1 m up in the middle.
 priv fn footbridge(mut k: Kit) {
-    let dk = |x: f32| -> f32 { 1.75 + 1.45 * cosf(x / 7.0 * PI * 0.5) }
-    for q in 0..5 { let x = [-6.4f32, -4.1, 0.0 - 2.5, 2.5, 4.3][q]; if q == 0 { continue } for r in 0..2 { let z = -0.75 + 1.5 * r.to_f32(); k.shade(dark_wood(), 0.25); k.tide = 0.55; k.pole(BARK, v(x + (if x < 0.0 { -0.25 } else { 0.25 }), -1.4, z * 1.25), v(x, dk(x) - 0.08, z), 0.135, 0.11, 0.05); k.tide = -99.0 }
+    for q in 0..5 { let x = [-6.4f32, -4.1, 0.0 - 2.5, 2.5, 4.3][q]; if q == 0 { continue }; for r in 0..2 { let z = -0.75 + 1.5 * r.to_f32(); k.shade(dark_wood(), 0.25); k.tide = 0.55; k.pole(BARK, v(x + (if x < 0.0 { -0.25 } else { 0.25 }), -1.4, z * 1.25), v(x, dk(x) - 0.08, z), 0.135, 0.11, 0.05); k.tide = -99.0 }
         k.shade(dark_wood(), 0.2); k.bar(WOOD, v(x, dk(x) - 0.20, -1.0), v(x, dk(x) - 0.20, 1.05), v(1.0, 0.0, 0.0), 0.07, 0.10, 0.02)
         k.shade(dark_wood(), 0.2); let sx = if x < 0.0 { 1.0f32 } else { -1.0f32 }; if absf(x) < 3.0 { k.bar(WOOD, v(x + 0.05 * sx, 1.55, 0.80), v(x + 1.35 * sx, dk(x + 1.35 * sx) - 0.14, 0.80), v(0.0, 1.0, 0.0), 0.065, 0.045, 0.03) } }
     for q in 0..14 { let x = -7.0 + q.to_f32(); for r in 0..2 { let z = -0.62 + 1.24 * r.to_f32(); k.shade(dark_wood(), 0.2); k.bar(WOOD, v(x - 0.03, dk(x) - 0.10, z), v(x + 1.03, dk(x + 1.0) - 0.10, z), v(0.0, 1.0, 0.0), 0.10, 0.045, 0.02) } }
     let x = -6.95f32
-    while x < 7.0 { if k.r() > 0.05 { k.shade(grey_wood(), 0.42); k.bar(WOOD, v(x, dk(x) + 0.03 + k.rr(-0.006, 0.012), -0.90 - k.rr(0.0, 0.1)), v(x, dk(x) + 0.03, 0.92 + k.rr(0.0, 0.12)), v(1.0, 0.0 - 0.32 * sinf(x / 7.0 * PI * 0.5), 0.0), 0.076, 0.020, 0.02) } x += 0.166 }
+    while x < 7.0 { if k.r() > 0.05 { k.shade(grey_wood(), 0.42); k.bar(WOOD, v(x, dk(x) + 0.03 + k.rr(-0.006, 0.012), -0.90 - k.rr(0.0, 0.1)), v(x, dk(x) + 0.03, 0.92 + k.rr(0.0, 0.12)), v(1.0, 0.0 - 0.32 * sinf(x / 7.0 * PI * 0.5), 0.0), 0.076, 0.020, 0.02) }; x += 0.166 }
     for q in 0..8 { let xx = -6.6 + 1.886 * q.to_f32(); k.shade(grey_wood(), 0.2); k.bar(WOOD, v(xx, dk(xx) - 0.2, 0.86), v(xx + k.rr(-0.03, 0.03), dk(xx) + 1.02, 0.86), v(1.0, 0.0, 0.0), 0.045, 0.040, 0.02)
         if q < 7 { let x2 = xx + 1.886; k.shade(grey_wood(), 0.25); k.bar(WOOD, v(xx - 0.04, dk(xx) + 0.98, 0.90), v(x2 + 0.04, dk(x2) + 0.98, 0.90), v(0.0, 1.0, 0.0), 0.045, 0.026, 0.04); if q != 4 { k.shade(grey_wood(), 0.25); k.bar(WOOD, v(xx, dk(xx) + 0.50, 0.90), v(x2, dk(x2) + 0.50, 0.90), v(0.0, 1.0, 0.0), 0.035, 0.018, 0.04) } } }
     k.shade(dark_wood(), 0.1); k.pole(WOOD, v(0.0, dk(0.0), -0.86), v(0.0, dk(0.0) + 2.35, -0.86), 0.06, 0.045, 0.02); k.bar(WOOD, v(0.0, dk(0.0) + 2.28, -0.84), v(0.55, dk(0.0) + 2.30, -0.84), v(0.0, 1.0, 0.0), 0.030, 0.022, 0.0); k.lantern(0.46, dk(0.0) + 2.26, -0.80, 1.0)
@@ -271,6 +269,6 @@ priv fn hide(mut k: Kit) {
     for _q in 0..420 { k.shade(v(0.25, 0.175, 0.085), 0.45); k.blade(REED, v(k.rr(-2.65, 2.65), 5.20 + k.rr(-0.05, 0.14), 1.86), v(k.rr(-0.25, 0.25), -1.0, 0.35), k.rr(0.16, 0.42), 0.010, 0.1, k.rr(-0.5, 0.5)) }
     for _q in 0..150 { k.shade(v(0.25, 0.175, 0.085), 0.4); k.blade(REED, v(k.rr(-2.6, 2.6), 6.86, 0.10), v(k.rr(-0.5, 0.5), 0.5, 0.6), k.rr(0.12, 0.30), 0.010, 1.0, k.rr(-0.5, 0.5)) }
     k.shade(dark_wood(), 0.1); k.pole(BARK, v(-2.7, 6.93, 0.05), v(2.7, 6.93, 0.05), 0.045, 0.04, 0.03)
-    k.tide = 0.5; for q in 0..2 { k.shade(grey_wood(), 0.2); let x = 2.62 + 0.0 * q.to_f32(); k.bar(WOOD, v(x + 0.95 + 0.42 * q.to_f32(), -1.0, 1.3), v(x - 0.25 + 0.42 * q.to_f32(), 3.6, 1.0), v(1.0, 0.0, 0.0), 0.045, 0.03, 0.03) } for q in 0..12 { let u = (q.to_f32() + 1.0) / 13.0; k.shade(grey_wood(), 0.3); k.bar(WOOD, v(mixf(3.52, 2.34, u), mixf(-1.0, 3.6, u), mixf(1.32, 1.02, u)), v(mixf(4.05, 2.86, u), mixf(-1.0, 3.6, u) + k.rr(-0.02, 0.02), mixf(1.32, 1.02, u)), v(0.0, 1.0, 0.0), 0.030, 0.022, 0.01) } k.tide = -99.0
+    k.tide = 0.5; for q in 0..2 { k.shade(grey_wood(), 0.2); let x = 2.62 + 0.0 * q.to_f32(); k.bar(WOOD, v(x + 0.95 + 0.42 * q.to_f32(), -1.0, 1.3), v(x - 0.25 + 0.42 * q.to_f32(), 3.6, 1.0), v(1.0, 0.0, 0.0), 0.045, 0.03, 0.03) }; for q in 0..12 { let u = (q.to_f32() + 1.0) / 13.0; k.shade(grey_wood(), 0.3); k.bar(WOOD, v(mixf(3.52, 2.34, u), mixf(-1.0, 3.6, u), mixf(1.32, 1.02, u)), v(mixf(4.05, 2.86, u), mixf(-1.0, 3.6, u) + k.rr(-0.02, 0.02), mixf(1.32, 1.02, u)), v(0.0, 1.0, 0.0), 0.030, 0.022, 0.01) }; k.tide = -99.0
     k.bed(-3.6, -1.2, -0.4, 0.6, 1.8, 90, 1.3, 2.2, 0.10, straw(), plume()); k.bed(0.4, 2.6, -0.4, -1.6, -0.4, 70, 1.3, 2.3, 0.10, straw(), plume())
 }
