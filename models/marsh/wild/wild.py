@@ -55,8 +55,16 @@ def gather(S, d, W, H, thin=1.):
     return col, col * sky, N, dp, np.dstack([r] * 3), al.astype(np.float32), np.where(em < .02, 0, em).astype(np.float32), tr.astype(np.float32)
 def info(n, b, W, H):
     q = dict(card='marsh/' + n, size=[W, H], aspect=round(H / W, 4), w=round(b[2] - b[0], 3), h=round(b[3] - b[1], 3), x=round((b[0] + b[2]) / 2, 3), y=round(b[1], 3)); json.dump(q, open(f'{cards.PREV}/marsh/{n}.json', 'w')); return q
+def tuck(S):
+    """A blade that would be cut by the side of the picture is drawn in, the outer part only, so every card ends in air."""
+    c = (S.b[0] + S.b[2]) / 2; lim = (S.b[2] - S.b[0]) / 2 * .988; knee = lim * .72
+    for s in (-1, 1):
+        far = max((float((s * (a[0][..., 0] - c))[a[0][..., 1] > S.b[1]].max(initial=0.)) for q in S.q for a in q), default=0.)
+        if far <= lim: continue
+        for q in S.q:
+            for a in q: d = s * (a[0][..., 0] - c); m = d > knee; a[0][..., 0][m] = (c + s * (knee + (d[m] - knee) * (lim - knee) / (far - knee))).astype(a[0].dtype)
 def make(n, a):
-    b, size, mod, kw = CARDS[n]; t = time.time(); S = grow.Sheet(b); getattr(__import__(mod), n)(np.random.default_rng(zlib.crc32(n.encode())), S); s = f'{n} {S.tris()} triangles, grown {time.time() - t:.1f}s'; b = S.b
+    b, size, mod, kw = CARDS[n]; t = time.time(); S = grow.Sheet(b); getattr(__import__(mod), n)(np.random.default_rng(zlib.crc32(n.encode())), S); tuck(S) if mod == 'reeds' and n != 'reeds_far' else None; s = f'{n} {S.tris()} triangles, grown {time.time() - t:.1f}s'; b = S.b
     os.makedirs(cards.PREV + '/marsh', exist_ok=True)
     if a.peek: S.peek(f'{cards.PREV}/marsh/{n}_peek.png', a.wide); print(s, f'peek {time.time() - t:.1f}s', flush=True); return
     ground = kw.get('ground'); w, h = b[2] - b[0], b[3] - b[1]; k = size * a.s / max(w, h); W, H = [int(round(q * k / 4)) * 4 for q in (w, h)]; o = kw.get('over', a.over); d = f'{BS}/target/wk/{n}'
