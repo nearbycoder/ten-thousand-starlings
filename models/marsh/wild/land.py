@@ -124,13 +124,13 @@ def press(tr, w=.0050):
     return f
 
 def mud(rng, S):
-    # soft marsh mud above the water: long slack folds, pocked by rain and worms, a runnel or two, wader prints, tide wrack, algae
+    # soft marsh mud above the water: long slack folds, pocked by rain and worms, a few slack hollows, wader prints, tide wrack, algae
     pr = press(tracks(rng, 10), .0065)
-    def run(x, y): return np.exp(-(np.abs(warp(x, y, 3, 3, 60, .5)) / (.022 + .05 * vnoise(x * 1.1 + 3, y * 1.1, 0, 5) * 0 + .030 * sst(-.3, .5, per(x, y, 5, 2, 71)))) ** 2) * sst(.02, .42, warp(x, y, 4, 2, 72))
+    def run(x, y): return np.exp(-(np.abs(warp(x, y, 3, 3, 60, .5)) / (.10 + .08 * sst(-.3, .5, per(x, y, 5, 2, 71)))) ** 2) * sst(.02, .42, warp(x, y, 4, 2, 72))
     def h(x, y):
-        fold = 1 - np.abs(warp(x, y, 5, 3, 62)) * 1.6; pit = np.clip(per(x, y, 58, 2, 68) - .42, 0, 1); return .075 * warp(x, y, 3, 4, 63) + .024 * fold + .014 * per(x, y, 15, 4, 64) - .034 * run(x, y) - .020 * pit + .015 * pr(x, y)
+        fold = 1 - np.abs(warp(x, y, 5, 3, 62)) * 1.6; pit = np.clip(per(x, y, 58, 2, 68) - .42, 0, 1); return .075 * warp(x, y, 3, 4, 63) + .024 * fold + .014 * per(x, y, 15, 4, 64) - .012 * run(x, y) - .020 * pit + .015 * pr(x, y)
     def col(x, y, H):
-        c = mixc((.100, .082, .062), (.188, .155, .115), np.clip(.45 + 3.4 * H + .28 * warp(x, y, 9, 3, 65), 0, 1)); c = c * (1 + .20 * per(x, y, 34, 3, 66))[..., None]; g = sst(.0, .9, warp(x, y, 6, 5, 67) + .25 * per(x, y, 24, 2, 73)); return c * (1 - g[..., None] * np.array([.20, .055, .27])) * (1 - .26 * run(x, y))[..., None]
+        c = mixc((.100, .082, .062), (.188, .155, .115), np.clip(.45 + 3.4 * H + .28 * warp(x, y, 9, 3, 65), 0, 1)); c = c * (1 + .20 * per(x, y, 34, 3, 66))[..., None]; g = sst(.0, .9, warp(x, y, 6, 5, 67) + .25 * per(x, y, 24, 2, 73)); return c * (1 - g[..., None] * np.array([.20, .055, .27])) * (1 - .07 * run(x, y))[..., None]
     field(h, col, S, 2, 1100); debris(S, rng, h, 170, 90, 20)
     n = 300; p = places(rng, n); q = per(p[:, 0], p[:, 1], 4, 2, 69) > -.05; p = p[q]; n = len(p); z = h(p[:, 0], p[:, 1]); q = np.repeat(np.arange(n), 9); a = np.tile(np.linspace(0, 11, 9), n); r = np.tile(np.linspace(.013, .002, 9), n); c = np.stack([p[q, 0] + np.cos(a + q) * r, p[q, 1] + np.sin(a + q) * r, z[q] + np.tile(np.linspace(.002, .015, 9), n)], 1); Q, k = wrap(c); beads(S, 1, Q, np.full(len(Q), .0050), np.array((.165, .136, .100)))
 def wetmud(rng, S):
