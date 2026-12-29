@@ -82,8 +82,8 @@ def reeds_a(rng, S):
 def reeds_far(rng, S):
     # twenty metres to repeat: seen from far off, so stalks are drawn thick and heads loose; the top wanders, and both ends thin out to be overlapped
     e = lambda x: sst(10.1, 7.6, np.abs(x)); top = lambda x: (1.55 + .62 * np.sin(x * .62 + .8) * np.sin(x * .23 + 1.9) + .55 * (vnoise(x * .9, 0, 0, 12) - .5)) * (.62 + .38 * e(x))
-    den = lambda x: (.20 + 1.0 * sst(.25, .72, vnoise(x * .75, 5., 0, 14))) * (.35 + .65 * e(x)) * (.6 + .8 * vnoise(x * 4.1, 1, 0, 15))
-    n = 1250; X = clumped(rng, n, den, -9.7, 9.3); H = top(X) * rng.uniform(.70, 1.12, n); H[rng.uniform(0, 1, n) < .07] *= 1.16
+    den = lambda x: (.30 + .62 * vnoise(x * .75, 5., 0, 14)) * (.30 + .70 * e(x)) * (.35 + 1.1 * vnoise(x * 2.9, 1, 0, 15) * (.5 + vnoise(x * 7., 2, 0, 16)))
+    n = 980; X = clumped(rng, n, den, -9.7, 9.3); H = top(X) * rng.uniform(.62, 1.14, n) * (.86 + .28 * vnoise(X * 2.3, 0, 0, 19)); H[rng.uniform(0, 1, n) < .07] *= 1.16
     stand(S, rng, X, rng.uniform(-1.4, 1.4, n), np.minimum(H, 2.45), .05 + rng.normal(0, .06, n), thick=1.75, leaf=3, broken=.07, size=(.20, .36), n=15, fine=3, hair=.0036, sides=3, lw=(.011, .019), leafL=(.28, .55), k=9, back=.60)
     litter(S, rng, -9.6, 9.4, 420, .55, z=(-1.2, 1.5), thick=1.7, env=lambda x: np.clip(den(x) * 1.2, .12, 1))
 
