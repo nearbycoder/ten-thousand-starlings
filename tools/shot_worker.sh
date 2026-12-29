@@ -1,8 +1,9 @@
 #!/bin/bash
 # Started by tools/shot.sh, never by hand: works off the capture queue in one project copy (u1 or u2) with one editor that stays open between captures.
-# Ends by itself after IDLE seconds without work.     touch ~/idle8/tts-work/shot.pause   stops new work (for builds)
+# Ends by itself after IDLE seconds without work.     touch $WORK/shot.pause   stops new work (for builds)
+. "$(dirname "$0")/os.sh"
 set -uo pipefail
-R="$(cd "$(dirname "$0")/.." && pwd)"; W="$HOME/idle8/tts-work"; Q="$W/shotq"; U="$1"; P="$W/$U"; B="$W/$U.box"; L="$R/build/logs/shot-$U.log"; IDLE="${IDLE:-180}"; MAXJ=6; N=(); BROKEN=""
+R="$(cd "$(dirname "$0")/.." && pwd)"; . "$R/tools/env.sh"; W="$WORK"; Q="$W/shotq"; U="$1"; P="$W/$U"; B="$W/$U.box"; L="$R/build/logs/shot-$U.log"; IDLE="${IDLE:-600}"; MAXJ=6; N=(); BROKEN=""
 exec 9>>"$W/$U.lock"; flock -n 9 || exit 0; mkdir -p "$Q" "$B"; rm -f "$B"/*; echo "$(date +%T) $U starts"
 
 group(){ # files of one owner below the current folder
@@ -13,10 +14,10 @@ sync_copy(){ # $1 = project copy
   mkdir -p "$P/Assets"
   rsync -a --delete --inplace "${X[@]}" --exclude='*.cs' "$R/unity/Assets/" "$P/Assets/" 2>/dev/null
   rsync -a --include='*/' --include='*.meta' --exclude='*' --prune-empty-dirs "$R/unity/Assets/" "$P/Assets/" 2>/dev/null
-  rsync -a "$R/unity/Packages/" "$P/Packages/"; rsync -a "$R/unity/ProjectSettings/" "$P/ProjectSettings/"
+  rsync -a --exclude packages-lock.json "$R/unity/Packages/" "$P/Packages/"; rsync -a "$R/unity/ProjectSettings/" "$P/ProjectSettings/"
   # Scripts: only a set that compiles goes in.
   local C="$P.cand" G="$W/scripts-good" S=(--include='*/' --include='*.cs' --exclude='*' --prune-empty-dirs --delete --delete-excluded)
-  mkdir -p "$C/unity" "$C/tools" "$G"; rsync -a "${S[@]}" "$R/unity/Assets/" "$C/unity/Assets/"; ln -sfn "$R/unity/Library" "$C/unity/Library"; cp "$R/tools/check.sh" "$C/tools/check.sh"
+  mkdir -p "$C/unity" "$C/tools" "$G"; rsync -a "${S[@]}" "$R/unity/Assets/" "$C/unity/Assets/"; cp "$R/tools/check.sh" "$R/tools/env.sh" "$C/tools/"; export SA="$P/Library/ScriptAssemblies"
   # Whoever is in the middle of an edit gets their last good files, everybody else their newest. One owner at a time, by the paths in the errors.
   BROKEN=""; local E g i; for i in 1 2 3 4 5 6; do
     E="$("$C/tools/check.sh" 2>&1)"; if grep -q '^game ok' <<<"$E"; then ( flock 8; rsync -a "${S[@]}" "$C/unity/Assets/" "$G/" ) 8>"$W/locks-good"; break; fi
@@ -43,7 +44,7 @@ while :; do
   [ -n "$BROKEN" ] && note="$(printf 'NOTE: some C# does not compile right now, so the last good files of these parts were used:\n%s' "$(tr -s '\n' <<<"$BROKEN" | awk 'NF && !s[$0]++' | sed "s#$U.cand/##" | head -8)")"
   rm -f "$B/finished"; (IFS=:; echo "${T[*]/%/.run}") > "$B/go.tmp"; mv "$B/go.tmp" "$B/go"
   if ! alive; then rm -f "$P/Temp/UnityLockfile"; TTS_DRAFT=1 TTS_SHOT_BOX="$B" PROJ="$P" LOG="$L" NOQUIT=1 "$R/tools/unity.sh" Starlings.EditorTools.Shot.Run >"$B/unity.txt" 2>&1 9>&- & PID=$!; share; fi
-  t0=$(date +%s); LIMIT=$((420 + 40 * ${#T[@]}))
+  t0=$(date +%s); LIMIT=$((900 + 60 * ${#T[@]}))
   while [ ! -f "$B/finished" ] && alive && [ $(($(date +%s) - t0)) -lt $LIMIT ]; do
     # hand each picture over as soon as it is made
     for F in "${T[@]}"; do [ -f "$F.run.done" ] && [ ! -f "$F.done" ] && { { [ -n "$note" ] && echo "$note"; cat "$F.run.out"; } > "$F.out"; touch "$F.done"; }; done; sleep 0.4

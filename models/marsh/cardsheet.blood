@@ -1,0 +1,128 @@
+/// Ten Thousand Starlings, the card table. One film that draws any painted card from a sheet of numbers:
+/// smooth meshes with a colour on every vertex and a small set of tiling surfaces, all made by models/marsh/kit.py.
+/// Frame 0 writes the true colours and shapes (no filter), frame 1 is the same card under a soft even dusk sky,
+/// frame 2 is the mask: red gives light, green lets light through, blue is empty air.
+/// TTS_SHEET is a file of little-endian f32 words: cx, cy, h, spp, slots; then for each slot
+/// rough, emit, trans, bump, texture size, vertex count, index count, texture (r g b height per texel), vertices (11 words), indices.
+namespace bloodshot.cardsheet
+
+priv fn v(x: f32, y: f32, z: f32) -> bloodshot.V3 { bloodshot.v3(x, y, z) }
+priv fn rd(bytes: [u8], i: u64) -> f32 { std.f32.from_bits(std.bytes.load_u32_le(bytes, i * 4)) }
+
+@derive(Copy)
+priv struct Look { rough: f32, emit: f32, trans: f32, bump: f32, mapped: bool }
+
+pub struct Table {
+    priv ids: Vec<bloodshot.MeshId>
+    priv looks: Vec<Look>
+    priv maps: Vec<bloodshot.Map3D>
+    priv bumps: Vec<bloodshot.Map3D>
+    priv cx: f32
+    priv cy: f32
+    priv h: f32
+    priv spp: u32
+}
+
+impl bloodshot.Painter for Table {
+    fn draw(r: Table, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+        v.stack("card", ui.Box { w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut _v =>
+            let sky = sample.t_ns > bloodshot.ms(8) && sample.t_ns < bloodshot.ms(25)
+            let mask = sample.t_ns >= bloodshot.ms(25)
+            let dist = 60.0 * r.h
+            let cam = bloodshot.Camera3D {
+                eye: bloodshot.v3(r.cx, r.cy, dist), target: bloodshot.v3(r.cx, r.cy, 0.0)
+                fov_y_deg: 2.0 * std.f32.atan2(0.5 * r.h, dist) * 180.0 / std.f32.PI, focus_distance: dist
+            }
+            let dark = bloodshot.v3(0.0, 0.0, 0.0)
+            stage.scene3d.begin(cam, bloodshot.Trace3D {
+                spp: if sky { r.spp } else { 32u32 }, bounces: if sky { 4u32 } else { 1u32 }
+                denoise_passes: if sky { 3u32 } else { 0u32 }
+                environment: if mask { dark } else { bloodshot.v3(0.62, 0.62, 0.64) }
+                zenith: if mask { dark } else { bloodshot.v3(1.15, 1.15, 1.18) }
+                exposure: 1.0, firefly_limit: 6.0
+            })
+            for j in 0..r.looks.len() {
+                let p = r.looks[j]
+                let m = if mask {
+                    bloodshot.Material3D { albedo: bloodshot.v3(p.emit, p.trans, 0.0), roughness: 1.0, base_ior: 1.0 }
+                } else if p.mapped {
+                    bloodshot.Material3D { albedo: bloodshot.v3(1.0, 1.0, 1.0), roughness: p.rough, albedo_map: r.maps[j], normal_map: r.bumps[j], normal_strength: p.bump }
+                } else {
+                    bloodshot.Material3D { albedo: bloodshot.v3(1.0, 1.0, 1.0), roughness: p.rough }
+                }
+                stage.scene3d.instance(r.ids[2 * j + (if mask { 1u64 } else { 0u64 })], bloodshot.Transform3D {}, m)
+            }
+            stage.set_cinema_grade(bloodshot.gpu.CinemaGrade.studio_neutral())
+        }
+    }
+}
+
+priv fn build(bytes: [u8]) -> bloodshot.Scene<Table> fails { bloodshot.Error } {
+    let g = bloodshot.Geometry3D {}
+    let ids: Vec<bloodshot.MeshId> = []
+    let looks: Vec<Look> = []
+    let maps: Vec<bloodshot.Map3D> = []
+    let bumps: Vec<bloodshot.Map3D> = []
+    let slots = rd(bytes, 4).to_u64()
+    let at = 5u64
+    for _s in 0..slots {
+        let size = rd(bytes, at + 4).to_u64()
+        let nv = rd(bytes, at + 5).to_u64()
+        let ni = rd(bytes, at + 6).to_u64()
+        looks.push(Look { rough: rd(bytes, at), emit: rd(bytes, at + 1), trans: rd(bytes, at + 2), bump: rd(bytes, at + 3), mapped: size > 0 })
+        at += 7
+        if size > 0 {
+            let c = bloodshot.Color2D.fill(size.to_u32(), size.to_u32(), bloodshot.Rgba2D {})
+            let h = bloodshot.Field2D.zeros(size.to_u32(), size.to_u32())
+            for y in 0..size {
+                for x in 0..size {
+                    let q = at + 4 * (y * size + x)
+                    c.set(x.to_u32(), y.to_u32(), bloodshot.Rgba2D { r: rd(bytes, q), g: rd(bytes, q + 1), b: rd(bytes, q + 2), a: 1.0 })
+                    h.set(x.to_u32(), y.to_u32(), rd(bytes, q + 3))
+                }
+            }
+            at += 4 * size * size
+            maps.push(c.upload_linear(mut g)?)
+            bumps.push(h.to_normal(2.6, bloodshot.Wrap2D.Repeat).upload_normal16(mut g)?)
+        } else {
+            maps.push(bloodshot.Map3D {})
+            bumps.push(bloodshot.Map3D {})
+        }
+        let m = bloodshot.Mesh3D {}
+        let paint: Vec<bloodshot.Paint3D> = []
+        for _q in 0..nv {
+            let p = v(rd(bytes, at), rd(bytes, at + 1), rd(bytes, at + 2))
+            m.vertex(p, v(rd(bytes, at + 3), rd(bytes, at + 4), rd(bytes, at + 5)), rd(bytes, at + 6), rd(bytes, at + 7))
+            paint.push(bloodshot.Paint3D { tint: v(rd(bytes, at + 8), rd(bytes, at + 9), rd(bytes, at + 10)), source: p })
+            at += 11
+        }
+        for q in 0..ni / 3 { m.triangle(rd(bytes, at + q * 3).to_u64(), rd(bytes, at + q * 3 + 1).to_u64(), rd(bytes, at + q * 3 + 2).to_u64()) }
+        at += ni
+        ids.push(g.painted_mesh(m.clone(), paint.view_of())?)
+        ids.push(g.add(move m))
+    }
+    let seq = bloodshot.Seq.new()
+    let _ = seq.beat("Card")
+    seq.seek(bloodshot.ms(200))
+    bloodshot.Scene<Table> {
+        title: "Card table", duration_ns: bloodshot.ms(200)
+        rig: Table { ids, looks, maps, bumps, cx: rd(bytes, 0), cy: rd(bytes, 1), h: rd(bytes, 2), spp: rd(bytes, 3).to_u32() }
+        geometry: move g, spec: bloodshot.CanvasSpec.hd1080p60(), tl: seq.compile_timeline()?, audio: []
+    }
+}
+
+pub fn main() -> u8 {
+    provide { bloodshot.FilmHost } {
+        let path = std.sys.Env.var("TTS_SHEET") ?? ""
+        try {
+            let raw = std.sys.Fs.read(path)?
+            let scene = build(raw.view_of())?
+            bloodshot.run_cli(scene)
+        } catch {
+            _ => {
+                std.sys.Stdio.eprintln("cardsheet: cannot build sheet '$path'")
+                1u8
+            }
+        }
+    }
+}

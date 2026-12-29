@@ -1,9 +1,11 @@
 #!/bin/bash
 # Render town models and turn them into painted cards.
 #   models/town/cards.sh <bloodshot checkout> name ...        (names from the table below; "all" for every one)
-# QUICK=1 renders small and stops after the preview sheet.
-here="$(cd "$(dirname "$0")" && pwd)"; root="$here/../.."; bs="$1"; shift
-py="${PY:-$HOME/idle8/tts-work/py/.venv/bin/python}"
+# QUICK=1 renders at half size. SS=1.5 renders larger than the final picture. KEEP=1 keeps the raw passes.
+# FROM=paint paints again from kept passes. Every render and every paint waits for one of the machine's places (HEAVY).
+here="$(cd "$(dirname "$0")" && pwd)"; root="$here/../.."; bs="$(cd "$1" && pwd)" || exit 1; shift
+[ -f "$root/tools/env.sh" ] && . "$root/tools/env.sh"; py="$PY"
+heavy="${HEAVY:-$HOME/idle8/tts/heavy.sh}"; [ -x "$heavy" ] || heavy=nice
 # name | model | x0 | x1 | y0 | y1 | final long side | extra options for tools/cards.py
 table='
 terrace|0|-0.3|25.7|-0.1|15.6|2048|--detail 1.5 --stroke .8 --bottom
@@ -33,32 +35,52 @@ starlight|23|0|12|-2.4|0.4|1024|--detail 1.4 --stroke .7 --keep
 cobbles|50|0|4|0|4|512|GROUND --detail 1.2
 quay_stone|51|0|4|0|4|512|GROUND --detail 1.2
 '
-one() {
-  IFS='|' read -r name card x0 x1 y0 y1 size opts <<< "$1"
+frame() {   # sets name card size opts W H cx cy h o
+  IFS='|' read -r name card x0 x1 y0 y1 size opts <<< "$(echo "$table" | grep "^$1|")"
   read -r W H cx cy h <<< "$("$py" -c "
-import math
 x0,x1,y0,y1,s=$x0,$x1,$y0,$y1,$size*(0.5 if '${QUICK:-}' else ${SS:-1.0})
 w,h=x1-x0,y1-y0; k=min(s/max(w,h),3072/max(w,h)); W=int(round(w*k/8))*8; H=int(round(h*k/8))*8
 print(W,H,(x0+x1)/2,(y0+y1)/2,(x1-x0)*H/W)")"
-  film=a; [ "$card" -ge 12 ] && film=b
-  o="$bs/aov/$name"; rm -rf "$o"; mkdir -p "$o"/{paint,mask,lit}
+  o="$bs/aov/$name"
+}
+render() {
+  frame "$1"; rm -rf "$o"; mkdir -p "$o"/paint "$o"/mask "$o"/lit
   common="--set card=$card --set h=$h --set cx=$cx --set cy=$cy --size ${W}x${H} --scale 1 --at f0"
-  cd "$bs"
+  cd "$bs" || exit 1
   for p in "0 paint albedo,diffuse,normal,depth,roughness" "1 mask albedo,depth" ; do
     set -- $p
-    sp=${SPP:-24}; [ $1 = 1 ] && sp=8
-    BLOODSHOT_SPP=$sp BLOODSHOT_AOV=$3 BLOODSHOT_AOV_DIR=$o/$2 ./target/town_$film --still "$o/$2.png" --set pass=$1 $common >"$o/$2.log" 2>&1 || { echo "FAIL $name $2"; tail -3 "$o/$2.log"; return 1; }
+    sp=${SPP:-24}; [ "$1" = 1 ] && sp=8
+    BLOODSHOT_SPP=$sp BLOODSHOT_AOV=$3 BLOODSHOT_AOV_DIR=$o/$2 "./target/town" --still "$o/$2.png" --set pass=$1 $common >"$o/$2.log" 2>&1 || { echo "FAIL $name $2"; tail -3 "$o/$2.log"; exit 1; }
   done
-  BLOODSHOT_SPP=16 ./target/town_$film --stills "$o/lit" --negative --set pass=2 $common >"$o/lit.log" 2>&1 || { echo "FAIL $name lit"; tail -3 "$o/lit.log"; }
-  lit="$(find "$o/lit" -name '*.exr' | head -1)"
-  cd "$root"
-  s=$size; [ -n "$QUICK" ] && s=$((size/2))
-  case "$opts" in GROUND*) "$py" tools/cards.py ground "town/$name" --paint "$o/paint" --size $size ${opts#GROUND}; [ -z "$KEEP" ] && rm -rf "$o"; return;; esac
-  "$py" tools/cards.py card "town/$name" --paint "$o/paint" --mask "$o/mask" ${lit:+--lit "$lit"} --litmax 1.2 --size $s --bounds="$x0,$y0,$x1,$y1" $opts
-  [ -z "$KEEP" ] && rm -rf "$o"
+  BLOODSHOT_SPP=16 "./target/town" --stills "$o/lit" --negative --set pass=2 $common >"$o/lit.log" 2>&1 || { echo "FAIL $name lit"; tail -3 "$o/lit.log"; }
 }
-export -f one; export here root bs py QUICK KEEP SPP SS
-rows=""
-for n in "$@"; do if [ "$n" = all ]; then rows="$table"; else rows="$rows
-$(echo "$table" | grep "^$n|")"; fi; done
-echo "$rows" | grep . | xargs -P "${JOBS:-3}" -d '\n' -I{} bash -c 'one "$1"' _ {}
+# How each place has weathered: soot, wet foot in metres, moss, salt. See weather.py.
+weather() {
+  case "$1" in
+    viaduct) w="--soot .72 --damp 1.6 --moss .7 --salt .55 --wall .35";;
+    terrace|terrace2|terrace_houses) w="--soot .5 --damp .35 --moss .1 --salt .2";;
+    pub) w="--soot .42 --damp .3 --moss .1 --salt .15";;
+    church) w="--soot .62 --damp 1.2 --moss .4 --salt .1";;
+    mill|chimney) w="--soot .7 --damp 1.5 --moss .3 --salt .3";;
+    gasometer) w="--soot .6 --damp 1 --moss .2 --salt 0 --wall .4";;
+    rooftops) w="--soot .5 --damp .4 --moss .2 --salt .15";;
+    lockgate) w="--soot .45 --damp 1.2 --moss .8 --salt .1";;
+    *) return;;
+  esac
+  "$py" "$here/weather.py" "$o/paint" "$x0,$y0,$x1,$y1" $w
+}
+finish() {
+  frame "$1"; weather "$1"; cd "$root" || exit 1; s=$size; [ -n "${QUICK:-}" ] && s=$((size/2))
+  case "$opts" in
+    GROUND*) "$py" tools/cards.py ground "town/$name" --paint "$o/paint" --size $size ${opts#GROUND};;
+    *) lit="$(find "$o/lit" -name '*.exr' | head -1)"
+       "$py" tools/cards.py card "town/$name" --paint "$o/paint" --mask "$o/mask" ${lit:+--lit "$lit"} --litmax 1.2 --size $s --bounds="$x0,$y0,$x1,$y1" $opts;;
+  esac && [ -z "${KEEP:-}" ] && rm -rf "$o"; true
+}
+case "$1" in --render) render "$2"; exit;; --finish) finish "$2"; exit;; esac
+names="$*"; [ "$names" = all ] && names="$(echo "$table" | grep . | cut -d'|' -f1)"
+for n in $names; do
+  echo "$table" | grep -q "^$n|" || { echo "no card called $n"; continue; }
+  if [ "${FROM:-}" != paint ]; then "$heavy" "$here/cards.sh" "$bs" --render "$n" || continue; fi
+  "$heavy" "$here/cards.sh" "$bs" --finish "$n"
+done

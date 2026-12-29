@@ -2,8 +2,6 @@
   "dependencies": {
     "com.unity.inputsystem": "7.0.0",
     "com.unity.render-pipelines.universal": "17.7.0",
-    "com.unity.sdk.linux-x86_64": "1.1.1",
-    "com.unity.toolchain.linux-x86_64-linux": "1.1.1",
     "com.unity.ugui": "7.0.0",
     "com.unity.modules.androidjni": "1.0.0",
     "com.unity.modules.animation": "1.0.0",

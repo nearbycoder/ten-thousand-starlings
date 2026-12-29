@@ -1,7 +1,7 @@
 #!/bin/bash
 # Compile Core, Game and Editor in a few seconds without opening Unity. Use this after every edit.   tools/check.sh [core|game|all]
-R="$(cd "$(dirname "$0")/.." && pwd)"; ED="$HOME/Unity/Hub/Editor/7000.0.0b2/Editor/Data"; DN="$ED/DotNetSdk/dotnet"; CSC=$(ls "$ED"/DotNetSdk/sdk/*/Roslyn/bincore/csc.dll | head -1)
-W="${1:-all}"; T=$(mktemp -d); trap 'rm -rf "$T"' EXIT; SA="$R/unity/Library/ScriptAssemblies"; REF=$(ls -d "$ED"/DotNetSdk/packs/Microsoft.NETCore.App.Ref/*/ref/net* | tail -1)
+R="$(cd "$(dirname "$0")/.." && pwd)"; . "$R/tools/env.sh"; CSC=$(ls "$ED"/DotNetSdk/sdk/*/Roslyn/bincore/csc.dll | head -1)
+W="${1:-all}"; T=$(mktemp -d); trap 'rm -rf "$T"' EXIT; SA="${SA:-$R/unity/Library/ScriptAssemblies}"; [ -d "$SA" ] || SA="$WORK/u1/Library/ScriptAssemblies"; REF=$(ls -d "$ED"/DotNetSdk/packs/Microsoft.NETCore.App.Ref/*/ref/net* | tail -1)
 base=(-nologo -target:library -langversion:latest -nowarn:CS0649,CS0169,CS0414,CS0067,CS1701,CS1702 -deterministic); for d in "$REF"/*.dll; do base+=("-r:$d"); done
 E=(); for d in "$ED"/Managed/UnityEngine/*.dll; do case "$d" in *UnityEditor*) ;; *) E+=("-r:$d");; esac; done
 P=(); for d in "$SA"/*.dll; do case "$(basename "$d")" in Starlings.*|*Editor*|*Examples*) ;; *) P+=("-r:$d");; esac; done

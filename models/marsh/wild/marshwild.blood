@@ -1,0 +1,72 @@
+/// Ten Thousand Starlings: the wild half of the marsh. Reeds, sedge, trees, far country and ground are grown as
+/// curves by models/marsh/wild/*.py and handed over here as one painted mesh per finish; bloodshot does the seeing.
+/// TTS_WILD=<file> little-endian words: x0 y0 x1 y1 spp kind slots, then per slot: rough vertices indices,
+/// 9 f32 per vertex (place, normal, colour), u32 indices. kind 0 paint under a soft even sky, kind 1 masks.
+namespace bloodshot.marshwild
+
+priv fn v(x: f32, y: f32, z: f32) -> bloodshot.V3 { bloodshot.v3(x, y, z) }
+priv const PI: f32 = 3.14159265
+
+priv struct Rig { ids: Vec<bloodshot.MeshId>, rough: Vec<f32>, cx: f32, cy: f32, h: f32, mask: bool, spp: u32 }
+
+priv fn expose(r: Rig, mut s: bloodshot.Scene3D) {
+    let dist = 3000.0f32
+    let cam = bloodshot.Camera3D {
+        eye: v(r.cx, r.cy, dist), target: v(r.cx, r.cy, 0.0)
+        fov_y_deg: 2.0 * std.f32.atan(0.5 * r.h / dist) * 180.0 / PI, focus_distance: dist
+    }
+    let dark = v(0.0, 0.0, 0.0)
+    s.begin(cam, bloodshot.Trace3D {
+        spp: r.spp, bounces: if r.mask { 1u32 } else { 4u32 }
+        sample_key: .Some(191u64), denoise_passes: 2u32
+        environment: if r.mask { dark } else { v(0.62, 0.62, 0.64) }
+        zenith: if r.mask { dark } else { v(1.15, 1.15, 1.18) }
+    })
+    for j in 0..r.ids.len() {
+        s.instance(r.ids[j], bloodshot.Transform3D {}, bloodshot.Material3D { albedo: v(1.0, 1.0, 1.0), roughness: r.rough[j], base_ior: if r.mask { 1.0f32 } else { 1.45f32 } })
+    }
+}
+impl bloodshot.Painter for Rig {
+    fn draw(r: Rig, _sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+        v.stack("card", ui.Box { w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut _v => expose(r, mut stage.scene3d) }
+    }
+}
+priv fn wd(bytes: [u8], i: u64) -> f32 { std.f32.from_bits(std.bytes.load_u32_le(bytes, i * 4)) }
+priv fn wu(bytes: [u8], i: u64) -> u64 { std.bytes.load_u32_le(bytes, i * 4).to_u64() }
+priv fn stand(b: [u8]) -> bloodshot.Scene<Rig> fails { bloodshot.Error } {
+    let g = bloodshot.Geometry3D {}
+    let ids: Vec<bloodshot.MeshId> = []; let rough: Vec<f32> = []
+    let x0 = wd(b, 0); let y0 = wd(b, 1); let x1 = wd(b, 2); let y1 = wd(b, 3)
+    let spp = wd(b, 4).to_u32(); let mask = wd(b, 5) > 0.5; let slots = wd(b, 6).to_u64()
+    let at = 7u64
+    for _s in 0..slots {
+        let ro = wd(b, at); let nv = wd(b, at + 1).to_u64(); let ni = wd(b, at + 2).to_u64(); at += 3
+        let m = bloodshot.Mesh3D {}
+        let paint = Vec.with_capacity<bloodshot.Paint3D>(nv)
+        for _q in 0..nv {
+            let p = v(wd(b, at), wd(b, at + 1), wd(b, at + 2))
+            m.vertex(p, v(wd(b, at + 3), wd(b, at + 4), wd(b, at + 5)), 0.0, 0.0)
+            paint.push(bloodshot.Paint3D { tint: v(wd(b, at + 6), wd(b, at + 7), wd(b, at + 8)), source: p }); at += 9
+        }
+        for q in 0..ni / 3 { m.triangle(wu(b, at + q * 3), wu(b, at + q * 3 + 1), wu(b, at + q * 3 + 2)) }
+        at += ni
+        rough.push(ro); ids.push(g.painted_mesh(move m, paint.view_of())?)
+    }
+    let seq = bloodshot.Seq.new()
+    seq.seek(bloodshot.ms(100))
+    let rig = Rig { ids: move ids, rough: move rough, cx: 0.5 * (x0 + x1), cy: 0.5 * (y0 + y1), h: y1 - y0, mask, spp }
+    bloodshot.Scene<Rig> {
+        title: "Marsh", duration_ns: bloodshot.ms(100), rig: move rig, geometry: move g
+        spec: bloodshot.CanvasSpec.hd1080p60(), tl: seq.compile_timeline()?, audio: []
+    }
+}
+pub fn main() -> u8 {
+    provide { bloodshot.FilmHost } {
+        let path = std.sys.Env.var("TTS_WILD") ?? ""
+        if path.len == 0 { std.sys.Stdio.eprintln("set TTS_WILD to a sheet"); return 1u8 }
+        try {
+            let raw = std.sys.Fs.read(path)?
+            bloodshot.run_cli(stand(raw.view_of())?)
+        } catch { _ => { std.sys.Stdio.eprintln("cannot read sheet '$path'"); 1u8 } }
+    }
+}
