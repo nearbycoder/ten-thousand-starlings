@@ -72,7 +72,6 @@ priv fn card_lock(mut k: Kit) {
     // two mitred gates: heavy planks, straps, a leak or two
     for i in 0..2 {
         let s = if i == 0 { -1.0f32 } else { 1.0 }
-        k.ink(0.020, 0.016, 0.012); k.st(FLAT, v(s * 0.05, 0.5, -0.03), v(s * 3.9, 0.5, -0.41), 3.0, 0.10)
         for j in 0..11 { let q0 = 0.05 + 3.85 * j.to_f32() / 11.0; let q1 = q0 + 0.338; let t = 0.70 + 0.55 * rnd(j + i * 40); let zz = -0.35 + 0.10 * (4.0 - q0)
             k.ink(0.112 * t, 0.080 * t, 0.054 * t); k.bb(FLAT, std.f32.min(s * q0, s * q1), 0.36 + 0.10 * rnd(j + i * 7), zz - 0.2, std.f32.max(s * q0, s * q1), 2.02, zz, 0.022)
             k.ink(0.046 * t, 0.058 * t, 0.030 * t); k.bb(FLAT, std.f32.min(s * q0, s * q1), -1.0, zz - 0.2, std.f32.max(s * q0, s * q1), 0.52, zz - 0.006, 0.022) }
@@ -89,7 +88,7 @@ priv fn card_lock(mut k: Kit) {
                 let last = v(s * q + 0.012 * e, y0, 0.12 - 0.09 * q); let stop = 5 + (rnd(n * 7 + j) * 5.0).to_u64()
                 for m in 1..10 { let t = m.to_f32() / 9.0; let p = v(s * q + (0.02 + 0.17 * t) * e, y0 - (y0 + 0.02) * t * t, 0.12 - 0.09 * q + throw * t); if m <= stop || n % 3 == 0 { k.ink(0.30 * g, 0.35 * g, 0.37 * g); k.ln(PAINT, last, p, 0.0035 + 0.0045 * t) }; last = p }
             }
-            for n in 0..26 { let e = (rnd(n + j * 30 + i * 70 + 500) - 0.5) * 0.62; let r = 0.012 + 0.024 * rnd(n + 540); let g = 0.6 + 0.4 * rnd(n + 560); k.ink(0.40 * g, 0.45 * g, 0.46 * g); k.el(PAINT, s * q + e, 0.02 + 0.10 * rnd(n + 520) * (1.0 - std.f32.abs(e) * 2.2), 0.35 + 0.3 * rnd(n + 580), r * 1.6, r, r) }
+            for n in 0..26 { let e = (rnd(n + j * 30 + i * 70 + 500) - 0.5) * 0.62; let r = 0.007 + 0.016 * rnd(n + 540); let g = 0.6 + 0.4 * rnd(n + 560); k.ink(0.40 * g, 0.45 * g, 0.46 * g); k.el(PAINT, s * q + e, 0.02 + 0.10 * rnd(n + 520) * (1.0 - std.f32.abs(e) * 2.2), 0.35 + 0.3 * rnd(n + 580), r * 1.6, r, r) }
         }
         for j in 0..5 { let q = 0.05 + 0.35 * (1 + j * 2).to_f32(); let y = 1.2 + 0.7 * rnd(j + i * 8 + 40); for n in 0..3 { let e = 0.016 * (n.to_f32() - 1.0); k.ink(0.15, 0.17, 0.17); k.ln(PAINT, v(s * (q + e), y - 0.2 * n.to_f32(), 0.115 - 0.10 * q), v(s * (q + e * 1.6), 0.0, 0.135 - 0.10 * q), 0.0045) } }
         // balance beam, white at the end where people sit, the paint rubbed grey on top
