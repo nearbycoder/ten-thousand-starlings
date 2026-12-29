@@ -74,7 +74,7 @@ namespace Starlings
         void MakePost()
         {
             var o = new GameObject("Post"); o.transform.SetParent(transform, false); _vol = o.AddComponent<Volume>(); _vol.isGlobal = true; _vol.priority = 10; var p = ScriptableObject.CreateInstance<VolumeProfile>(); p.hideFlags = HideFlags.DontSave; _vol.sharedProfile = p;
-            _bloom = p.Add<Bloom>(true); _bloom.threshold.value = 1.0f; _bloom.intensity.value = 1.5f; _bloom.scatter.value = 0.70f; _bloom.clamp.value = 24; _bloom.tint.value = Color.white; _bloom.highQualityFiltering.value = false; _bloom.dirtIntensity.value = 0;
+            _bloom = p.Add<Bloom>(true); _bloom.threshold.value = 0.85f; _bloom.intensity.value = 2.3f; _bloom.scatter.value = 0.74f; _bloom.clamp.value = 24; _bloom.tint.value = Color.white; _bloom.highQualityFiltering.value = false; _bloom.dirtIntensity.value = 0;
             _tone = p.Add<Tonemapping>(true); _tone.mode.value = TonemappingMode.ACES; _adj = p.Add<ColorAdjustments>(true); _adj.contrast.value = 6; _adj.hueShift.value = 0; _adj.colorFilter.value = Color.white; _vig = p.Add<Vignette>(true); _vig.color.value = new Color(0.03f, 0.02f, 0.05f); _vig.intensity.value = 0.24f; _vig.smoothness.value = 0.55f; _vig.rounded.value = false; _grain = p.Add<FilmGrain>(true); _grain.type.value = FilmGrainLookup.Thin1; _grain.intensity.value = 0.14f; _grain.response.value = 0.75f;
         }
 
@@ -188,7 +188,7 @@ namespace Starlings
         }
         void Post()
         {
-            var o = D.O; bool b = o.On(Tech.Bloom), a = o.On(Tech.ACES); _bloom.active = b; _tone.mode.value = a ? TonemappingMode.ACES : TonemappingMode.None; _adj.postExposure.value = Mathf.Log(Mathf.Max(0.05f, Now.Exposure * (a ? 1.12f : 0.92f)), 2); _adj.saturation.value = (Now.Sat - 1) * 100; _bloom.threshold.value = Mathf.Lerp(1.25f, 0.85f, Dusk); _bloom.intensity.value = Mathf.Lerp(0.42f, 0.70f, Dusk);
+            var o = D.O; bool b = o.On(Tech.Bloom), a = o.On(Tech.ACES); _bloom.active = b; _tone.mode.value = a ? TonemappingMode.ACES : TonemappingMode.None; _adj.postExposure.value = Mathf.Log(Mathf.Max(0.05f, Now.Exposure * (a ? 1.12f : 0.92f)), 2); _adj.saturation.value = (Now.Sat - 1) * 100; _bloom.threshold.value = Mathf.Lerp(1.15f, 0.80f, Dusk); _bloom.intensity.value = Mathf.Lerp(0.9f, 2.4f, Dusk);
         }
         void OnDestroy() { _sky?.Free(); if (_refl != null) { _refl.Release(); Destroy(_refl); } }
     }
