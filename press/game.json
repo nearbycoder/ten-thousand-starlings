@@ -15,7 +15,7 @@
     "#203768",
     "#17110f"
   ],
-  "version": "1.0.0",
+  "version": "1.0.1",
   "play": "https://nearbycoder.github.io/ten-thousand-starlings/play/",
   "site": "https://nearbycoder.github.io/ten-thousand-starlings/",
   "repo": "https://github.com/nearbycoder/ten-thousand-starlings",
@@ -34,24 +34,24 @@
   },
   "downloads": {
     "windows": {
-      "url": "https://github.com/nearbycoder/ten-thousand-starlings/releases/download/v1.0.0/ten-thousand-starlings-1.0.0-windows.zip",
-      "bytes": 359578093,
-      "sha256": "604157a18d9f8dd18c2a487a46eb240ec5072267c066cb66f351ed1f66c70d8e"
+      "url": "https://github.com/nearbycoder/ten-thousand-starlings/releases/download/v1.0.1/ten-thousand-starlings-1.0.1-windows.zip",
+      "bytes": 359578329,
+      "sha256": "b555367e82a156c0363ac8cdc20619e357501a5a17d519f628bb44206302375a"
     },
     "mac": {
-      "url": "https://github.com/nearbycoder/ten-thousand-starlings/releases/download/v1.0.0/ten-thousand-starlings-1.0.0-mac.zip",
-      "bytes": 352159572,
-      "sha256": "b913347b6e028da28ed183d36a791611ad7c144efad07e0fd8d70273e352ed29"
+      "url": "https://github.com/nearbycoder/ten-thousand-starlings/releases/download/v1.0.1/ten-thousand-starlings-1.0.1-mac.zip",
+      "bytes": 352160602,
+      "sha256": "8d72918b20bcf1746806ef228003dbcfb883fd5aed370cf39ec84ac5e8627684"
     },
     "linux": {
-      "url": "https://github.com/nearbycoder/ten-thousand-starlings/releases/download/v1.0.0/ten-thousand-starlings-1.0.0-linux.zip",
-      "bytes": 358866745,
-      "sha256": "e851c7d754dc996d93fe16cb831efb159e694a9743f52cb10dbe6c6c2e359b2f"
+      "url": "https://github.com/nearbycoder/ten-thousand-starlings/releases/download/v1.0.1/ten-thousand-starlings-1.0.1-linux.zip",
+      "bytes": 358866888,
+      "sha256": "5bc45ea4ff578779e326c9ebc63733f673c2b5a8ac7f027f7f68238a0fae733e"
     },
     "android": {
-      "url": "https://github.com/nearbycoder/ten-thousand-starlings/releases/download/v1.0.0/ten-thousand-starlings-1.0.0-android.apk",
-      "bytes": 141434214,
-      "sha256": "7a17041a512b2c1b510aa613e21f697f1a400f8bc4ee3b6b8bb93a9edad68058"
+      "url": "https://github.com/nearbycoder/ten-thousand-starlings/releases/download/v1.0.1/ten-thousand-starlings-1.0.1-android.apk",
+      "bytes": 141435018,
+      "sha256": "15078de14273fe8e7b2bbf2f39e64e15de79b42d56d87fd6ad6d9be2c173f197"
     }
   }
 }
