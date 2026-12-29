@@ -4,15 +4,23 @@ from fxlib import *
 
 # ---------------------------------------------------------------- the notes of joining. A quick chirp that lands on its pitch and rings a moment.
 def join(midi,k):
-    r=rng('join',midi,k); f0=hz(midi); L=.62; n=int(L*SR); t=T(n); up=r.uniform(2.5,5.); a=r.uniform(.022,.032)
-    # the bird: from below, over the note, and settling; second voice a shade late
-    semi=-up*np.exp(-t/(a*.55))+1.1*np.exp(-((t-a*1.7)/.012)**2)+.10*np.sin(2*np.pi*27*t)*np.exp(-t/.05); body=smooth(t/.006)*(.75*np.exp(-t/.060)+.25*np.exp(-t/.17)); dip=1-.55*bell(t,a*1.3,.006)
-    b=voice(f0*2**(semi/12),body*dip,(1,.16,.05,.02),breath=.018,key=(midi,k))
-    # what makes it music: a small glass tone on the same pitch
-    g=sum(q*np.sin(2*np.pi*f0*m*t+i)*np.exp(-t/d) for i,(m,q,d) in enumerate(((1,1,.24),(2.0,.20,.12),(3.01,.09,.06),(.5,.22,.16)))) *smooth((t-.004)/.012)
-    p=flap(('jf',midi,k),.8,.5)*.10; x=b*.80+g.astype(np.float32)*.36; x[:len(p)]+=p; x=st(x); return reverb(np.pad(x,((0,0),(0,int(.7*SR)))),'sky',.17)
+    """Three ways to say hello: tswee (up into the note), chi-wee (a blip above, then the note), trrl (three quick beads, then the note)."""
+    r=rng('join',midi,k); f0=hz(midi); L=.5; n=int(L*SR); t=T(n); hi=(midi-79)/24.; it=[]
+    def body(at,d,semi,am=1.,rel=.05,lev=1.):   # one syllable that ends on the pitch
+        q=int((d+rel*5)*SR); s=T(q); v=voice(f0*2**(semi(s)/12),smooth(s/.005)*np.where(s<d,1,np.exp(-(s-d)/rel))*am*(1-.10*np.sin(2*np.pi*r.uniform(38,52)*s)),(1,.13-.05*hi,.05,.02),breath=.022,key=(midi,k,at)); it.append((v,at,lev,0))
+    if k==0: a=r.uniform(.026,.034); body(0,.095,lambda s:-r.uniform(5,7)*np.exp(-s/(a*.5))+.9*np.exp(-((s-a*1.6)/.011)**2)+.12*np.sin(2*np.pi*29*s)*np.exp(-s/.06)); st_=a
+    elif k==1:
+        q=int(.030*SR); s=T(q); it.append((voice(f0*2**((7-9*s/.03)/12),np.sin(np.pi*s/.03)**1.3,(1,.2,.06),breath=.05,key=(midi,k)),0,.55,0)); body(.043,.085,lambda s:-3.2*np.exp(-s/.013)+.10*np.sin(2*np.pi*33*s)*np.exp(-s/.05)); st_=.055
+    else:
+        for i in range(3): q=int(.024*SR); s=T(q); it.append((voice(f0*2**((2.4-3.6*s/.024)/12),np.sin(np.pi*s/.024)**1.2,(1,.18,.05),breath=.04,key=(midi,k,i)),i*.031,.38+.14*i,0))
+        body(.094,.08,lambda s:-2.*np.exp(-s/.010)); st_=.10
+    b=place(it,L,1)[:n]
+    # what makes it music: a small glass tone on the same pitch, under the bird
+    u=np.maximum(t-st_,0); g=sum(q*np.sin(2*np.pi*f0*m*u+i)*np.exp(-u/d) for i,(m,q,d) in enumerate(((1,1,.17),(2.0,.16,.09),(.5,.30,.14)))) *smooth(u/.010)
+    p=flap(('jf',midi,k),.8,.5)*.07; x=b*.85+g.astype(np.float32)*.24; x[:len(p)]+=p; x=st(x); return reverb(np.pad(x,((0,0),(0,int(.6*SR)))),'sky',.15)
+JOIN=(79,83,87,91,95,99,103)
 def joins():
-    for m in (74,78,82,86,90,94,98): fx('join_%d'%m,[join(m,k) for k in range(2)],play=-24.5-(m-74)*.10,spread=5,gap=.03,rank=2,q=.4)
+    for m in JOIN: fx('join_%d'%m,[join(m,k) for k in range(3)],play=-24.5-(m-79)*.12,spread=5,gap=.03,rank=2)
 def feeds():
     """A beak and a crumb: a tick with a pitch in it."""
     for m in (69,75,81,87,93):

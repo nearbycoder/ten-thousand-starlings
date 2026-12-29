@@ -59,14 +59,14 @@ namespace Starlings
         /// Birds that join sing: a step along the notes of the chord that is sounding, on the beat's own grid. One after another they climb and turn, so a good sweep through stragglers is a phrase.
         void Joined(float x, double birds, int kind)
         {
-            float gap = _now - _joinLast; _joinLast = _now; double at = Grid(8, 0.012); Tones(ChordAt(at + 0.05), 74, 98); int top = _toneN - 1;
+            float gap = _now - _joinLast; _joinLast = _now; double at = Grid(8, 0.012); Tones(ChordAt(at + 0.05), 79, 103); int top = _toneN - 1;
             if (gap > 5f) { _joinStep = Mathf.Min(top, UnityEngine.Random.Range(0, 2)); _joinDir = 1; }
             int notes = birds < 2 ? 1 : birds < 5 ? 2 : birds < 20 ? 3 : birds < 120 ? 4 : birds < 700 ? 5 : 6; float pan = PanAt(x) * 0.8f, vol = 1f / Mathf.Pow(notes, 0.35f), step = Beat / 4; if (_joinFree > at + 0.6) notes = 1;
             if (_joinFree > at) at = _joinFree;
             for (int i = 0; i < notes; i++)
             {
                 if (_joinStep > top) { _joinStep = Mathf.Max(0, top - 1); _joinDir = -1; } if (_joinStep < 0) { _joinStep = Mathf.Min(1, top); _joinDir = 1; }
-                Tones(ChordAt(at + 0.05), 74, 98); top = _toneN - 1; int m = _tones[Mathf.Clamp(_joinStep, 0, top)]; Note("join", m, vol * (i == 0 ? 1 : 0.82f), Mathf.Clamp(pan + (i - notes * 0.5f) * 0.08f, -0.9f, 0.9f), at);
+                Tones(ChordAt(at + 0.05), 79, 103); top = _toneN - 1; int m = _tones[Mathf.Clamp(_joinStep, 0, top)]; Note("join", m, vol * (i == 0 ? 1 : 0.82f), Mathf.Clamp(pan + (i - notes * 0.5f) * 0.08f, -0.9f, 0.9f), at);
                 // up mostly, sometimes a skip, sometimes a turn
                 float r = UnityEngine.Random.value; _joinStep += _joinDir * (r < 0.72f ? 1 : 2); if (r > 0.93f) _joinDir = -_joinDir; at += step;
             }

@@ -133,7 +133,7 @@ namespace Starlings
                 case EventKind.GoalDone: _bigAt = _now; Play("wonder", 1); Tuned("glass", 62, 98, 0.8f, 0, 6, 2); Duck(0.6f, 1.4f, 3f); _glow = 1; break;
                 case EventKind.ActOpened: Play("page_turn", 0.8f); break;
                 case EventKind.EveningEnding: Play("homeward", 0.7f); break;
-                case EventKind.UpgradeBought: Play("perch", 1); Tuned("join", 74, 91, 0.5f, 0, 2, 4); break;
+                case EventKind.UpgradeBought: Play("perch", 1); Tuned("join", 79, 95, 0.5f, 0, 2, 4); break;
                 case EventKind.LeadersChanged: Play("pencil", 0.7f); break;
                 case EventKind.Milestone: _bigAt = _now; Play("milestone", 1); Tuned("glass", 62, 93, 0.75f, 0, 5, 4); Duck(0.75f, 0.6f, 2f); _glow = 1; break;
                 case EventKind.Line: if (e.A == 1) Play("pencil", 0.55f); break;

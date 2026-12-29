@@ -66,7 +66,7 @@ def evening(act='marsh'):
     st16=60/bpm/4; step=0
     for a,b in ((6,1),(9,1),(12,1),(17,2),(20,3),(24,4),(30,5),(34,3),(40,8),(48,6),(53,12),(80,12),(84,14),(95,20),(104,30),(108,40)):
         k=1 if b<2 else 2 if b<5 else 3 if b<20 else 4; at=np.ceil(a/st16*2)*st16/2
-        for i in range(k): c=chord(at); tones=[q for q in range(74,99) if any((q-n)%12==0 for n in c)]; m.note('join',tones[min(step%(2*len(tones)-2),2*len(tones)-2-step%(2*len(tones)-2))],at,.82/k**.35,r.uniform(-.5,.5)); step+=1; at+=st16
+        for i in range(k): c=chord(at); tones=[q for q in range(79,104) if any((q-n)%12==0 for n in c)]; m.note('join',tones[min(step%(2*len(tones)-2),2*len(tones)-2-step%(2*len(tones)-2))],at,.82/k**.35,r.uniform(-.5,.5)); step+=1; at+=st16
         if b>=4: m.play('flurry',a,.5,r.uniform(-.5,.5))
     for a in np.arange(26,29,.31): m.note('feed',r.choice([q for q in range(69,94) if any((q-n)%12==0 for n in chord(a))]),a,.7,.2)
     for nm,a,v,p in (('takeoff',0,.5,0),('curlew',14,.7,-.6),('thread',42,.9,.1),('bittern',50,.75,.5),('falcon',56,.8,.5),('breath',62,1,.5),('falcon',62,1,.5),('stoop',64.6,1,.3),('miss',67.4,1,.1),('wave_r',67.6,1,0),('perfect',67.7,.9,0),('falcon_far',74,.8,-.5),('lift',86,1,-.2),('wave_l',91,.6,0),('curlew',99,.6,.5),('homeward',108,.7,0)): m.play(nm,a,v,p)
