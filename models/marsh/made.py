@@ -72,12 +72,12 @@ def creel(k, x, y, z, w=.36, h=.40, yaw=0.):
     net(k, lambda u, q: Q(-w + 2 * w * u, h * math.sin(q * PI) ** .8 + .006, .275 * math.cos(q * PI)), 11, 10, .0045, v(.10, .22, .20)); k.shade(v(.50, .47, .42), .1); k.el(PLAIN, *Q(.05, h * .3, .1), .08, .05, .05)
 @card(0)
 def pier(k):
-    h = deckline(.7); k.view(0, 7); posts = [.98, 1.10, .92, .98]; staging(k, h, posts, new=((6.1, .070),), braces=(1, 2, 0, 1)); rail(k, h, [(-1, 0, .20), (0, 1, .17), (1, 2, .27), (2, 3, .15), (3, 4, .20)], posts)
+    h = deckline(.7); k.view(0, 7); posts = [.98, 1.10, .92, .98]; staging(k, h, posts, new=((6.1, .070),), braces=(1, 2, 0, 1)); rail(k, h, [(0, 1, .17), (1, 2, .27), (2, 3, .15), (3, 4, .20)], posts)
     # the shore: a gangplank off a bank, a gatepost, tussocks
     for q in range(4): k.shade(GREY, .35); z = -.72 + .47 * q; B(k, WOOD, (-1.75, .30 + k.rr(-.03, .03), z), (.14, h(0) + .05, z + k.rr(-.03, .03)), Z, .215, .024, .06)
     for q in range(8): k.shade(DARK, .3); u = q / 7.5; B(k, WOOD, (-1.55 + 1.6 * u, .39 + 1.02 * u, -.95), (-1.55 + 1.6 * u, .39 + 1.02 * u, .93), X, .022, .018, .02)
     pile(k, -1.35, 1.12, 1.66, .12, dx=-.10, tide=.1, kelp=4, lash=1.38); pile(k, -1.30, -1.12, 1.45, .11, dx=.05, tide=.1, kelp=0); R(k, (-1.42, 1.40, 1.24), (1.25, h(0) + .80, 1.16), .20, .021)
-    k.shade(v(.105, .088, .050), .1); k.lump(EARTH, V(-2.3, -.52, .2), 1.9, .80, 1.9, .3); grass(k, -3.1, -.75, .05, -.6, 1.7, 420, (.25, .75), f=lambda x, z: .24 * (1 - ((x + 2.2) / 2.1) ** 2))
+    k.shade(v(.105, .088, .050), .1); bank = lambda x, z: -1.1 + 1.42 * math.sqrt(max(.02, 1 - ((x + 2.7) / 2.75) ** 2 - ((z - .2) / 2.6) ** 2)) + .10 * _vn(x * 1.3, z * 1.3, 2.); u, w = np.meshgrid(np.linspace(-5.4, .02, 60), np.linspace(2.7, -2.2, 34)); k.lattice(EARTH, [[(x, max(bank(x, z), -1.2), z) for x, z in zip(a, b)] for a, b in zip(u, w)], tone=1 + .6 * nfbm(u * 2, w * 2, 1, 3)); grass(k, -5.1, -.35, 0, -1.6, 2.4, 1300, (.18, .62), f=bank); grass(k, -4.6, -2.0, 0, -1.2, 1.2, 60, (.7, 1.25), dry=.9, w=.010, f=bank)
     # a lifebuoy on the second post
     a = np.linspace(0, math.tau, 41); x, y = 3.77, h(3.75) + .66
     for q in range(8): t = np.linspace(q, q + 1.02, 9) * math.tau / 8 + .2; k.shade(v(.62, .13, .07) if q % 2 else v(.66, .62, .54), .1); k._sweep(PAINT, np.stack([x + .25 * np.cos(t), y + .25 * np.sin(t), np.full(9, 1.22)], 1), .058, 14, False)
@@ -139,7 +139,7 @@ def maud(k):
     def body(P):
         d = melt(seg(P, (-.16, .56, 0), (-.13, .98, 0), .195, .150), egg(P, (-.17, .74, 0), (.215, .27, .225)), egg(P, (-.02, .60, 0), (.24, .125, .235)), seg(P, (-.105, 1.00, -.11), (-.105, 1.00, .11), .092), seg(P, (-.09, 1.02, 0), (-.06, 1.13, 0), .095, .075), s=.09)
         d = melt(d, seg(P, (-.20, .56, -.12), (-.27, .30, -.13), .13, .10), seg(P, (-.20, .56, .12), (-.25, .27, .15), .13, .11), seg(P, (.05, .58, .15), (.30, .56, .20), .105, .060), s=.08)
-        cr = np.sin(P[..., 1] * 46 + P[..., 0] * 22 + 5 * f3(P, 4)) * .006 * np.clip(1 - np.abs(P[..., 1] - .70) / .22, 0, 1); return d + cr + .014 * f3(P, 7)
+        cr = np.sin(P[..., 1] * 46 + P[..., 0] * 22 + 5 * f3(P, 4)) * .006 * np.clip(1 - np.abs(P[..., 1] - .70) / .22, 0, 1); return np.maximum(d + cr + .014 * f3(P, 7), .262 + .03 * np.sin(P[..., 2] * 21 + 1) + .02 * np.sin(P[..., 0] * 30) - P[..., 1])
     ct = lambda P, N: (1 + .45 * f3(P, 8)) * (1 + .35 * nst(.35, .9, N[:, 1])) * (1 - .35 * nst(.42, .28, P[:, 1])); k.c = coat; carve(k, PLAIN, body, (-.50, .14, -.34), (.40, 1.24, .34), .0135, ct)
     k.c = coat.mul(.80); carve(k, PLAIN, lambda P: melt(egg(P, (-.145, 1.115, 0), (.125, .070, .135), .5), egg(P, (-.05, 1.09, 0), (.10, .045, .12), -.4), s=.05) + .012 * f3(P, 11), (-.32, .98, -.18), (.10, 1.24, .18), .011, ct)
     # near arm down to the notebook, far arm up to her brow
@@ -188,4 +188,7 @@ def fit(names):
         if r[1] in ('pier', 'pier_b'): f[2] = 10.
         r[2] = ','.join(f'{q:.2f}'.rstrip('0').rstrip('.') for q in f); print(r[1], r[2], len(P))
     open(path + '.new', 'w').write('\n'.join('\t'.join(r) for r in rows) + '\n'); os.replace(path + '.new', path)
-if __name__ == '__main__': sys.modules['made'] = sys.modules['__main__']; fit(sys.argv[2:])
+if __name__ == '__main__': sys.modules['made'] = sys.modules['__main__']
+for _m in ('made_b', 'made_c'):
+    if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), _m + '.py')): __import__(_m)
+if __name__ == '__main__': fit(sys.argv[2:])

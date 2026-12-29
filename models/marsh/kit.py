@@ -131,9 +131,9 @@ class Kit:
     def __init__(k, *b):
         k.m = [Slot(k, i) for i in range(16)]; k.t = [[] for _ in range(16)]; k.c = V(.5, .5, .5); k.vary = .25; k.x = Pose(); k.tide = -99.; k.n = 1; k.b = b; k.rnd = random.Random(1); k.turned = None
     def r(k): k.n += 1; return k.rnd.random()
-    def view(k, yaw=0., pitch=0.):
-        """Turns the finished model, tide marks and all, towards the painter. Degrees; yaw > 0 brings its left side to the front, pitch > 0 looks down on it."""
-        a, b = math.radians(yaw), math.radians(pitch); c, s, d, e = math.cos(a), math.sin(a), math.cos(b), math.sin(b); k.turned = np.array(((1, 0, 0), (0, d, -e), (0, e, d))) @ np.array(((c, 0, s), (0, 1, 0), (-s, 0, c)))
+    def view(k, yaw=0., pitch=0., level=0.):
+        """Turns the finished model, tide marks and all, towards the painter. Degrees; yaw > 0 brings its left side to the front, pitch > 0 looks down on it. level = 1 keeps a boat's water line flat in the picture."""
+        a, b = math.radians(yaw), math.radians(pitch); c, s, d, e = math.cos(a), math.sin(a), math.cos(b), math.sin(b); k.turned = np.array(((1, 0, 0), (0, d, -e), (0, e, d))) @ np.array(((c, 0, s), (0, 1, 0), (-s, 0, c))); k.turned = np.array(((1, 0, 0), (-level * math.tan(a) * e, 1, 0), (0, 0, 1))) @ k.turned
     def rr(k, a, b): return a + (b - a) * k.r()
     def ink(k, r, g, b): k.c = V(r, g, b)
     def shade(k, c, a): q = 1 + (k.r() - .5) * 2 * a; w = 1 + (k.r() - .5) * .7 * a; k.c = V(c.x * q * w, c.y * q, c.z * q / w)
@@ -171,7 +171,7 @@ class Kit:
         else: du = np.gradient(P, axis=1)
         N = _unit(np.cross(du, np.gradient(P, axis=0)))
         if U is None: L = np.cumsum(np.concatenate([[0], np.linalg.norm(np.diff(P[nw // 2], axis=0), axis=1)])); H = np.cumsum(np.concatenate([[0], np.linalg.norm(np.diff(P[:, nu // 2], axis=0), axis=1)])); t = uvs(i); U = np.stack(np.broadcast_arrays(L[None] * t, H[:, None] * t), -1)
-        k.add(i, P, N, U, _mesh(nu, nw), None if tone is None else np.asarray(tone).ravel())
+        k.add(i, P, N, U, _mesh(nu, nw), None if tone is None else np.asarray(tone).reshape(-1, 3) if np.size(tone) == P.size else np.broadcast_to(tone, P.shape[:2]).ravel())
     def grid(k, i, nu, nw, f, tile=None): k.lattice(i, [[f(a / nu, b / nw).np() for a in range(nu + 1)] for b in range(nw + 1)])
     def bx(k, i, x0, y0, z0, x1, y1, z1): k.bb(i, x0, y0, z0, x1, y1, z1, 0.)
     def bb(k, i, x0, y0, z0, x1, y1, z1, r):
