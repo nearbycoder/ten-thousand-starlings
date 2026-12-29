@@ -138,7 +138,8 @@ float3 PaintedLightEx(PaintedSurface s, float3 lamps) {
     float dn = nh * nh * (a * a - 1) + 1; float D = a * a / (dn * dn * 3.14159);
     float fre = pow(1 - saturate(dot(N, V)), 4);
     float3 shine = _SunCol.rgb * min(D, 12) * (0.04 + 0.5 * fre) * saturate(nl) * sh * s.spec * ao;
-    shine += _SkyHor.rgb * (1 - rough) * (1 - rough) * (0.04 + 0.6 * fre) * ao * s.spec;
+    float wet = (1 - rough) * (1 - rough) * ao * s.spec;
+    shine += (lerp(_SkyHor.rgb, _AmbTop.rgb, saturate(N.y) * 0.6) * (0.10 + 0.75 * fre) + lamps * 0.45) * wet;     // slates, wet stone and mud hold the sky and the lamps; dry things do not
     // Rim: the bright edge a backlit thing has
     float rim = pow(1 - saturate(dot(N, V)), 3) * saturate(0.45 + nl * 0.8) * LAB_RIM;
     shine += (_SunCol.rgb * 0.80 * sh + _SkyHor.rgb * 0.42) * rim * (0.26 + s.albedo) * lerp(0.15, 1, ao) * lerp(1, 0.35, saturate(s.trans));
