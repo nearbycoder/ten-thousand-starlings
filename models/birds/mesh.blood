@@ -165,14 +165,13 @@ priv fn hackles(mut o: bloodshot.Mesh3D, p: Bird, l0: f32, l1: f32, a0: f32, a1:
     add(mut o, soft(m, 100.0))
 }
 
-/// Head plumes, as thin leaves rising from the crown.
+/// Head plumes: tapering wisps rooted in the crown that rise and curl.
 priv fn plume(mut o: bloodshot.Mesh3D, c: bloodshot.V3, back: bloodshot.V3, up: bloodshot.V3, len: f32, w: f32, curl: f32) {
-    let m = bloodshot.Mesh3D {}; let rg = up.cross(back).unit()
-    for r in 0..5 { let t = r.to_f32() / 4.0; let k = w * rt(1.0 - t) * (0.5 + 1.1 * t) ; let q = c.add(back.mul(len * t)).add(up.mul(len * (0.30 * t + curl * t * t)))
-        for s in 0..3 { let e = s.to_f32() - 1.0; let uv = small_uv(3u32, t, 0.5 + 0.5 * e); m.vertex(q.add(rg.mul(k * e)).add(up.mul(if s == 1 { 0.004 * (1.0 - t) } else { 0.0 })), up, uv.u, uv.v) } }
-    let n = m.positions.len(); for i in 0..n { let q = m.positions[i]; let uv = m.uvs[i]; m.vertex(q.sub(up.mul(0.0012)), up.mul(-1.0), uv.u, uv.v) }
-    for r in 0..4 { for s in 0..2 { let a = r * 3 + s; tri(mut m, a, a + 1, a + 4, up); tri(mut m, a, a + 4, a + 3, up); tri(mut m, a + n, a + 1 + n, a + 4 + n, up.mul(-1.0)); tri(mut m, a + n, a + 4 + n, a + 3 + n, up.mul(-1.0)) } }
-    add(mut o, soft(m, 60.0))
+    let m = bloodshot.Mesh3D {}; let rg = up.cross(back).unit(); let rows = 6u64
+    for r in 0..rows + 1 { let t = r.to_f32() / rows.to_f32(); let k = w * (0.62 + 1.1 * t) * pw(1.0 - t, 0.75) + 0.0002; let q = c.add(back.mul(len * t)).add(up.mul(len * (0.10 * t + curl * t * t)))
+        for s in 0..5 { let g = PI * 0.5 * s.to_f32(); let uv = small_uv(3u32, t, 0.5 + 0.5 * sn(g)); m.vertex(q.add(rg.mul(k * sn(g))).add(up.mul(k * 0.62 * cs(g))), rg.mul(sn(g)).add(up.mul(cs(g))), uv.u, uv.v) } }
+    for r in 0..rows { for s in 0..4 { let a = r * 5 + s; let g = PI * 0.5 * (s.to_f32() + 0.5); let out = rg.mul(sn(g)).add(up.mul(cs(g))); tri(mut m, a, a + 1, a + 6, out); tri(mut m, a, a + 6, a + 5, out) } }
+    add(mut o, soft(m, 100.0))
 }
 
 // ------------------------------------------------------------------ whole birds
@@ -199,8 +198,13 @@ pub fn hero(p: Bird, fb: Bird) -> bloodshot.Mesh3D {
         hackles(mut o, p, 0.14, 0.40, 0.56, 1.0, 5, 5, 0.075 * p.hackle, 0.15, 0.0085 * p.hackle)
         hackles(mut o, p, 0.16, 0.36, 0.02, 0.42, 3, 4, 0.060 * p.hackle, 0.13, 0.0040 * p.hackle)
     }
-    if p.crest > 0.0 { let s = p.at_z(p.eye_z - 0.010); let c = v(0.0, s.y + s.hu * 0.92, s.z); for k in 0..3 { let e = k.to_f32() - 1.0; plume(mut o, c.add(v(0.004 * e, -0.002 * ab(e), 0.003 - 0.004 * ab(e))), v(0.10 * e, 0.0, -1.0).unit(), v(0.0, 1.0, 0.0), p.crest * (1.0 - 0.2 * ab(e)), 0.006 + p.crest * 0.05, 0.12 + 0.3 * p.crest) } }
+    if p.crest > 0.0 { let s = p.at_z(p.eye_z - 0.022); crest(mut o, p, v(0.0, s.y + s.hu * 0.80, s.z), v(0.0, 0.0, 1.0), v(0.0, 1.0, 0.0), v(1.0, 0.0, 0.0), 5) }
     o
+}
+/// A crest of n wisps. The lapwing's is long, thin and curls up; the others lie back over the nape.
+priv fn crest(mut o: bloodshot.Mesh3D, p: Bird, c: bloodshot.V3, f: bloodshot.V3, u: bloodshot.V3, r: bloodshot.V3, n: u64) {
+    let lap = p.kind == 5u32; let w = if lap { 0.0042 } else { 0.0150 }; let curl = if lap { 0.52 } else if p.kind == 1u32 { 0.20 } else { -0.20 }
+    for k in 0..n { let e = if n == 1 { 0.0f32 } else { 2.0 * k.to_f32() / (n - 1).to_f32() - 1.0 }; let far = ab(e); plume(mut o, c.add(r.mul((if lap { 0.0030 } else { 0.0085 }) * e)).sub(u.mul(0.0030 * far)).sub(f.mul(0.004 * far)), f.mul(-1.0).add(r.mul(0.14 * e)).add(u.mul(if lap { 0.20 } else { 0.06 - 0.10 * far })).unit(), u, p.crest * (1.0 - 0.28 * far), w * (if n == 1 { 1.5 } else { 1.0 }), curl * (1.0 - 0.35 * far)) }
 }
 /// Station whose z is nearest.
 pub fn Bird.at_z(b: Bird, z: f32) -> St {
@@ -237,7 +241,7 @@ pub fn middle(p: Bird) -> bloodshot.Mesh3D {
     sheet_wing(mut half, p, bx, xs[0..11], 2, 0.007, false); sheet_tail(mut half, p, bx, 2)
     add(mut o, half); add(mut o, mirror(half))
     let b0 = p.st(0.0); bill(mut o, v(0.0, b0.y, b0.z - 0.004), v(0.0, -0.10, 1.0).unit(), v(0.0, 1.0, 0.10).unit(), p.bill_len, p.bill_w, p.bill_h, p.bill_drop, p.bill_hook, p.bill_flat, 1, 4)
-    if p.crest > 0.0 { let s = p.at_z(p.eye_z - 0.010); plume(mut o, v(0.0, s.y + s.hu * 0.92, s.z), v(0.0, 0.0, -1.0), v(0.0, 1.0, 0.0), p.crest, 0.006 + p.crest * 0.05, 0.12 + 0.3 * p.crest) }
+    if p.crest > 0.0 { let s = p.at_z(p.eye_z - 0.022); crest(mut o, p, v(0.0, s.y + s.hu * 0.80, s.z), v(0.0, 0.0, 1.0), v(0.0, 1.0, 0.0), v(1.0, 0.0, 0.0), 1) }
     o
 }
 /// About fifty triangles: a spindle, two bent wings, a tail.

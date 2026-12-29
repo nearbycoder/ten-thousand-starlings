@@ -51,7 +51,7 @@ pub struct Bird {
     pub crest: f32 = 0.0, pub hackle: f32 = 0.0, pub feet: f32 = 0.0
     /// shut: 1 folds the wings back for the stoop. bunch: above 1 the outer quill tips crowd towards the point. tipc: how round the last of the leading edge falls. fair: how high the wing root climbs the shoulder.
     pub shut: f32 = 0.0, pub bunch: f32 = 1.16, pub fair: f32 = 0.80, pub tipc: f32 = 1.25
-    pub lean: f32 = 48.0, pub head_lean: f32 = 8.0, pub leg: f32 = 0.055, pub puff: f32 = 1.12
+    pub lean: f32 = 48.0, pub head_lean: f32 = 8.0, pub neck_up: f32 = -1.0, pub leg: f32 = 0.055, pub puff: f32 = 1.12
 }
 
 @derive(Copy)
