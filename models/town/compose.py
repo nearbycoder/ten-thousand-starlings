@@ -42,8 +42,9 @@ add("viaduct",-75,0.5,47.0,22.0,repeat=7,tint="#d8d2e6")
 for x,z,y in ((109.6,3.7,0),(155.4,3.7,0),(44.2,16.7,.5)): add("tower",x,y,z,4.6)     # the pier towers that end each stretch, with their signals
 add("narrowboat",6.5,-0.02,1.6,19.8,tag="boat"); add("narrowboat2",70,-0.02,1.7,19.8,tag="boat"); add("narrowboat",172,-0.02,1.9,19.8,tag="boat")
 # --- close to the eye
-add("railings",-7,0.35,-4.2,12,repeat=2); add("railings",100,0.35,-4.2,12); add("railings",164,0.35,-4.2,12,repeat=2)
-add("branches",8,8.8,-3.0,16,sway=.4,shadow=False); add("branches",100,9.4,-3.0,16,sway=.4,shadow=False,flip=True)
+add("railings",-7,1.65,-4.2,12,repeat=2); add("railings",176,1.65,-4.2,12,repeat=2)     # the near bank at both ends of the act; a lamp closes each run
+add("lamp",11.2,.45,-4.3,1.6); add("lamp",169.8,.45,-4.3,1.6)
+add("tree",1.5,.45,-3.7,11.2,sway=.4,shadow=False); add("tree",184.0,.45,-3.7,11.2,sway=.4,shadow=False,flip=True)     # bare planes on it, to look between
 # --- smoke: the picture's foot leaves the pot 12 % in from its left side (smoke.py); only smoke has the tag, for the game lets it drift
 def smoke(card,x,y,z,w,**k): L.append(dict(card="town/"+card,x=round(x+.38*w,3),y=round(y,3),z=z,w=w,flip=False,sway=0,shadow=False,glow=1,tint="#ffffff",repeat=0,gap=0,jitter=0,tag="smoke") | k)
 smoke("smoke_mill",122.6,51.0,99.5,40); smoke("smoke_mill",21.6,58.0,150.5,46,tint="#dcd6ea")

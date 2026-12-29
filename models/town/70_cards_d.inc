@@ -11,7 +11,7 @@ priv fn card_houses(mut k: Kit) {
         k.white(); k.pic(LIT, dx - 0.46, 2.18, dx + 0.46, 2.52, -0.17, 1.0, 0.2, 4.0, 8.0, false); k.ink(0.75, 0.52, 0.2); k.sp(FLAT, dx + 0.34, 1.05, -0.12, 0.035); k.bx(FLAT, dx - 0.12, 1.08, -0.2, dx + 0.12, 1.12, -0.12)
         k.ink(0.92, 0.88, 0.82); k.bb(STONE, dx - 0.62, -0.05, -0.1, dx + 0.62, 0.14, 0.45, 0.03); for j in 0..9 { let g = PI * j.to_f32() / 9.0; let h = PI * (j.to_f32() + 1.0) / 9.0; k.st(STONE, v(dx + 0.56 * cosf(g), 2.15 + 0.44 * sinf(g), 0.0), v(dx + 0.56 * cosf(h), 2.15 + 0.44 * sinf(h), 0.0), 0.07, 0.05) }
         k.ink(q, q * 0.93, q * 0.92); k.bx(BRICK, a, 3.05, -0.05, b, 3.15, 0.05); k.bx(BRICK, a, y - 0.12, -0.05, b, y, 0.10)
-        k.white(); k.roof(a, b, y, 0.18, 2.5, 3.3); k.ink(0.88, 0.80, 0.80); k.stack(b - 0.05, y + 1.4, -1.9, 1.3, 2.4, 4, 120 + i); k.pipe(b - 0.12, 0.2, y - 0.15, 0.0)
+        k.white(); k.roof(a, b, y, 0.18, 2.5, 3.3); k.ink(0.88, 0.80, 0.80); k.stack(if i == 4 { b - 0.95 } else { b - 0.05 }, y + 1.4, -1.9, 1.3, 2.4, 4, 120 + i); k.pipe(b - 0.12, 0.2, y - 0.15, 0.0)
         if i % 2 == 1 { k.aerial(b + 0.2, y + 3.6, -1.9, 1.3, 0.9, 0.06) }
     }
     k.ink(0.6, 0.6, 0.64); k.bb(STONE, 0.0, -0.1, 0.0, 24.0, 0.0, 1.6, 0.02)
@@ -43,29 +43,70 @@ priv fn card_phone(mut k: Kit) {
     k.ink(0.72, 0.50, 0.18); k.ln(FLAT, v(0.315, 1.02, 0.46), v(0.315, 1.22, 0.46), 0.012)
     k.ink(0.10, 0.012, 0.010); for i in 0..5 { k.bx(PAINT, -0.44 + 0.02 * i.to_f32(), 0.5 + 0.31 * i.to_f32(), 0.468, -0.40 + 0.02 * i.to_f32(), 0.52 + 0.31 * i.to_f32(), 0.4705) }
 }
+/// Coursed stone from `top` down in `n` rows, slimed green and darker the nearer it is to the water at y = 0.
+priv fn courses(mut k: Kit, a: f32, b: f32, top: f32, n: u64, z: f32, s0: u64, dark: f32) {
+    k.ink(0.030 * dark, 0.030 * dark, 0.026 * dark); k.bx(FLAT, a, top - 0.36 * n.to_f32(), z - 0.8, b, top, z - 0.03)
+    for r in 0..n {
+        let y = top - 0.36 * (r.to_f32() + 1.0); let x = a - 0.9 * rnd(r * 13 + s0); let q = 0u64
+        while x < b {
+            let w = 0.70 + 0.55 * rnd(r * 31 + q * 7 + s0); let x0 = std.f32.max(a, x) + 0.012; let x1 = std.f32.min(b, x + w) - 0.012
+            if x1 > x0 + 0.08 { let g = (0.62 + 0.40 * rnd(r * 17 + q * 5 + s0)) * dark; let m = c01((0.55 - y) / 0.5) * (0.75 + 0.25 * rnd(q + r * 3)); k.ink(g * mixf(1.0, 0.40, m), g * mixf(0.97, 0.58, m), g * mixf(0.90, 0.34, m)); k.bb(STONE, x0, y + 0.01, z - 0.6, x1, y + 0.352, z + 0.05 * rnd(q * 3 + r + s0), 0.035) }
+            x = x + w; q = q + 1
+        }
+    }
+}
 priv fn card_lock(mut k: Kit) {
-    // chamber walls either side
-    k.ink(0.86, 0.84, 0.80)
-    for i in 0..2 { let s = if i == 0 { -1.0f32 } else { 1.0 }; let a = std.f32.min(s * 3.9, s * 7.0); let b = std.f32.max(s * 3.9, s * 7.0); k.bx(STONE, a, -0.8, -1.2, b, 1.55, 0.4); k.bb(STONE, a, 1.5, -1.3, b, 1.95, 0.62, 0.07); k.ink(0.13, 0.17, 0.095); k.bx(FLAT, a, -0.8, 0.0, b, 0.16, 0.412); k.bx(FLAT, a, 0.16, 0.0, b, 0.42, 0.406); k.ink(0.86, 0.84, 0.80)
-        // ladder cut into the stone, a bollard
-        k.ink(0.05, 0.05, 0.055); for j in 0..8 { let y = -0.5 + 0.3 * j.to_f32(); k.ln(IRON, v(s * 6.2 - 0.22, y, 0.46), v(s * 6.2 + 0.22, y, 0.46), 0.024) }; k.turn(IRON, [pf(0.0, 0.0), pf(0.17, 0.0), pf(0.13, 0.12), pf(0.12, 0.34), pf(0.19, 0.42), pf(0.19, 0.48), pf(0.0, 0.54)], s * 5.35, 1.94, 0.2, 20); k.ink(0.86, 0.84, 0.80) }
+    // chamber walls either side: coping, wet courses, a ladder let into the stone, a bollard worn bright by ropes
+    for i in 0..2 {
+        let s = if i == 0 { -1.0f32 } else { 1.0 }; let a = std.f32.min(s * 3.9, s * 7.0); let b = std.f32.max(s * 3.9, s * 7.0)
+        courses(mut k, a, b, 1.52, 7, 0.36, 300 + i * 50, 1.0)
+        for j in 0..3 { let x0 = a + 1.0333 * j.to_f32(); let g = 0.80 + 0.22 * rnd(j + i * 3 + 70); k.ink(g, g * 0.97, g * 0.92); k.bb(STONE, x0 + 0.01, 1.52, -1.3, x0 + 1.023, 1.95 + 0.012 * rnd(j + i), 0.62, 0.07) }
+        k.ink(0.022, 0.022, 0.020); k.bx(FLAT, s * 6.1 - 0.27, -1.0, 0.0, s * 6.1 + 0.27, 1.50, 0.425)
+        for j in 0..8 { let y = -0.62 + 0.28 * j.to_f32(); if y > 0.2 { k.ink(0.105, 0.068, 0.048) } else { k.ink(0.040, 0.052, 0.030) }; k.ln(IRON, v(s * 6.1 - 0.25, y, 0.47), v(s * 6.1 + 0.25, y, 0.47), 0.022) }
+        k.ink(0.07, 0.07, 0.075); k.turn(IRON, [pf(0.0, 0.0), pf(0.20, 0.0), pf(0.20, 0.05), pf(0.13, 0.10), pf(0.115, 0.32), pf(0.18, 0.40), pf(0.19, 0.46), pf(0.12, 0.53), pf(0.0, 0.55)], s * 5.0, 1.94, 0.2, 24)
+        // weed hanging from the joints
+        for j in 0..26 { let x = a + 0.1 + 2.9 * rnd(j + i * 40 + 610); let y = 0.44 - 0.36 * (j % 2).to_f32(); let l = 0.08 + 0.26 * rnd(j * 3 + i + 620); let t = 0.6 + 0.6 * rnd(j + 630); k.ink(0.050 * t, 0.095 * t, 0.032 * t); k.tb(FLAT, v(x, y, 0.44), v(x + 0.04 * (rnd(j) - 0.5), y - l, 0.47), 0.030, 0.006) }
+    }
+    // the lock behind the gates is dark
+    k.ink(0.016, 0.014, 0.012); k.bx(FLAT, -3.95, -1.0, -0.9, 3.95, 2.0, -0.62)
     // two mitred gates: heavy planks, straps, a leak or two
     for i in 0..2 {
-        let s = if i == 0 { -1.0f32 } else { 1.0 }; let g = 1.0f32; let _ = g
-        for j in 0..11 { let q0 = 0.05 + 3.85 * j.to_f32() / 11.0; let q1 = q0 + 0.335; let t = 0.75 + 0.45 * rnd(j + i * 40); k.ink(0.105 * t, 0.075 * t, 0.050 * t); let zz = -0.35 + 0.10 * (4.0 - q0); k.bb(FLAT, std.f32.min(s * q0, s * q1), -0.8, zz - 0.2, std.f32.max(s * q0, s * q1), 2.02, zz, 0.018) }
-        for r in 0..4 { let y = -0.35 + 0.74 * r.to_f32(); k.ink(0.085, 0.060, 0.042); k.st(FLAT, v(s * 0.05, y, 0.10), v(s * 3.9, y, -0.28), 0.11, 0.09); k.ink(0.055, 0.045, 0.042); k.st(IRON, v(s * 2.6, y, 0.02), v(s * 3.9, y, -0.12), 0.045, 0.025); for n in 0..4 { k.sp(IRON, s * (2.7 + 0.32 * n.to_f32()), y, 0.10 - 0.035 * n.to_f32(), 0.030) } }
-        k.ink(0.095, 0.068, 0.046); k.bb(FLAT, std.f32.min(s * 3.55, s * 3.98), -0.8, -0.5, std.f32.max(s * 3.55, s * 3.98), 2.45, 0.05, 0.05); k.bb(FLAT, std.f32.min(s * 0.03, s * 0.34), -0.8, -0.2, std.f32.max(s * 0.03, s * 0.34), 2.35, 0.24, 0.05)
-        // weed and water: the slime line, spurts between the planks
-        for j in 0..18 { let q = 0.2 + 3.5 * rnd(j + i * 60 + 8); let l = 0.12 + 0.5 * rnd(j * 3 + i); let t = 0.7 + 0.5 * rnd(j); k.ink(0.055 * t, 0.12 * t, 0.040 * t); k.tb(FLAT, v(s * q, 0.42, 0.14 - 0.08 * q * 0.3), v(s * q, 0.42 - l, 0.20 - 0.08 * q * 0.3), 0.035, 0.008) }
-        for j in 0..3 { let q = 0.6 + 1.2 * j.to_f32() + 0.3 * rnd(j + i * 9); let y = 1.0 + 0.5 * rnd(j * 5 + i); let last = v(s * q, y, 0.10); for m in 1..9 { let t = m.to_f32() / 8.0; let p = v(s * q + s * 0.05 * t, y - 1.7 * t * t, 0.10 + 0.55 * t); k.ink(0.56, 0.64, 0.68); k.ln(PAINT, last, p, 0.012 + 0.022 * t); last = p } }
-        // balance beam, white at the end where people sit
-        k.ink(0.035, 0.034, 0.038); k.st(PAINT, v(s * 0.25, 2.52, 0.0), v(s * 5.9, 2.78, 0.55), 0.17, 0.19); k.ink(0.80, 0.77, 0.68); k.st(PAINT, v(s * 5.88, 2.779, 0.548), v(s * 6.85, 2.823, 0.64), 0.175, 0.195)
+        let s = if i == 0 { -1.0f32 } else { 1.0 }
+        k.ink(0.020, 0.016, 0.012); k.st(FLAT, v(s * 0.05, 0.5, -0.03), v(s * 3.9, 0.5, -0.41), 3.0, 0.10)
+        for j in 0..11 { let q0 = 0.05 + 3.85 * j.to_f32() / 11.0; let q1 = q0 + 0.338; let t = 0.70 + 0.55 * rnd(j + i * 40); let zz = -0.35 + 0.10 * (4.0 - q0)
+            k.ink(0.112 * t, 0.080 * t, 0.054 * t); k.bb(FLAT, std.f32.min(s * q0, s * q1), 0.36 + 0.10 * rnd(j + i * 7), zz - 0.2, std.f32.max(s * q0, s * q1), 2.02, zz, 0.022)
+            k.ink(0.046 * t, 0.058 * t, 0.030 * t); k.bb(FLAT, std.f32.min(s * q0, s * q1), -1.0, zz - 0.2, std.f32.max(s * q0, s * q1), 0.52, zz - 0.006, 0.022) }
+        for r in 0..4 { let y = -0.35 + 0.74 * r.to_f32(); if r < 2 { k.ink(0.046, 0.054, 0.030) } else { k.ink(0.090, 0.064, 0.044) }; k.st(FLAT, v(s * 0.05, y, 0.10), v(s * 3.9, y, -0.28), 0.13, 0.10); k.ink(0.060, 0.047, 0.042); k.st(IRON, v(s * 2.3, y, 0.055), v(s * 3.9, y, -0.105), 0.050, 0.03); for n in 0..5 { k.sp(IRON, s * (2.42 + 0.32 * n.to_f32()), y, 0.075 - 0.032 * n.to_f32(), 0.028) } }
+        // heel and mitre posts stand up through the balance beam, with an iron hoop round the head
+        k.ink(0.100, 0.072, 0.049); k.bb(FLAT, std.f32.min(s * 3.55, s * 3.98), -1.0, -0.5, std.f32.max(s * 3.55, s * 3.98), 2.98, 0.16, 0.05); k.bb(FLAT, std.f32.min(s * 0.015, s * 0.34), -1.0, -0.2, std.f32.max(s * 0.015, s * 0.34), 2.74, 0.26, 0.04)
+        k.ink(0.050, 0.044, 0.042); k.bb(IRON, std.f32.min(s * 3.52, s * 4.01), 2.80, -0.52, std.f32.max(s * 3.52, s * 4.01), 2.88, 0.19, 0.01)
+        // weed along the slime line, then the leaks: many thin threads fanning from a joint, broken water where they land
+        for j in 0..46 { let q = 0.1 + 3.7 * rnd(j + i * 60 + 8); let l = 0.08 + 0.36 * rnd(j * 3 + i); let t = 0.6 + 0.6 * rnd(j); let y = 0.52 - 0.12 * rnd(j + 77); k.ink(0.048 * t, 0.092 * t, 0.030 * t); k.tb(FLAT, v(s * q, y, 0.15 - 0.10 * q), v(s * q + 0.03 * (rnd(j + 5) - 0.5), y - l, 0.18 - 0.10 * q), 0.026, 0.005) }
+        for j in 0..2 {
+            let q = 0.75 + 1.75 * j.to_f32() + 0.35 * (rnd(j + i * 9)); let y = 0.82 + 0.62 * rnd(j * 5 + i * 3 + 2)
+            for n in 0..15 {
+                let e = (rnd(n + j * 20 + i * 90) - 0.5) * 2.0; let y0 = y + 0.05 * e; let throw = 0.20 + 0.42 * rnd(n * 3 + j + i * 17); let g = 0.55 + 0.45 * rnd(n + 400)
+                let last = v(s * q + 0.012 * e, y0, 0.12 - 0.09 * q); let stop = 5 + (rnd(n * 7 + j) * 5.0).to_u64()
+                for m in 1..10 { let t = m.to_f32() / 9.0; let p = v(s * q + (0.02 + 0.17 * t) * e, y0 - (y0 + 0.02) * t * t, 0.12 - 0.09 * q + throw * t); if m <= stop || n % 3 == 0 { k.ink(0.30 * g, 0.35 * g, 0.37 * g); k.ln(PAINT, last, p, 0.0035 + 0.0045 * t) }; last = p }
+            }
+            for n in 0..26 { let e = (rnd(n + j * 30 + i * 70 + 500) - 0.5) * 0.62; let r = 0.012 + 0.024 * rnd(n + 540); let g = 0.6 + 0.4 * rnd(n + 560); k.ink(0.40 * g, 0.45 * g, 0.46 * g); k.el(PAINT, s * q + e, 0.02 + 0.10 * rnd(n + 520) * (1.0 - std.f32.abs(e) * 2.2), 0.35 + 0.3 * rnd(n + 580), r * 1.6, r, r) }
+        }
+        for j in 0..5 { let q = 0.05 + 0.35 * (1 + j * 2).to_f32(); let y = 1.2 + 0.7 * rnd(j + i * 8 + 40); for n in 0..3 { let e = 0.016 * (n.to_f32() - 1.0); k.ink(0.15, 0.17, 0.17); k.ln(PAINT, v(s * (q + e), y - 0.2 * n.to_f32(), 0.115 - 0.10 * q), v(s * (q + e * 1.6), 0.0, 0.135 - 0.10 * q), 0.0045) } }
+        // balance beam, white at the end where people sit, the paint rubbed grey on top
+        k.ink(0.035, 0.034, 0.038); k.st(PAINT, v(s * 0.25, 2.52, 0.0), v(s * 5.9, 2.70, 0.55), 0.24, 0.24); k.ink(0.62, 0.60, 0.53); k.st(PAINT, v(s * 5.88, 2.699, 0.548), v(s * 6.85, 2.731, 0.64), 0.245, 0.245)
+        k.ink(0.085, 0.058, 0.045); k.st(IRON, v(s * 5.80, 2.697, 0.55), v(s * 5.86, 2.699, 0.555), 0.26, 0.27); k.st(IRON, v(s * 3.2, 2.614, 0.30), v(s * 3.27, 2.616, 0.31), 0.26, 0.27)
         // paddle gear
-        k.ink(0.055, 0.055, 0.06); let gx = s * 1.75; k.bb(IRON, gx - 0.09, 2.3, 0.0, gx + 0.09, 3.75, 0.22, 0.02); k.tb(IRON, v(gx, 3.2, 0.10), v(gx, 3.2, 0.34), 0.21, 0.21); for j in 0..12 { let a = PI * j.to_f32() / 6.0; k.st(IRON, v(gx + 0.20 * cosf(a), 3.2 + 0.20 * sinf(a), 0.29), v(gx + 0.25 * cosf(a), 3.2 + 0.25 * sinf(a), 0.29), 0.024, 0.03) }; k.ink(0.72, 0.68, 0.58); k.bb(PAINT, gx - 0.10, 3.70, -0.02, gx + 0.10, 3.84, 0.24, 0.02)
+        k.ink(0.055, 0.055, 0.06); let gx = s * 1.75; k.bb(IRON, gx - 0.09, 2.3, 0.0, gx + 0.09, 3.75, 0.22, 0.02); k.tb(IRON, v(gx, 3.2, 0.10), v(gx, 3.2, 0.34), 0.21, 0.21); for j in 0..12 { let a = PI * j.to_f32() / 6.0; k.st(IRON, v(gx + 0.20 * cosf(a), 3.2 + 0.20 * sinf(a), 0.29), v(gx + 0.25 * cosf(a), 3.2 + 0.25 * sinf(a), 0.29), 0.024, 0.03) }; k.ink(0.62, 0.60, 0.53); k.bb(PAINT, gx - 0.10, 3.70, -0.02, gx + 0.10, 3.84, 0.24, 0.02)
+        k.ink(0.070, 0.066, 0.066); k.ln(IRON, v(gx, 3.2, 0.36), v(gx + s * 0.30, 3.34, 0.36), 0.020); k.ln(IRON, v(gx + s * 0.30, 3.34, 0.36), v(gx + s * 0.30, 3.34, 0.52), 0.018)
+        for n in 0..12 { let y = 3.42 + 0.024 * n.to_f32(); k.ink(0.13, 0.12, 0.11); k.bx(IRON, gx - 0.05, y, 0.21, gx + 0.05, y + 0.011, 0.245) }
     }
     // footboard and rail across the top
-    k.ink(0.28, 0.22, 0.15); k.bb(FLAT, -3.7, 2.02, 0.12, 3.7, 2.10, 0.55, 0.02); k.ink(0.72, 0.68, 0.58); for i in 0..7 { let x = -3.3 + 1.1 * i.to_f32(); k.ln(PAINT, v(x, 2.1, 0.5), v(x, 3.10, 0.5), 0.024) }; k.ln(PAINT, v(-3.4, 3.10, 0.5), v(3.4, 3.10, 0.5), 0.028); k.ln(PAINT, v(-3.4, 2.62, 0.5), v(3.4, 2.62, 0.5), 0.018)
-    k.ink(0.03, 0.05, 0.045); k.ln(IRON, v(-6.4, 1.95, -0.6), v(-6.4, 4.4, -0.6), 0.055); k.turn(IRON, [pf(0.0, 0.62), pf(0.10, 0.60), pf(0.25, 0.42), pf(0.24, 0.40), pf(0.0, 0.40)], -6.4, 4.35, -0.6, 8); k.white(); k.turn(BULB, [pf(0.0, 0.0), pf(0.11, 0.0), pf(0.20, 0.40), pf(0.0, 0.40)], -6.4, 4.36, -0.6, 8)
+    k.ink(0.24, 0.20, 0.145); for j in 0..3 { let z = 0.13 + 0.15 * j.to_f32(); k.bb(FLAT, -3.5, 2.02, z, 3.5, 2.10, z + 0.14, 0.015) }
+    k.ink(0.60, 0.58, 0.51); for i in 0..7 { let x = -3.3 + 1.1 * i.to_f32(); k.ln(PAINT, v(x, 2.1, 0.5), v(x, 3.10, 0.5), 0.022) }; k.ln(PAINT, v(-3.4, 3.10, 0.5), v(3.4, 3.10, 0.5), 0.026); k.ln(PAINT, v(-3.4, 2.62, 0.5), v(3.4, 2.62, 0.5), 0.016)
+    // grass in the coping
+    for i in 0..30 { let s = if i % 2 == 0 { -1.0f32 } else { 1.0 }; let x = s * (4.1 + 2.8 * rnd(i / 6 + 720)) + 0.10 * (rnd(i + 740) - 0.5); let h = 0.08 + 0.20 * rnd(i + 760); let l = 0.12 * (rnd(i + 780) - 0.5); k.ink(0.070, 0.085, 0.034); k.tb(FLAT, v(x, 1.94, 0.3), v(x + l, 1.94 + h, 0.32), 0.009, 0.002) }
+    k.ink(0.03, 0.05, 0.045); k.ln(IRON, v(-6.5, 1.95, -0.6), v(-6.5, 4.4, -0.6), 0.045); k.turn(IRON, [pf(0.0, 0.0), pf(0.13, 0.0), pf(0.12, 0.10), pf(0.075, 0.16), pf(0.065, 0.50), pf(0.0, 0.50)], -6.5, 1.94, -0.6, 16); k.turn(IRON, [pf(0.0, 0.62), pf(0.10, 0.60), pf(0.25, 0.42), pf(0.24, 0.40), pf(0.0, 0.40)], -6.5, 4.35, -0.6, 8); k.white(); k.turn(BULB, [pf(0.0, 0.0), pf(0.11, 0.0), pf(0.20, 0.40), pf(0.0, 0.40)], -6.5, 4.36, -0.6, 8)
+    k.ink(0.03, 0.05, 0.045); for i in 0..4 { let a = PI * (i.to_f32() * 0.5 + 0.25); k.ln(IRON, v(-6.5 + 0.12 * cosf(a), 4.36, -0.6 + 0.12 * sinf(a)), v(-6.5 + 0.21 * cosf(a), 4.76, -0.6 + 0.21 * sinf(a)), 0.012) }
 }
 priv fn card_quay(mut k: Kit) {
     // stone edge: coping slabs over coursed blocks, green below the line, wet dark behind every joint
@@ -167,7 +208,9 @@ priv fn card_footbridge(mut k: Kit) {
     for i in 0..2 { let s = if i == 0 { -1.0f32 } else { 1.0 }; k.ink(0.84, 0.78, 0.76); k.cut(BRICK, [px(s * 6.0, -0.5), px(s * 11.6, -0.5), px(s * 11.6, 1.3), px(s * 7.2, 5.3), px(s * 6.0, 5.5)], [], 0.7, 2.0, 0.0); k.ink(0.92, 0.88, 0.82); k.bb(STONE, std.f32.min(s * 5.85, s * 6.6), -0.5, -1.4, std.f32.max(s * 5.85, s * 6.6), 6.70, 0.95, 0.05); k.bb(STONE, std.f32.min(s * 5.75, s * 6.7), 6.65, -1.5, std.f32.max(s * 5.75, s * 6.7), 6.87, 1.05, 0.05); k.turn(STONE, [pf(0.0, 0.0), pf(0.30, 0.0), pf(0.18, 0.12), pf(0.16, 0.2), pf(0.0, 0.2)], s * 6.22, 6.85, 0.5, 4); k.st(STONE, v(s * 6.6, 5.47, 0.6), v(s * 7.2, 5.37, 0.6), 0.10, 0.20); k.st(STONE, v(s * 7.2, 5.37, 0.6), v(s * 11.65, 1.32, 0.6), 0.10, 0.20)
         k.ink(0.92, 0.88, 0.82); k.bb(STONE, std.f32.min(s * 11.3, s * 11.75), -0.5, 0.2, std.f32.max(s * 11.3, s * 11.75), 2.3, 0.85, 0.04); k.sp(STONE, s * 11.52, 2.48, 0.5, 0.21)
         k.c = ir; for j in 0..13 { let q = 6.9 + 0.36 * j.to_f32(); let y = 5.5 - 0.91 * std.f32.max(0.0, q - 7.2); k.ln(IRON, v(s * q, y, 0.6), v(s * q, y + 0.95, 0.6), 0.018) }; k.ln(IRON, v(s * 6.6, 6.47, 0.6), v(s * 7.2, 6.41, 0.6), 0.035); k.ln(IRON, v(s * 7.2, 6.41, 0.6), v(s * 11.4, 2.60, 0.6), 0.035)
-        k.ink(0.12, 0.155, 0.07); k.bx(FLAT, std.f32.min(s * 5.9, s * 11.6), -0.5, 0.0, std.f32.max(s * 5.9, s * 11.6), 0.14, 0.965) }
+        // a stone footing, green where the water has stood; grass in the angle of the path
+        courses(mut k, std.f32.min(s * 5.72, s * 11.8), std.f32.max(s * 5.72, s * 11.8), 0.58, 4, 1.02, 900 + i * 40, 1.0); k.ink(0.86, 0.83, 0.78); k.bb(STONE, std.f32.min(s * 5.68, s * 11.84), 0.56, 0.0, std.f32.max(s * 5.68, s * 11.84), 0.70, 1.10, 0.04)
+        for j in 0..70 { let q = 6.7 + 4.5 * rnd(j / 5 + i * 20 + 930) + 0.16 * (rnd(j + 950) - 0.5); let h = 0.10 + 0.26 * rnd(j + 970); let l = 0.16 * (rnd(j + 990) - 0.5); let t = 0.7 + 0.5 * rnd(j); k.ink(0.075 * t, 0.092 * t, 0.036 * t); k.tb(FLAT, v(s * q, 0.69, 1.0), v(s * q + l, 0.69 + h, 1.03), 0.011, 0.002) } }
     // the arch: a rib with circles in its spandrels
     let f = 44u64; let rad = 6.2f32; let yc = 5.8 - rad
     let _ = yc
@@ -206,36 +249,47 @@ priv fn hill(x: f32, i: u64) -> f32 {
     let base: [f32; 4] = [31.0, 24.0, 15.5, 7.5]; let amp: [f32; 4] = [7.0, 5.0, 4.0, 2.6]
     base[i] + amp[i] * a
 }
+/// The fold of hill `i` at x, `t` up from the valley floor.
+priv fn fell(x: f32, t: f32, i: u64) -> bloodshot.V3 {
+    let bump = NZ.fbm2(x * 0.09 + i.to_f32() * 20.0, t * 3.0, 4u32)
+    v(x, mixf(-1.0, hill(x, i), t), -60.0 + 16.0 * i.to_f32() - 9.0 * t * t + 1.6 * bump)
+}
 priv fn card_hills(mut k: Kit) {
     let cs: [bloodshot.V3; 4] = [v(0.145, 0.135, 0.205), v(0.120, 0.125, 0.155), v(0.105, 0.110, 0.110), v(0.075, 0.075, 0.085)]
     for i in 0..4 {
-        let o = Vec.with_capacity<bloodshot.Point2>(176); o.push(px(0.0, -1.0)); o.push(px(170.0, -1.0)); for j in 0..171 { let x = 170.0 - j.to_f32(); o.push(px(x, hill(x, i))) }
-        k.c = cs[i]; let z = -60.0 + 16.0 * i.to_f32()
-        // folded ground rather than a cut-out: strips that lean back
+        k.c = cs[i]
+        // folded ground rather than a cut-out: strips that lean back, and run on past both sides of the frame
         let me = bloodshot.Mesh3D {}
-        for j in 0..171 { for r in 0..9 { let x = j.to_f32(); let t = r.to_f32() / 8.0; let top = hill(x, i); let bump = NZ.fbm2(x * 0.09 + i.to_f32() * 20.0, t * 3.0, 4u32); let y = mixf(-1.0, top, t) ; me.vertex(v(x, y, z - 9.0 * t * t + 1.6 * bump), v(0.0, 0.45, 1.0).add(v(bump * 0.9, 0.4 * bump, 0.0)).unit(), x * 0.05, t) } }
-        for j in 0..170 { for r in 0..8 { let a = j * 9 + r; me.triangle(a, a + 9, a + 10); me.triangle(a, a + 10, a + 1) } }
+        for j in 0..203 { for r in 0..9 { let x = j.to_f32() - 16.0; let t = r.to_f32() / 8.0; let bump = NZ.fbm2(x * 0.09 + i.to_f32() * 20.0, t * 3.0, 4u32); me.vertex(fell(x, t, i), v(0.0, 0.45, 1.0).add(v(bump * 0.9, 0.4 * bump, 0.0)).unit(), x * 0.05, t) } }
+        for j in 0..202 { for r in 0..8 { let a = j * 9 + r; me.triangle(a, a + 9, a + 10); me.triangle(a, a + 10, a + 1) } }
         let s = k.m[FLAT].positions.len(); k.m[FLAT].push_mesh(me, bloodshot.Transform3D {}); k.done(FLAT, s)
-        // field walls and hedges on the high ground
-        if i < 2 { for w in 0..26 { let x = 6.0 * w.to_f32() + 5.0 * rnd(w + i * 60); let t0 = 0.45 + 0.4 * rnd(w * 3 + i); let top = hill(x, i); k.c = cs[i].mul(0.62); k.ln(FLAT, v(x, top * t0, z + 1.5), v(x + 3.0 * (rnd(w + 9) - 0.5), top * 0.985, z - 7.0), 0.16); let e = x + 6.0; if e < 169.0 { k.ln(FLAT, v(x, top * t0, z + 1.5), v(e, hill(e, i) * t0, z + 1.5), 0.15) } } }
+        // dry stone walls wander up the fell and along it; a copse where two of them meet
+        if i < 3 {
+            for w in 0..24 {
+                let x = -12.0 + 8.2 * w.to_f32() + 6.0 * rnd(w + i * 60); let t0 = 0.30 + 0.35 * rnd(w * 3 + i); let d = 11.0 * (rnd(w + 9 + i * 31) - 0.5); k.c = cs[i].mul(0.80); let up = v(0.0, 0.05, 0.25)
+                let last = fell(x, t0, i).add(up); for m in 1..11 { let t = m.to_f32() / 10.0; let p = fell(x + d * t * t + 0.7 * sinf(t * 7.0 + w.to_f32()), mixf(t0, 0.985, t), i).add(up); k.ln(FLAT, last, p, 0.085); last = p }
+                let run = 5 + (rnd(w * 5 + i) * 9.0).to_u64(); let tt = t0 + 0.12; last = fell(x, tt, i).add(up); for m in 1..run { let q = m.to_f32() * 1.3; let p = fell(x + q, tt + 0.03 * sinf(q * 0.45 + w.to_f32()), i).add(up); k.ln(FLAT, last, p, 0.075); last = p }
+                if rnd(w * 11 + i) > 0.35 { let n = 4 + (rnd(w + 210) * 9.0).to_u64(); for m in 0..n { let e = m * 7 + w * 50 + i * 900; k.c = cs[i].mul(0.55 + 0.20 * rnd(e)); let p = fell(x + 0.9 * m.to_f32() + rnd(e + 1), tt - 0.02 + 0.03 * rnd(e + 2), i); let r = 0.55 + 0.65 * rnd(e + 3); k.el(FLAT, p.x, p.y + r * 0.7, p.z + 0.5, r, r * (0.95 + 0.4 * rnd(e + 4)), r * 0.6) } }
+            }
+        }
     }
     // terraces of little houses climbing the slopes, a light in one window of three
     let rows: [f32; 9] = [2.0, 5.2, 8.4, 11.5, 14.4, 17.4, 20.2, 23.0, 25.4]
     for r in 0..9 {
-        let x = 1.5 + 5.0 * rnd(r + 5); let run = 0u64; let left = 6 + (rnd(r + 44) * 9.0).to_u64()
-        while x < 166.0 {
+        let x = -14.0 + 5.0 * rnd(r + 5); let run = 0u64; let left = 6 + (rnd(r + 44) * 9.0).to_u64()
+        while x < 184.0 {
             let li = if r < 3 { 2u64 } else if r < 5 { 1 } else { 1 }
             let lim = hill(x, li) - 2.2; let y = rows[r] + 1.4 * sinf(x * 0.06 + r.to_f32() * 1.7) + 0.5 * sinf(x * 0.19 + r.to_f32())
-            let w = 2.1 + 0.4 * rnd(r * 200 + (x * 3.0).to_u64()); let far = r.to_f32() / 8.0; let z = -8.0 - 3.4 * r.to_f32()
+            let w = 2.1 + 0.4 * rnd(r * 200 + ((x + 20.0) * 3.0).to_u64()); let far = r.to_f32() / 8.0; let z = -8.0 - 3.4 * r.to_f32()
             if y < lim || r < 3 {
-                let t = 0.75 + 0.5 * rnd(r * 97 + (x * 5.0).to_u64()); let h = 2.1f32
+                let t = 0.75 + 0.5 * rnd(r * 97 + ((x + 20.0) * 5.0).to_u64()); let h = 2.1f32
                 k.ink(mixf(0.135, 0.13, far) * t, mixf(0.080, 0.095, far) * t, mixf(0.080, 0.125, far) * t); k.bx(FLAT, x, y - 1.2, z - 1.0, x + w - 0.04, y + h, z)
                 k.ink(mixf(0.095, 0.115, far) * t, mixf(0.090, 0.110, far) * t, mixf(0.115, 0.155, far) * t); k.quad(FLAT, v(x - 0.05, y + h, z + 0.15), v(x + w, y + h, z + 0.15), v(x + w, y + h + 1.15, z - 1.1), v(x - 0.05, y + h + 1.15, z - 1.1))
                 k.ink(0.10 * t, 0.065 * t, 0.070 * t); k.bx(FLAT, x + w - 0.32, y + h + 0.7, z - 1.0, x + w + 0.10, y + h + 1.75, z - 0.6)
-                for q in 0..4 { let id = r * 5000 + (x * 9.0).to_u64() * 4 + q; let wx = x + 0.32 + 0.98 * (q % 2).to_f32(); let wy = y + 0.25 + 0.98 * (q / 2).to_f32(); if rnd(id) > 0.60 { k.white(); let c = if rnd(id + 1) > 0.35 { 1.0f32 } else if rnd(id + 2) > 0.5 { 0.0 } else { 2.0 }; k.pic(LIT, wx, wy, wx + 0.52, wy + 0.62, z + 0.03, c * 2.0 + 0.6, 0.8, 8.0, 4.0, false) } else { k.ink(0.045, 0.048, 0.070); k.bx(FLAT, wx, wy, z, wx + 0.50, wy + 0.6, z + 0.02) } }
+                for q in 0..4 { let id = r * 5000 + ((x + 20.0) * 9.0).to_u64() * 4 + q; let wx = x + 0.32 + 0.98 * (q % 2).to_f32(); let wy = y + 0.25 + 0.98 * (q / 2).to_f32(); if rnd(id) > 0.60 { k.white(); let c = if rnd(id + 1) > 0.35 { 1.0f32 } else if rnd(id + 2) > 0.5 { 0.0 } else { 2.0 }; k.pic(LIT, wx, wy, wx + 0.52, wy + 0.62, z + 0.03, c * 2.0 + 0.6, 0.8, 8.0, 4.0, false) } else { k.ink(0.045, 0.048, 0.070); k.bx(FLAT, wx, wy, z, wx + 0.50, wy + 0.6, z + 0.02) } }
             }
             x = x + w; run = run + 1
-            if run > left { run = 0; left = 5 + (rnd(r * 31 + (x * 2.0).to_u64()) * 11.0).to_u64(); // a street lamp in the gap
+            if run > left { run = 0; left = 5 + (rnd(r * 31 + ((x + 20.0) * 2.0).to_u64()) * 11.0).to_u64(); // a street lamp in the gap
                 if y < lim { k.ink(0.03, 0.03, 0.04); k.ln(FLAT, v(x + 0.9, y - 0.8, z), v(x + 0.9, y + 2.0, z), 0.05); k.white(); k.sp(BULB, x + 0.9, y + 2.1, z + 0.2, 0.17) }
                 x = x + 1.9 }
         }
@@ -245,6 +299,9 @@ priv fn card_hills(mut k: Kit) {
 }
 priv fn card_railings(mut k: Kit) {
     // foreground: towpath railings, very dark, one post with a lifebuoy
+    // the bank they stand on: worn coping over wet courses, down into the water
+    courses(mut k, -0.5, 12.5, -1.44, 5, 0.40, 800, 0.42)
+    for j in 0..10 { let x = 1.2 * j.to_f32(); let g = 0.36 + 0.12 * rnd(j + 830); k.ink(g, g * 0.97, g * 0.94); k.bb(STONE, x + 0.01, -1.46, -1.0, x + 1.19, -1.18 + 0.015 * rnd(j + 840), 0.62, 0.06) }
     k.ink(0.020, 0.024, 0.030)
     for i in 0..5 { let x = 3.0 * i.to_f32(); { k.tb(IRON, v(x, -1.2, 0.0), v(x, 1.25, 0.0), 0.075, 0.060); k.sp(IRON, x, 1.36, 0.0, 0.105); k.tb(IRON, v(x, 0.88, 0.0), v(x, 0.96, 0.0), 0.10, 0.10) } }
     k.ln(IRON, v(0.0, 1.08, 0.0), v(12.0, 1.08, 0.0), 0.040); k.ln(IRON, v(0.0, 0.10, 0.0), v(12.0, 0.10, 0.0), 0.032); k.ln(IRON, v(0.0, 0.80, 0.0), v(12.0, 0.80, 0.0), 0.022)
@@ -262,15 +319,22 @@ priv fn card_strings(mut k: Kit) {
     for i in 0..2 { let a = 6.0 * i.to_f32(); k.bulbs(v(a, 0.0, 0.0), v(a + 6.0, 0.0, 0.0), 1.15, 0.42, 0.075) }
 }
 /// Ground tiles, laid as a wall facing the camera.
+priv fn joint(i: u64, n: u64, p: f32, s: u64, jit: f32) -> f32 { p * (i / n).to_f32() + (((i % n).to_f32() + jit * (rnd((i % n) * 3 + s) - 0.5)) / n.to_f32() + 0.21 * rnd(s + 1)) * p - p }
 priv fn card_ground(mut k: Kit, which: u64) {
+    // tools/cards.py folds 4 m of this into a tile of 512/625 of it: everything here comes round again at that step
+    let p = 3.2768f32
     if which == 0 {
-        // cobbles
-        k.ink(0.05, 0.05, 0.058); k.bx(FLAT, -0.5, -0.5, -0.4, 4.5, 4.5, -0.03)
-        for r in 0..27 { for i in 0..19 { let s = r * 100 + i; let x = 0.24 * i.to_f32() - 0.2 + (if r % 2 == 0 { 0.0f32 } else { 0.12 }); let y = 0.17 * r.to_f32() - 0.2; let g = 0.75 + 0.55 * rnd(s); let w = rnd(s + 7000); k.ink(0.165 * g, (0.155 + 0.01 * w) * g, (0.160 + 0.035 * w) * g); k.el(FLAT, x + 0.02 * rnd(s + 1), y + 0.02 * rnd(s + 2), -0.05 + 0.02 * rnd(s + 3), 0.115 + 0.012 * w, 0.080 + 0.01 * rnd(s + 4), 0.075) } }
-        for i in 0..40 { k.ink(0.075, 0.095, 0.045); let x = 4.0 * rnd(i + 50); let y = 4.0 * rnd(i + 150); k.el(FLAT, x, y, -0.035, 0.05 + 0.05 * rnd(i), 0.018, 0.02) }
+        // granite setts, laid in courses, each worn round and sunk a little differently
+        k.ink(0.040, 0.040, 0.044); k.bx(FLAT, -0.5, -0.5, -0.4, 4.5, 4.5, -0.045)
+        let rows = 22u64; let n = 15u64; let h = p / rows.to_f32()
+        for a in 0..rows * 3 { let r = a % rows; let y = h * a.to_f32() - p; if y > -0.3 && y < 4.2 { for i in 0..n * 3 { let x0 = joint(i, n, p, r * 100, 0.42); let x1 = joint(i + 1, n, p, r * 100, 0.42); if x1 > -0.2 && x0 < 4.2 {
+            let s = r * 100 + i % n; let g = 0.66 + 0.52 * rnd(s + 40); let w = rnd(s + 7000); let u = 0.006 * (rnd(s + 2) - 0.5)
+            k.ink(mixf(0.46, 0.62, w) * g, mixf(0.53, 0.57, w) * g, mixf(0.72, 0.60, w) * g); k.bb(STONE, x0 + 0.007, y + 0.006 + u, -0.25, x1 - 0.007, y + h - 0.006 + u, -0.022 + 0.022 * rnd(s + 3), 0.034) } } } }
+        for i in 0..46 { k.ink(0.055, 0.070, 0.030); let r = (rnd(i + 50) * 22.0).to_u64(); let x = p * rnd(i + 150); for a in 0..4 { k.el(FLAT, x + p * (a % 2).to_f32(), h * r.to_f32() + p * (a / 2).to_f32(), -0.034, 0.03 + 0.07 * rnd(i), 0.010, 0.014) } }
     } else {
         // quay flags, worn hollow, with puddles where the light will lie
-        for r in 0..6 { let h = 0.8f32; let y = 0.8 * r.to_f32() - 0.4; let x = -0.5 - 0.7 * rnd(r + 9); let q = 0u64; while x < 4.6 { let w = 0.75 + 0.7 * rnd(r * 20 + q); let g = 0.72 + 0.5 * rnd(r * 33 + q * 3); k.ink(g * 0.92, g * 0.92, g * 0.98); k.bb(STONE, x + 0.012, y + 0.012, -0.3, x + w - 0.012, y + h - 0.012, 0.0 + 0.02 * rnd(r * 7 + q), 0.035); x = x + w; q = q + 1 } }
-        k.ink(0.055, 0.055, 0.06); k.bx(FLAT, -0.6, -0.6, -0.4, 4.6, 4.6, -0.05)
+        k.ink(0.050, 0.050, 0.054); k.bx(FLAT, -0.6, -0.6, -0.4, 4.6, 4.6, -0.05)
+        let h = p / 4.0
+        for a in 0..12 { let r = a % 4; let y = h * a.to_f32() - p; if y > -1.0 && y < 4.2 { for i in 0..9 { let x0 = joint(i, 3, p, r * 30 + 900, 0.55); let x1 = joint(i + 1, 3, p, r * 30 + 900, 0.55); if x1 > -0.3 && x0 < 4.3 { let s = r * 30 + i % 3; let g = 0.66 + 0.44 * rnd(s * 3 + 33); let c = rnd(s + 61); k.ink(g * mixf(0.80, 0.95, c), g * mixf(0.86, 0.93, c), g * mixf(1.06, 0.94, c)); k.bb(STONE, x0 + 0.010, y + 0.010, -0.3, x1 - 0.010, y + h - 0.010, 0.02 * rnd(s + 7), 0.030) } } } }
     }
 }
