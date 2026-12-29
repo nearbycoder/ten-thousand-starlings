@@ -3,23 +3,23 @@
  "files": {
   "windows": {
    "url": "https://github.com/nearbycoder/ten-thousand-starlings/releases/download/v1.0.0/ten-thousand-starlings-1.0.0-windows.zip",
-   "bytes": 359576423,
-   "sha256": "e57faa48ebf7fa09c7e24c9c74b528e5ee4b2875631aa6a36e188a84600476ed"
+   "bytes": 359578093,
+   "sha256": "604157a18d9f8dd18c2a487a46eb240ec5072267c066cb66f351ed1f66c70d8e"
   },
   "mac": {
    "url": "https://github.com/nearbycoder/ten-thousand-starlings/releases/download/v1.0.0/ten-thousand-starlings-1.0.0-mac.zip",
-   "bytes": 352158986,
-   "sha256": "c40b765f43413eabbc49663bbc6085721750fb8dddc175b16e113e0c6819fb1f"
+   "bytes": 352159572,
+   "sha256": "b913347b6e028da28ed183d36a791611ad7c144efad07e0fd8d70273e352ed29"
   },
   "linux": {
    "url": "https://github.com/nearbycoder/ten-thousand-starlings/releases/download/v1.0.0/ten-thousand-starlings-1.0.0-linux.zip",
-   "bytes": 358865111,
-   "sha256": "3f4751ed0799bcc74fec4cf0c9cacb95cd85570509146e824e81fb9189cd49cc"
+   "bytes": 358866745,
+   "sha256": "e851c7d754dc996d93fe16cb831efb159e694a9743f52cb10dbe6c6c2e359b2f"
   },
   "android": {
    "url": "https://github.com/nearbycoder/ten-thousand-starlings/releases/download/v1.0.0/ten-thousand-starlings-1.0.0-android.apk",
-   "bytes": 141426302,
-   "sha256": "4aabfbbcc6d11fe4caba08ec59d6e98bf9ffc13110e8cfe21265367c3922541d"
+   "bytes": 141434214,
+   "sha256": "7a17041a512b2c1b510aa613e21f697f1a400f8bc4ee3b6b8bb93a9edad68058"
   },
   "sums": {
    "url": "https://github.com/nearbycoder/ten-thousand-starlings/releases/download/v1.0.0/SHA256SUMS.txt",

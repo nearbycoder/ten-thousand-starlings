@@ -114,7 +114,7 @@ html, body { margin: 0; height: 100%; background: var(--back); color: var(--text
     window.__gather(seen); $("bar").setAttribute("aria-valuenow", Math.round(seen * 100)); var line = lines[Math.min(lines.length - 1, Math.floor(shown * lines.length))]; if ($("say").textContent !== line) $("say").textContent = line;
     var left = Math.max(0, size - got) / 1048576; $("more").textContent = PACK && left > 0.5 ? Math.ceil(left) + " MB to go" : Math.round(seen * 100) + "%"; setTimeout(paint, 40);
   }
-  function note(title, body, label, act) { stopped = true; $("words").classList.add("note"); $("say").textContent = title; $("more").textContent = body; var b = $("go"); b.hidden = !label; b.textContent = label || ""; b.onclick = act || null; cover.classList.remove("gone"); if (!cover.isConnected) document.body.appendChild(cover); if (label) b.focus({ preventScroll: true }); }
+  function note(title, body, label, act) { stopped = true; if (!cover.isConnected) document.body.appendChild(cover); $("words").classList.add("note"); $("say").textContent = title; $("more").textContent = body; var b = $("go"); b.hidden = !label; b.textContent = label || ""; b.onclick = act || null; cover.classList.remove("gone"); if (label) b.focus({ preventScroll: true }); }
   function again() { location.reload(); }
   function failed(message) { console.error(message); if (running || stopped) return; note("It could not start", "The game stopped while starting in this browser. Try again, or use a recent Chrome, Edge, Firefox or Safari.", "Try again", again); }
   function lost(message) { console.error(message); if (running || stopped) return; note("The connection dropped", "Part of the game did not arrive. What has arrived is kept, so trying again is quick.", "Try again", again); }
@@ -238,7 +238,7 @@ html, body { margin: 0; height: 100%; background: var(--back); color: var(--text
       script.onload = function () {
         var creep = setInterval(function () { if (!PACK || got >= size) boot = Math.max(boot, boot + (0.9 - boot) * 0.06); }, 100);      // the engine reports nothing while it starts
         createUnityInstance(canvas, config, function (p) { if (!PACK) boot = p; }).then(function (game) {
-          clearInterval(creep); boot = 1; running = true; window.kit.game = window.unityInstance = game; rise(game); document.body.classList.add("up"); performance.mark("kit-ready"); cover.classList.add("gone"); focus();
+          clearInterval(creep); boot = 1; running = true; window.kit.game = window.unityInstance = game; rise(game); (window.__kitTest = window.__kitTest || {}).ready = true; document.body.classList.add("up"); performance.mark("kit-ready"); cover.classList.add("gone"); focus();
           setTimeout(function () { if (running) { stopped = true; cover.remove(); } }, 1300); if (robot) report();
         }).catch(failed);
       };
