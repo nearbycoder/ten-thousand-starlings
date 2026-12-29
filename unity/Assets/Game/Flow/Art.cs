@@ -18,6 +18,13 @@ namespace Starlings
 #endif
             return Resources.Load<T>(path);
         }
+        /// Height over width of a card. Builds carry pictures squeezed to powers of two (tools/fit.py) and their true sizes in cards.txt; in the editor the picture itself knows.
+        public static float Aspect(string card, Texture2D t)
+        {
+            if (_true == null) { _true = new Dictionary<string, float>(StringComparer.Ordinal); var f = Resources.Load<TextAsset>("cards"); if (f) foreach (var l in f.text.Split('\n')) { var w = l.Split(' '); if (w.Length == 3 && int.TryParse(w[1], out int x) && int.TryParse(w[2], out int y) && x > 0) _true[w[0]] = (float)y / x; } }
+            return _true.TryGetValue(card, out float a) ? a : t ? (float)t.height / t.width : 0.4f;
+        }
+        static Dictionary<string, float> _true;
 #if !UNITY_WEBGL
         public static bool Ready(ActId a) => true; public static bool Failed(ActId a) => false; public static float Progress(ActId a) => 1; public static void Tick(ActId now, int open) { } public static void Need(ActId a) { }
 #else

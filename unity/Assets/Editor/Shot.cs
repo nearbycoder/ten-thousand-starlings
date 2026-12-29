@@ -132,6 +132,11 @@ namespace Starlings.EditorTools
                 if (hud) yield return 0; if (!a.Flag("curtain")) d.Curtain.Clear(); pic = Grab(d, w, h, hud, pic); if (frames == 1) break;
                 sheet ??= new Texture2D(cols * w + (cols - 1) * 4, rows * h + (rows - 1) * 4, TextureFormat.RGB24, false); sheet.SetPixels((f % cols) * (w + 4), (rows - 1 - f / cols) * (h + 4), w, h, pic.GetPixels());
             }
+            if (a.Has("pair"))      // the same moment again without technique N: <name>.png and <name>-off.png
+            {
+                int q = Mathf.Clamp(a.Int("pair", 0), 0, 11); Time.captureDeltaTime = 1e-5f; for (int i = 0; i < 4; i++) yield return 0; pic = Grab(d, w, h, hud, pic);
+                d.O.Lab[q] = false; d.O.Touch(); for (int i = 0; i < 6; i++) yield return 0; d.Curtain.Clear(); var off = Grab(d, w, h, hud, null); File.WriteAllBytes(png.Replace(".png", "-off.png"), off.EncodeToPNG()); d.O.Lab[q] = true; d.O.Touch(); for (int i = 0; i < 2; i++) yield return 0;
+            }
             Time.captureDeltaTime = 1f / 30f; var made = sheet ? sheet : pic;
             if (a.Has("crop")) { var v = a.Get("crop", "0,0,1,1").Split(',').Select(q => float.Parse(q, c)).ToArray(); int cx = Mathf.Clamp((int)(v[0] * made.width), 0, made.width - 8), cy = Mathf.Clamp((int)(v[1] * made.height), 0, made.height - 8), cw = Mathf.Clamp((int)(v[2] * made.width), 8, made.width - cx), ch = Mathf.Clamp((int)(v[3] * made.height), 8, made.height - cy); var cut = new Texture2D(cw, ch, TextureFormat.RGB24, false); cut.SetPixels(made.GetPixels(cx, cy, cw, ch)); made = cut; }
             Directory.CreateDirectory(Path.GetDirectoryName(png)); File.WriteAllBytes(png, made.EncodeToPNG());
