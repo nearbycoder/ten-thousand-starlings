@@ -82,9 +82,20 @@ finish() {
     GROUND*) "$py" tools/cards.py ground "town/$name" --paint "$o/paint" --size $size ${opts#GROUND};;
     *) lit="$(find "$o/lit" -name '*.exr' | head -1)"
        "$py" tools/cards.py card "town/$name" --paint "$o/paint" --mask "$o/mask" ${lit:+--lit "$lit"} --litmax 1.2 --size $s --bounds="$x0,$y0,$x1,$y1" $opts;;
-  esac && [ -z "${KEEP:-}" ] && rm -rf "$o"; true
+  esac && [ -z "${KEEP:-}" ] && rm -rf "$o"
+  # where the trimmed picture sits in its model: compose.py stands it by that
+  "$py" - "$root/build/cards/town/$name.json" "$here/info.json" <<'PY'
+import json, os, sys
+a, b = sys.argv[1:]
+if os.path.exists(a):
+    q = json.load(open(a)); d = json.load(open(b)) if os.path.exists(b) else {}
+    if "w" in q: d[q["card"].split("/")[1]] = {k: q[k] for k in ("x", "y", "w", "h")}; json.dump(d, open(b + ".tmp", "w"), indent=0, sort_keys=True); os.replace(b + ".tmp", b)
+PY
+  true
 }
 case "$1" in --render) render "$2"; exit;; --finish) finish "$2"; exit;; esac
+# what stands behind the glass is painted by art.py; paint it again when it has changed
+art="$bs/target/townart"; [ "$art/stain/albedo.png" -nt "$here/art.py" ] || "$py" "$here/art.py" "$art" || exit 1
 names="$*"; [ "$names" = all ] && names="$(echo "$table" | grep . | cut -d'|' -f1)"
 for n in $names; do
   echo "$table" | grep -q "^$n|" || { echo "no card called $n"; continue; }

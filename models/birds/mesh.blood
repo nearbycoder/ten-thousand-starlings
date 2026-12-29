@@ -20,55 +20,60 @@ priv fn tri(mut m: bloodshot.Mesh3D, a: u64, b: u64, c: u64, out: bloodshot.V3) 
 }
 
 // ------------------------------------------------------------------ feathers
-/// One vane, both faces. `lift` raises the outer edge over its neighbour.
-priv fn vane(mut o: bloodshot.Mesh3D, p: Bird, f: Fe, g: Fe, bx: Box2, rows: [f32], lift: f32, th: f32, off: f32, tail: bool, both: bool) {
-    let n = rows.len
-    let faces: u64 = if both { 2 } else { 1 }
-    for side in 0..faces {
-        let m = bloodshot.Mesh3D {}; let up = side == 0
-        for r in 0..n {
-            for c in 0..3 {
-                let s = c.to_f32() - 1.0; let t = rows[r]
-                let q = f.at(t, s); let e = g.at(t, s)
-                let w = f.wo + f.wi
-                let y = if tail { p.st(1.0).y + 0.004 - 0.10 * ab(q.x) * ab(q.x) / mx(p.thw, 0.02) } else { p.sheet(q.x, q.z) }
-                let ridge = (if s == 0.0 { 0.0011 } else { 0.0 }) * (1.0 - 0.6 * t)
-                let droop = -0.020 * w * t * t
-                let yy = y + off + lift * s * w * (if tail { -1.0 } else { 1.0 }) + ridge + droop + (if up { th } else { -th - ridge * 1.6 })
-                let uv = if tail { bx.tail(e.x, e.z, !up) } else { bx.wing(e.x, e.z, !up) }
-                m.vertex(v(q.x, yy, q.z), v(0.0, if up { 1.0 } else { -1.0 }, 0.0), uv.u, uv.v)
-            }
-        }
-        let out = v(0.0, if up { 1.0 } else { -1.0 }, 0.0)
+/// Rows of a vane: few along the straight part, close together round the tip so that it reads as a curve.
+priv fn rows_of(f: Fe, from: f32) -> Vec<f32> {
+    let o: Vec<f32> = []; let a = 1.0 - f.sh; o.push(from); o.push(lp(from, a, 0.55)); for k in [0.0f32, 0.38f32, 0.64f32, 0.82f32, 0.93f32, 0.985f32, 1.0f32] { o.push(a + f.sh * k) }; o
+}
+/// One vane, both faces. `lift` raises the outer edge over its neighbour. g gives the picture, q the place in the fan (for a shut wing).
+priv fn vane(mut o: bloodshot.Mesh3D, p: Bird, f: Fe, g: Fe, bx: Box2, from: f32, lift: f32, th: f32, off: f32, tail: bool, q: f32) {
+    let rows = rows_of(f, from); let n = rows.len(); let shut = !tail && p.shut > 0.5
+    let l = mx(f.len(), 0.00001); let ax = -(f.tz - f.bz) / l; let az = (f.tx - f.bx) / l
+    for side in 0..2 {
+        let m = bloodshot.Mesh3D {}; let up = side == 0; let sg = if up { 1.0 } else { -1.0 }
+        for r in 0..n { for c in 0..3 {
+            let s = c.to_f32() - 1.0; let t = rows[r]; let a = f.at(t, s); let e = g.at(t, s); let w = f.wo + f.wi
+            let y = if tail { p.st(1.0).y + 0.002 - 0.10 * ab(a.x) * ab(a.x) / mx(p.thw, 0.02) } else { p.sheet(a.x, a.z) }
+            let ridge = (if s == 0.0 { 0.0009 } else { 0.0 }) * (1.0 - 0.6 * t); let droop = -0.020 * w * t * t
+            let h = off + lift * s * w * (if tail { -1.0 } else { 1.0 }) + ridge + droop + (if up { th } else { -th - ridge * 1.6 })
+            let uv = if tail { bx.tail(e.x, e.z, !up) } else { bx.wing(e.x, e.z, !up) }
+            if shut { let k = p.fold(q, a.x, a.z); m.vertex(v(k.x, k.y + h, k.z), v(0.0, sg, 0.0), uv.u, uv.v) }
+            else if tail { m.vertex(v(a.x, y + h, a.z), v(0.0, sg, 0.0), uv.u, uv.v) }
+            else { m.vertex(v(a.x, y + h, a.z), p.sheet_n(a.x, a.z, up, ax, az, lift + (if s == 0.0 { 0.0 } else { -0.05 * s })), uv.u, uv.v) }
+        } }
+        let out = v(0.0, sg, 0.0)
         for r in 0..n - 1 { for c in 0..2 { let a = r * 3 + c; tri(mut m, a, a + 1, a + 4, out); tri(mut m, a, a + 4, a + 3, out) } }
-        add(mut o, soft(m, 80.0))
+        if shut || tail { add(mut o, soft(m, 80.0)) } else { add(mut o, m) }
     }
 }
 
-/// The arm: a thin aerofoil from shoulder to hand, closed at the leading edge, that buries the quills.
+/// The arm: a thin aerofoil from the shoulder along the whole leading edge, rounded in front, that buries the quills.
 priv fn arm(mut o: bloodshot.Mesh3D, p: Bird, fl_: Bird, bx: Box2, nx: u64, nq: u64) {
-    let whole = bloodshot.Mesh3D {}
+    let whole = bloodshot.Mesh3D {}; let end = lp(p.hx, p.tx, 0.80); let shut = p.shut > 0.5
     for side in 0..2 {
-        let up = side == 0; let m0 = whole.positions.len()
+        let up = side == 0; let sg = if up { 1.0 } else { -1.0 }; let m0 = whole.positions.len()
         for i in 0..nx + 1 {
-            let q = i.to_f32() / nx.to_f32()
-            let stoop = p.tx < p.hx + 0.03; let xp = if stoop { lp(p.sx, p.hx, sn(q * PI * 0.5)) } else { lp(p.sx, p.hx + 0.020, q) }; let xf = lp(fl_.sx, fl_.hx + 0.020, q)
-            let tk = p.thick * lp(1.0, 0.30, q) * (if i == nx { 0.45 } else { 1.0 })
+            let q = i.to_f32() / nx.to_f32(); let x = lp(p.sx, end, q)
+            let tk = p.thick * lp(1.0, 0.34, c01((x - p.sx) / (p.hx - p.sx))) * lp(1.0, 0.10, ramp(p.hx - 0.02, end, x))
             for j in 0..nq + 1 {
-                let c = pw(j.to_f32() / nq.to_f32(), 1.6)
-                let turn = if stoop { ramp(0.45, 1.0, q) } else { 0.0 }; let l = p.le(xp) - 0.055 * turn * turn; let z = lp(l, lp(p.cov(xp), p.hz - 0.085, turn), c); let zf = lp(fl_.le(xf), fl_.cov(xf), c)
-                let h = tk * (1.9 * rt(c) * (1.0 - c) + 0.10 * c)
-                let base = p.sheet(xp, z) - (if j == 0 { tk * 0.22 } else { 0.0 })
-                let y = if j == 0 { base } else if up { base + h * 0.92 + 0.0021 } else { base - h * 0.62 - 0.0024 }
-                let uv = bx.wing(xf, zf, !up)
-                whole.vertex(v(xp, y, z), v(0.0, if up { 1.0 } else { -1.0 }, 0.0), uv.u, uv.v)
+                let c = pw(j.to_f32() / nq.to_f32(), 1.7); let z = lp(p.le(x), mn(p.cov(x), p.le(x) - 0.0065), c)
+                let h = tk * (1.9 * rt(c) * (1.0 - c) + 0.10 * c); let lipp = 0.0021 * lp(1.0, 0.45, q)
+                let dy = if j == 0 { -tk * 0.16 } else if up { h * 0.92 + lipp } else { -h * 0.62 - lipp }
+                let uv = bx.wing(x, z, !up)
+                if shut { let k = p.fold(p.fan(x), x, z); whole.vertex(v(k.x, k.y + dy, k.z), v(0.0, sg, 0.0), uv.u, uv.v) }
+                else {
+                    // the aerofoil's own slope on top of the sheet's
+                    let ch = mx(p.le(x) - p.cov(x), 0.0065); let sl = tk * (0.95 * (1.0 - 3.0 * c) / rt(mx(c, 0.02)) + 0.10) / ch * (if up { 0.92 } else { -0.62 }); let n0 = p.sheet_n(x, z, true, 0.0, -1.0, sl); let n = if up { n0 } else { n0.mul(-1.0) }
+                    whole.vertex(v(x, p.sheet(x, z) + dy, z), if j == 0 { v(0.0, sg * 0.35, 1.0).unit() } else { n }, uv.u, uv.v)
+                }
             }
         }
-        let out = v(0.0, if up { 1.0 } else { -1.0 }, 0.25)
+        let out = v(0.0, sg, 0.25)
         for i in 0..nx { for j in 0..nq { let a = m0 + i * (nq + 1) + j; let b = a + nq + 1; tri(mut whole, a, b, b + 1, out); tri(mut whole, a, b + 1, a + 1, out) } }
     }
-    add(mut o, soft(whole, 95.0))
+    if shut { add(mut o, soft(whole, 95.0)) } else { add(mut o, whole) }
 }
+/// Which quill lies under x at the leading edge.
+pub fn Bird.fan(b: Bird, x: f32) -> f32 { if x <= b.wx { 0.5 * c01((x - b.sx) / (b.wx - b.sx)) } else { 0.5 + 0.5 * c01((x - b.wx) / (b.hx - b.wx)) } }
 
 // ------------------------------------------------------------------ body and small parts
 /// Rings along Z. `t0..t1` of the station curve.
@@ -171,25 +176,23 @@ priv fn plume(mut o: bloodshot.Mesh3D, c: bloodshot.V3, back: bloodshot.V3, up: 
 }
 
 // ------------------------------------------------------------------ whole birds
-priv const ROWS_L0: [f32; 7] = [0.0f32, 0.22f32, 0.46f32, 0.68f32, 0.84f32, 0.94f32, 1.0f32]
-priv const ROWS_T: [f32; 6] = [0.0f32, 0.30f32, 0.62f32, 0.86f32, 0.96f32, 1.0f32]
 
 pub fn hero(p: Bird, fb: Bird) -> bloodshot.Mesh3D {
     let o = bloodshot.Mesh3D {}; let bx = fb.box2()
-    trunk(mut o, p, 26, 18)
+    trunk(mut o, p, 30, 20)
     let half = bloodshot.Mesh3D {}
-    arm(mut half, p, fb, bx, 10, 5)
-    let fp = p.wing(); let ff = fb.wing()
-    for i in 0..fp.len() { vane(mut half, p, fp[i], ff[i], bx, ROWS_L0[0..7], 0.055, 0.0004, -0.0006, false, true) }
+    arm(mut half, p, fb, bx, 20, 5)
+    let ff = p.wing()
+    for i in 0..ff.len() { let f = ff[i]; let q = if f.g == 0u32 { 0.5 * (f.i + 0.5) / f.n } else { 0.5 + 0.5 * (f.i + 0.55) / f.n }; vane(mut half, p, f, f, bx, 0.20, 0.050, 0.0004, -0.0006, false, q) }
     let tp = p.tail(); let tf = fb.tail()
-    for i in 0..tp.len() { vane(mut half, p, tp[i], tf[i], bx, ROWS_T[0..6], 0.05, 0.0004, -0.0012 * i.to_f32() / tp.len().to_f32() * 3.0, true, true) }
+    for i in 0..tp.len() { vane(mut half, p, tp[i], tf[i], bx, 0.0, 0.05, 0.0004, -0.0036 * i.to_f32() / tp.len().to_f32(), true, 0.0) }
     // eye
     let el = p.lz(p.eye_z); let s = p.at_z(p.eye_z); let dy = p.eye_y - s.y; let k = c01(1.0 - (dy / mx(if dy > 0.0 { s.hu } else { s.hd }, 0.001)) * (dy / mx(if dy > 0.0 { s.hu } else { s.hd }, 0.001))); let ex = s.w * rt(k)
     let n = v(1.0, 0.18, 0.28 + 0.0 * el).unit(); eye(mut half, v(ex - p.eye_r * 0.42, p.eye_y, p.eye_z), n, p.eye_r, 3, 10)
-    // toes tucked up under the tail
-    let f = p.at_z(p.tz0 + 0.055); let fy = f.y - f.hd * 0.86; let sc = 1.0 + p.feet
-    for k in 0..3 { let e = k.to_f32() - 1.0; let a = v(0.012 + 0.003 * e, fy + 0.001, p.tz0 + 0.060); limb(mut half, a, v(0.013 + 0.0045 * e * sc, fy - 0.0035 * sc, p.tz0 + 0.028 - 0.016 * sc), 0.0028 * sc, 0.0014 * sc, 5, 1u32, 0.3, 0.9) }
-    limb(mut half, v(0.013, f.y - f.hd * 0.7, p.tz0 + 0.085), v(0.012, fy - 0.001, p.tz0 + 0.056), 0.0038 * sc, 0.0030 * sc, 5, 1u32, 0.0, 0.35)
+    // feet drawn up: a closed fist against the vent, toes together
+    let fz = p.tz0 + 0.062; let f = p.at_z(fz); let fy = f.y - f.hd * 0.88; let sc = 1.0 + p.feet
+    limb(mut half, v(0.012, fy + 0.006, fz + 0.026), v(0.0125, fy - 0.0012 * sc, fz), 0.0040 * sc, 0.0034 * sc, 7, 1u32, 0.0, 0.40)
+    for k in 0..3 { let e = k.to_f32() - 1.0; let a = v(0.0125 + 0.0022 * e * sc, fy - 0.0012 * sc, fz + 0.002); let m = v(0.0125 + 0.0030 * e * sc, fy - 0.0034 * sc, fz - 0.0085 * sc); limb(mut half, a, m, 0.0023 * sc, 0.0020 * sc, 5, 1u32, 0.40, 0.72); limb(mut half, m, v(0.0125 + 0.0020 * e * sc, fy - 0.0010 * sc, fz - 0.0165 * sc), 0.0019 * sc, 0.0008 * sc, 5, 1u32, 0.72, 0.99) }
     add(mut o, half); add(mut o, mirror(half))
     let b0 = p.st(0.0); bill(mut o, v(0.0, b0.y - 0.001, b0.z - 0.004), v(0.0, -0.10, 1.0).unit(), v(0.0, 1.0, 0.10).unit(), p.bill_len + 0.004, p.bill_w, p.bill_h, p.bill_drop, p.bill_hook, p.bill_flat, 7, 10)
     if p.hackle > 0.0 {
@@ -230,8 +233,8 @@ priv fn sheet_tail(mut o: bloodshot.Mesh3D, p: Bird, bx: Box2, cols: u64) {
 pub fn middle(p: Bird) -> bloodshot.Mesh3D {
     let o = bloodshot.Mesh3D {}; let bx = p.box2(); trunk(mut o, p, 9, 8)
     let half = bloodshot.Mesh3D {}; let d = p.tx - p.jx
-    let xs = [p.sx + 0.004, p.wx * 0.62, p.wx, p.jx, p.jx + d * 0.30, p.jx + d * 0.42, p.jx + d * 0.66, p.jx + d * 0.76, p.tx]
-    sheet_wing(mut half, p, bx, xs[0..9], 2, 0.007, true); sheet_tail(mut half, p, bx, 2)
+    let xs = [p.sx + 0.004, p.wx * 0.55, p.wx * 0.85, lp(p.wx, p.jx, 0.45), p.jx + d * 0.05, p.jx + d * 0.26, p.jx + d * 0.46, p.jx + d * 0.64, p.jx + d * 0.80, p.jx + d * 0.92, p.tx]
+    sheet_wing(mut half, p, bx, xs[0..11], 2, 0.007, false); sheet_tail(mut half, p, bx, 2)
     add(mut o, half); add(mut o, mirror(half))
     let b0 = p.st(0.0); bill(mut o, v(0.0, b0.y, b0.z - 0.004), v(0.0, -0.10, 1.0).unit(), v(0.0, 1.0, 0.10).unit(), p.bill_len, p.bill_w, p.bill_h, p.bill_drop, p.bill_hook, p.bill_flat, 1, 4)
     if p.crest > 0.0 { let s = p.at_z(p.eye_z - 0.010); plume(mut o, v(0.0, s.y + s.hu * 0.92, s.z), v(0.0, 0.0, -1.0), v(0.0, 1.0, 0.0), p.crest, 0.006 + p.crest * 0.05, 0.12 + 0.3 * p.crest) }

@@ -43,7 +43,7 @@ priv fn build(s: Setup, pose: Bird, flat: Bird, pal: Pal) -> bloodshot.Scene<Rig
     } else {
     let (body, extra) = maps(mut g, flat, pal, s.px)?
     paint.push(body); paint.push(extra)
-    ids.push(g.add(hero(pose, flat))); ids.push(g.add(middle(pose))); ids.push(g.add(far(pose))); ids.push(g.add(perched(flat, 12, 10)))
+    ids.push(g.add(hero(pose, flat))); ids.push(g.add(middle(pose))); ids.push(g.add(far(pose))); ids.push(g.add(perched(flat, 14, 12)))
     }
     let card = g.add(bloodshot.Mesh3D.panel()); let sky = bloodshot.bake_physical_sky(512u32, 256u32, bloodshot.PhysicalSkyOptions.golden_hour()).upload_env_hdr(mut g)?
     let seq = bloodshot.Seq.new(); let _ = seq.beat("Bird"); seq.seek(bloodshot.ms(100))

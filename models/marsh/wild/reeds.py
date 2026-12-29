@@ -20,7 +20,7 @@ def leaves(S, rng, P, H, n, L=(.24, .48), W=(.007, .013), u=(.12, .93), light=1.
     dead = rng.uniform(0, 1, c) < hang; d[dead] = unit(np.stack([rng.normal(0, .35, dead.sum()), -np.ones(dead.sum()), rng.normal(0, .3, dead.sum())], 1)); dr[dead] = .2
     Q = march(rng, p, d, ln, k, wind=wind, droop=dr, wander=.07)
     for i in np.where(rng.uniform(0, 1, c) < .16)[0]: turn(Q[i], int(rng.integers(2, k - 3)), rng.uniform(.7, 1.9) * (1 if Q[i, -1, 0] > Q[i, 0, 0] else -1))
-    C = tone(rng, col, c, .38, .07) * (light[par] if np.ndim(light) else light)[:, None] if np.ndim(light) else tone(rng, col, c, .38, .07) * light
+    C = np.minimum(tone(rng, col, c, .38, .07), np.array(col) * 1.45) * (light[par] if np.ndim(light) else light)[:, None] if np.ndim(light) else tone(rng, col, c, .38, .07) * light
     v = np.linspace(0, 1, k); C = C[:, None] * (1.08 - .28 * v[None, :, None]) * np.array([1, .98, .94])[None, None]; ribbons(S, slot, Q, rng.uniform(*W, c)[:, None] * blade(k)[None], across(rng, Q), C, tr * (.75 + .25 * v)[None].repeat(c, 0))
 
 def plumes(S, rng, p, t, size, light, n=24, fine=4, r=.0019, wind=.55, tr=.5, tint=None, sides=3):
@@ -69,23 +69,23 @@ def reeds_b(rng, S):
     # a tall stand with the wind in it: heavy on the left, a notch you can see the sky through, a thinner clump, stragglers
     top = lambda x: np.interp(x, [-2.55, -2.1, -1.4, -.7, -.1, .35, .75, 1.3, 1.9, 2.5, 3.05], [1.05, 1.75, 2.45, 2.62, 2.25, 1.55, 1.50, 1.95, 1.85, 1.25, .75])
     den = lambda x: np.interp(x, [-2.5, -2.1, -1.5, -.8, -.2, .3, .62, 1.1, 1.7, 2.2, 2.8], [.05, .35, .9, 1., .75, .22, .14, .62, .60, .24, .03]) * (.55 + .9 * vnoise(x * 3.1, 0., 0., 4))
-    n = 300; X = clumped(rng, n, den, -2.5, 2.75); H = top(X) * rng.uniform(.74, 1.06, n); H[rng.uniform(0, 1, n) < .10] *= .6
+    n = 300; X = clumped(rng, n, den, -2.4, 2.6); H = top(X) * rng.uniform(.74, 1.06, n); H[rng.uniform(0, 1, n) < .10] *= .6
     stand(S, rng, X, rng.uniform(-.9, .9, n), H, .035 + .05 * (X + .3) / 2.5 + rng.normal(0, .055, n), broken=.09)
     litter(S, rng, -2.45, 2.7, 130, .6, env=lambda x: np.clip(den(x) * 1.6, 0, 1))
 def reeds_a(rng, S):
     top = lambda x: np.interp(x, [-3.7, -3.0, -2.2, -1.5, -.6, .2, 1.0, 1.7, 2.4, 3.1, 3.9], [.8, 1.5, 1.9, 1.65, 2.35, 2.95, 2.8, 2.15, 2.3, 1.7, .9])
     den = lambda x: np.interp(x, [-3.7, -3., -2.3, -1.6, -.9, 0, .9, 1.55, 2.2, 3.0, 3.8], [.04, .4, .72, .2, .7, 1., .95, .26, .66, .4, .03]) * (.5 + 1. * vnoise(x * 2.7, 3., 0., 7))
-    n = 430; X = clumped(rng, n, den, -3.65, 3.85); H = top(X) * rng.uniform(.72, 1.06, n); H[rng.uniform(0, 1, n) < .10] *= .6
-    stand(S, rng, X, rng.uniform(-1., 1., n), H, .03 + .04 * X / 3.5 + rng.normal(0, .055, n), broken=.08)
-    litter(S, rng, -3.6, 3.75, 190, .6, env=lambda x: np.clip(den(x) * 1.6, 0, 1))
+    n = 430; X = clumped(rng, n, den, -3.6, 3.45); H = top(X) * rng.uniform(.72, 1.06, n); H[rng.uniform(0, 1, n) < .10] *= .6
+    stand(S, rng, X, rng.uniform(-1., 1., n), H, .025 + .025 * X / 3.5 - .05 * sst(2.4, 3.4, X) + rng.normal(0, .05, n), broken=.08)
+    litter(S, rng, -3.6, 3.3, 190, .6, env=lambda x: np.clip(den(x) * 1.6, 0, 1))
 
 def reeds_far(rng, S):
     # twenty metres to repeat: seen from far off, so stalks are drawn thick and heads loose; the top wanders, and both ends thin out to be overlapped
     e = lambda x: sst(10.1, 7.6, np.abs(x)); top = lambda x: (1.55 + .62 * np.sin(x * .62 + .8) * np.sin(x * .23 + 1.9) + .55 * (vnoise(x * .9, 0, 0, 12) - .5)) * (.62 + .38 * e(x))
-    den = lambda x: (.20 + 1.0 * sst(.25, .72, vnoise(x * .75, 5., 0, 14))) * (.35 + .65 * e(x)) * (.6 + .8 * vnoise(x * 4.1, 1, 0, 15))
-    n = 1250; X = clumped(rng, n, den, -9.9, 9.75); H = top(X) * rng.uniform(.70, 1.12, n); H[rng.uniform(0, 1, n) < .07] *= 1.16
+    den = lambda x: (.30 + .62 * vnoise(x * .75, 5., 0, 14)) * (.30 + .70 * e(x)) * (.35 + 1.1 * vnoise(x * 2.9, 1, 0, 15) * (.5 + vnoise(x * 7., 2, 0, 16)))
+    n = 980; X = clumped(rng, n, den, -9.7, 9.3); H = top(X) * rng.uniform(.62, 1.14, n) * (.86 + .28 * vnoise(X * 2.3, 0, 0, 19)); H[rng.uniform(0, 1, n) < .07] *= 1.16
     stand(S, rng, X, rng.uniform(-1.4, 1.4, n), np.minimum(H, 2.45), .05 + rng.normal(0, .06, n), thick=1.75, leaf=3, broken=.07, size=(.20, .36), n=15, fine=3, hair=.0036, sides=3, lw=(.011, .019), leafL=(.28, .55), k=9, back=.60)
-    litter(S, rng, -9.9, 9.9, 420, .55, z=(-1.2, 1.5), thick=1.7, env=lambda x: np.clip(den(x) * 1.2, .12, 1))
+    litter(S, rng, -9.6, 9.4, 420, .55, z=(-1.2, 1.5), thick=1.7, env=lambda x: np.clip(den(x) * 1.2, .12, 1))
 
 def bulrush(S, rng, X, Z, H, lean, light):
     """Reedmace: a stiff stem, a brown velvet club, some of them bursting into down; long flat leaves."""
@@ -102,9 +102,9 @@ def bulrush(S, rng, X, Z, H, lean, light):
 def reeds_c(rng, S):
     # the low ragged edge of a bed: beaten down by the wind, half of it snapped, a stand of reedmace, open water showing between
     top = lambda x: np.interp(x, [-3.9, -3.1, -2.3, -1.5, -.7, .1, .9, 1.7, 2.5, 3.3, 4.2], [.55, 1.0, 1.45, 1.35, .85, .70, 1.05, 1.5, 1.72, 1.2, .6]); den = lambda x: np.interp(x, [-3.8, -3.1, -2.3, -1.4, -.75, -.1, .6, 1.3, 2.2, 3.1, 4.0], [.05, .45, .9, .8, .22, .10, .30, .75, 1., .5, .04]) * (.5 + 1. * vnoise(x * 3.3, 8., 0, 17))
-    n = 330; X = clumped(rng, n, den, -3.75, 3.85); H = top(X) * rng.uniform(.62, 1.08, n); stand(S, rng, X, rng.uniform(-1., .9, n), H, .10 + rng.normal(0, .10, n), broken=.24, leaf=4, wind=.09, size=(.15, .28), head=.80)
+    n = 330; X = clumped(rng, n, den, -3.7, 3.6); H = top(X) * rng.uniform(.62, 1.08, n); stand(S, rng, X, rng.uniform(-1., .9, n), H, .10 + rng.normal(0, .10, n), broken=.24, leaf=4, wind=.09, size=(.15, .28), head=.80)
     m = 15; x = np.concatenate([rng.normal(-1.45, .33, 7), rng.normal(1.05, .30, 5), rng.normal(3.0, .2, 3)]); bulrush(S, rng, x, rng.uniform(.1, 1., m), np.array([1.75, 1.95, 1.5, 1.85, 1.3, 1.62, 1.1, 1.8, 1.55, 1.92, 1.25, 1.4, 1.35, 1.1, 1.5]), rng.normal(.05, .07, m), rng.uniform(.8, 1.1, m))
-    litter(S, rng, -3.7, 3.9, 260, .5, env=lambda x: np.clip(den(x) * 1.7, .15, 1))
+    litter(S, rng, -3.6, 3.5, 260, .5, env=lambda x: np.clip(den(x) * 1.7, .15, 1))
 
 def tussock(S, rng, x, z, n, L, spread, green=.35, y=-.35, w=(.0045, .0085), light=1., lean=0.):
     """One sedge: hundreds of arching blades out of a stool, dead skirts under them."""
@@ -112,7 +112,9 @@ def tussock(S, rng, x, z, n, L, spread, green=.35, y=-.35, w=(.0045, .0085), lig
     P = march(rng, p, d, ln, k, wind=.05 + lean * .2, droop=rng.uniform(.5, 1.7, n) * (.35 + t), wander=.035); v = np.linspace(0, 1, k); g = rng.uniform(0, 1, n) < green; c = np.where(g[:, None], tone(rng, (.135, .150, .058), n, .35, .1), tone(rng, (.36, .27, .125), n, .4)) * light * (.72 + .28 * sst(-.6, .5, np.sin(a)))[:, None]
     for i in np.where(rng.uniform(0, 1, n) < .10)[0]: turn(P[i], int(rng.integers(4, 9)), rng.uniform(.5, 1.6) * np.sign(P[i, -1, 0] - P[i, 0, 0] + 1e-6))
     col = c[:, None] * lerp(.38, 1.05, v ** .7)[None, :, None] + (np.array((.36, .235, .10)) * .5)[None, None] * (g[:, None] * sst(.75, 1., v)[None])[..., None]; ribbons(S, 1, P, rng.uniform(*w, n)[:, None] * blade(k, .22, .8)[None], across(rng, P, 1.2), col, .5)
-    m = n // 2; a = rng.uniform(0, math.tau, m); P = march(rng, np.stack([x + np.cos(a) * .16, np.full(m, y + .12), z + np.sin(a) * .16], 1), np.stack([np.cos(a) * 1.4, np.full(m, .5), np.sin(a) * 1.2], 1), rng.uniform(.25, .55, m) * L, 9, droop=2.0, wander=.05); ribbons(S, 0, P, rng.uniform(.004, .009, m)[:, None] * blade(9)[None], across(rng, P), tone(rng, (.205, .140, .070), m, .45)[:, None] * lerp(.5, 1., np.linspace(0, 1, 9))[None, :, None] * light, .4)
+    m = int(n * .8); a = rng.uniform(0, math.tau, m); u = rng.uniform(0, 1, m); P = march(rng, np.stack([x + np.cos(a) * (.10 + .08 * u), y + .02 + .30 * L * rng.beta(1.2, 2.2, m), z + np.sin(a) * (.10 + .08 * u)], 1), np.stack([np.cos(a) * rng.uniform(.5, 1.5, m) + lean, rng.uniform(-.1, 1.1, m), np.sin(a) * 1.1], 1), rng.uniform(.22, .72, m) * L, 10, droop=rng.uniform(.6, 2.4, m), wander=.09)
+    for i in np.where(rng.uniform(0, 1, m) < .22)[0]: turn(P[i], int(rng.integers(3, 7)), rng.uniform(.5, 1.6) * np.sign(P[i, -1, 0] - P[i, 0, 0] + 1e-6))
+    ribbons(S, 0, P, rng.uniform(.004, .009, m)[:, None] * blade(10)[None], across(rng, P), tone(rng, (.235, .160, .080), m, .6, .1)[:, None] * lerp(.42, 1.05, np.linspace(0, 1, 10))[None, :, None] * light, .4)
 def spikes(S, rng, x, z, n, H, y=-.3):
     """Sedge flower stems: thin, higher than the leaves, with dark hanging catkins."""
     P = march(rng, np.stack([x + rng.normal(0, .10, n), np.full(n, y), z + rng.normal(0, .1, n)], 1), np.stack([rng.normal(.06, .20, n), np.ones(n), rng.normal(0, .15, n)], 1), rng.uniform(.7, 1.05, n) * H, 14, droop=rng.uniform(.1, .55, n), wind=.04, wander=.02); tubes(S, 1, P, np.linspace(.0042, .0022, 14)[None].repeat(n, 0), tone(rng, (.27, .215, .105), n, .25), .15, 4)
@@ -127,10 +129,10 @@ def umbel(S, rng, x, z, H, lean=0., y=-.4, r=1.):
     k = 18; P = march(rng, np.array([[x, y, z]]), np.array([[lean, 1, 0]]), np.array([H - y]), k, wander=.03); R = (np.linspace(.0135, .0060, k) * r)[None]; c = np.array((.225, .150, .092)); tubes(S, 1, P, R, c * lerp(.55, 1.1, np.linspace(0, 1, k))[None, :, None], .08, 8)
     for u in (.34, .58, .80): p = at(P, np.array([[u]]))[0][0]; beads(S, 1, p, np.array([[.016, .012, .016]]) * r, c * .8)
     B, Rb, Lb, _ = shoots(rng, P, R, np.array([H]), 5, u=(.40, .86), angle=(24, 42), ratio=(.20, .34), rr=.62, k=10, taper=.6, rmin=.0042, shape=.35, up=.45, wander=.05); tubes(S, 1, B, Rb, c, .08, 6)
-    ends = [(P[0, -1], unit(P[0, -1] - P[0, -2]), .155 * r)] + [(b[-1], unit(b[-1] - b[-2]), rng.uniform(.075, .12) * r) for b in B]
+    ends = [(P[0, -1], unit(P[0, -1] - P[0, -2]), .23 * r)] + [(b[-1], unit(b[-1] - b[-2]), rng.uniform(.10, .19) * r) for b in B]
     for p, d, s in ends:
-        n = int(rng.integers(15, 23)); a = np.arange(n) * 2.4; q = np.sqrt((np.arange(n) + .6) / n) * .98; s1 = unit(np.cross(d, [0, .1, 1.])); s2 = np.cross(s1, d); D = d * .55 + (s1 * np.cos(a)[:, None] + s2 * np.sin(a)[:, None]) * q[:, None] * 1.15; go = rng.uniform(0, 1, n) < .9; D = D[go]; n = len(D); W = march(rng, p[None].repeat(n, 0), D, np.full(n, s) * rng.uniform(.9, 1.1, n), 7, up=.55, wander=.03); tubes(S, 1, W, np.linspace(.0030, .0019, 7)[None].repeat(n, 0), tone(rng, c * .95, n, .2), .15, 4)
-        e = np.repeat(W[:, -1], 11, 0); de = np.repeat(unit(W[:, -1] - W[:, -2]), 11, 0); F = march(rng, e, de * .7 + rng.normal(0, .62, e.shape), rng.uniform(.14, .26, len(e)) * s, 3); tubes(S, 1, F, np.array([.0014, .0013, .0011])[None].repeat(len(e), 0), np.array((.21, .14, .085)), .2, 3); g = rng.uniform(0, 1, len(e)) < .62; w = F[g, -1]; beads(S, 0, w, np.stack([np.full(len(w), .0048), np.full(len(w), .0060), np.full(len(w), .003)], 1), tone(rng, (.30, .205, .115), len(w), .35), .45)
+        n = int(rng.integers(17, 27)); d = unit(d + rng.normal(0, .16, 3)); a = np.arange(n) * 2.4; q = np.sqrt((np.arange(n) + .6) / n) * .98; s1 = unit(np.cross(d, [0, .1, 1.])); s2 = np.cross(s1, d); D = d * .62 + (s1 * np.cos(a)[:, None] + s2 * np.sin(a)[:, None]) * q[:, None] * 1.05; go = rng.uniform(0, 1, n) < .84; D = D[go]; n = len(D); W = march(rng, p[None].repeat(n, 0), D, np.full(n, s) * rng.uniform(.86, 1.12, n), 7, up=.10, wander=.05); tubes(S, 1, W, np.linspace(.0030, .0019, 7)[None].repeat(n, 0), tone(rng, c * .95, n, .2), .15, 4)
+        e = np.repeat(W[:, -1], 11, 0); de = np.repeat(unit(W[:, -1] - W[:, -2]), 11, 0); F = march(rng, e, de * .8 + rng.normal(0, .55, e.shape), rng.uniform(.12, .24, len(e)) * s, 3); tubes(S, 1, F, np.array([.0014, .0013, .0011])[None].repeat(len(e), 0), np.array((.21, .14, .085)), .2, 3); g = rng.uniform(0, 1, len(e)) < .62; w = F[g, -1]; beads(S, 0, w, np.stack([np.full(len(w), .0048), np.full(len(w), .0060), np.full(len(w), .003)], 1), tone(rng, (.30, .205, .115), len(w), .35), .45)
 def dock(S, rng, x, z, H, lean=0., y=-.4):
     """Curled dock: a rusty candle of seed."""
     k = 16; P = march(rng, np.array([[x, y, z]]), np.array([[lean, 1, 0]]), np.array([H - y]), k, wander=.04); R = np.linspace(.0085, .0030, k)[None]; c = np.array((.24, .095, .052)); tubes(S, 1, P, R, c * lerp(.5, 1, np.linspace(0, 1, k))[None, :, None], .05, 6); B, Rb, Lb, _ = shoots(rng, P, R, np.array([H]), 9, u=(.38, .92), angle=(14, 28), ratio=(.14, .30), rr=.6, k=8, taper=.6, rmin=.0028, shape=.5, up=.3); tubes(S, 1, B, Rb, c, .05, 4)

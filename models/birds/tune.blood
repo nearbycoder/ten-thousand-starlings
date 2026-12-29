@@ -58,6 +58,10 @@ pub fn tune_bird(mut p: bloodshot.FilmParams, move b0: Bird) -> Bird fails { blo
     b.crest = num(mut p, "crest", b.crest)?
     b.hackle = num(mut p, "hackle", b.hackle)?
     b.feet = num(mut p, "feet", b.feet)?
+    b.shut = num(mut p, "shut", b.shut)?
+    b.bunch = num(mut p, "bunch", b.bunch)?
+    b.tipc = num(mut p, "tipc", b.tipc)?
+    b.fair = num(mut p, "fair", b.fair)?
     b.lean = num(mut p, "lean", b.lean)?
     b.head_lean = num(mut p, "head_lean", b.head_lean)?
     b.leg = num(mut p, "leg", b.leg)?
@@ -77,6 +81,9 @@ pub fn tune_pal(mut p: bloodshot.FilmParams, q0: Pal) -> Pal fails { bloodshot.E
     q.under = num(mut p, "k_under", q.under)?
     q.gloss = num(mut p, "k_gloss", q.gloss)?
     q.vary = num(mut p, "k_vary", q.vary)?
+    q.dull = num(mut p, "k_dull", q.dull)?
+    q.spotw = num(mut p, "k_spotw", q.spotw)?
+    q.rimw = num(mut p, "k_rimw", q.rimw)?
     q.crown = ink(mut p, "c_crown", q.crown)?
     q.nape = ink(mut p, "c_nape", q.nape)?
     q.mantle = ink(mut p, "c_mantle", q.mantle)?

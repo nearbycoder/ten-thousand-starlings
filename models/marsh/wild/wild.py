@@ -11,13 +11,13 @@ import cards, grow
 CARDS = {
  'reeds_a': ((-3.8, -.4, 4.1, 3.7), 1280, 'reeds', dict(stroke=.55, detail=1.5, ragged=.25)),
  'reeds_b': ((-2.6, -.4, 3.2, 3.4), 1024, 'reeds', dict(stroke=.55, detail=1.5, ragged=.25)),
- 'alder': ((-4.6, -.6, 4.6, 9.6), 1408, 'trees', dict(gain=1.7, stroke=.6, detail=1.5, ragged=.35, over=2., thin=1.35)),
- 'willow': ((-4.8, -.6, 4.8, 7.6), 1408, 'trees', dict(gain=1.35, stroke=.6, detail=1.5, ragged=.35, over=2., thin=1.35)),
+ 'alder': ((-4.6, -.6, 4.6, 9.6), 1408, 'trees', dict(gain=1.7, stroke=.6, detail=1.5, ragged=.35, over=2., thin=1.12)),
+ 'willow': ((-4.8, -.6, 4.8, 7.6), 1408, 'trees', dict(gain=1.6, stroke=.6, detail=1.5, ragged=.35, over=2., thin=1.35)),
  'reeds_c': ((-4., -.4, 4.3, 2.4), 1280, 'reeds', dict(stroke=.55, detail=1.5, ragged=.25)),
- 'reeds_far': ((-10, -.4, 10, 2.9), 2048, 'reeds', dict(stroke=.55, detail=1.5, ragged=.3, over=2., thin=1.35)),
+ 'reeds_far': ((-10, -.4, 10, 2.9), 2048, 'reeds', dict(stroke=.55, detail=1.5, ragged=.3, over=2., thin=1.1)),
  'sedge_a': ((-3.2, -.5, 3.4, 2.6), 1024, 'reeds', dict(stroke=.6, detail=1.5, ragged=.3)),
  'sedge_b': ((-3., -.5, 3.4, 2.9), 1024, 'reeds', dict(stroke=.6, detail=1.5, ragged=.3)),
- 'treeline': ((-30, -.3, 30, 11.5), 2048, 'land', dict(gain=1.25, stroke=.6, detail=1.4, ragged=.5, over=2., thin=1.5)),
+ 'treeline': ((-30, -.3, 30, 11.5), 2048, 'land', dict(gain=1.3, stroke=.6, detail=1.4, ragged=.4, over=2., thin=.92)),
  'hills': ((-80, -.5, 80, 20), 2048, 'land', dict(stroke=.9, detail=1.1, ragged=.6, over=2., thin=1.3)),
  'turf': ((-2.9, -2.9, 2.9, 2.9), 768, 'land', dict(ground=1, stroke=.7, detail=1.4, over=2.)),
  'mud': ((-2.9, -2.9, 2.9, 2.9), 768, 'land', dict(ground=1, stroke=.8, detail=1.3, over=2.)),
@@ -55,7 +55,7 @@ def info(n, b, W, H):
 def make(n, a):
     b, size, mod, kw = CARDS[n]; t = time.time(); S = grow.Sheet(b); getattr(__import__(mod), n)(np.random.default_rng(zlib.crc32(n.encode())), S); s = f'{n} {S.tris()} triangles, grown {time.time() - t:.1f}s'; b = S.b
     os.makedirs(cards.PREV + '/marsh', exist_ok=True)
-    if a.peek: S.peek(f'{cards.PREV}/marsh/{n}_peek.png', 1400); print(s, f'peek {time.time() - t:.1f}s', flush=True); return
+    if a.peek: S.peek(f'{cards.PREV}/marsh/{n}_peek.png', a.wide); print(s, f'peek {time.time() - t:.1f}s', flush=True); return
     ground = kw.get('ground'); w, h = b[2] - b[0], b[3] - b[1]; k = size * a.s / max(w, h); W, H = [int(round(q * k / 4)) * 4 for q in (w, h)]; o = kw.get('over', a.over); d = f'{BS}/target/wk/{n}'
     if ground: W = H = int(round(size * a.s * 1.22))
     if a.draft: import draft; v = draft.look(S, W, H, 3 if ground else 4, thin=kw.get('thin', 1.)); t1 = t
@@ -68,6 +68,7 @@ def make(n, a):
     op = options(kw); base = f'{cards.CARDS}/marsh/{n}'
     if ground: return print(s, ground_out(v, op, base, int(size * a.s), n), f'traced {t1 - t:.0f}s all {time.time() - t:.0f}s', flush=True)
     col, al, nr, ex = cards.finish(*v, op); ex[..., 0] = np.where(ex[..., 0] < .03, 0, ex[..., 0]) if kw.get('glow') else 0
+    cut = [round(float(q.max()), 2) for q in (al[:H * 3 // 4, 0], al[:H * 3 // 4, -1], al[0])]; print('  touching the frame (left, right, top):', cut) if max(cut) > .15 and n not in ('hills', 'treeline') else None
     cards.put(base + '_col.png', np.dstack([col, al])); cards.put(base + '_nrm.png', nr); cards.put(base + '_ext.png', cv2.resize(ex.astype(np.float32), (W // 2, H // 2), interpolation=cv2.INTER_AREA)); print(s, info(n, b, W, H), f'traced {t1 - t:.0f}s all {time.time() - t:.0f}s', flush=True)
 def ground_out(v, op, base, N, n):
     """The patch repeats every N pixels by its own shapes, so the overlap only has to hide the brush."""
@@ -78,5 +79,5 @@ def ground_out(v, op, base, N, n):
     cards.put(base + '_col.png', np.dstack([tile(col), np.ones((N, N), np.float32)])); cards.put(base + '_nrm.png', tile(nr)); ex[..., 0] = 0; cards.put(base + '_ext.png', cv2.resize(tile(ex), (N // 2, N // 2), interpolation=cv2.INTER_AREA))
     cv2.imwrite(f'{cards.PREV}/marsh/{n}.png', np.tile(cv2.imread(base + '_col.png'), (2, 2, 1))); return N
 if __name__ == '__main__':
-    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); p.add_argument('names', nargs='*'); p.add_argument('-s', type=float, default=1., help='share of the finished size, .5 for a quick look'); p.add_argument('--over', type=float, default=2.5); p.add_argument('--spp', type=int, default=16); p.add_argument('--peek', action='store_true'); p.add_argument('--draft', action='store_true', help='no bloodshot: draft.py, seconds, no slot needed'); p.add_argument('--again', action='store_true', help='paint the last trace again'); a = p.parse_args()
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); p.add_argument('names', nargs='*'); p.add_argument('-s', type=float, default=1., help='share of the finished size, .5 for a quick look'); p.add_argument('--over', type=float, default=2.5); p.add_argument('--spp', type=int, default=16); p.add_argument('--peek', action='store_true'); p.add_argument('--wide', type=int, default=1400); p.add_argument('--draft', action='store_true', help='no bloodshot: draft.py, seconds, no slot needed'); p.add_argument('--again', action='store_true', help='paint the last trace again'); a = p.parse_args()
     for n in a.names or CARDS: make(n, a)

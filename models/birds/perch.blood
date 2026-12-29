@@ -37,18 +37,20 @@ pub fn perched(p: Bird, rows: u64, ring: u64) -> bloodshot.Mesh3D {
     for r in 0..rows { for side in 0..2 { for k in 0..half { let a = r * w + side * (half + 1) + k; let b = a + w; let e = sp_at(s.view_of(), (r.to_f32() + 0.5) / rows.to_f32()); let g = PI * (k.to_f32() + 0.5) / half.to_f32(); let out = e.u.mul(cs(g)).add(v(0.0, 0.0, (if side == 0 { 1.0 } else { -1.0 }) * sn(g))); tri(mut m, a, a + 1, b + 1, out); tri(mut m, a, b + 1, b, out) } } }
     for e in 0..2 { let t = if e == 0 { 0.0f32 } else { 1.0f32 }; let q = sp_at(s.view_of(), t); let c = m.positions.len(); let uv = body_uv(t, 0.5); m.vertex(q.c.add(q.u.mul(p.st(t).y * 0.6)), q.f, uv.u, uv.v); let r = (if e == 0 { 0 } else { rows }) * w; for side in 0..2 { for k in 0..half { let a = r + side * (half + 1) + k; tri(mut m, a, a + 1, c, q.f.mul(if e == 0 { 1.0 } else { -1.0 })) } } }
     add(mut o, soft(m, 89.0))
-    // shut wings
-    let nt = 6u64; let ns = 3u64; let t0 = p.lz_t(p.le0 * 0.75); let over = 1.0 + mx(p.tlen * 0.55 - 0.03, 0.02) * p.wing_over()
+    // shut wings: a leaf lying on the flank, its edges sunk in the feathers, its point crossing the root of the tail
+    let nt = 9u64; let ns = 4u64; let t0 = p.lz_t(p.le0 * 0.95); let over = 1.0 + mx(p.tlen * 0.55 - 0.03, 0.02) * p.wing_over()
     for side in 0..2 { let sg = if side == 0 { 1.0 } else { -1.0 }
         for face in 0..2 { let g = bloodshot.Mesh3D {}
-            for i in 0..nt + 1 { let q = i.to_f32() / nt.to_f32(); let t = lp(t0, over, q)
-                let top = lp(0.34, 0.10, ramp(0.0, 0.40, q)) + 0.10 * ramp(0.7, 1.0, q); let bot = lp(0.44, 0.66, ramp(-0.05, 0.26, q)) - 0.36 * pw(ramp(0.20, 1.0, q), 1.1)
-                for j in 0..ns + 1 { let e = j.to_f32() / ns.to_f32(); let a = lp(top, mx(bot, top + 0.02), e); let dome = 1.0 - (2.0 * e - 1.0) * (2.0 * e - 1.0); let off = (if face == 0 { 0.0030 + 0.0085 * dome * (1.0 - 0.6 * q) } else { 0.0012 }); let tk = lp(1.0, 0.0, ramp(0.75, 1.3, t)); let z = skin(p, s.view_of(), t, a, sg, off + 0.004 * (1.0 - tk)); let uv = rin(R_FW, q, 1.0 - e); g.vertex(z, v(0.0, 0.0, sg), uv.u, uv.v) } }
-            let out = v(0.0, 0.25, sg).mul(if face == 0 { 1.0 } else { -1.0 }); let lo = if face == 0 { 0u64 } else { nt - 3 }
+            for i in 0..nt + 1 { let q = i.to_f32() / nt.to_f32(); let t = lp(t0, over, 0.35 * q * q + 0.65 * q)
+                let mid = lp(0.42, 0.40, ramp(0.0, 0.3, q)) - 0.20 * ramp(0.35, 1.0, q); let hw = 0.235 * rt(c01(q * 5.0 + 0.02)) * (1.0 - 0.10 * ramp(0.0, 0.3, q)) * pw(1.0 - 0.995 * q, 0.62)
+                for j in 0..ns + 1 { let e = j.to_f32() / ns.to_f32(); let a = mx(mid - hw + 2.0 * hw * e, 0.02); let dome = 1.0 - pw(ab(2.0 * e - 1.0), 2.4); let far = ramp(0.86, 1.10, t)
+                    let off = if face == 0 { -0.0022 * (1.0 - far) + 0.0135 * dome * rt(c01(q * 4.0)) * (1.0 - 0.62 * q) + 0.0030 * far } else { 0.0010 * far - 0.003 * (1.0 - far) }
+                    let z = skin(p, s.view_of(), t, a, sg, off); let uv = rin(R_FW, q, 1.0 - e); g.vertex(z, v(0.0, 0.0, sg), uv.u, uv.v) } }
+            let out = v(0.0, 0.25, sg).mul(if face == 0 { 1.0 } else { -1.0 }); let lo = if face == 0 { 0u64 } else { nt - 4 }
             for i in lo..nt { for j in 0..ns { let a = i * (ns + 1) + j; let b = a + ns + 1; tri(mut g, a, b, b + 1, out); tri(mut g, a, b + 1, a + 1, out) } }
-            add(mut o, soft(g, 70.0)) } }
+            add(mut o, soft(g, 85.0)) } }
     // shut tail
-    let e = sp_at(s.view_of(), 1.0); let tg = bloodshot.Mesh3D {}; let drop = 0.10; let tl = p.tlen * (1.0 + mx(p.tfork, 0.0) * 0.9) + p.streamer - (p.tz0 - p.body[p.body.len() - 1].z); let dir = e.f.mul(-1.0).sub(e.u.mul(drop)).unit(); let up = e.u
+    let e = sp_at(s.view_of(), 1.0); let tg = bloodshot.Mesh3D {}; let drop = 0.015; let tl = p.tlen * (1.0 + mx(p.tfork, 0.0) * 0.9) + p.streamer - (p.tz0 - p.body[p.body.len() - 1].z); let dir = e.f.mul(-1.0).sub(e.u.mul(drop)).unit(); let up = e.u
     for face in 0..2 { let y = if face == 0 { 0.0016 } else { -0.0016 }; let b0 = tg.positions.len()
         for i in 0..3 { let q = i.to_f32() / 2.0; for j in 0..3 { let k = j.to_f32() - 1.0; let hw = lp(0.013, p.thw * 0.42, q) * (if p.streamer > 0.0 { lp(1.0, 0.45, q) } else { 1.0 }); let c = e.c.add(e.f.mul(0.022)).add(dir.mul((tl + 0.022) * q * (if i == 2 && p.tfork > 0.0 && k == 0.0 { 1.0 - 0.6 * p.tfork } else { 1.0 }))).add(up.mul(y - 0.004 * ab(k) + (if q == 0.0 { 0.002 } else { 0.0 }))).add(v(0.0, 0.0, hw * k)); let uv = rin(if face == 0 { R_TT } else { R_TB }, lp(0.12, 0.97, q), 0.04 + 0.50 * ab(k)); tg.vertex(c, up.mul(if face == 0 { 1.0 } else { -1.0 }), uv.u, uv.v) } }
         for i in 0..2 { for j in 0..2 { let a = b0 + i * 3 + j; let out = up.mul(if face == 0 { 1.0 } else { -1.0 }); tri(mut tg, a, a + 1, a + 4, out); tri(mut tg, a, a + 4, a + 3, out) } } }
