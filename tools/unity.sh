@@ -17,6 +17,12 @@ X="$HOME/.local/share/ptt-unity-libs"; [ -d "$X" ] && export LD_LIBRARY_PATH="$X
 A=(-batchmode -projectPath "$PROJ" -logFile "$L"); [ "${NOQUIT:-0}" = 1 ] || A+=(-quit); [ "${GFX:-1}" = 0 ] && A+=(-nographics); [ "$M" = - ] || A+=(-executeMethod "$M")
 RUN=(); if [ "${GFX:-1}" != 0 ] && [ -z "${DISPLAY:-}" ]; then command -v xvfb-run >/dev/null && { N="${XVFB_NUM:-$((200 + $$ % 700))}"; while [ -e "/tmp/.X11-unix/X$N" ]; do N=$((N + 1)); done; RUN=(xvfb-run -n "$N" -s "-screen 0 1920x1080x24"); A+=(-force-vulkan); } || { [ -S /tmp/.X11-unix/X0 ] && export DISPLAY=:0; }; fi
 [ -f "$PROJ/Temp/UnityLockfile" ] && command -v fuser >/dev/null && fuser -s "$PROJ/Temp/UnityLockfile" 2>/dev/null && { echo "another editor has $PROJ open: use a copy (cp -a --reflink=auto) and PROJ="; exit 3; }
-S=$(date +%s); "${RUN[@]}" "$U" "${A[@]}" "$@"; C=$?
-grep -aE "error CS|^(KIT|BUILD|SETUP|SHOT|TEST|PLAY|BOT|PERF)\b|Shader error|Exception(:|$)|Aborting batchmode|Build Failed|error: |licens.*(fail|error|denied)|executeMethod .*(could not|not found)" "$L" | grep -avE "Licensing::|^\s+at " | sed "s#$PROJ/##g" | awk '!s[$0]++' | head -n "${MAX:-60}"
+S=$(date +%s)
+for TRY in 1 2 3; do
+  "${RUN[@]}" "$U" "${A[@]}" "$@"; C=$?
+  # 7000.0.0b2 forgets to restore the projects it generates when an assembly turns up after the first start (new package, module installed later) and calls that a compiler error.
+  # Its build folder is only a cache: without it the next start restores everything (about 15 s more).
+  if [ $C != 0 ] && [ $TRY -lt 3 ] && grep -aq "NETSDK1004" "$L" && ! grep -aq "error CS" "$L"; then echo "unity: beta restore bug (NETSDK1004), clearing Library/MSBuild and starting again"; rm -rf "$PROJ/Library/MSBuild"; continue; fi; break
+done
+grep -aE "error [A-Z]+[0-9]+:|^(KIT|BUILD|SETUP|SHOT|TEST|PLAY|BOT|PERF)\b|Shader error|Exception(:|$)|Aborting batchmode|Build Failed|error: |licens.*(fail|error|denied)|executeMethod .*(could not|not found)" "$L" | grep -avE "Licensing::|^\s+at " | sed "s#$PROJ/##g" | awk '!s[$0]++' | head -n "${MAX:-60}"
 echo "exit $C after $(($(date +%s) - S)) s, log $L"; exit $C

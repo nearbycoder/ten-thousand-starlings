@@ -1,0 +1,238 @@
+/// Cards for act 5, The Crossing. One film, many models: `--set card=N`.
+/// `--set pass=0` paint and soft light, `--set pass=1` masks (R lit, G translucent, B solid).
+/// The camera is a very long lens, square on. One unit is one metre, y = 0 is the water.
+namespace bloodshot.NSNAME
+
+priv fn v(x: f32, y: f32, z: f32) -> bloodshot.V3 { bloodshot.v3(x, y, z) }
+priv fn c01(x: f32) -> f32 { ui.clamp01(x) }
+priv fn mixf(a: f32, b: f32, t: f32) -> f32 { a + (b - a) * t }
+priv fn sst(a: f32, b: f32, x: f32) -> f32 { let t = ui.clamp01((x - a) / (b - a)); t * t * (3.0 - 2.0 * t) }
+priv fn powf(a: f32, b: f32) -> f32 { if a <= 0.0 { 0.0 } else { std.f32.pow(a, b) } }
+priv fn sinf(a: f32) -> f32 { std.f32.sin(a) }
+priv fn cosf(a: f32) -> f32 { std.f32.cos(a) }
+priv const NZ: bloodshot.Noise = bloodshot.Noise { seed: 1971u32 }
+
+// The paint box. Index = slot in Kit.meshes.
+priv const BLACK: u64 = 0
+priv const BOOT: u64 = 1
+priv const WHITE: u64 = 2
+priv const CREAM: u64 = 3
+priv const RED: u64 = 4
+priv const LIT: u64 = 5
+priv const LITDIM: u64 = 6
+priv const GLASS: u64 = 7
+priv const WOOD: u64 = 8
+priv const ROPE: u64 = 9
+priv const IRON: u64 = 10
+priv const RUST: u64 = 11
+priv const CANVAS: u64 = 12
+priv const LAMP: u64 = 13
+priv const BRASS: u64 = 14
+priv const STONE: u64 = 15
+priv const LEAF: u64 = 16
+priv const BARK: u64 = 17
+priv const SKIN: u64 = 18
+priv const COAT: u64 = 19
+priv const TEAL: u64 = 20
+priv const TILE: u64 = 21
+priv const PALE: u64 = 22
+priv const WATER: u64 = 23
+priv const REDLAMP: u64 = 24
+priv const NET: u64 = 25
+priv const HIDE: u64 = 26
+priv const REED: u64 = 27
+priv const NMAT: u64 = 28
+
+@derive(Copy)
+priv struct Pig { r: f32, g: f32, b: f32, rough: f32, metal: f32, emit: f32, trans: f32, vary: f32, freq: f32 }
+priv fn pg(r: f32, g: f32, b: f32, rough: f32, metal: f32, emit: f32, trans: f32, vary: f32, freq: f32) -> Pig {
+    Pig { r, g, b, rough, metal, emit, trans, vary, freq }
+}
+priv fn pig(i: u64) -> Pig {
+    let t: [Pig; 28] = [
+        pg(0.030, 0.036, 0.050, 0.42, 0.0, 0.0, 0.0, 0.55, 0.45)
+        pg(0.200, 0.036, 0.026, 0.62, 0.0, 0.0, 0.0, 0.60, 0.70)
+        pg(0.620, 0.610, 0.570, 0.46, 0.0, 0.0, 0.0, 0.22, 0.50)
+        pg(0.560, 0.420, 0.230, 0.50, 0.0, 0.0, 0.0, 0.25, 0.50)
+        pg(0.480, 0.075, 0.035, 0.44, 0.0, 0.0, 0.0, 0.30, 0.60)
+        pg(0.950, 0.620, 0.240, 0.30, 0.0, 1.0, 0.0, 0.18, 0.80)
+        pg(0.560, 0.330, 0.120, 0.30, 0.0, 0.42, 0.0, 0.30, 0.90)
+        pg(0.030, 0.050, 0.070, 0.12, 0.0, 0.0, 0.0, 0.25, 0.50)
+        pg(0.230, 0.125, 0.060, 0.66, 0.0, 0.0, 0.0, 0.45, 1.60)
+        pg(0.250, 0.190, 0.110, 0.88, 0.0, 0.0, 0.15, 0.30, 3.00)
+        pg(0.070, 0.075, 0.085, 0.50, 0.6, 0.0, 0.0, 0.45, 1.20)
+        pg(0.240, 0.095, 0.036, 0.84, 0.1, 0.0, 0.0, 0.75, 0.80)
+        pg(0.520, 0.440, 0.320, 0.90, 0.0, 0.0, 0.70, 0.22, 0.35)
+        pg(1.000, 0.840, 0.520, 0.30, 0.0, 1.0, 0.0, 0.05, 1.00)
+        pg(0.520, 0.330, 0.100, 0.34, 0.9, 0.0, 0.0, 0.30, 3.00)
+        pg(0.330, 0.250, 0.180, 0.90, 0.0, 0.0, 0.0, 0.55, 0.16)
+        pg(0.060, 0.110, 0.035, 0.72, 0.0, 0.0, 0.55, 0.65, 0.60)
+        pg(0.150, 0.095, 0.060, 0.90, 0.0, 0.0, 0.0, 0.50, 1.20)
+        pg(0.560, 0.330, 0.230, 0.60, 0.0, 0.0, 0.20, 0.10, 6.00)
+        pg(0.600, 0.360, 0.045, 0.62, 0.0, 0.0, 0.12, 0.16, 5.00)
+        pg(0.040, 0.170, 0.180, 0.50, 0.0, 0.0, 0.0, 0.40, 0.70)
+        pg(0.420, 0.160, 0.080, 0.82, 0.0, 0.0, 0.0, 0.40, 1.10)
+        pg(0.700, 0.610, 0.480, 0.86, 0.0, 0.0, 0.0, 0.25, 0.40)
+        pg(0.055, 0.095, 0.140, 0.16, 0.0, 0.0, 0.30, 0.35, 0.50)
+        pg(1.000, 0.130, 0.050, 0.30, 0.0, 1.0, 0.0, 0.05, 1.00)
+        pg(0.060, 0.150, 0.130, 0.92, 0.0, 0.0, 0.45, 0.45, 1.40)
+        pg(0.050, 0.060, 0.075, 0.30, 0.0, 0.0, 0.0, 0.50, 0.50)
+        pg(0.330, 0.250, 0.090, 0.80, 0.0, 0.0, 0.65, 0.45, 1.20)
+    ]
+    t[i]
+}
+
+priv struct Kit { meshes: Vec<bloodshot.Mesh3D>, cx: f32, cy: f32, h: f32 }
+priv fn new_kit(cx: f32, cy: f32, h: f32) -> Kit {
+    let ms = Vec.with_capacity<bloodshot.Mesh3D>(NMAT)
+    for _i in 0..NMAT { ms.push(bloodshot.Mesh3D {}) }
+    Kit { meshes: move ms, cx, cy, h }
+}
+priv fn Kit.bx(mut k: Kit, m: u64, x0: f32, y0: f32, z0: f32, x1: f32, y1: f32, z1: f32) {
+    k.meshes[m].push_box(v(x0, y0, z0), v(x1, y1, z1), 1.0)
+}
+priv fn Kit.bb(mut k: Kit, m: u64, x0: f32, y0: f32, z0: f32, x1: f32, y1: f32, z1: f32, r: f32) {
+    k.meshes[m].push_beveled_aabb(v(x0, y0, z0), v(x1, y1, z1), r, 2)
+}
+priv fn Kit.tb(mut k: Kit, m: u64, a: bloodshot.V3, b: bloodshot.V3, r0: f32, r1: f32) {
+    k.meshes[m].push_tube(a, b, bloodshot.TubeOptions { r0, r1, segments: 14, cap: true })
+}
+priv fn Kit.ln(mut k: Kit, m: u64, a: bloodshot.V3, b: bloodshot.V3, r: f32) {
+    k.meshes[m].push_tube(a, b, bloodshot.TubeOptions { r0: r, r1: r, segments: 6, cap: true })
+}
+priv fn Kit.cb(mut k: Kit, m: u64, a: bloodshot.V3, b: bloodshot.V3, sag: f32, r: f32) {
+    k.meshes[m].push_cable(a, b, bloodshot.CableOptions { sag, radius: r, steps: 14, segments: 6 })
+}
+priv fn Kit.sp(mut k: Kit, m: u64, x: f32, y: f32, z: f32, r: f32) {
+    k.meshes[m].push_mesh(bloodshot.Mesh3D.icosphere(r, 3u32), bloodshot.Transform3D.at(v(x, y, z)))
+}
+priv fn Kit.el(mut k: Kit, m: u64, x: f32, y: f32, z: f32, rx: f32, ry: f32, rz: f32) {
+    k.meshes[m].push_mesh(bloodshot.Mesh3D.icosphere(1.0, 4u32), bloodshot.Transform3D.at(v(x, y, z)).scaled(rx, ry, rz))
+}
+/// A round thing facing the camera: porthole glass, lamp face.
+priv fn Kit.dot(mut k: Kit, m: u64, x: f32, y: f32, z: f32, r: f32, d: f32) {
+    k.meshes[m].push_tube(v(x, y, z - d), v(x, y, z), bloodshot.TubeOptions { r0: r, r1: r, segments: 18, cap: true })
+}
+priv fn Kit.ringz(mut k: Kit, m: u64, x: f32, y: f32, z: f32, major: f32, minor: f32) {
+    k.meshes[m].push_mesh(bloodshot.mesh_torus(major, minor, 28, 8), bloodshot.Transform3D.at(v(x, y, z)).pitch(std.f32.PI * 0.5))
+}
+priv fn Kit.port(mut k: Kit, lit: bool, x: f32, y: f32, z: f32, r: f32) {
+    k.dot(if lit { LIT } else { GLASS }, x, y, z + 0.02, r, 0.2)
+    k.ringz(BRASS, x, y, z + 0.03, r, r * 0.18)
+}
+/// Window with frame and one mullion.
+priv fn Kit.win(mut k: Kit, m: u64, frame: u64, x: f32, y: f32, z: f32, w: f32, h: f32) {
+    k.bx(m, x - w * 0.5, y, z - 0.1, x + w * 0.5, y + h, z + 0.015)
+    let f = 0.055f32
+    k.bx(frame, x - w * 0.5 - f, y - f, z, x - w * 0.5, y + h + f, z + 0.06)
+    k.bx(frame, x + w * 0.5, y - f, z, x + w * 0.5 + f, y + h + f, z + 0.06)
+    k.bx(frame, x - w * 0.5, y + h, z, x + w * 0.5, y + h + f, z + 0.06)
+    k.bx(frame, x - w * 0.5 - f, y - f * 1.6, z, x + w * 0.5 + f, y, z + 0.10)
+}
+/// Ship's rail: posts and three wires, following a straight run.
+priv fn Kit.rail(mut k: Kit, m: u64, a: bloodshot.V3, b: bloodshot.V3, h: f32, step: f32, wires: u64) {
+    let n = std.num.max<f32>(1.0, std.f32.round(b.sub(a).length() / step)).to_u64()
+    for i in 0..n + 1 {
+        let p = a.lerp(b, i.to_f32() / n.to_f32())
+        k.ln(m, p, p.add(v(0.0, h, 0.0)), 0.032)
+    }
+    for j in 0..wires {
+        let y = h * (j.to_f32() + 1.0) / wires.to_f32()
+        k.ln(m, a.add(v(0.0, y, 0.0)), b.add(v(0.0, y, 0.0)), if j + 1 == wires { 0.042 } else { 0.02 })
+    }
+}
+
+@derive(Copy)
+priv struct Hull {
+    xs: f32         // stern at the water
+    xb: f32         // bow at the water
+    low: f32        // lowest y drawn
+    beam: f32       // half beam
+    deck: f32       // sheer height amidships
+    bow_up: f32     // extra sheer at the bow
+    stern_up: f32
+    rake: f32       // how far the stem leans out at the deck
+    counter: f32    // how far the stern leans out
+    fine: f32       // bow fineness, bigger is blunter
+    sfull: f32      // stern fullness
+}
+priv fn Hull.sheer(h: Hull, u: f32) -> f32 {
+    h.deck + h.bow_up * powf(c01((u - 0.45) / 0.55), 2.2) + h.stern_up * powf(c01((0.35 - u) / 0.35), 2.0)
+}
+priv fn Hull.at(h: Hull, u: f32, t: f32, side: f32) -> bloodshot.V3 {
+    let y = mixf(h.low, h.sheer(u), t)
+    let ht = c01(y / h.deck)
+    let bow = powf(c01((u - 0.60) / 0.40), 3.0)
+    let aft = powf(c01((0.25 - u) / 0.25), 2.5)
+    let x = mixf(h.xs, h.xb, u) + bow * h.rake * powf(ht, 0.8) - aft * h.counter * powf(ht, 1.6)
+    // Plan curve: fuller at the deck, finer at the water.
+    let ef = powf(c01((1.0 - u) / 0.42), mixf(1.25, 0.62, ht) / h.fine)
+    let es = powf(c01(u / 0.22), mixf(1.0, 0.45, ht) / h.sfull)
+    let w = h.beam * std.num.min<f32>(1.0, ef) * std.num.min<f32>(1.0, es)
+    let tumble = mixf(0.82, 1.0, powf(c01((y - h.low) / (h.deck * 0.7 - h.low)), 0.6))
+    v(x, y, side * w * tumble)
+}
+/// Skin of the hull between two height fractions, both sides.
+priv fn Kit.hull(mut k: Kit, m: u64, h: Hull, t0: f32, t1: f32, grow: f32) {
+    let nx = 120u64
+    let nt = 14u64
+    let me = bloodshot.Mesh3D {}
+    for s in 0..2 {
+        let side = if s == 0 { 1.0f32 } else { -1.0f32 }
+        let base = me.positions.len()
+        for i in 0..nx + 1 {
+            let q = i.to_f32() / nx.to_f32()
+            let u = q
+            for j in 0..nt + 1 {
+                let t = mixf(t0, t1, j.to_f32() / nt.to_f32())
+                let p = h.at(u, t, side)
+                let du = h.at(std.num.min<f32>(1.0, u + 0.004), t, side).sub(h.at(std.num.max<f32>(0.0, u - 0.004), t, side))
+                let dt = h.at(u, t + 0.01, side).sub(h.at(u, t - 0.01, side))
+                let n = du.cross(dt).mul(side).unit()
+                let n2 = if n.length() < 0.5 { v(0.0, 0.0, side) } else { n }
+                me.vertex(p.add(n2.mul(grow)), n2, u * 40.0, t * 6.0)
+            }
+        }
+        let w = nt + 1
+        for i in 0..nx { for j in 0..nt {
+            let a = base + i * w + j
+            if s == 0 {
+                me.triangle(a, a + w, a + w + 1); me.triangle(a, a + w + 1, a + 1)
+            } else {
+                me.triangle(a, a + w + 1, a + w); me.triangle(a, a + 1, a + w + 1)
+            }
+        } }
+    }
+    k.meshes[m].push_mesh(me, bloodshot.Transform3D {})
+}
+/// Deck planking following the sheer.
+priv fn Kit.deck(mut k: Kit, m: u64, h: Hull, drop: f32) {
+    let me = bloodshot.Mesh3D {}
+    let n = 60u64
+    for i in 0..n + 1 {
+        let u = i.to_f32() / n.to_f32()
+        let a = h.at(u, 1.0, 1.0); let b = h.at(u, 1.0, -1.0)
+        me.vertex(v(a.x, a.y - drop, a.z), v(0.0, 1.0, 0.0), u, 0.0)
+        me.vertex(v(b.x, b.y - drop, b.z), v(0.0, 1.0, 0.0), u, 1.0)
+    }
+    for i in 0..n { let a = i * 2; me.triangle(a, a + 2, a + 3); me.triangle(a, a + 3, a + 1) }
+    k.meshes[m].push_mesh(me, bloodshot.Transform3D {})
+}
+/// Rail along the sheer of a hull between two stations.
+priv fn Kit.sheer_rail(mut k: Kit, m: u64, h: Hull, u0: f32, u1: f32, posts: u64, ht: f32, wires: u64) {
+    for i in 0..posts {
+        let a = h.at(mixf(u0, u1, i.to_f32() / posts.to_f32()), 1.0, 1.0)
+        let b = h.at(mixf(u0, u1, (i.to_f32() + 1.0) / posts.to_f32()), 1.0, 1.0)
+        k.ln(m, a, a.add(v(0.0, ht, 0.0)), 0.034)
+        if i + 1 == posts { k.ln(m, b, b.add(v(0.0, ht, 0.0)), 0.034) }
+        for j in 0..wires {
+            let y = ht * (j.to_f32() + 1.0) / wires.to_f32()
+            k.ln(m, a.add(v(0.0, y, 0.0)), b.add(v(0.0, y, 0.0)), if j + 1 == wires { 0.045 } else { 0.022 })
+        }
+    }
+}
+/// A lamp in a cage with a hood.
+priv fn Kit.lamp(mut k: Kit, m: u64, x: f32, y: f32, z: f32, r: f32) {
+    k.sp(m, x, y, z, r)
+    k.tb(IRON, v(x, y + r * 0.7, z), v(x, y + r * 1.5, z), r * 1.5, r * 0.4)
+}

@@ -5,7 +5,7 @@ PlayerSettings:
   m_ObjectHideFlags: 0
   m_BuildProfilePlayerSettings: {fileID: 0}
   serializedVersion: 33
-  productGUID: 7a814816f7e734892894f883bdb601b8
+  productGUID: 528d506fded148d6a3cb141cb89322d8
   AndroidProfiler: 0
   AndroidFilterTouchesWhenObscured: 0
   AndroidEnableSustainedPerformanceMode: 0
@@ -13,8 +13,8 @@ PlayerSettings:
   targetDevice: 2
   useOnDemandResources: 0
   accelerometerFrequency: 60
-  companyName: Nearbycoder
-  productName: While You're Up There
+  companyName: nearbycoder
+  productName: Ten Thousand Starlings
   defaultCursor: {fileID: 0}
   cursorHotspot: {x: 0, y: 0}
   m_SplashScreenBackgroundColor: {r: 0, g: 0, b: 0, a: 1}
@@ -60,7 +60,7 @@ PlayerSettings:
   iosShowActivityIndicatorOnLoading: -1
   androidShowActivityIndicatorOnLoading: -1
   iosUseCustomAppBackgroundBehavior: 0
-  allowedAutorotateToPortrait: 0
+  allowedAutorotateToPortrait: 1
   allowedAutorotateToPortraitUpsideDown: 0
   allowedAutorotateToLandscapeRight: 1
   allowedAutorotateToLandscapeLeft: 1
@@ -165,7 +165,7 @@ PlayerSettings:
   loadStoreDebugModeEnabled: 0
   visionOSBundleVersion: 1.0
   tvOSBundleVersion: 1.0
-  bundleVersion: 1.0.1
+  bundleVersion: 1.0.0
   preloadedAssets: []
   metroInputSource: 0
   wsaTransparentSwapchain: 0
@@ -186,18 +186,18 @@ PlayerSettings:
   androidMaxAspectRatio: 2.4
   androidMinAspectRatio: 1
   applicationIdentifier:
-    Android: com.nearbycoder.whileyoureupthere
-    Standalone: com.nearbycoder.whileyoureupthere
-    iPhone: com.nearbycoder.whileyoureupthere
+    Android: com.nearbycoder.tenthousandstarlings
+    Standalone: com.nearbycoder.tenthousandstarlings
+    iPhone: com.nearbycoder.kitshowroom
   buildNumber:
     Standalone: 0
     VisionOS: 0
     iPhone: 10001
     tvOS: 0
   overrideDefaultApplicationIdentifier: 1
-  AndroidBundleVersionCode: 10001
+  AndroidBundleVersionCode: 10000
   AndroidMinSdkVersion: 26
-  AndroidTargetSdkVersion: 37
+  AndroidTargetSdkVersion: 0
   AndroidCompileSdkVersion: 37000000
   AndroidPreferredInstallLocation: 1
   AndroidPreferredDataLocation: 1
@@ -325,236 +325,134 @@ PlayerSettings:
   - m_BuildTarget: 
     m_Icons:
     - serializedVersion: 2
-      m_Icon: {fileID: 2800000, guid: b3f72f53613bd4837ac8e49518884f23, type: 3}
+      m_Icon: {fileID: 2800000, guid: d3e8c77d7b91a9058807858c5e4aee37, type: 3}
       m_Width: 128
       m_Height: 128
       m_Kind: 0
   - m_BuildTarget: Standalone
     m_Icons:
     - serializedVersion: 2
-      m_Icon: {fileID: 2800000, guid: b3f72f53613bd4837ac8e49518884f23, type: 3}
+      m_Icon: {fileID: 2800000, guid: d3e8c77d7b91a9058807858c5e4aee37, type: 3}
       m_Width: 1024
       m_Height: 1024
       m_Kind: 0
     - serializedVersion: 2
-      m_Icon: {fileID: 2800000, guid: b3f72f53613bd4837ac8e49518884f23, type: 3}
+      m_Icon: {fileID: 2800000, guid: d3e8c77d7b91a9058807858c5e4aee37, type: 3}
       m_Width: 512
       m_Height: 512
       m_Kind: 0
     - serializedVersion: 2
-      m_Icon: {fileID: 2800000, guid: b3f72f53613bd4837ac8e49518884f23, type: 3}
+      m_Icon: {fileID: 2800000, guid: d3e8c77d7b91a9058807858c5e4aee37, type: 3}
       m_Width: 256
       m_Height: 256
       m_Kind: 0
     - serializedVersion: 2
-      m_Icon: {fileID: 2800000, guid: b3f72f53613bd4837ac8e49518884f23, type: 3}
+      m_Icon: {fileID: 2800000, guid: d3e8c77d7b91a9058807858c5e4aee37, type: 3}
       m_Width: 128
       m_Height: 128
       m_Kind: 0
     - serializedVersion: 2
-      m_Icon: {fileID: 2800000, guid: b3f72f53613bd4837ac8e49518884f23, type: 3}
+      m_Icon: {fileID: 2800000, guid: d3e8c77d7b91a9058807858c5e4aee37, type: 3}
       m_Width: 64
       m_Height: 64
       m_Kind: 0
     - serializedVersion: 2
-      m_Icon: {fileID: 2800000, guid: b3f72f53613bd4837ac8e49518884f23, type: 3}
+      m_Icon: {fileID: 2800000, guid: d3e8c77d7b91a9058807858c5e4aee37, type: 3}
       m_Width: 48
       m_Height: 48
       m_Kind: 0
     - serializedVersion: 2
-      m_Icon: {fileID: 2800000, guid: b3f72f53613bd4837ac8e49518884f23, type: 3}
+      m_Icon: {fileID: 2800000, guid: d3e8c77d7b91a9058807858c5e4aee37, type: 3}
       m_Width: 32
       m_Height: 32
       m_Kind: 0
     - serializedVersion: 2
-      m_Icon: {fileID: 2800000, guid: b3f72f53613bd4837ac8e49518884f23, type: 3}
+      m_Icon: {fileID: 2800000, guid: d3e8c77d7b91a9058807858c5e4aee37, type: 3}
       m_Width: 16
       m_Height: 16
       m_Kind: 0
   m_BuildTargetPlatformIcons:
-  - m_BuildTarget: iPhone
-    m_Icons:
-    - m_Textures: []
-      m_Width: 120
-      m_Height: 120
-      m_Kind: 3
-      m_SubKind: iPhone
-    - m_Textures: []
-      m_Width: 80
-      m_Height: 80
-      m_Kind: 3
-      m_SubKind: iPhone
-    - m_Textures: []
-      m_Width: 80
-      m_Height: 80
-      m_Kind: 3
-      m_SubKind: iPad
-    - m_Textures: []
-      m_Width: 40
-      m_Height: 40
-      m_Kind: 3
-      m_SubKind: iPad
-    - m_Textures: []
-      m_Width: 87
-      m_Height: 87
-      m_Kind: 1
-      m_SubKind: iPhone
-    - m_Textures: []
-      m_Width: 58
-      m_Height: 58
-      m_Kind: 1
-      m_SubKind: iPhone
-    - m_Textures: []
-      m_Width: 29
-      m_Height: 29
-      m_Kind: 1
-      m_SubKind: iPhone
-    - m_Textures: []
-      m_Width: 58
-      m_Height: 58
-      m_Kind: 1
-      m_SubKind: iPad
-    - m_Textures: []
-      m_Width: 29
-      m_Height: 29
-      m_Kind: 1
-      m_SubKind: iPad
-    - m_Textures: []
-      m_Width: 60
-      m_Height: 60
-      m_Kind: 2
-      m_SubKind: iPhone
-    - m_Textures: []
-      m_Width: 40
-      m_Height: 40
-      m_Kind: 2
-      m_SubKind: iPhone
-    - m_Textures: []
-      m_Width: 40
-      m_Height: 40
-      m_Kind: 2
-      m_SubKind: iPad
-    - m_Textures: []
-      m_Width: 20
-      m_Height: 20
-      m_Kind: 2
-      m_SubKind: iPad
-    - m_Textures: []
-      m_Width: 1024
-      m_Height: 1024
-      m_Kind: 4
-      m_SubKind: App Store
-    - m_Textures:
-      - {fileID: 2800000, guid: b3f72f53613bd4837ac8e49518884f23, type: 3}
-      m_Width: 180
-      m_Height: 180
-      m_Kind: 0
-      m_SubKind: iPhone
-    - m_Textures:
-      - {fileID: 2800000, guid: b3f72f53613bd4837ac8e49518884f23, type: 3}
-      m_Width: 120
-      m_Height: 120
-      m_Kind: 0
-      m_SubKind: iPhone
-    - m_Textures:
-      - {fileID: 2800000, guid: b3f72f53613bd4837ac8e49518884f23, type: 3}
-      m_Width: 167
-      m_Height: 167
-      m_Kind: 0
-      m_SubKind: iPad
-    - m_Textures:
-      - {fileID: 2800000, guid: b3f72f53613bd4837ac8e49518884f23, type: 3}
-      m_Width: 152
-      m_Height: 152
-      m_Kind: 0
-      m_SubKind: iPad
-    - m_Textures:
-      - {fileID: 2800000, guid: b3f72f53613bd4837ac8e49518884f23, type: 3}
-      m_Width: 76
-      m_Height: 76
-      m_Kind: 0
-      m_SubKind: iPad
   - m_BuildTarget: Android
     m_Icons:
     - m_Textures:
-      - {fileID: 2800000, guid: e52c374eee4004b71acd6f441919e714, type: 3}
-      - {fileID: 2800000, guid: e52c374eee4004b71acd6f441919e714, type: 3}
-      - {fileID: 2800000, guid: 70f36ca20d7db4507b0b32fc881f2627, type: 3}
+      - {fileID: 2800000, guid: d25dbdbb3539425f5893fff53e2dd3e1, type: 3}
+      - {fileID: 2800000, guid: d25dbdbb3539425f5893fff53e2dd3e1, type: 3}
+      - {fileID: 2800000, guid: 4be1a2b7984a54aa59192dc06a0f88cf, type: 3}
       m_Width: 432
       m_Height: 432
       m_Kind: 2
       m_SubKind: 
     - m_Textures:
-      - {fileID: 2800000, guid: e52c374eee4004b71acd6f441919e714, type: 3}
-      - {fileID: 2800000, guid: e52c374eee4004b71acd6f441919e714, type: 3}
-      - {fileID: 2800000, guid: 70f36ca20d7db4507b0b32fc881f2627, type: 3}
+      - {fileID: 2800000, guid: d25dbdbb3539425f5893fff53e2dd3e1, type: 3}
+      - {fileID: 2800000, guid: d25dbdbb3539425f5893fff53e2dd3e1, type: 3}
+      - {fileID: 2800000, guid: 4be1a2b7984a54aa59192dc06a0f88cf, type: 3}
       m_Width: 324
       m_Height: 324
       m_Kind: 2
       m_SubKind: 
     - m_Textures:
-      - {fileID: 2800000, guid: e52c374eee4004b71acd6f441919e714, type: 3}
-      - {fileID: 2800000, guid: e52c374eee4004b71acd6f441919e714, type: 3}
-      - {fileID: 2800000, guid: 70f36ca20d7db4507b0b32fc881f2627, type: 3}
+      - {fileID: 2800000, guid: d25dbdbb3539425f5893fff53e2dd3e1, type: 3}
+      - {fileID: 2800000, guid: d25dbdbb3539425f5893fff53e2dd3e1, type: 3}
+      - {fileID: 2800000, guid: 4be1a2b7984a54aa59192dc06a0f88cf, type: 3}
       m_Width: 216
       m_Height: 216
       m_Kind: 2
       m_SubKind: 
     - m_Textures:
-      - {fileID: 2800000, guid: e52c374eee4004b71acd6f441919e714, type: 3}
-      - {fileID: 2800000, guid: e52c374eee4004b71acd6f441919e714, type: 3}
-      - {fileID: 2800000, guid: 70f36ca20d7db4507b0b32fc881f2627, type: 3}
+      - {fileID: 2800000, guid: d25dbdbb3539425f5893fff53e2dd3e1, type: 3}
+      - {fileID: 2800000, guid: d25dbdbb3539425f5893fff53e2dd3e1, type: 3}
+      - {fileID: 2800000, guid: 4be1a2b7984a54aa59192dc06a0f88cf, type: 3}
       m_Width: 162
       m_Height: 162
       m_Kind: 2
       m_SubKind: 
     - m_Textures:
-      - {fileID: 2800000, guid: e52c374eee4004b71acd6f441919e714, type: 3}
-      - {fileID: 2800000, guid: e52c374eee4004b71acd6f441919e714, type: 3}
-      - {fileID: 2800000, guid: 70f36ca20d7db4507b0b32fc881f2627, type: 3}
+      - {fileID: 2800000, guid: d25dbdbb3539425f5893fff53e2dd3e1, type: 3}
+      - {fileID: 2800000, guid: d25dbdbb3539425f5893fff53e2dd3e1, type: 3}
+      - {fileID: 2800000, guid: 4be1a2b7984a54aa59192dc06a0f88cf, type: 3}
       m_Width: 108
       m_Height: 108
       m_Kind: 2
       m_SubKind: 
     - m_Textures:
-      - {fileID: 2800000, guid: e52c374eee4004b71acd6f441919e714, type: 3}
-      - {fileID: 2800000, guid: e52c374eee4004b71acd6f441919e714, type: 3}
-      - {fileID: 2800000, guid: 70f36ca20d7db4507b0b32fc881f2627, type: 3}
+      - {fileID: 2800000, guid: d25dbdbb3539425f5893fff53e2dd3e1, type: 3}
+      - {fileID: 2800000, guid: d25dbdbb3539425f5893fff53e2dd3e1, type: 3}
+      - {fileID: 2800000, guid: 4be1a2b7984a54aa59192dc06a0f88cf, type: 3}
       m_Width: 81
       m_Height: 81
       m_Kind: 2
       m_SubKind: 
     - m_Textures:
-      - {fileID: 2800000, guid: e52c374eee4004b71acd6f441919e714, type: 3}
-      - {fileID: 2800000, guid: e52c374eee4004b71acd6f441919e714, type: 3}
+      - {fileID: 2800000, guid: d25dbdbb3539425f5893fff53e2dd3e1, type: 3}
+      - {fileID: 2800000, guid: d25dbdbb3539425f5893fff53e2dd3e1, type: 3}
       m_Width: 640
       m_Height: 360
       m_Kind: 3
       m_SubKind: 
     - m_Textures:
-      - {fileID: 2800000, guid: e52c374eee4004b71acd6f441919e714, type: 3}
-      - {fileID: 2800000, guid: e52c374eee4004b71acd6f441919e714, type: 3}
+      - {fileID: 2800000, guid: d25dbdbb3539425f5893fff53e2dd3e1, type: 3}
+      - {fileID: 2800000, guid: d25dbdbb3539425f5893fff53e2dd3e1, type: 3}
       m_Width: 480
       m_Height: 270
       m_Kind: 3
       m_SubKind: 
     - m_Textures:
-      - {fileID: 2800000, guid: e52c374eee4004b71acd6f441919e714, type: 3}
-      - {fileID: 2800000, guid: e52c374eee4004b71acd6f441919e714, type: 3}
+      - {fileID: 2800000, guid: d25dbdbb3539425f5893fff53e2dd3e1, type: 3}
+      - {fileID: 2800000, guid: d25dbdbb3539425f5893fff53e2dd3e1, type: 3}
       m_Width: 320
       m_Height: 180
       m_Kind: 3
       m_SubKind: 
     - m_Textures:
-      - {fileID: 2800000, guid: e52c374eee4004b71acd6f441919e714, type: 3}
-      - {fileID: 2800000, guid: e52c374eee4004b71acd6f441919e714, type: 3}
+      - {fileID: 2800000, guid: d25dbdbb3539425f5893fff53e2dd3e1, type: 3}
+      - {fileID: 2800000, guid: d25dbdbb3539425f5893fff53e2dd3e1, type: 3}
       m_Width: 240
       m_Height: 135
       m_Kind: 3
       m_SubKind: 
     - m_Textures:
-      - {fileID: 2800000, guid: e52c374eee4004b71acd6f441919e714, type: 3}
-      - {fileID: 2800000, guid: e52c374eee4004b71acd6f441919e714, type: 3}
+      - {fileID: 2800000, guid: d25dbdbb3539425f5893fff53e2dd3e1, type: 3}
+      - {fileID: 2800000, guid: d25dbdbb3539425f5893fff53e2dd3e1, type: 3}
       m_Width: 160
       m_Height: 90
       m_Kind: 3
@@ -833,7 +731,7 @@ PlayerSettings:
   webGLDebugSymbols: 0
   webGLEmscriptenArgs: 
   webGLModulesDirectory: 
-  webGLTemplate: APPLICATION:Default
+  webGLTemplate: PROJECT:Kit
   webGLAnalyzeBuildSize: 0
   webGLUseEmbeddedResources: 0
   webGLCompressionFormat: 2
@@ -841,7 +739,7 @@ PlayerSettings:
   webGLLinkerTarget: 1
   webGLThreadsSupport: 0
   webGLDecompressionFallback: 0
-  webGLInitialMemorySize: 384
+  webGLInitialMemorySize: 256
   webGLMaximumMemorySize: 2048
   webGLMemoryGrowthMode: 2
   webGLMemoryLinearGrowthStep: 16
@@ -858,14 +756,16 @@ PlayerSettings:
   platformArchitecture: {}
   scriptingBackend:
     Android: 1
+    Standalone: 3
     iPhone: 1
   il2cppCompilerConfiguration: {}
-  il2cppCodeGeneration: {}
+  il2cppCodeGeneration:
+    Android: 0
   il2cppLTOMode: {}
   il2cppStacktraceInformation: {}
   managedStrippingLevel:
     Android: 2
-    WebGL: 3
+    WebGL: 2
     iPhone: 2
   incrementalIl2cppBuild: {}
   invariantGlobalization: {}

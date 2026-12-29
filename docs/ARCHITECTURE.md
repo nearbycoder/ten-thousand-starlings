@@ -3,6 +3,8 @@
 Read this whole page first. The shared brief is `~/idle8/kit-ten-thousand-starlings/BRIEF.md` (entry 4 of `GAMES.md` is this game).
 **v1.0.0 must be live at 11:50 machine time.** Run `date` often. Working beats perfect, then polish. Never ask anyone a question: decide, and write big decisions in `docs/DECISIONS.md` (append one line).
 
+**The kit has landed (10:15).** `unity/Assets/Kit/Editor` (from the shared kit) already makes the four URP pipelines (Low, Medium, High, Ultra, plus a plain MirrorRenderer at renderer index 1), quality levels, player settings, icons, always-included shaders (everything in `Assets/Shaders`), and all five builds; `unity/kit.json` holds name and id; `tools/build.sh dev` builds a Linux test player. The flow agent must build on it, not beside it: a static method with `[Kit.EditorTools.SetupStep]` in `Editor/Setup.cs` makes `Assets/Main.unity` and any extra settings, and `Kit.EditorTools.Setup.Run` runs everything. The web page template is `Assets/WebGLTemplates/Kit`.
+
 ## The game
 
 You are one starling at dusk. By the end, there are ten thousand of you. The pointer is a thought the flock follows. Slow pools, a flick whips, a circle blooms, holding gathers it into a ball. The number is the flock.
