@@ -1,0 +1,11 @@
+{
+  "name": "Ten Thousand Starlings",
+  "short_name": "Ten Thousand Starlings",
+  "start_url": "../index.html",
+  "scope": "../",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#141626",
+  "theme_color": "#141626",
+  "icons": [{ "src": "app-icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }]
+}
