@@ -64,8 +64,8 @@ def render(R):
     if os.environ.get('SHEEN','1')=='1' and name.startswith('starling'):
         def sheen(h):
             h=(h%1)*4; k=np.array([[.42,.12,.80],[.05,.48,.55],[.12,.62,.26],[.80,.44,.12],[.42,.12,.80]]); i=np.minimum(h.astype(int),3); f=(h-i)[:,None]; return k[i]*(1-f)+k[i+1]*f
-        wing=(pt==1)|(pt==5); tail=pt==2; head=(o[:,2]>0.115)&~wing&~tail if not name.endswith('perch') else (o[:,1]>0.75)
-        sh=sheen(head*0.74+wing*0.46+tail*0.52+(~head&~wing&~tail)*0.10+nv*0.30+o[:,2]*0.25)*(1-0.68*wing)[:,None]*(1-0.5*tail)[:,None]*((pt<2.5)|(pt==5))[:,None]
+        wing=(pt==1)|(pt==5); tail=pt==2; al=o[:,2] if not name.endswith('perch') else -0.30+0.56*np.clip(o[:,1]*0.75+o[:,2]*0.35+0.12,0,1); head=np.clip((al-0.115)/0.045,0,1); head=head*head*(3-2*head)*(~wing&~tail)
+        sh=sheen(head*0.74+wing*0.46+tail*0.52+(1-head)*(~wing&~tail)*0.10+nv*0.30+al*0.25)*(1-0.68*wing)[:,None]*(1-0.5*tail)[:,None]*((pt<2.5)|(pt==5))[:,None]
         gz=0.16+0.84*(1-nv)**1.6; c+=sh*(env*(gz*0.40)[:,None]+(sun*0.15+env*0.25)*hl[:,None])*ao[:,None]*(0.55+0.45*(1-ro))[:,None]
     if light!='front':
         b=np.clip(-Ls[2],0,1)**4; c+=np.array([0.040,0.018,0.0075])*sun*4*(tr*(0.1+1.5*b))[:,None] if name.startswith(('starling','jackdaw','swift','rose')) else (alb*0.30+[0.02,0.009,0.004])*sun*2*(tr*(0.1+1.5*b))[:,None]

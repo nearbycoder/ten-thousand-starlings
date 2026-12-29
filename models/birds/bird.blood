@@ -36,7 +36,7 @@ pub struct Bird {
     pub kind: u32
     pub tor: [f32; 14]
     pub body: Vec<St> = []
-    pub bill_len: f32 = 0.056, pub bill_w: f32 = 0.0100, pub bill_h: f32 = 0.0100, pub bill_hook: f32 = 0.0, pub bill_drop: f32 = 0.004, pub bill_flat: f32 = 0.0
+    pub bill_len: f32 = 0.056, pub bill_w: f32 = 0.0092, pub bill_h: f32 = 0.0100, pub bill_hook: f32 = 0.0, pub bill_drop: f32 = 0.004, pub bill_flat: f32 = 0.0
     pub eye_z: f32 = 0.128, pub eye_y: f32 = 0.019, pub eye_r: f32 = 0.0062
     pub sx: f32 = 0.030, pub le0: f32 = 0.046, pub te0: f32 = -0.112
     pub wx: f32 = 0.175, pub wz: f32 = 0.084
@@ -49,6 +49,8 @@ pub struct Bird {
     pub arch: f32 = 0.012, pub thick: f32 = 0.0135, pub wy: f32 = 0.010
     pub tz0: f32 = -0.165, pub tlen: f32 = 0.160, pub thw: f32 = 0.050, pub tfork: f32 = 0.0, pub tn: u32 = 6u32, pub tround: f32 = 0.22, pub twide: f32 = 1.0, pub streamer: f32 = 0.0
     pub crest: f32 = 0.0, pub hackle: f32 = 0.0, pub feet: f32 = 0.0
+    /// shut: 1 folds the wings back for the stoop. bunch: above 1 the outer quill tips crowd towards the point. tipc: how round the last of the leading edge falls. fair: how high the wing root climbs the shoulder.
+    pub shut: f32 = 0.0, pub bunch: f32 = 1.16, pub fair: f32 = 0.80, pub tipc: f32 = 1.25
     pub lean: f32 = 48.0, pub head_lean: f32 = 8.0, pub leg: f32 = 0.055, pub puff: f32 = 1.12
 }
 
@@ -93,7 +95,7 @@ pub fn Bird.wing(b: Bird) -> Vec<Fe> {
     for k in 0..b.np.to_u64() {
         let q = (k.to_f32() + 0.55) / np; let e = (k.to_f32() + 1.0) / np
         let bx = lp(b.wx + 0.004, b.hx - 0.004, q); let bz = lp(b.wz - 0.026, b.hz - 0.009, q)
-        let tq = pw(e, 1.06)
+        let tq = 1.0 - pw(1.0 - e, b.bunch)
         let tx = bez(b.jx, b.cx, b.tx - 0.0015, tq); let tz = bez(b.jz, b.cz, b.tz, tq)
         let last = k + 1 == b.np.to_u64()
         let grow = 1.0 - 0.30 * q
@@ -113,10 +115,17 @@ pub fn Bird.tail(b: Bird) -> Vec<Fe> {
     o
 }
 
+/// Leading edge: one smooth line through shoulder, wrist, hand and tip.
 pub fn Bird.le(b: Bird, x: f32) -> f32 {
-    if x <= b.wx { let q = c01((x - b.sx) / (b.wx - b.sx)); return lp(b.le0, b.wz, 0.45 * q + 0.55 * q * q * (3.0 - 2.0 * q)) }
-    if x <= b.hx { let q = (x - b.wx) / (b.hx - b.wx); return lp(b.wz, b.hz, 0.35 * q + 0.65 * q * q) }
-    let q = c01((x - b.hx) / (b.tx - b.hx)); lp(b.hz, b.tz, 0.80 * q + 0.20 * q * q)
+    let d0 = (b.wz - b.le0) / (b.wx - b.sx); let d1 = (b.hz - b.wz) / (b.hx - b.wx); let d2 = (b.tz - b.hz) / (b.tx - b.hx)
+    let m1 = (d0 * (b.hx - b.wx) + d1 * (b.wx - b.sx)) / (b.hx - b.sx); let m2 = (d1 * (b.tx - b.hx) + d2 * (b.hx - b.wx)) / (b.tx - b.wx)
+    if x <= b.wx { return her(b.sx, b.le0, 0.45 * d0, b.wx, b.wz, m1, x) }
+    if x <= b.hx { return her(b.wx, b.wz, m1, b.hx, b.hz, m2, x) }
+    her(b.hx, b.hz, m2, b.tx, b.tz, b.tipc * d2, x)
+}
+priv fn her(x0: f32, y0: f32, m0: f32, x1: f32, y1: f32, m1: f32, x: f32) -> f32 {
+    let h = x1 - x0; let u = c01((x - x0) / h); let w = 1.0 - u
+    y0 * (1.0 + 2.0 * u) * w * w + m0 * h * u * w * w + y1 * u * u * (3.0 - 2.0 * u) - m1 * h * u * u * w
 }
 pub fn Bird.te(b: Bird, x: f32) -> f32 {
     if x <= b.jx { let q = c01((x - b.sx) / (b.jx - b.sx)); return lp(b.te0, b.jz, q) - 0.010 * sn(q * PI) }
@@ -125,16 +134,45 @@ pub fn Bird.te(b: Bird, x: f32) -> f32 {
     for _k in 0..14 { let m = 0.5 * (lo + hi); if bez(b.jx, b.cx, b.tx, m) < x { lo = m } else { hi = m } }
     bez(b.jz, b.cz, b.tz, lo)
 }
+/// Where the last small coverts of the hand run out.
+pub fn Bird.wrap(b: Bird) -> f32 { lp(b.hx, b.tx, 0.44) }
 /// Where the coverts end.
 pub fn Bird.cov(b: Bird, x: f32) -> f32 {
     let c = b.le(x) - b.te(x)
-    if x <= b.wx { return b.le(x) - c * lp(0.56, 0.47, c01((x - b.sx) / (b.wx - b.sx))) }
-    let q = c01((x - b.wx) / (b.hx + 0.012 - b.wx)); b.le(x) - mx(c * lp(0.47, 0.16, q), 0.004)
+    if x <= b.wx { return b.le(x) - c * lp(0.66, 0.47, c01((x - b.sx) / (b.wx - b.sx))) }
+    let q = c01((x - b.wx) / (b.hx + 0.012 - b.wx)); b.le(x) - mx(c * lp(0.47, 0.16, q) * (1.0 - ramp(b.hx, b.wrap(), x)), 0.001)
 }
-/// Height of the wing sheet.
+/// Height of the wing sheet. Its root climbs the shoulder, so wing and back are one shape.
 pub fn Bird.sheet(b: Bird, x: f32, z: f32) -> f32 {
-    let q = c01(x / b.tx); let l = b.le(x); let ch = mx(l - b.te(x), 0.02); let c = c01((l - z) / ch)
-    b.wy + b.arch * 4.0 * q * (1.0 - q) * (1.0 - 0.35 * q) - 0.085 * ch * c * c + 0.05 * ch * c
+    let q = c01(x / b.tx); let l = b.le(x); let ch = mx(l - b.te(x), 0.02); let c = c01((l - z) / ch); let y = b.wy + b.arch * 4.0 * q * (1.0 - q) * (1.0 - 0.35 * q) - 0.085 * ch * c * c + 0.05 * ch * c
+    if x > 0.12 || b.body.len() == 0 { return y }
+    let s = b.at_z(z); let f = c01(1.0 - (x - 0.55 * s.w) / (0.55 * s.w + 0.026)); let k = 1.0 - (x / (1.32 * s.w)) * (x / (1.32 * s.w)); let r = y + b.fair * mx(s.hu - 0.010, 0.0) * f * f
+    (if k > 0.0 { mn(r, mx(s.y + s.hu * rt(k), y)) } else { r }) - 0.010 * (1.0 - ramp(b.sx, b.sx + 0.016, x))
+}
+/// Upper (or lower) normal of the wing sheet, tipped sideways by `tilt` along (ax, az).
+pub fn Bird.sheet_n(b: Bird, x: f32, z: f32, up: bool, ax: f32, az: f32, tilt: f32) -> bloodshot.V3 {
+    let e = 0.004f32; let gx = (b.sheet(x + e, z) - b.sheet(mx(x - e, 0.0), z)) / (2.0 * e) + ax * tilt; let gz = (b.sheet(x, z + e) - b.sheet(x, z - e)) / (2.0 * e) + az * tilt
+    let n = v(-gx, 1.0, -gz).unit(); if up { n } else { n.mul(-1.0) }
+}
+/// Where a point of the spread wing goes when the wing shuts: every quill turns about its own root. q: 0 innermost secondary, 0.5 wrist, 1 outermost primary.
+pub fn Bird.fold(b: Bird, q: f32, x: f32, z: f32) -> bloodshot.V3 {
+    let r0 = b.root(q); let hand = q > 0.5; let u = if hand { (q - 0.5) * 2.0 } else { q * 2.0 }
+    let d0 = r0.d; let l = rt(d0.x * d0.x + d0.z * d0.z); let dx = d0.x / l; let dz = d0.z / l
+    let px = x - r0.p.x; let pz = z - r0.p.z; let along = px * dx + pz * dz; let side = -px * dz + pz * dx
+    let nx = if hand { lp(0.098, 0.116, rt(u)) } else { lp(0.034, 0.098, pw(u, 0.8)) }; let nz = if hand { lp(0.058, -0.012, pw(u, 1.3)) } else { lp(0.016, 0.058, u) }
+    let tilt = if hand { lp(-0.03, -0.20, u) } else { lp(0.02, -0.03, u) }; let m = rt(1.0 + tilt * tilt); let ex = tilt / m; let ez = -1.0 / m
+    let ox = nx + ex * along - ez * side * 0.80; let oz = nz + ez * along + ex * side
+    let y = 0.55 * (b.sheet(x, z) - b.wy) + b.wy + 0.006 - 0.010 * (if hand { u } else { 0.0 }) - 0.010 * ramp(0.10, 0.28, along)
+    let s = b.at_z(oz); let k = 1.0 - (ox / mx(s.w, 0.004)) * (ox / mx(s.w, 0.004)); let skin = if k > 0.0 { s.y + s.hu * rt(k) + lp(-0.006, 0.0035, ramp(0.0, 0.10, q)) } else { -1.0 }
+    v(mx(ox, 0.012), mx(y, skin), oz)
+}
+@derive(Copy)
+pub struct Root { pub p: bloodshot.V3, pub d: bloodshot.V3 }
+/// Root and reach of the quill at q.
+pub fn Bird.root(b: Bird, q: f32) -> Root {
+    if q <= 0.5 { let u = c01(q * 2.0); let p = v(lp(b.sx + 0.006, b.wx + 0.004, u), 0.0, lp(b.le0 - 0.040, b.wz - 0.026, u)); return Root { p, d: v(lp(b.sx + 0.012, b.jx, u), 0.0, lp(b.te0, b.jz, u)).sub(p) } }
+    let u = c01((q - 0.5) * 2.0); let p = v(lp(b.wx + 0.004, b.hx - 0.004, u), 0.0, lp(b.wz - 0.026, b.hz - 0.009, u)); let tq = 1.0 - pw(1.0 - u, b.bunch)
+    Root { p, d: v(bez(b.jx, b.cx, b.tx, tq), 0.0, bez(b.jz, b.cz, b.tz, tq)).sub(p) }
 }
 
 /// Catmull-Rom through the body stations. t runs 0 (bill) to 1 (tail).
