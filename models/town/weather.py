@@ -7,8 +7,8 @@ import argparse, glob, os, sys
 import numpy as np, cv2, OpenEXR
 p = argparse.ArgumentParser(); p.add_argument("dir"); p.add_argument("bounds"); p.add_argument("--mask")
 for n, d in (("soot", .5), ("damp", 1.2), ("moss", .35), ("salt", .3), ("wall", .25)): p.add_argument("--" + n, type=float, default=d)
-p.add_argument("--seed", type=int, default=1); a = p.parse_args()
-x0, y0, x1, y1 = [float(q) for q in a.bounds.split(",")]; rng = np.random.default_rng(a.seed)
+p.add_argument("--seed", type=int, default=1); p.add_argument("--wrap", action="store_true", help="both ends alike, whatever the seed: the card stands next to itself"); a = p.parse_args()
+x0, y0, x1, y1 = [float(q) for q in a.bounds.split(",")]; rng = np.random.default_rng(a.seed); ends = np.random.default_rng(77)
 def path(d, n):
     h = sorted(glob.glob(os.path.join(d, f"*{n}.exr")), key=os.path.getmtime); return h[-1] if h else None
 def read(f):
@@ -26,7 +26,9 @@ def noise(sx, sy, octv=3):
     out = np.zeros((H, W), np.float32); amp = 1.; tot = 0
     for o in range(octv):
         gw, gh = max(2, int((x1 - x0) / sx * 2 ** o) + 2), max(2, int((y1 - y0) / sy * 2 ** o) + 2)
-        out += amp * cv2.resize(rng.uniform(0, 1, (gh, gw)).astype(np.float32), (W, H), interpolation=cv2.INTER_CUBIC); tot += amp; amp *= .55
+        g = rng.uniform(0, 1, (gh, gw)).astype(np.float32)
+        if a.wrap and gw > 2: e = ends.uniform(0, 1, (gh, 1)).astype(np.float32); g[:, :1] = e; g[:, -1:] = e
+        out += amp * cv2.resize(g, (W, H), interpolation=cv2.INTER_CUBIC); tot += amp; amp *= .55
     return np.clip(out / tot, 0, 1)
 def sst(lo, hi, q): t = np.clip((q - lo) / (hi - lo), 0, 1); return t * t * (3 - 2 * t)
 hit = dep > 1e-3; Y = (y1 - (np.arange(H, dtype=np.float32) + .5) / ppm)[:, None]

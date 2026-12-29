@@ -183,53 +183,123 @@ priv fn card_pub(mut k: Kit) {
     k.ink(0.75, 0.45, 0.12); k.tb(FLAT, v(6.2, 0.86, 0.85), v(6.2, 1.02, 0.85), 0.035, 0.045); k.tb(FLAT, v(7.25, 0.86, 0.85), v(7.25, 1.02, 0.85), 0.035, 0.045)
     k.ink(0.8, 0.8, 0.84); k.bb(STONE, -0.2, -0.10, 0.0, 13.2, 0.0, 1.6, 0.02)
 }
-/// Two arches, half a pier at each end: it repeats.
-priv fn card_viaduct(mut k: Kit) {
-    let pitch = 11.0f32; let hw = 4.2f32; let spring = 8.2f32; let deck = 15.2f32
-    let b = v(0.86, 0.80, 0.80)
+/// A leaf: a small bent sheet facing roughly out of the wall.
+priv fn Kit.leaf(mut k: Kit, x: f32, y: f32, z: f32, r: f32, s: u64) {
+    let a = 6.2831853 * rnd(s); let t = 0.5 * (rnd(s + 1) - 0.5) * r
+    let ux = cosf(a) * r; let uy = sinf(a) * r
+    k.quad(FLAT, v(x - ux, y - uy, z - t), v(x + uy * 0.62, y - ux * 0.62, z + 0.3 * r), v(x + ux, y + uy, z + t), v(x - uy * 0.62, y + ux * 0.62, z + 0.3 * r))
+}
+/// Ivy climbing a wall: runners that fork, thick with leaves low down, thin at the tips.
+priv fn Kit.ivy(mut k: Kit, x: f32, y: f32, z: f32, h: f32, w: f32, seed: u64) {
+    for q in 0..11 {
+        let s = seed * 977 + q * 131; let px0 = x + (rnd(s) - 0.5) * w * 0.8; let top = h * (0.35 + 0.65 * rnd(s + 1)); let lean = (rnd(s + 2) - 0.5) * w * 0.8
+        let last = v(px0, y, z + 0.02); let n = 14u64
+        for i in 1..n + 1 {
+            let t = i.to_f32() / n.to_f32(); let p = v(px0 + lean * t + 0.16 * sinf(t * 9.0 + rnd(s + 3) * 6.0), y + top * t, z + 0.02)
+            k.ink(0.085, 0.060, 0.040); k.ln(FLAT, last, p, 0.020 * (1.15 - t)); last = p
+            let m = (16.0 * (1.15 - 0.8 * t)).to_u64()
+            for j in 0..m { let e = s * 7 + i * 61 + j * 5; let g = 0.65 + 0.75 * rnd(e); let sp = (0.30 - 0.16 * t); k.ink(0.055 * g + 0.025 * rnd(e + 3), 0.098 * g, 0.036 * g); k.leaf(p.x + (rnd(e + 1) - 0.5) * 2.0 * sp, p.y + (rnd(e + 2) - 0.5) * 0.5, z + 0.03 + 0.10 * rnd(e + 4), 0.055 + 0.035 * rnd(e + 5), e) }
+        }
+    }
+}
+/// Buddleia, which needs nothing but a crack.
+priv fn Kit.buddleia(mut k: Kit, x: f32, y: f32, z: f32, h: f32, seed: u64) {
+    for q in 0..9 {
+        let s = seed * 613 + q * 71; let a = -1.15 + 2.3 * (q.to_f32() + 0.7 * rnd(s)) / 9.0; let l = h * (0.55 + 0.45 * rnd(s + 1)); let last = v(x, y, z)
+        for i in 1..9 {
+            let t = i.to_f32() / 8.0; let p = v(x + l * sinf(a) * t * (0.8 + 0.35 * t), y + l * (cosf(a) * t + 0.20 * t - 0.55 * t * t * absf(sinf(a))), z + 0.16 * t)
+            k.ink(0.13, 0.095, 0.060); k.ln(FLAT, last, p, 0.016 * (1.2 - t)); last = p
+            for j in 0..7 { let e = s * 5 + i * 37 + j * 3; let g = 0.7 + 0.6 * rnd(e); k.ink(0.105 * g, 0.125 * g, 0.070 * g); k.leaf(p.x + (rnd(e + 1) - 0.5) * 0.24, p.y + (rnd(e + 2) - 0.5) * 0.20, p.z + 0.04, 0.050 + 0.045 * rnd(e + 4), e) }
+        }
+        if q % 2 == 0 { for j in 0..6 { k.ink(0.17, 0.095, 0.105); k.sp(FLAT, last.x + 0.045 * j.to_f32() * sinf(a), last.y + 0.045 * j.to_f32() * (0.5 + 0.5 * cosf(a)), last.z, 0.030 - 0.0035 * j.to_f32()) } }
+    }
+}
+/// The barrel of an arch, narrowed towards the back so that a long lens still sees its brick.
+priv fn Kit.barrel(mut k: Kit, cx: f32, spring: f32, y0: f32, r0: f32, r1: f32, z0: f32, z1: f32) {
+    let me = bloodshot.Mesh3D {}; let n = 60u64; let m = 6u64
+    for i in 0..n + 1 { let a = PI - PI * i.to_f32() / n.to_f32(); for j in 0..m + 1 { let t = j.to_f32() / m.to_f32(); let r = mixf(r0, r1, t); me.vertex(v(cx + r * cosf(a), spring + r * sinf(a), mixf(z0, z1, t)), v(0.0 - cosf(a), 0.0 - sinf(a), 0.05).unit(), (z0 - z1) * t * 0.4166667, r0 * (PI - a) * 0.4166667) } }
+    for i in 0..n { for j in 0..m { let a = i * (m + 1) + j; me.triangle(a, a + 1, a + m + 2); me.triangle(a, a + m + 2, a + m + 1) } }
+    let s = k.m[BRICK2].positions.len(); k.m[BRICK2].push_mesh(me, bloodshot.Transform3D {}); k.done(BRICK2, s)
+    for d in 0..2 {
+        let g = if d == 0 { -1.0f32 } else { 1.0 }; let f = bloodshot.Mesh3D {}
+        for i in 0..13 { for j in 0..m + 1 { let t = j.to_f32() / m.to_f32(); let y = mixf(y0, spring, i.to_f32() / 12.0); f.vertex(v(cx + g * mixf(r0, r1, t), y, mixf(z0, z1, t)), v(0.0 - g, 0.0, 0.05).unit(), (z0 - z1) * t * 0.4166667, y * 0.4166667) } }
+        for i in 0..12 { for j in 0..m { let a = i * (m + 1) + j; f.triangle(a, a + 1, a + m + 2); f.triangle(a, a + m + 2, a + m + 1) } }
+        let q = k.m[BRICK2].positions.len(); k.m[BRICK2].push_mesh(f, bloodshot.Transform3D {}); k.done(BRICK2, q)
+    }
+}
+priv fn archwall(cx: f32, half: f32, r: f32, y0: f32, spring: f32, top: f32) -> Vec<bloodshot.Point2> {
+    let o = Vec.with_capacity<bloodshot.Point2>(76)
+    o.push(px(cx - half, y0)); o.push(px(cx - r, y0))
+    for i in 0..61 { let a = PI - PI * i.to_f32() / 60.0; o.push(px(cx + r * cosf(a), spring + r * sinf(a))) }
+    o.push(px(cx + r, y0)); o.push(px(cx + half, y0)); o.push(px(cx + half, top)); o.push(px(cx - half, top))
+    o
+}
+/// Two arches, half a pier at each end: it repeats, and its two makings (seed) follow one another.
+priv fn card_viaduct(mut k: Kit, seed: u64) {
+    let pitch = 11.0f32; let hw = 4.62f32; let hi = 4.38f32; let hb = 4.18f32; let spring = 8.2f32; let deck = 15.2f32
+    let b = v(0.86, 0.80, 0.80); let sd = seed * 5003
     for n in 0..2 {
         let cx = pitch * (n.to_f32() + 0.5)
         k.c = b
-        // the spandrel wall with its opening
-        let o = Vec.with_capacity<bloodshot.Point2>(60)
-        o.push(px(cx - pitch * 0.5, -0.6)); o.push(px(cx - hw, -0.6))
-        for i in 0..41 { let a = PI - PI * i.to_f32() / 40.0; o.push(px(cx + hw * cosf(a), spring + hw * sinf(a))) }
-        o.push(px(cx + hw, -0.6)); o.push(px(cx + pitch * 0.5, -0.6)); o.push(px(cx + pitch * 0.5, deck)); o.push(px(cx - pitch * 0.5, deck))
-        k.cut(BRICK2, o.view_of(), [], 0.0, 4.0, 0.0)
-        // three rings of rubbed brick round the arch
-        for r in 0..3 {
-            let rr = hw + 0.05 + 0.27 * r.to_f32(); let m = 62u64
+        // the wall, a second order of brick set back inside it, and the barrel going through
+        k.cut(BRICK2, archwall(cx, pitch * 0.5, hw, -0.6, spring, deck).view_of(), [], 0.0, 0.62, 0.0)
+        k.ink(0.74, 0.68, 0.68); k.cut(BRICK2, archwall(cx, pitch * 0.5, hi, -0.6, spring, deck).view_of(), [], -0.55, 0.5, 0.0)
+        k.ink(0.66, 0.59, 0.58); k.barrel(cx, spring, -0.6, hi, hb, -1.0, -4.2)
+        // rings of rubbed brick, header on end, three outside and one within
+        for r in 0..4 {
+            let inner = r == 3; let rr = if inner { hi } else { hw + 0.01 + 0.262 * r.to_f32() }; let m = 118u64; let len = if inner { 0.22f32 } else { 0.250 }
             for i in 0..m {
-                let a0 = PI * (i.to_f32() + 0.06) / m.to_f32(); let a1 = PI * (i.to_f32() + 0.94) / m.to_f32(); let am = (a0 + a1) * 0.5
-                let t = (0.62 + 0.5 * rnd(i * 7 + r * 101 + n * 991)) * (0.72 + 0.28 * sinf(am))
-                k.ink(0.40 * t, 0.17 * t, 0.115 * t)
-                let zf = 0.10 - 0.025 * r.to_f32()
-                let hl = (rr + 0.13) * (a1 - a0) * 0.5
-                k.st(FLAT, v(cx + rr * cosf(am), spring + rr * sinf(am), zf - 0.05), v(cx + (rr + 0.25) * cosf(am), spring + (rr + 0.25) * sinf(am), zf - 0.05), hl, 0.05)
+                let am = PI * (i.to_f32() + 0.5) / m.to_f32(); let hl = rr * PI / m.to_f32() * 0.5 * 0.86
+                let h = rnd(i * 7 + r * 101 + n * 991 + sd); let t = (0.60 + 0.52 * h) * (0.74 + 0.26 * sinf(am)) * (if inner { 0.80f32 } else { 1.0 })
+                if h > 0.90 { k.ink(0.155 * t, 0.085 * t, 0.085 * t) } else { k.ink(0.40 * t, (0.150 + 0.045 * rnd(i * 3 + r + sd)) * t, 0.105 * t) }
+                let zf = (if inner { -0.53f32 } else { 0.075 - 0.022 * r.to_f32() }) + 0.010 * rnd(i * 11 + r)
+                k.st(FLAT, v(cx + rr * cosf(am), spring + rr * sinf(am), zf - 0.05), v(cx + (rr + len) * cosf(am), spring + (rr + len) * sinf(am), zf - 0.05), hl, 0.05)
             }
         }
+        // hood mould over the rings, and a keystone with a face worn off it
+        for i in 0..64 { let a0 = PI * i.to_f32() / 64.0; let a1 = PI * (i.to_f32() + 0.97) / 64.0; let r = hw + 0.86; let g = 0.80 + 0.24 * rnd(i + n * 70 + sd); k.ink(0.92 * g, 0.88 * g, 0.82 * g); k.st(STONE, v(cx + r * cosf(a0), spring + r * sinf(a0), 0.02), v(cx + r * cosf(a1), spring + r * sinf(a1), 0.02), 0.065, 0.13) }
         k.ink(0.92, 0.88, 0.82)
-        k.cut(STONE, [px(cx - 0.30, spring + hw - 0.12), px(cx + 0.30, spring + hw - 0.12), px(cx + 0.46, spring + hw + 1.05), px(cx - 0.46, spring + hw + 1.05)], [], 0.26, 0.3, 0.03)
-        // inside faces of the piers, a shade in
-        for s in 0..2 { let q = if s == 0 { cx - hw } else { cx + hw }; k.ink(0.90, 0.86, 0.80); k.bb(STONE, q - 0.55, spring - 0.42, -3.9, q + 0.55, spring - 0.05, 0.24, 0.03); k.bb(STONE, q - 0.48, spring - 0.60, -3.9, q + 0.48, spring - 0.42, 0.16, 0.02) }
-        // a round plate where a tie rod goes through
-        for s in 0..2 { let q = if s == 0 { cx - 4.15 } else { cx + 4.15 }; k.ink(0.07, 0.055, 0.05); k.tb(IRON, v(q, 13.0, 0.0), v(q, 13.0, 0.14), 0.36, 0.31); k.sp(IRON, q, 13.0, 0.16, 0.10) }
+        k.cut(STONE, [px(cx - 0.27, spring + hw - 0.26), px(cx + 0.27, spring + hw - 0.26), px(cx + 0.44, spring + hw + 1.10), px(cx - 0.44, spring + hw + 1.10)], [], 0.30, 0.9, 0.04)
+        k.cut(STONE, [px(cx - 0.17, spring + hw - 0.10), px(cx + 0.17, spring + hw - 0.10), px(cx + 0.28, spring + hw + 0.94), px(cx - 0.28, spring + hw + 0.94)], [], 0.37, 0.2, 0.04)
+        // tie-rod plates, cast like stars, and what has run down from them
+        for s in 0..2 { let q = if s == 0 { cx - 4.05 } else { cx + 4.05 }; k.ink(0.072, 0.052, 0.045); k.tb(IRON, v(q, 13.35, 0.0), v(q, 13.35, 0.09), 0.30, 0.28); k.sp(IRON, q, 13.35, 0.12, 0.085); for j in 0..4 { let a = 0.785 * j.to_f32(); k.st(IRON, v(q - 0.40 * cosf(a), 13.35 - 0.40 * sinf(a), 0.07), v(q + 0.40 * cosf(a), 13.35 + 0.40 * sinf(a), 0.07), 0.045, 0.045) } }
+        // repairs: courses of blue engineering brick and newer red, toothed at the ends
+        for p in 0..7 {
+            let e = p * 41 + n * 300 + sd; let x0 = cx - 5.0 + 10.0 * rnd(e + 1); let y0 = 2.4 + 0.1 * std.f32.floor(110.0 * rnd(e + 2)); let rows = 3 + (rnd(e + 3) * 9.0).to_u64(); let w = 0.45 + 1.1 * rnd(e + 4); let kind = rnd(e + 5)
+            let dx = std.f32.max(absf(x0 - cx), absf(x0 + w - cx)); let dn = if (x0 - cx) * (x0 + w - cx) < 0.0 { 0.0f32 } else { std.f32.min(absf(x0 - cx), absf(x0 + w - cx)) }; let dy = std.f32.max(0.0, y0 - spring)
+            let clear = std.f32.sqrt(dn * dn + dy * dy) > hw + 1.0 && y0 + 0.1 * rows.to_f32() < deck - 1.1 && dx < 4.9
+            if clear { for r in 0..rows { let o = if r % 2 == 0 { 0.0f32 } else { 0.15 }; let g = 0.85 + 0.3 * rnd(e + r + 9); if kind < 0.45 { k.ink(0.46 * g, 0.52 * g, 0.72 * g) } else if kind < 0.75 { k.ink(1.0, 0.92 * g, 0.84 * g) } else { k.ink(0.62 * g, 0.52 * g, 0.50 * g) }; k.bx(BRICK, x0 + o, y0 + 0.1 * r.to_f32(), -0.05, x0 + w + o, y0 + 0.1 * r.to_f32() + 0.1, 0.008) } }
+        }
+        // putlog holes the builders never filled
+        for i in 0..6 { let q = cx + (if i % 2 == 0 { -1.0f32 } else { 1.0 }) * (4.05 + 0.0 * i.to_f32()); let y = 10.3 + 1.1 * (i / 2).to_f32(); if y < 13.0 && y > 11.0 { k.ink(0.02, 0.016, 0.016); k.bx(FLAT, q - 0.07, y, -0.02, q + 0.07, y + 0.10, 0.003) } }
     }
-    // pier faces: plinth, pilaster, cutwater stones, high-water mark
+    // piers: plinth in three lifts, pilaster, impost, and an iron pipe down each joint
     for n in 0..3 {
-        let q = pitch * n.to_f32(); let a = if n == 0 { q } else { q - 1.05 }; let e = if n == 2 { q } else { q + 1.05 }
-        k.c = b; k.bx(BRICK2, a + (if n == 0 { 0.0f32 } else { 0.22 }), 1.6, -0.1, e - (if n == 2 { 0.0f32 } else { 0.22 }), deck - 0.6, 0.22)
-        k.ink(0.88, 0.86, 0.80); k.bb(STONE, a, -0.6, -3.9, e, 1.5, 0.42, 0.04); k.bb(STONE, a, 1.48, -0.1, e, 1.72, 0.34, 0.04)
-        k.ink(0.17, 0.20, 0.13); k.bx(FLAT, a - 0.01, -0.6, 0.0, e + 0.01, 0.22, 0.425)
+        let q = pitch * n.to_f32(); let l = if n == 0 { 0.0f32 } else { 1.0 }; let rr = if n == 2 { 0.0f32 } else { 1.0 }
+        k.c = b; k.bx(BRICK2, q - 0.66 * l, 1.6, -0.1, q + 0.66 * rr, deck - 0.6, 0.20)
+        for c in 0..4 { let y = [-0.6f32, 0.15, 0.62, 1.09][c]; let y2 = [0.14f32, 0.61, 1.08, 1.55][c]; let w = 1.30 - 0.045 * c.to_f32(); let off = if c % 2 == 0 { 0.0f32 } else { 0.42 }
+            for j in 0..2 { let a = if j == 0 { q - w * l } else { q + (if n == 0 { 0.0f32 } else { off - 0.42 * 0.5 }) }; let e = if j == 0 { q + (if n == 2 { 0.0f32 } else { off - 0.42 * 0.5 }) } else { q + w * rr }; if e > a + 0.06 { let g = 0.78 + 0.30 * rnd(n % 2 * 37 + c * 5 + j * 3 + 400); k.ink(0.92 * g, 0.90 * g, 0.84 * g); k.bb(STONE, a + 0.006, y, -4.1, e - 0.006, y2, 0.46 - 0.035 * c.to_f32(), 0.045) } } }
+        k.ink(0.90, 0.87, 0.80); k.bb(STONE, q - 1.10 * l, 1.54, -4.1, q + 1.10 * rr, 1.74, 0.30, 0.05)
+        k.bb(STONE, q - 1.36 * l, spring - 0.40, -4.1, q + 1.36 * rr, spring - 0.02, -0.36, 0.03); k.bb(STONE, q - 1.12 * l, spring - 0.40, -0.6, q + 1.12 * rr, spring - 0.02, 0.30, 0.04); k.bb(STONE, q - 1.02 * l, spring - 0.58, -0.6, q + 1.02 * rr, spring - 0.40, 0.24, 0.03)
+        k.ink(0.17, 0.20, 0.13); k.bx(FLAT, q - 1.31 * l, -0.6, -4.0, q + 1.31 * rr, 0.16, 0.463)
+        if n != 1 { k.ink(0.050, 0.053, 0.060); k.tb(IRON, v(q, 0.9, 0.42), v(q, deck - 1.05, 0.34), 0.085, 0.085); for i in 0..6 { let y = 2.0 + 2.2 * i.to_f32(); k.tb(IRON, v(q, y, 0.40), v(q, y + 0.16, 0.40), 0.118, 0.118); k.bb(IRON, q - 0.20 * l, y + 0.03, 0.18, q + 0.20 * rr, y + 0.12, 0.34, 0.01) }; k.bb(IRON, q - 0.24 * l, deck - 1.12, 0.15, q + 0.24 * rr, deck - 0.70, 0.56, 0.03) }
         // rain has run down here since 1849
-        for i in 0..5 { let x = mixf(a + 0.2, e - 0.2, rnd(n * 31 + i)); let l = 1.2 + 3.0 * rnd(n * 17 + i * 3); k.ink(0.10, 0.075, 0.07); k.bx(FLAT, x - 0.03, deck - 0.7 - l, 0.0, x + 0.03 + 0.03 * rnd(i), deck - 0.7, 0.224) }
+        for i in 0..5 { let x = mixf(q - 0.6 * l, q + 0.6 * rr, rnd(n * 31 + i + sd)); let ln = 1.2 + 3.0 * rnd(n * 17 + i * 3 + sd); if n == 1 { k.ink(0.10, 0.075, 0.07); k.bx(FLAT, x - 0.02, deck - 0.7 - ln, 0.0, x + 0.02 + 0.03 * rnd(i), deck - 0.7, 0.204) } }
     }
+    // a lantern on a bracket, on the middle pier
+    k.ink(0.022, 0.040, 0.036); k.bb(IRON, 10.90, 5.10, 0.18, 11.10, 6.05, 0.26, 0.02); k.ln(IRON, v(11.0, 5.95, 0.22), v(11.0, 6.02, 0.95), 0.032); k.ln(IRON, v(11.0, 5.2, 0.22), v(11.0, 5.95, 0.80), 0.022)
+    k.turn(IRON, [pf(0.0, 0.66), pf(0.07, 0.62), pf(0.10, 0.52), pf(0.24, 0.40), pf(0.235, 0.375), pf(0.0, 0.38)], 11.0, 5.28, 0.98, 6); k.turn(IRON, [pf(0.0, -0.09), pf(0.05, -0.05), pf(0.115, -0.03), pf(0.115, 0.01), pf(0.0, 0.01)], 11.0, 5.28, 0.98, 6)
+    k.white(); k.turn(BULB, [pf(0.0, 0.0), pf(0.105, 0.0), pf(0.20, 0.38), pf(0.0, 0.38)], 11.0, 5.28, 0.98, 6)
+    k.ink(0.022, 0.040, 0.036); for i in 0..6 { let a = PI * i.to_f32() / 3.0; k.ln(IRON, v(11.0 + 0.108 * cosf(a), 5.28, 0.98 - 0.108 * sinf(a)), v(11.0 + 0.205 * cosf(a), 5.66, 0.98 - 0.205 * sinf(a)), 0.012) }
     // string course, corbels, parapet with panels and coping
-    k.ink(0.92, 0.88, 0.82); k.bb(STONE, 0.0, deck - 0.62, -0.1, 22.0, deck - 0.30, 0.52, 0.04)
-    for i in 0..44 { let x = 0.25 + 0.5 * i.to_f32(); k.c = b; k.bx(BRICK2, x - 0.11, deck - 0.98, -0.05, x + 0.11, deck - 0.62, 0.36) }
+    for i in 0..20 { let x = 1.1 * i.to_f32(); let g = 0.80 + 0.26 * rnd(if i == 19 { 500 } else { i + 501 + sd }); k.ink(0.92 * g, 0.88 * g, 0.82 * g); k.bb(STONE, x + 0.004, deck - 0.62, -0.1, x + 1.096, deck - 0.30, 0.54, 0.05) }
+    for i in 0..44 { let x = 0.25 + 0.5 * i.to_f32(); k.ink(0.80, 0.73, 0.72); k.bx(BRICK2, x - 0.12, deck - 0.80, -0.05, x + 0.12, deck - 0.62, 0.42); k.bx(BRICK2, x - 0.12, deck - 1.00, -0.05, x + 0.12, deck - 0.80, 0.30) }
     k.c = b; k.bx(BRICK2, 0.0, deck - 0.30, -0.3, 22.0, deck + 0.86, 0.26)
-    for i in 0..8 { let x = 1.375 + 2.75 * i.to_f32(); k.ink(0.62, 0.58, 0.60); k.bx(BRICK2, x - 1.08, deck - 0.12, 0.0, x + 1.08, deck + 0.66, 0.262); k.c = b; k.bx(BRICK2, x - 1.08, deck + 0.60, 0.0, x + 1.08, deck + 0.68, 0.32); k.bx(BRICK2, x - 1.08, deck - 0.14, 0.0, x + 1.08, deck - 0.06, 0.32) }
-    k.ink(0.90, 0.86, 0.80); for i in 0..20 { let x = 1.1 * i.to_f32(); k.bb(STONE, x + 0.01, deck + 0.84, -0.42, x + 1.09, deck + 1.06, 0.40, 0.03) }
-    // weeds that nobody planted
-    for i in 0..7 { let x = 1.0 + 20.0 * rnd(i + 300); for j in 0..7 { let a = -0.9 + 0.3 * j.to_f32(); k.ink(0.10 + 0.05 * rnd(j + i), 0.115, 0.035); k.tb(FLAT, v(x, deck - 0.30, 0.50), v(x + 0.4 * sinf(a), deck - 0.30 + 0.5 * cosf(a) * (0.6 + 0.6 * rnd(j * 3 + i)), 0.56), 0.018, 0.004) } }
+    for i in 0..8 { let x = 1.375 + 2.75 * i.to_f32(); k.ink(0.60, 0.55, 0.57); k.bx(BRICK2, x - 1.08, deck - 0.12, 0.0, x + 1.08, deck + 0.66, 0.262); k.c = b; k.bx(BRICK2, x - 1.10, deck + 0.60, 0.0, x + 1.10, deck + 0.68, 0.34); k.bx(BRICK2, x - 1.10, deck - 0.14, 0.0, x + 1.10, deck - 0.06, 0.34); k.bx(BRICK2, x - 1.16, deck - 0.14, 0.0, x - 1.07, deck + 0.68, 0.34); k.bx(BRICK2, x + 1.07, deck - 0.14, 0.0, x + 1.16, deck + 0.68, 0.34) }
+    for i in 0..20 { let x = 1.1 * i.to_f32(); let g = 0.76 + 0.32 * rnd(i + 31 + sd); let up = if i == 0 || i == 19 { 0.0f32 } else { 0.022 * rnd(i + 77 + sd) }; k.ink(0.92 * g, 0.89 * g, 0.82 * g); k.bb(STONE, x + 0.006, deck + 0.84, -0.42, x + 1.094, deck + 1.06 + up, 0.42, 0.045) }
+    // what nobody planted
+    let bx: [f32; 3] = if seed == 0 { [6.9, 15.2, 19.4] } else { [3.6, 12.4, 17.3] }
+    k.buddleia(bx[0], deck - 0.30, 0.45, 1.15, 5 + seed); k.buddleia(bx[1], deck + 1.02, 0.20, 0.85, 8 + seed); if seed == 0 { k.buddleia(bx[2], deck - 0.30, 0.45, 0.8, 21) }
+    k.ivy(if seed == 0 { 10.45 } else { 11.6 }, 0.9, 0.22, if seed == 0 { 6.4 } else { 3.4 }, 1.3, 3 + seed)
+    for i in 0..16 { let x = 0.6 + 20.8 * rnd(i + 300 + sd); let y = if i % 2 == 0 { deck - 0.30 } else { deck + 1.05 }; for j in 0..9 { let a = -1.0 + 0.25 * j.to_f32(); let g = 0.7 + 0.6 * rnd(j * 3 + i); k.ink(0.125 * g, 0.125 * g, 0.045 * g); let z = if i % 2 == 0 { 0.50f32 } else { 0.25 }; k.tb(FLAT, v(x + 0.02 * j.to_f32(), y, z), v(x + 0.02 * j.to_f32() + 0.22 * sinf(a), y + 0.28 * cosf(a) * g, z + 0.04), 0.012, 0.003) } }
 }
