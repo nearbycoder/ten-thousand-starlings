@@ -10,6 +10,8 @@ Maud Petrie has counted the birds off the end of the pier since 1971. Every year
 
 Your hand is a thought, and the flock follows it a moment later. Go slowly and they pool. Flick and they whip into a ribbon. Draw a circle and they bloom. Hold, and they close up into a ball. An evening lasts a few minutes, then everybody pours home to a bare winter tree, where each branch you fill brings a different kind of bird with its own way of flying. Five places, fifty-seven branches, one falcon who always misses, and an ending.
 
+![The game: three hundred starlings swing low over still water at sunset, and the notebook in the corner says 301](press/shot-1.jpg)
+
 Nobody is ever lost. There are no timers to fail, no adverts, no accounts and nothing to buy.
 
 ## Download

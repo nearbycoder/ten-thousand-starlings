@@ -89,10 +89,15 @@ def loop(name,x,L,play=-34,bus='',X=None,q=.36,cross=True,stereo=True):
     if cross: u=np.arange(k)/k*np.pi/2; x[:,:k]*=np.sin(u); x[:,n:n+k]*=np.cos(u)
     x=x if stereo else x.mean(0)[None]; lev=lufs(x if stereo else np.repeat(x,2,0)); g=min(-1.8-tpeak(x),-13-lev); x=x*db(g); x=limit(x,-1.5); lev+=g
     ogg(os.path.join(OUT,'amb',name+'.ogg'),x,q); _note('amb',name,('%s %.3f %.1f %s'%(name,L,play-lev,bus)).strip()); print('amb %-16s L %.1f + %.1f  play %.0f gain %.1f'%(name,L,X,play,play-lev)+('   '+__import__('fx_wings').grainy(x) if name.startswith('flock') else ''),flush=True)
+# The last word on balance, in dB, by the start of the name. Change it and run  python audio/fxlib.py  : nothing is made again, only the tables are written.
+TRIM={'join_':4,'feed_':3,'flap':2,'flurry':1,'flock_few':4,'flock_many':3.5,'flock_sea':1,'flock_turn':2,'marsh':4,'town':4,'coast':3,'city':3,'crossing':3,'wind':2,'chatter':2,'glass_':1.5,'curlew':2,'bittern':2}
+def _trim(row):
+    p=row.split(); i=1 if p[0] in _FX else 2; d=max([(len(k),v) for k,v in TRIM.items() if p[0].startswith(k)],default=(0,0))[1]; p[i]='%.1f'%min(0,float(p[i])+d); return ' '.join(p)
+_FX=set()
 def tables():
-    d=os.path.join(TMP,'rows'); 
+    d=os.path.join(TMP,'rows'); _FX.clear(); _FX.update(f[3:] for f in os.listdir(d) if f.startswith('fx~'))
     for kind,head in (('fx','# name gainDb pitchSpreadCents minGapSeconds rank   (made by audio/fx_all.py)'),('amb','# name L gainDb [fx]   (made by audio/fx_all.py)')):
-        rows=[open(os.path.join(d,f)).read() for f in sorted(os.listdir(d)) if f.startswith(kind+'~')]; p=os.path.join(OUT,kind,kind+'.txt'); os.makedirs(os.path.dirname(p),exist_ok=True); open(p+'.tmp','w').write('\n'.join([head]+rows)+'\n'); os.replace(p+'.tmp',p)
+        rows=[_trim(open(os.path.join(d,f)).read()) for f in sorted(os.listdir(d)) if f.startswith(kind+'~')]; p=os.path.join(OUT,kind,kind+'.txt'); os.makedirs(os.path.dirname(p),exist_ok=True); open(p+'.tmp','w').write('\n'.join([head]+rows)+'\n'); os.replace(p+'.tmp',p)
 def picture(x,path,title='',fmax=16000):
     import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
     x=mono(x); f,t,S=signal.spectrogram(x,SR,nperseg=1024,noverlap=768); fig,a=plt.subplots(2,1,figsize=(12,6),height_ratios=[1,3]); a[0].plot(np.arange(len(x))/SR,x,lw=.4); a[0].set_xlim(0,len(x)/SR); a[0].set_title(title); a[1].pcolormesh(t,f,10*np.log10(S+1e-12),vmin=-100,vmax=-30,cmap='magma'); a[1].set_ylim(0,fmax); fig.tight_layout(); fig.savefig(path,dpi=70); plt.close(fig)
@@ -103,3 +108,4 @@ def run(jobs,argv):
         if argv and not any(n==a or n.startswith(a+'_') or (a.endswith('*') and n.startswith(a[:-1])) for a in argv): continue
         t=time.time(); f(); print('    %.1fs'%(time.time()-t),flush=True)
     tables()
+if __name__=='__main__': tables(); print('tables written')

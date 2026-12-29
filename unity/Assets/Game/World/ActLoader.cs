@@ -43,8 +43,8 @@ namespace Starlings
             if (File == null) File = new ActFile(); if (File.layers == null) File.layers = Array.Empty<LayerFile>(); if (File.grounds == null) File.grounds = Array.Empty<GroundFile>(); if (File.lamps == null) File.lamps = Array.Empty<LampFile>(); if (File.arches == null) File.arches = Array.Empty<ArchFile>();
             int k = 0;
             foreach (var l in File.lamps) { if (Lamps.Count >= MaxLamps) break; float sd = Rnd(k++, 3); Lamps.Add(new Lamp { Pos = new Vector4(l.x, l.y, l.z, Mathf.Max(0.5f, l.r)), Rgb = LampColour(l), At = 0.05f + 0.8f * sd, Seed = sd * 40, Tag = l.tag ?? "" }); }
-            bool far = false; foreach (var l in File.layers) { if (string.IsNullOrEmpty(l.card)) continue; if (l.z > 120) far = true; AddLayer(l, width, ref k); }
-            if (!far && act != ActId.Crossing) for (int i = 0; i < 3; i++) StandIn(1, -420 + i * 60, 0, 330 - i * 90, width + 840, 34 - i * 8, 7 + i, 0);
+            bool far = false; foreach (var l in File.layers) { if (string.IsNullOrEmpty(l.card)) continue; if (l.z > 180) far = true; AddLayer(l, width, ref k); }
+            if (!far && act != ActId.Crossing) for (int i = 0; i < 3; i++) StandIn(1, -420 + i * 60, 0, 330 - i * 80, width + 840, 34 - i * 8, 7 + i, 0);
             if (File.layers.Length == 0 && (act == ActId.Marsh || act == ActId.Coast)) for (int i = 0; i < 9; i++) StandIn(2, i * width / 8f - 6, -0.3f, i % 2 == 0 ? 5 : -3.5f, 13, 3.6f, i, 0.8f);
             foreach (var g in File.grounds) AddGround(g);
             MakeShore(width);

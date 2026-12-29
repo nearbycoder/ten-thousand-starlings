@@ -29,38 +29,38 @@ namespace Starlings.Core
 
             // ---- Starlings: up the trunk ------------------------------------------------------------------------
             U("starling.1", "Room for One More", St, M, Seed, 30, 0.500f, 0.300f, "", "Stragglers join from much further away.", "You shuffle along. It is not a big branch. It turns out it does not need to be.", 3, 6);
-            U("starling.2", "Beaks Open", St, M, Seed, 60, 0.455f, 0.385f, "starling.1", "The flock sweeps up midges twice as fast, and finds more in every cloud.", "The trick is to fly through dinner.", 3, 6);
-            U("starling.3", "Word Gets Round", St, M, Seed, 240, 0.545f, 0.430f, "starling.1", "Every straggler that joins brings a friend.", "Nobody announces it. By Thursday everybody knows.", 3, 9);
-            U("starling.4", "A Second Perch", St, M, Murmur, 60, 0.500f, 0.510f, "starling.2", "Two roosts can lead at once.", "There is always one who thinks he is in charge. Now there are two.");
+            U("starling.2", "Beaks Open", St, M, Seed, 60, 0.455f, 0.385f, "starling.1", "Food goes down half as fast again, and there is more in every mouthful.", "The trick is to fly through dinner.", 3, 6);
+            U("starling.3", "Word Gets Round", St, M, Seed, 240, 0.545f, 0.430f, "starling.1", "Stragglers come in bigger groups: seven where there were five.", "Nobody announces it. By Thursday everybody knows.", 3, 9);
+            U("starling.4", "A Second Perch", St, M, Murmur, 60, 0.500f, 0.510f, "starling.2", "One more roost can lead each evening.", "There is always one who thinks he is in charge. Now there are two.");
             U("starling.5", "Long Light", St, T, Seed, 5200, 0.455f, 0.590f, "starling.4", "Evenings last 15 seconds longer.", "The sun is in no hurry. It has seen the sea and it is not looking forward to it.", 2, 6);
             U("starling.6", "Shoulder to Shoulder", St, T, Murmur, 1900, 0.545f, 0.640f, "starling.4", "The flock flies closer. Black waves run twice as fast and pay half as much again.", "Seven neighbours. That is all any of you is watching.", 1, 1, true);
-            U("starling.7", "A Third Perch", St, C, Murmur, 3600, 0.500f, 0.715f, "starling.6", "Three roosts can lead at once.", "A committee. God help us.");
-            U("starling.8", "Mimics", St, C, Murmur, 5200, 0.455f, 0.790f, "starling.7", "You do an impression of the falcon. He visits twice as often.", "You can do a car alarm, a curlew, and next door's kettle. He is flattered.");
-            U("starling.9", "The Crown", St, Y, Murmur, 22000, 0.500f, 0.860f, "starling.7", "Four roosts can lead at once.", "From up here you can see the whole bay, and everyone you know.");
+            U("starling.7", "A Third Perch", St, C, Murmur, 3600, 0.500f, 0.715f, "starling.6", "One more roost can lead each evening.", "A committee. God help us.");
+            U("starling.8", "Mimics", St, C, Murmur, 5200, 0.455f, 0.790f, "starling.7", "You do an impression of the falcon. He comes back twice as soon.", "You can do a car alarm, a curlew, and next door's kettle. He is flattered.");
+            U("starling.9", "The Crown", St, Y, Murmur, 22000, 0.500f, 0.860f, "starling.7", "One more roost can lead each evening.", "From up here you can see the whole bay, and everyone you know.");
 
             U("starling.10", "Room on Every Branch", St, X, Seed, 9000000, 0.500f, 0.945f, "starling.9", "Each evening, 30 more birds are already waiting for you at the tree.", "Shuffle along. No, further. There you are.", 8, 1.6);
 
             // ---- Swallows: low left -----------------------------------------------------------------------------
             U("swallow.1", "Swallows", BirdKind.Swallow, M, Seed, 300, 0.370f, 0.335f, "starling.1", "Lead: a long flight pulls the flock into a ribbon, and the ribbon holds.", "They should have left in September. They heard there was something on.", 1, 1, true, true);
-            U("swallow.2", "Through the Boathouse", BirdKind.Swallow, M, Seed, 950, 0.275f, 0.365f, "swallow.1", "Threading a gap pays double and throws you out faster than you went in.", "In one window, out the other, forty times a day, for a mouthful of mud.");
+            U("swallow.2", "Through the Boathouse", BirdKind.Swallow, M, Seed, 950, 0.275f, 0.365f, "swallow.1", "Threading a gap pays double, and the rush out the other side lasts longer.", "In one window, out the other, forty times a day, for a mouthful of mud.");
             U("swallow.3", "One After Another", BirdKind.Swallow, T, Seed, 9500, 0.175f, 0.345f, "swallow.2", "Either: thread a second gap soon after the first and it pays half as much again. Then again.", "Do not stop to admire it.", 1, 1, true, false, "swallow");
             U("swallow.4", "Under the Eaves", BirdKind.Swallow, T, Seed, 9500, 0.165f, 0.420f, "swallow.2", "Or: every gap you thread shakes out birds who were asleep in it.", "They were going to get up anyway.", 1, 1, true, false, "swallow");
 
             // ---- Lapwings: low right ----------------------------------------------------------------------------
             U("lapwing.1", "Lapwings", BirdKind.Lapwing, M, Seed, 520, 0.630f, 0.340f, "starling.2", "Lead: circle anywhere, tightly, and warm air rises under you.", "They fall over in mid-air on purpose. It is called display. It is mostly falling over.", 1, 1, true, true);
-            U("lapwing.2", "Peewit", BirdKind.Lapwing, M, Seed, 1500, 0.725f, 0.365f, "lapwing.1", "Warm air carries twice the seed and lifts for longer.", "It is the only thing they say. They say it with great feeling.");
+            U("lapwing.2", "Peewit", BirdKind.Lapwing, M, Seed, 1500, 0.725f, 0.365f, "lapwing.1", "Warm air lifts for longer, and carries twice the food.", "It is the only thing they say. They say it with great feeling.");
             U("lapwing.3", "The Tumble", BirdKind.Lapwing, T, Seed, 8000, 0.825f, 0.345f, "lapwing.2", "Dive low and pull up: midges burst out of whatever you nearly hit.", "Aim at the ground. Change your mind.", 1, 1, true);
-            U("lapwing.4", "Plough Weather", BirdKind.Lapwing, C, Seed, 420000, 0.905f, 0.385f, "lapwing.3", "Every ride on warm air ends among stragglers.", "They follow the plough. You follow them. The plough has no idea.");
+            U("lapwing.4", "Plough Weather", BirdKind.Lapwing, C, Seed, 420000, 0.905f, 0.385f, "lapwing.3", "Warm air lifts you among three groups of stragglers, not one.", "They follow the plough. You follow them. The plough has no idea.");
 
             // ---- Goldfinches: middle right ----------------------------------------------------------------------
             U("goldfinch.1", "Goldfinches", BirdKind.Goldfinch, M, Murmur, 110, 0.620f, 0.470f, "starling.4", "Lead: every shape you make shakes loose a glitter of seed.", "The collective noun is a charm. They know.", 1, 1, true, true);
-            U("goldfinch.2", "Thistle Money", BirdKind.Goldfinch, T, Seed, 5600, 0.715f, 0.490f, "goldfinch.1", "Seed heads pay two and a half times as much.", "It grows on trees. Well. Near trees.");
-            U("goldfinch.3", "Quick Change", BirdKind.Goldfinch, T, Murmur, 2600, 0.810f, 0.470f, "goldfinch.1", "Make a different shape within five seconds and it pays double. Keep going.", "Ball, ribbon, ball. Somebody on the pier has put down his chips.", 1, 1, true);
-            U("goldfinch.4", "Teasel Combs", BirdKind.Goldfinch, C, Seed, 250000, 0.900f, 0.500f, "goldfinch.2", "Seed drifts in from both sides, twice as often.", "Good hair, all of them.");
+            U("goldfinch.2", "Thistle Money", BirdKind.Goldfinch, T, Seed, 5600, 0.715f, 0.490f, "goldfinch.1", "Thistledown, and anything that glitters, pays two and a half times as much.", "It grows on trees. Well. Near trees.");
+            U("goldfinch.3", "Quick Change", BirdKind.Goldfinch, T, Murmur, 2600, 0.810f, 0.470f, "goldfinch.1", "Make a different shape within five seconds and it pays double. Then triple. Keep going.", "Ball, ribbon, ball. Somebody on the pier has put down his chips.", 1, 1, true);
+            U("goldfinch.4", "Teasel Combs", BirdKind.Goldfinch, C, Seed, 250000, 0.900f, 0.500f, "goldfinch.2", "There is always more food in the air, and most of it is thistledown.", "Good hair, all of them.");
 
             // ---- Waxwings: middle left --------------------------------------------------------------------------
             U("waxwing.1", "Waxwings", BirdKind.Waxwing, T, Seed, 6000, 0.380f, 0.465f, "starling.3", "Lead: you leave a trail of berries, and stragglers follow it.", "In from Norway for the car park rowans. They have reviewed several car parks.", 1, 1, true, true);
-            U("waxwing.2", "Rowan Street", BirdKind.Waxwing, T, Seed, 15000, 0.285f, 0.490f, "waxwing.1", "Berries turn up twice as often and pay double.", "Planted by the council in 1986. Its one good year.");
+            U("waxwing.2", "Rowan Street", BirdKind.Waxwing, T, Seed, 15000, 0.285f, 0.490f, "waxwing.1", "Every berry bush is out, every evening, and berries pay double.", "Planted by the council in 1986. Its one good year.");
             U("waxwing.3", "Pass It Along", BirdKind.Waxwing, C, Seed, 210000, 0.185f, 0.495f, "waxwing.2", "Either: fly back over your own trail and eat it.", "One berry goes down the whole row and comes back. Then somebody eats it.", 1, 1, true, false, "waxwing");
             U("waxwing.4", "Slightly Drunk", BirdKind.Waxwing, C, Seed, 210000, 0.095f, 0.450f, "waxwing.2", "Or: the trail smells wonderful. Whole flocks follow it home.", "The haws have been fermenting since Sunday. Nobody is flying straight. Everybody is friends.", 1, 1, true, false, "waxwing");
 
@@ -85,8 +85,8 @@ namespace Starlings.Core
             // ---- Dunlin: high left ------------------------------------------------------------------------------
             U("dunlin.1", "Dunlin", BirdKind.Dunlin, C, Seed, 85000, 0.395f, 0.705f, "starling.6", "Lead: a sheet sweeps twice as wide, and flashes white when it turns.", "Brown, brown, brown, brown, white. Nobody gives the order.", 1, 1, true, true);
             U("dunlin.2", "All Turn at Once", BirdKind.Dunlin, C, Murmur, 4200, 0.305f, 0.735f, "dunlin.1", "Turn sharply and a small black wave goes through the flock. No falcon needed.", "It takes a seventieth of a second to reach the back. The back is not impressed.", 1, 1, true);
-            U("dunlin.3", "Tide Table", BirdKind.Dunlin, C, Seed, 600000, 0.210f, 0.720f, "dunlin.1", "Food found low over the water pays three times as much.", "Low water 18:42. They do not need the booklet.");
-            U("dunlin.4", "Wall of Birds", BirdKind.Dunlin, C, Murmur, 5800, 0.120f, 0.680f, "dunlin.2", "Weather gives way to you half as quickly again.", "The forecast has been in touch. It would like to apologise.");
+            U("dunlin.3", "Tide Table", BirdKind.Dunlin, C, Seed, 600000, 0.210f, 0.720f, "dunlin.1", "Food taken low down pays three times as much.", "Low water 18:42. They do not need the booklet.");
+            U("dunlin.4", "Wall of Birds", BirdKind.Dunlin, C, Murmur, 5800, 0.120f, 0.680f, "dunlin.2", "The storm gives way half as quickly again, and the wind at sea loses some of its nerve.", "The forecast has been in touch. It would like to apologise.");
 
             // ---- Gulls: high right ------------------------------------------------------------------------------
             U("gull.1", "Gulls", BirdKind.Gull, C, Seed, 115000, 0.605f, 0.705f, "starling.5", "Lead: you ride the wind. Gusts carry the flock, and every ride pays.", "Nobody invited them. They have brought a chip.", 1, 1, true, true);
@@ -95,21 +95,21 @@ namespace Starlings.Core
             U("gull.4", "Go With It", BirdKind.Gull, Y, Murmur, 12000, 0.890f, 0.735f, "gull.1", "Or: a gust feeds you all the way along.", "It is only bad weather if you had plans.", 1, 1, true, false, "gull");
 
             // ---- Geese: top left --------------------------------------------------------------------------------
-            U("goose.1", "Geese", BirdKind.Goose, Y, Seed, 2400000, 0.405f, 0.830f, "starling.7", "Lead: a V. No wind slows you, and other flocks fall in behind it.", "They discuss the route the entire way.", 1, 1, true, true);
+            U("goose.1", "Geese", BirdKind.Goose, Y, Seed, 2400000, 0.405f, 0.830f, "starling.7", "Lead: the geese take the front. No wind slows you, and other flocks fall in behind.", "They discuss the route the entire way.", 1, 1, true, true);
             U("goose.2", "Taking Turns", BirdKind.Goose, Y, Seed, 8500000, 0.310f, 0.860f, "goose.1", "Other flocks turn up twice as often.", "Whoever is at the front is tired. Whoever is at the back has opinions.");
-            U("goose.3", "Knows a Ship", BirdKind.Goose, X, Seed, 52000000, 0.215f, 0.840f, "goose.2", "Rests on ships are quicker, and everyone aboard joins you.", "The cook on the night ferry leaves a tray out. He has never said why.");
+            U("goose.3", "Knows a Ship", BirdKind.Goose, X, Seed, 52000000, 0.215f, 0.840f, "goose.2", "Rests on ships are quicker, and everyone aboard joins you. Again, every night you pass.", "The cook on the night ferry leaves a tray out. He has never said why.");
 
             // ---- The rose starling and the white one: top right --------------------------------------------------
             U("rose.1", "The Rose Starling", BirdKind.Rose, Y, Seed, 3400000, 0.600f, 0.825f, "starling.7", "Lead: a bloom calls in every straggler you can see.", "Blown in from the steppe, two thousand miles off course. Dressed for it.", 1, 1, true, true);
             U("rose.2", "Lost, Actually", BirdKind.Rose, Y, Seed, 12000000, 0.695f, 0.850f, "rose.1", "Other flocks join whatever shape you are in.", "Asked for directions. Stayed for the winter.");
-            U("white.1", "The White One", BirdKind.White, Y, Murmur, 30000, 0.595f, 0.920f, "starling.9", "Lead: your black waves run white. Lamps near them go out, and stars near them light.", "One in ten thousand. Somebody has to be.", 1, 1, true, true);
+            U("white.1", "The White One", BirdKind.White, Y, Murmur, 30000, 0.595f, 0.920f, "starling.9", "Lead: a perfect wave reaches the lights. Lamps near it go down, and stars near it come up.", "One in ten thousand. Somebody has to be.", 1, 1, true, true);
             U("white.2", "Someone to Follow", BirdKind.White, X, Murmur, 130000, 0.700f, 0.940f, "white.1", "A perfect wave can be seen for miles. Birds come to find out what it was.", "You only have to be easy to see.", 1, 1, true);
 
             // ---- North: the roots. Kept for good ----------------------------------------------------------------
-            U("north.1", "A Ring on One Leg", BirdKind.Goose, M, North, 1, 0.500f, 0.130f, "", "For good: you come home with 30 more birds, and a third more stragglers find you.", "Small, metal, one of ours. Somebody down south wrote the number in a book.", 3, 2);
+            U("north.1", "A Ring on One Leg", BirdKind.Goose, M, North, 1, 0.500f, 0.130f, "", "For good: 30 more birds come home with you, now and every spring, and a third more stragglers find you.", "Small, metal, one of ours. Somebody down south wrote the number in a book.", 3, 2);
             U("north.2", "The Good Field", BirdKind.Lapwing, M, North, 1, 0.590f, 0.150f, "", "For good: all food is worth double.", "Third left after the Pyrenees. You could find it asleep. You have.", 3, 2);
             U("north.3", "The Usual Perch", BirdKind.Swallow, M, North, 2, 0.410f, 0.150f, "north.1", "For good: one more roost can lead, from the first evening.", "Four thousand miles, and it is the same nail in the same beam.");
-            U("north.4", "Old Songs", BirdKind.Owl, M, North, 2, 0.685f, 0.125f, "north.2", "For good: shapes, gaps and near misses are worth double.", "He was hatched in June and he knows one from 1974.", 2, 2);
+            U("north.4", "Old Songs", BirdKind.Owl, M, North, 2, 0.685f, 0.125f, "north.2", "For good: everything that pays Murmur pays double.", "He was hatched in June and he knows one from 1974.", 2, 2);
             U("north.5", "They Remember the Way", St, M, North, 2, 0.315f, 0.125f, "north.1", "For good: echoes bring home twice as much.", "The young ones fly it at night, without you, first time. Nobody can explain it. Maud has stopped trying.");
         }
     }

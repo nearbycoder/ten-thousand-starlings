@@ -2,7 +2,7 @@
 python audio/fx_mix.py [marsh|city]  ->  audio/out/mix_<name>.wav, and one line of loudness per group."""
 import sys
 from fxlib import *
-CUR=lambda v:v**1.7
+CUR=lambda v:v**1.3
 M=CUR(.9); MUS,SFX,AMB=M*CUR(.8),M*CUR(.9),M*CUR(.8)
 def load(p,gain=1):
     x,sr=sf.read(p,always_2d=True); x=x.T.astype(np.float32); x=x if x.shape[0]==2 else np.repeat(x,2,0); return (x if sr==SR else signal.resample_poly(x,SR//np.gcd(SR,sr),sr//np.gcd(SR,sr),axis=1).astype(np.float32))*gain

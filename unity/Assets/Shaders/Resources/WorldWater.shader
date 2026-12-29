@@ -59,10 +59,10 @@ Shader "Starlings/World/Water"
                 float cau = CausticNet(p.xz * float2(0.55, 0.9)) * LAB_CAUST; deep += deep * cau * (0.35 + 1.6 * sh.g) * (_SunCol.rgb * 0.5 + _SkyHor.rgb * 0.5);
                 float3 c = lerp(deep, refl, fre);
                 // the road of light
-                float fl = FlockShadow(p); float shd = lerp(1, SunShadow(p), 0.75) * fl;
+                float fl = FlockShadow(p); float shd = lerp(1, SunShadow(p + float3(tilt.x * 1.6, 0, tilt.y * 2.4)), 0.75) * fl;   // the ripples break the edge of a shadow
                 float2 rn = tilt * float2(0.55, 0.30) * LAB_NORMAL; float3 R = reflect(-V0, normalize(float3(-rn.x * 0.42, 1, -rn.y * 0.42))); float3 L = normalize(float3(_SunDir.x, max(_SunDir.y, 0.045), _SunDir.z));
                 float2 off = float2((R.x / max(R.z, 0.2) - L.x / L.z), (R.y / max(R.z, 0.2) - L.y / L.z)); float road = exp(-dot(off * float2(8.5, 3.4), off * float2(8.5, 3.4)));
-                float glint = smoothstep(0.55, 0.95, d3.a * 0.5 + d1.a * 0.5 + road * 0.35); c += _SunCol.rgb * road * (0.10 + 0.95 * glint) * shd * (0.5 + 0.5 * persp + 0.3);
+                float glint = smoothstep(0.55, 0.95, d3.a * 0.5 + d1.a * 0.5 + road * 0.35); c += _SunCol.rgb * road * (0.06 + 0.95 * glint) * shd * (0.5 + 0.5 * persp + 0.3);
                 c *= lerp(1, shd, 0.42);
                 // things standing in water darken it at the foot
                 c *= lerp(1, 1 - 0.48 * sh.r, LAB_AO);

@@ -6,9 +6,10 @@ namespace Starlings.Core
     {
         static readonly string[] districtKeys = { "city.0", "city.1", "city.2", "city.3", "city.4" };
         int lampsOut, lampsAll, trainArches; float setT, trainT, stormT; Thing train, storm; bool companion, gift; readonly int[] dOut = new int[5], dAll = new int[5]; readonly bool[] archSeen = new bool[16];
-        public int ShipsRested => Math.Min(5, Flag("x.ship"));
+        public int ShipsRested => Math.Max(0, Math.Min(5, Flag("x.ship")));
         int StarMask => Flag("x.stars");
         public int StarsLit { get { int n = 0, m = StarMask; for (int i = 0; i < 15; i++) if ((m >> i & 1) != 0) n++; return n; } }
+        public bool DistrictDark(int i) => i >= 0 && i < 5 && Flag(districtKeys[i]) > 0;
         public int DistrictsDark { get { int n = 0; for (int i = 0; i < 5; i++) if (Flag(districtKeys[i]) > 0) n++; return n; } }
         /// The storm in the Coast, or null. Storm.X is the front.
         public Thing Storm => storm;
@@ -83,15 +84,17 @@ namespace Starlings.Core
             if (fx.Steal && t.Amount < before) GainSeed((before - t.Amount) * FoodValue * 3 * fx.Food); if (t.Amount > 0.001f) return;
             t.Amount = 0; t.State = 2; t.Charge = 1; S.LampsOut++; lampsOut++; Emit(EventKind.LampOut, t.X, t.Y, 1, t.Id); GainMurmur(Beauty * 0.4 * Slow, t.X, t.Y, (int)FlockShape.Bloom);
             if (fx.Wake || a == 3) { var s = MakeStraggler(t.X, t.Y, GroupSize * (fx.Wake ? 0.8 : 0.35)); s.T0 = 1; }
-            if (a == 1) { if (lampsOut >= lampsAll && Flag("town.lamps") == 0 && S.Flock >= Content.TownLampFlock) { S.Flags["town.lamps"] = 1; Emit(EventKind.GoalProgress, t.X, t.Y, 0.75, 1); trainT = Math.Min(trainT, 5); EveningLength = Math.Max(EveningLength, EveningT + 45); } RefreshGoal(); return; }
+            if (a == 1) { HighStreet(); RefreshGoal(); return; }
             if (a != 3) return; int d = spot.District; dOut[d]++; if (dOut[d] >= dAll[d] && Flag(districtKeys[d]) == 0) { S.Flags[districtKeys[d]] = 1; Emit(EventKind.GoalProgress, t.X, t.Y, DistrictsDark * 0.2, 3); Say(When.District, d); Join(Math.Max(20, GroupSize * 4), t.X, t.Y + 4, BirdKind.Starling); GainMurmur(Beauty * 3, t.X, t.Y, 104); if (DistrictsDark >= 5) GoalDone(); }
             RefreshGoal();
         }
 
+        // all six out, by enough of you to mean it: whichever comes last, the sixth lamp or the 350th bird
+        void HighStreet() { if (lampsAll == 0 || lampsOut < lampsAll || Flag("town.lamps") != 0 || S.Flock < Content.TownLampFlock) return; S.Flags["town.lamps"] = 1; Emit(EventKind.GoalProgress, Flock.CenterX, Flock.CenterY, 0.75, 1); trainT = Math.Min(trainT, 5); EveningLength = Math.Max(EveningLength, EveningT + 45); }
         // ---- the last train --------------------------------------------------------------------------------------
         void TownTick(float dt)
         {
-            if (!S.GoalsDone[1] && S.Flock >= Content.TownLampFlock) Say(When.GoalStep, 0); bool live = !S.GoalsDone[1] && Flag("town.lamps") > 0 && S.Flock >= 600;
+            HighStreet(); if (!S.GoalsDone[1] && S.Flock >= Content.TownLampFlock) Say(When.GoalStep, 0); bool live = !S.GoalsDone[1] && Flag("town.lamps") > 0 && S.Flock >= 600;
             if (train == null) { trainT -= dt; if (trainT > 0 || (!live && EveningLength - EveningT < 25)) return; train = Spawn(ThingKind.Train, 62, 14.2f, 11); train.R2 = 1.5f; train.VX = live ? 6.2f : 11; trainArches = 0; Array.Clear(archSeen, 0, archSeen.Length); if (live) { Say(When.GoalStep, 1); SetPiece = true; setT = 34; holdUntil = EveningT + 40; EveningLength = Math.Max(EveningLength, EveningT + 34); } trainT = live ? 14 : 70; return; }
             train.X += train.VX * dt; if (SetPiece) { setT -= dt; if (setT <= 0) SetPiece = false; } if (train.X > Act.Width + 25 && !SetPiece) { train.Alive = false; train = null; trainArches = 0; }
         }
@@ -106,10 +109,10 @@ namespace Starlings.Core
         {
             var s = storm; if (s == null) return; s.Age += 0; bool live = !S.GoalsDone[2] && S.Flock >= Content.StormFlock; float most = (float)Math.Min(1, S.Flock / Content.GoalFlock[2]); float rest = Act.Width * 0.93f; float cx = Flock.CenterX;
             if (s.State == 2) { s.X += dt * 7; return; } if (!live) { s.X = rest - 14 * Clamp01(EveningT / EveningLength) + 2 * Sin(EveningT * 0.3f); return; }
-            if (s.State == 0 && s.T1 == 0 && EveningT > (most >= 1 ? 14 : EveningLength * 0.4f) && s.Charge < most - 0.03f) { s.State = 1; SetPiece = true; holdUntil = EveningT + (most >= 1 ? 150 : 45); EveningLength = Math.Max(EveningLength, EveningT + (most >= 1 ? 80 : 45)); Say(When.Storm, 0); } if (s.State != 1) { s.X += (rest - s.X) * Math.Min(1, dt * 0.2f); return; }
+            if (s.State == 0 && s.T1 == 0 && EveningT > (most >= 1 ? 14 : EveningLength * 0.4f) && (most >= 1 || s.Charge < most - 0.03f)) { s.State = 1; SetPiece = true; holdUntil = EveningT + (most >= 1 ? 150 : 45); EveningLength = Math.Max(EveningLength, EveningT + (most >= 1 ? 80 : 45)); Say(When.Storm, 0); } if (s.State != 1) { s.X += (rest - s.X) * Math.Min(1, dt * 0.2f); return; }
             float gap = s.X - cx, near = 14 + FR * 1.6f; bool meet = gap < near + 12 && gap > -20; float q = Flock.Shape == FlockShape.Sheet ? 0.45f + 0.55f * Flock.ShapeQuality : Math.Max(0, Flock.SheetWeight - 0.25f) * 0.5f;
             if (meet && q > 0.05f) { s.Charge = Math.Min(1, s.Charge + dt * q * fx.StormPow * (float)Math.Min(1.4, Math.Sqrt(S.Flock / 2200)) / 30f); s.X += dt * 1.1f; s.T0 += dt; if (s.T0 > 5) { s.T0 = 0; GainMurmur(Beauty * 0.6, cx, Flock.CenterY, (int)FlockShape.Sheet); } if (s.Charge > 0.3f) Say(When.Storm, 1); if (s.Charge > 0.7f) Say(When.Storm, 2); }
-            else { s.X -= dt * 1.5f; s.Charge = Math.Max(0, s.Charge - dt * 0.004f); } s.X = Clamp(s.X, 78, rest); if (gap < near && !fx.Vee && !fx.Unblown) Flock.Push(cx, Flock.CenterY, FR * 4, FR * 4, fx.Ride ? -2 : -5, 0); setT += dt; if (setT > 2) { setT = 0; Emit(EventKind.GoalProgress, s.X, 16, 0.2 + 0.8 * s.Charge, 2); }
+            else { s.X -= dt * 1.5f; s.Charge = Math.Max(0, s.Charge - dt * 0.004f); } s.X = Clamp(s.X, 78, rest); if (gap < near && !fx.Vee && !fx.Unblown) Flock.Push(cx, Flock.CenterY, FR * 4, FR * 4, fx.Ride ? -2 : -5, 0); setT += dt; if (setT > 2) { setT = 0; S.GoalProgress[2] = s.Charge * 0.85f; Emit(EventKind.GoalProgress, s.X, 16, 0.2 + 0.8 * s.Charge, 2); }
             if (most < 1 && s.Charge >= most) { s.Charge = most; s.State = 0; s.T1 = 1; SetPiece = false; Say(When.Storm, 3); GainMurmur(Beauty * 3, cx, Flock.CenterY, (int)FlockShape.Sheet); Emit(EventKind.GoalProgress, s.X, 16, 0.2 + 0.8 * most, 2); Flock.Startle(cx, Flock.CenterY, 0.6f); RefreshGoal(); return; }
             if (s.Charge >= 1) { s.State = 2; Emit(EventKind.StormTurned, s.X, 16, 1); Flock.Startle(cx, Flock.CenterY, 1); GoalDone(); }
         }
@@ -120,7 +123,7 @@ namespace Starlings.Core
         void LimitLead(ref LeadInput l) { if (S.Act == ActId.Crossing && l.Active && !S.GoalsDone[4]) l.X = Math.Min(l.X, LegEnd(ShipsRested)); }
         void CrossingTick(float dt)
         {
-            if (S.GoalsDone[4]) return; int leg = ShipsRested; float cx = Flock.CenterX, cy = Flock.CenterY; int lit = leg < 5 ? LegLit(leg) : 3; float wind = leg >= 5 ? 0 : 1 - lit / 3f; if (fx.Vee || fx.Unblown) wind *= 0.3f; if (wind > 0) Flock.Push(cx, cy, FR * 5, FR * 5, -wind * (4 + vmax * 0.22f), 0); HeadWind = wind;
+            if (S.GoalsDone[4]) return; int leg = ShipsRested; float cx = Flock.CenterX, cy = Flock.CenterY; int lit = leg < 5 ? LegLit(leg) : 3; float wind = leg >= 5 ? 0 : 1 - lit / 3f; if (fx.Vee || fx.Unblown) wind = 0; else if (fx.StormPow > 1) wind *= 0.6f; if (wind > 0) Flock.Push(cx, cy, FR * 5, FR * 5, -wind * (4 + vmax * 0.22f), 0); HeadWind = wind;
             if (leg < 5) return; if (S.Flock < Content.LandfallFlock) { if (cx > Content.Ships[4].X - 30) Say(When.Leg, 8); return; } if (!companion) { companion = true; Say(When.Leg, 5); if (fal != null) fal.Alive = false; fal = Spawn(ThingKind.Falcon, cx - HalfW * 1.1f, cy + ViewHint * 0.2f, 1.8f); fal.Variant = 1; fal.State = (int)FalconState.Circling; fal.T0 = 1e6f; falLeft = 0; companionT = 0; Emit(EventKind.FalconAppears, fal.X, fal.Y, 0, 1); EveningLength = Math.Max(EveningLength, EveningT + 90); }
             companionT += dt; if (fal != null) { fal.T0 = 1e6f; fal.State = (int)FalconState.Circling; }
             if (Dawn01 > 0.12f) Say(When.Leg, 6); if (!gift && Dawn01 > 0.3f && companionT > 6) { gift = true; Say(When.Leg, 7); Emit(EventKind.FalconMiss, cx, cy, 1, 3); Emit(EventKind.BlackWave, cx, cy, 1); Flock.Startle(cx, cy, 1); GainMurmur(Beauty * 5, cx, cy, 103); }
@@ -137,9 +140,11 @@ namespace Starlings.Core
         }
         void ShipTick(Thing t, float dt, float cx, float cy, int n)
         {
-            t.Y = Content.Ships[t.Variant].Y + 0.35f * Sin(t.Age * 0.7f + t.Variant); if (t.State == 1) return; int i = t.Variant; if (i != ShipsRested || LegLit(i) < 3) return; float share = Flock.ShareInBox(t.X - t.R - FR, 0, t.X + t.R + FR, t.Y + t.R2 + FR);
+            t.Y = Content.Ships[t.Variant].Y + 0.35f * Sin(t.Age * 0.7f + t.Variant); int i = t.Variant;
+            if (t.State == 1) { if (fx.ShipPow > 1 && t.T1 == 0 && Math.Abs(t.X - cx) < t.R + FR) { t.T1 = 1; for (int k = 0; k < 2; k++) { var s = MakeStraggler(t.X + k * 3, t.Y + 5, GroupSize * 1.6); s.T0 = 1; } } return; }   // an old friend, once an evening
+            if (i != ShipsRested || LegLit(i) < 3) return; float share = Flock.ShareInBox(t.X - t.R - FR, 0, t.X + t.R + FR, t.Y + t.R2 + FR);
             if (share < 0.25f || speed01 > 0.6f) { t.Charge = Math.Max(0, t.Charge - dt * 0.1f); return; } t.Charge += dt * fx.ShipPow * (Flock.Shape == FlockShape.Ball || speed01 < 0.25f ? 0.4f : 0.16f); if (t.Charge < 1) return;
-            t.Charge = 1; t.State = 1; S.Flags["x.ship"] = i + 1; Emit(EventKind.ShipRest, t.X, t.Y, i + 1, i); Say(When.Ship, i); GainMurmur(Beauty * 3, t.X, t.Y, 105); for (int k = 0; k < (fx.ShipPow > 1 ? 3 : 1); k++) { var s = MakeStraggler(t.X + k * 3, t.Y + 5, GroupSize * 1.6); s.T0 = 1; } EveningLength = Math.Max(EveningLength, EveningT + 75); RefreshGoal();
+            t.Charge = 1; t.State = 1; t.T1 = 1; S.Flags["x.ship"] = i + 1; Emit(EventKind.ShipRest, t.X, t.Y, i + 1, i); Say(When.Ship, i); GainMurmur(Beauty * 3, t.X, t.Y, 105); for (int k = 0; k < (fx.ShipPow > 1 ? 3 : 1); k++) { var s = MakeStraggler(t.X + k * 3, t.Y + 5, GroupSize * 1.6); s.T0 = 1; } EveningLength = Math.Max(EveningLength, EveningT + 75); RefreshGoal();
         }
     }
 }

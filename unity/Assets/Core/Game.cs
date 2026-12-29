@@ -34,7 +34,7 @@ namespace Starlings.Core
         public float EndingLeft => Phase == Phase.Ending ? Math.Max(0, EndingSeconds - phaseT) : 0;
         public const float EndingSeconds = 60;
 
-        readonly ulong seed; float clock, phaseT;
+        readonly ulong seed; float clock, phaseT, owed;
         public Game(ulong seed = 1)
         {
             this.seed = seed; S.Rng = Mix(seed); Flock = new FlockSim(seed); CaptureTuning(); Recalc();
@@ -45,11 +45,11 @@ namespace Starlings.Core
 
         public void Tick(float dt, in LeadInput lead)
         {
-            if (!(dt > 0)) return; if (dt > 0.25f) dt = 0.25f;
+            if (!(dt > 0)) return; owed += Math.Min(dt, 0.25f); if (owed < 0.0005f) return; dt = Math.Min(owed, 0.25f); owed = 0;   // slivers of time are saved up: nothing below divides by one
             clock += dt; phaseT += dt; if (Events.Count > 4000) Events.Clear();
             LeadInput l = lead; if (float.IsNaN(l.X) || float.IsNaN(l.Y) || float.IsInfinity(l.X) || float.IsInfinity(l.Y)) l = default;
             if (Phase != Phase.Title && Phase != Phase.Credits) S.PlaySeconds += dt;
-            UpdateView(false); Hand(dt, l);
+            UpdateView(false, dt); Hand(dt, l);
             switch (Phase)
             {
                 case Phase.Title: Flock.Settle = 0; Flock.Draw = false; Step(dt, l); break;
@@ -79,7 +79,7 @@ namespace Starlings.Core
             ApplyTuning(dt); Flock.Step(dt, l); FR = Flock.RadiusFor(Flock.Count);
             vmax = Flock.Tuning.MaxSpeed * (1f + 0.055f * Math.Max(0, FR - 1.2f)); speed01 = Flock.MeanSpeed / Math.Max(1, vmax);
         }
-        void UpdateView(bool snap) { float w = ViewFor(Shown); ViewHint = snap ? w : ViewHint + (w - ViewHint) * 0.05f; }
+        void UpdateView(bool snap, float dt = 0) { float w = ViewFor(Shown); ViewHint = snap ? w : ViewHint + (w - ViewHint) * (1 - (float)Math.Exp(-3 * dt)); }
         /// View height for n visible birds.
         public float ViewFor(int n) { float r = Flock.RadiusFor(Math.Max(1, n)), r1 = Flock.RadiusFor(1), r2 = Flock.RadiusFor(10000); return 9f + 49f * Clamp01((r - r1) / Math.Max(0.1f, r2 - r1)); }
         float HalfW => ViewHint * 0.89f;     // half the width of a 16:9 picture
@@ -89,7 +89,7 @@ namespace Starlings.Core
         void Hand(float dt, in LeadInput l)
         {
             dashT = Math.Max(0, dashT - dt); dashCool = Math.Max(0, dashCool - dt); boostT = Math.Max(0, boostT - dt);
-            if (!l.Active) { handOn = false; handV *= 0.8f; idleT += dt; return; }
+            if (!l.Active) { handOn = false; handV *= (float)Math.Exp(-13 * dt); idleT += dt; return; }
             float dx = l.X - handX, dy = l.Y - handY, d = Sqrt(dx * dx + dy * dy); if (!handOn) { d = 0; handOn = true; }
             if (d > 0.02f) { idleT = 0; handDX = dx / d; handDY = dy / d; } else idleT += dt; if (l.Gather) idleT = 0;
             float v = d / dt; handV += (v - handV) * Math.Min(1, dt / 0.07f); handX = l.X; handY = l.Y;
@@ -115,7 +115,7 @@ namespace Starlings.Core
         void GainMurmur(double v, float x, float y, int src)
         {
             v = Good(v); if (v <= 0) return; v = Math.Round(v * 10) / 10; if (v < 0.1) v = 0.1; S.Murmur = Math.Min(1e12, S.Murmur + v); S.MurmurEver = Math.Min(1e13, S.MurmurEver + v); if (Phase == Phase.Evening) EveningMurmur += v;
-            Emit(EventKind.Murmur, x, y, v, src); if (fx.MurmurSeeds) GainSeed(v * 4);
+            Emit(EventKind.Murmur, x, y, v, src); if (fx.MurmurSeeds) GainSeed(v / Math.Max(0.1, Beauty) * FoodValue * 2.5 * fx.Food);
         }
         static double Good(double v) => double.IsNaN(v) || double.IsInfinity(v) || v < 0 ? 0 : v;
 
@@ -142,7 +142,7 @@ namespace Starlings.Core
         readonly int[] queue = new int[24]; int qHead, qCount; float quiet;
         void Say(When w, int arg = 0, int act = -2)
         {
-            if (act == -2) act = (int)S.Act; bool seq = w == When.EveningStart || w == When.Dusk || w == When.FalconMiss || w == When.FalconPerfect || w == When.Idle || w == When.Home || w == When.Rival || w == When.Lamp || w == When.Star || w == When.Feed;
+            if (act == -2) act = (int)S.Act; bool seq = w == When.EveningStart || w == When.Dusk || w == When.FalconMiss || w == When.FalconPerfect || w == When.Idle || w == When.Home || w == When.Rival || w == When.Lamp || w == When.Star || w == When.Feed || w == When.MigrationSouth || w == When.After;
             var ls = Content.Lines;
             for (int i = 0; i < ls.Length; i++)
             {

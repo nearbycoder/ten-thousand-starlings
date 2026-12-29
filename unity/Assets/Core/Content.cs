@@ -13,7 +13,7 @@ namespace Starlings.Core
             new ActDef { Id = ActId.Town, Name = "Closing Time", Subtitle = "The town, as the shops shut", Width = 190, Height = 46, EveningSeconds = 140,
                 Goal = "Out-shine the high street, then follow the last train", GoalHint = "350 birds can out-shine a street lamp. Put out all six in one evening. Then, with 600, thread the viaduct behind the 17:52.", Opening = "Lights, chips, chimneys, and gaps to fly through." },
             new ActDef { Id = ActId.Coast, Name = "The Front", Subtitle = "The coast, and what is coming in", Width = 210, Height = 46, EveningSeconds = 150,
-                Goal = "Turn the storm", GoalHint = "Meet the front wide and flat, and hold. It gives a little every evening. With 2,200 of you, it turns.", Opening = "Wind now. It can carry you, or it can not." },
+                Goal = "Turn the storm", GoalHint = "Meet the front wide and flat, and hold. It gives a little every evening. With 2,200 of you, it turns.", Opening = "Wind now. It can carry you. It would rather you asked." },
             new ActDef { Id = ActId.City, Name = "Ten Thousand Windows", Subtitle = "The city never looks up", Width = 230, Height = 46, EveningSeconds = 160,
                 Goal = "Put out the city, one district at a time", GoalHint = "Bloom and circle over the lights. A district that goes dark stays dark.", Opening = "Four hundred thousand people, all indoors." },
             new ActDef { Id = ActId.Crossing, Name = "The Crossing", Subtitle = "All night, over open sea", Width = 900, Height = 46, EveningSeconds = 175,

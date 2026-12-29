@@ -7,11 +7,13 @@ namespace Starlings.Core
     {
         static readonly float[] duskFrom = { 0.06f, 0.18f, 0.12f, 0.62f, 0.86f }, duskTo = { 0.82f, 0.95f, 0.72f, 1f, 1f };
         static readonly string[] actKeys = { "act.0", "act.1", "act.2", "act.3", "act.4" };
-        readonly List<short> path = new List<short>(2400); float pathT, holdUntil; bool warned, dusked, goalThisEvening;
+        readonly List<short> path = new List<short>(2400); float pathT, holdUntil; bool warned, dusked, goalThisEvening; Pilot drift;
         double evStartFlock;
 
         /// The wonder's set piece is on: the evening waits for it.
         public bool SetPiece { get; private set; }
+        /// Nobody is leading, so the flock leads itself for a while.
+        public bool Drifting { get; private set; }
 
         public void StartEvening(ActId act)
         {
@@ -25,7 +27,7 @@ namespace Starlings.Core
             float x = a == 4 ? CrossingStart() : StartX; if (!stay) Flock.Reset(Shown, x, StartY + ViewHint * 0.12f); UpdateView(true); Step(0.01f, default);
             Flock.SetBounds(a == 4 ? Math.Max(3, x - 40) : 3, 0.6f, Act.Width - 3, Act.Height); ResetSpawner(); PlaceStage(); ResetFalcon(); ResetWonder();
             int been = Flag(actKeys[a]); S.Flags[actKeys[a]] = been + 1; S.Evenings++; SetPhase(Phase.Evening); Emit(EventKind.EveningStarted, x, 0, 0, a);
-            if (a == 4 && been == 0) Say(When.Leg, 0); Say(When.EveningStart, been); if (S.Flock >= 5000 && Shown > 0) { }
+            if (a == 4 && been == 0) Say(When.Leg, 0); Say(When.EveningStart, been); if (S.Endless) { int k = Flag("after"); S.Flags["after"] = k + 1; Say(When.After, k); }
             RefreshGoal();
         }
 
@@ -36,7 +38,8 @@ namespace Starlings.Core
             EveningT += dt; int a = (int)S.Act; float w = Act.Width; if (l.Active) { l.X = Clamp(l.X, 2, w - 2); l.Y = Clamp(l.Y, 0.6f, Act.Height); }
             LimitLead(ref l); Dusk01 = Lerp(duskFrom[a], duskTo[a], Clamp01(EveningT / EveningLength)); if (a == 4) { Dawn01 = S.GoalsDone[4] && !goalThisEvening ? 0 : Smooth(Content.Ships[4].X + 10, Content.Landfall, Flock.CenterX) * (ShipsRested >= 5 ? 1 : 0); }
             if (!dusked && EveningT > EveningLength * 0.5f) { dusked = true; Emit(EventKind.EveningDusk); Say(When.Dusk, Flag(actKeys[a]) - 1); }
-            if (idleT > 25 && S.Evenings > 1) { Say(When.Idle, 1); idleT = 0; }
+            // Let go for long enough and they carry on without you: slower, and with no great plans. Any movement of the hand takes them back.
+            bool go = idleT > (l.Active ? 12f : 4f); if (go != Drifting) { Drifting = go; if (go) { drift ??= new Pilot(PilotSkill.Drift, seed); drift.Take(Flock.CenterX, Flock.CenterY); if (S.Evenings > 1) Say(When.Idle, 1); } } if (go) { l = drift.Fly(this, dt); LimitLead(ref l); }
 
             Step(dt, l); ThingsTick(dt, l); FalconTick(dt, l); WonderTick(dt); ShapeTick(dt, l); SpawnTick(dt);
 
@@ -50,7 +53,7 @@ namespace Starlings.Core
         {
             if (Phase != Phase.Evening) return; Emit(EventKind.EveningEnded, Flock.CenterX, Flock.CenterY, EveningBirds, (int)S.Act, null); RecordEcho(); LeaveWonder();
             for (int i = 0; i < Things.Count; i++) if (Things[i].Kind == ThingKind.Falcon) Things[i].State = (int)FalconState.Leaving; SetPiece = false; Tension = 0;
-            SetPhase(Phase.Settling); Flock.Landed = 0;
+            Drifting = false; if (EveningT < 45) S.Flags["short"] = 1; else S.Flags.Remove("short"); SetPhase(Phase.Settling); Flock.Landed = 0;
         }
 
         void RecordEcho()
@@ -73,7 +76,11 @@ namespace Starlings.Core
             goalThisEvening = false; Dawn01 = CanEnd ? Dawn01 : 0; SetPhase(Phase.Roost); Say(When.Home, S.Evenings); if (CanMigrate) Say(When.MigrationOffer); RefreshGoal();
         }
         /// From the title with a saved game: straight to the tree.
-        public void OpenRoost() { if (Phase != Phase.Title || S.Evenings == 0) return; ClearThings(); Flock.Reset(Shown, 4, 9); Flock.Settle = 1; UpdateView(true); SetPhase(Phase.Roost); RefreshGoal(); }
+        public void OpenRoost()
+        {
+            if (Phase != Phase.Title || S.Evenings == 0) return; if (S.EndingSeen) S.Endless = true; if (!S.Endless) for (int i = (int)S.Act; i < 4 && S.GoalsDone[i] && i + 1 < S.ActsOpen; i++) S.Act = (ActId)(i + 1);   // closed the game in the middle of a triumph
+            ClearThings(); Flock.Reset(Shown, 4, 9); Flock.Settle = 1; UpdateView(true); SetPhase(Phase.Roost); RefreshGoal();
+        }
 
         // ---- shapes ------------------------------------------------------------------------------------------
         readonly float[] shapeCool = new float[6]; float shapeT, chainT, turnCool, lastHX = 1, lastHY, turnAcc; FlockShape held; int chain; bool paid;
@@ -90,7 +97,7 @@ namespace Starlings.Core
                     if (shapeCool[i] <= 0)
                     {
                         shapeCool[i] = 9; chain = fx.Quick && chainT > 0 ? Math.Min(chain + 1, 3) : 0; chainT = 5.5f; double m = Beauty * 0.35 * (0.5 + 0.5 * Flock.ShapeQuality) * (1 + chain); GainMurmur(m * Slow, x, y, i);
-                        if (fx.Charm) for (int k = 0; k < 3; k++) { var t = Spawn(ThingKind.Seeds, x + Rnd(-1, 1) * FR * 2.2f, Clamp(y + Rnd(-0.6f, 1) * FR * 1.6f, 1.5f, Act.Height - 4), 0.9f + FR * 0.28f); t.Variant = 2; t.Amount = t.Max = FoodValue * 0.55f; t.VX = Rnd(-1, 1); t.VY = -0.25f; t.Life = 14; }
+                        if (fx.Charm) for (int k = 0; k < 3; k++) { var t = Spawn(ThingKind.Seeds, x + Rnd(-1, 1) * FR * 2.2f, Clamp(y + Rnd(-0.6f, 1) * FR * 1.6f, 1.5f, Act.Height - 4), 0.9f + FR * 0.28f); t.Variant = 2; t.Amount = t.Max = FoodValue * 0.55f * fx.SeedPay; t.VX = Rnd(-1, 1); t.VY = -0.25f; t.Life = 14; }
                         if (fx.ShapeBirds) Join(Math.Max(1, GroupSize * 0.25), x + FR, y + FR * 0.6f, BirdKind.Rose, true, "shape");
                         if (sh == FlockShape.Bloom && fx.BloomCall) { bloomCallT = 3f; }
                     }

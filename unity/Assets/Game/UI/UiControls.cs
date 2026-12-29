@@ -32,7 +32,7 @@ namespace Starlings
             Act = act; onPaper = paper; brush = stroke; colour = tint ?? (paper ? Ui.Ink : stroke ? Ui.Ink : Ui.Cream); this.Row(Align.Center, Justify.Center); style.minHeight = 46; style.minWidth = 46; this.Pad(stroke ? 34 : 8, stroke ? 12 : 4);
             if (stroke)
             {
-                paint = Ui.Box().At(paper ? -6 : -12, -4, paper ? -10 : -40, -4);   // the stroke runs dry on the right, so it goes on past the word var t = Ui.Pic("stroke"); if (t != null) { paint.style.backgroundImage = new StyleBackground(t); paint.style.backgroundSize = new BackgroundSize(Length.Percent(100), Length.Percent(100)); paint.style.unityBackgroundImageTintColor = brushColour ?? Ui.Gold; } else paint.style.backgroundColor = brushColour ?? Ui.Gold; Add(paint);
+                paint = Ui.Box().At(paper ? -6 : -12, -4, paper ? -10 : -40, -4); /* the stroke runs dry on the right, so it goes on past the word */ var t = Ui.Pic("stroke"); if (t != null) { paint.style.backgroundImage = new StyleBackground(t); paint.style.backgroundSize = new BackgroundSize(Length.Percent(100), Length.Percent(100)); paint.style.unityBackgroundImageTintColor = brushColour ?? Ui.Gold; } else paint.style.backgroundColor = brushColour ?? Ui.Gold; Add(paint);
             }
             if (icon != null) { float s = size * Ui.Scale * (string.IsNullOrEmpty(text) ? 1.25f : 1.05f); pic = Sketch.Of(icon.Value, colour, s, !paper && !stroke); Add(pic); if (!string.IsNullOrEmpty(text)) pic.style.marginRight = 8; }
             Word = Ui.T(text ?? "", size, colour, face, TextAnchor.MiddleCenter, false); if (!paper && !stroke) Word.Soft(.95f); if (!string.IsNullOrEmpty(text)) Add(Word);

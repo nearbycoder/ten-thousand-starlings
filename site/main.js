@@ -36,7 +36,7 @@ const birdSize = n => clamp(Math.sqrt(W * H) * .0082, 6.2, 13) * (1 + 2.6 / (1 +
 
 // With nobody at the page they fly themselves, and show what a hand can do: drift, flick, circle, drift.
 function wander(t) {
-  const left = now.id === 'tree', mid = now.id === 'end', small = W < 900, top = now.id === 'top', cx = small ? .5 : mid ? .74 : left ? .3 : top ? .73 : .69, cy = mid ? .4 : small ? (top ? .8 : .42) : top ? .42 : .36, R = Math.min(W, H), c = t % 19; let x = cx * W + Math.sin(t * .37) * W * (small ? .24 : top ? .1 : .15), y = cy * H + Math.sin(t * .53 + 1) * H * (small && top ? .06 : .13);
+  const left = now.id === 'tree', mid = now.id === 'end', small = W < 900, top = now.id === 'top', cx = small ? .5 : mid ? .74 : left ? .3 : top ? .73 : .69, cy = mid ? .4 : small ? (top ? .75 : .42) : top ? .42 : .36, R = Math.min(W, H), c = t % 19; let x = cx * W + Math.sin(t * .37) * W * (small ? .24 : top ? .1 : .15), y = cy * H + Math.sin(t * .53 + 1) * H * (small && top ? .035 : .13);
   if (c > 8 && c < 11.4) { const a = (c - 8) * 4.2, r = R * .15 * Math.min(1, (c - 8) * 3) * Math.min(1, (11.4 - c) * 3); x += Math.cos(a) * r; y += Math.sin(a) * r; }
   if (c > 15 && c < 15.5) { const s = Math.sin((c - 15) / .5 * Math.PI); x += s * W * .16; y -= s * H * .1; }
   return [x, y];

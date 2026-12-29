@@ -11,7 +11,7 @@ namespace Starlings.Core
             Thing t = pool.Count > 0 ? pool.Pop() : new Thing();
             t.Id = nextId++; t.Kind = k; t.Variant = 0; t.X = x; t.Y = y; t.Z = 0; t.VX = t.VY = 0; t.R = t.R2 = r; t.Amount = t.Max = 1; t.Charge = 0; t.Age = 0; t.Life = -1; t.State = 0; t.Bird = BirdKind.Starling; t.Alive = true; t.T0 = t.T1 = 0; Things.Add(t); return t;
         }
-        void ClearThings() { for (int i = 0; i < Things.Count; i++) { Things[i].Alive = false; pool.Push(Things[i]); } Things.Clear(); }
+        void ClearThings() { for (int i = 0; i < Things.Count; i++) { Things[i].Alive = false; pool.Push(Things[i]); } Things.Clear(); fal = null; train = storm = null; }
         void FadeThings(float dt) { for (int i = Things.Count - 1; i >= 0; i--) { var t = Things[i]; t.Age += dt; t.X += t.VX * dt; t.Y += t.VY * dt; if (t.Kind == ThingKind.Falcon) t.Y += dt * 9; } }
         Thing Near(ThingKind k, float x, float y, float r) { Thing best = null; float bd = r; for (int i = 0; i < Things.Count; i++) { var t = Things[i]; if (t.Kind != k || !t.Alive || t.State == 2) continue; float d = Dist(t.X, t.Y, x, y); if (d < bd) { bd = d; best = t; } } return best; }
         /// The nearest live thing of a kind, or null. For the bot, the autopilot and hints.
@@ -25,10 +25,10 @@ namespace Starlings.Core
         double GroupSize { get { int a = (int)S.Act; double g = (groupMin[a] + groupFrac[a] * Math.Min(S.Flock, Content.Capacity[a])) * fx.Group * Plenty; return Math.Max(1, g); } }
 
         // ---- spawning: always something within a screen or two, ahead of the flock ------------------------------
-        float foodT, stragT, thermT, gustT, rivalT, rareT, bellT, trailT; int rareN;
+        bool opened; float foodT, stragT, thermT, gustT, rivalT, rareT, bellT, trailT; int rareN;
         void ResetSpawner()
         {
-            foodT = 0; stragT = 0; thermT = S.Evenings == 0 ? 24 : 9; gustT = 6; rivalT = S.Evenings < 3 ? 30 : 14; rareT = (S.Evenings < 2 ? 200 : Rnd(45, 130)) / fx.RareRate; trailT = 2; bloomCallT = 0; circleT = circleCool = tumbleCool = lowT = 0; chain = 0; paid = false; held = FlockShape.Loose; for (int i = 0; i < 6; i++) shapeCool[i] = 0;
+            foodT = 0; stragT = 0; thermT = S.Evenings == 0 ? 24 : 9; gustT = 6; rivalT = S.Evenings < 3 ? 30 : 14; rareT = (S.Evenings < 2 ? 200 : Rnd(45, 130)) / fx.RareRate; trailT = 2; bloomCallT = 0; opened = false; circleT = circleCool = tumbleCool = lowT = 0; chain = 0; paid = false; held = FlockShape.Loose; for (int i = 0; i < 6; i++) shapeCool[i] = 0;
         }
         static readonly float[] stragEvery = { 8f, 10f, 13f, 15f, 16f };
         float SpawnX(bool near)
@@ -54,15 +54,16 @@ namespace Starlings.Core
         void SpawnTick(float dt)
         {
             float w = HalfW, reach = w * 1.6f; int a = (int)S.Act; bool first = S.Evenings <= 1, idle = !handOn;
-            if (EveningT <= dt * 1.5f)
+            if (!opened)
             {
+                opened = true; bool full = Flag("short") == 0;   // after an evening cut short, nobody new has had time to turn up and wait
                 float cx = Flock.CenterX, cy = Flock.CenterY;
                 if (first) { var s = MakeStraggler(cx + 6, cy + 1.2f, 1); s.Amount = s.Max = 1; s.VX = -1.2f; s.Bird = BirdKind.Starling; s.T0 = 1; MakeFood(ThingKind.Midges, cx + 2.6f, cy - 1.2f); MakeFood(ThingKind.Midges, cx - 3.6f, cy + 0.4f); MakeFood(ThingKind.Midges, cx + 9.5f, cy + 0.6f); MakeFood(ThingKind.Seeds, cx + 13f, cy + 2.4f); MakeStraggler(cx + 15, cy + 0.4f, 1); }
                 else
                 {
                     for (int i = 0; i < 4; i++) MakeFood(Pick(a), SpawnX(true), SkyY(0.12f, 0.6f)); MakeStraggler(cx + w * 0.6f, SkyY(0.3f, 0.6f), GroupSize);
-                    if (fx.Waiting > 0) for (int i = 0; i < 2; i++) { var s = MakeStraggler(cx + (i * 2 - 1) * w * 0.4f, cy + 2, fx.Waiting * 0.5); s.T0 = 1; }
-                    if (fx.Skein) for (int i = 0; i < 3; i++) { var s = MakeStraggler(cx + (i - 1) * w * 0.3f + 2, cy + w * 0.18f + i, GroupSize * 1.3); s.Bird = BirdKind.Goose; }
+                    if (fx.Waiting > 0 && full) for (int i = 0; i < 2; i++) { var s = MakeStraggler(cx + (i * 2 - 1) * w * 0.4f, cy + 2, fx.Waiting * 0.5); s.T0 = 1; }
+                    if (fx.Skein && full) for (int i = 0; i < 3; i++) { var s = MakeStraggler(cx + (i - 1) * w * 0.3f + 2, cy + w * 0.18f + i, GroupSize * 1.3); s.Bird = BirdKind.Goose; }
                 }
                 if (a != 4) for (int i = 0; i < Content.BerrySpots.Length; i++) if (i % 2 == S.Evenings % 2 || fx.BerryRate > 1) MakeFood(ThingKind.Berries, Content.BerrySpots[i] * Act.Width, 1.3f + 0.05f * ViewHint);
             }
@@ -73,7 +74,7 @@ namespace Starlings.Core
             if (a >= 2 || fx.TrailRival) { rivalT -= dt; if (rivalT <= 0) { rivalT = (a >= 3 ? 34f : 46f) / fx.RivalRate * Rnd(0.8f, 1.2f); if (CountNear(ThingKind.Rival, w * 3) == 0) { var v = Spawn(ThingKind.Rival, SpawnX(false), SkyY(0.35f, 0.65f), 1); double n = Math.Floor(GroupSize * Rnd(3.5f, 5.5f)); v.Amount = v.Max = (float)Math.Max(5, n); v.R = 1.2f + Flock.RadiusFor((int)Math.Min(n, 2000)); v.R2 = v.R * 0.6f; float q = Rnd(); v.Variant = (int)(q < 0.25f ? FlockShape.Ball : q < 0.5f ? FlockShape.Ribbon : q < 0.75f ? FlockShape.Sheet : FlockShape.Spiral); v.VX = Math.Sign(Flock.CenterX - v.X) * vmax * 0.16f; v.Life = 34; v.T1 = Rnd(0, 6); v.Bird = BirdKind.Starling; } } }
             rareT -= dt; if (rareT <= 0) { rareT = Rnd(110, 200) / fx.RareRate; var g = Spawn(ThingKind.Glimmer, SpawnX(false), SkyY(0.4f, 0.7f), 0.8f + FR * 0.12f); g.Variant = rareN < 0 ? 0 : (int)(Rnd() * 3.999f); if (S.Evenings < 6) g.Variant = 2 + (S.Evenings & 1); g.VX = Rnd(-1.6f, 1.6f); g.VY = g.Variant == 3 ? 0.35f : 0; g.Life = 45; }
             // waxwings: a berry every so often, hanging where you have been
-            if (fx.Trail) { trailT -= dt; if (trailT <= 0 && speed01 > 0.12f) { trailT = 1.6f; int n = 0; Thing old = null; for (int i = 0; i < Things.Count; i++) { var t = Things[i]; if (t.Kind == ThingKind.Berries && t.Variant == 1) { n++; if (old == null || t.Age > old.Age) old = t; } } if (n >= 12 && old != null) old.Alive = false; var b = Spawn(ThingKind.Berries, Flock.CenterX - Flock.HeadingX * FR, Flock.CenterY - Flock.HeadingY * FR, 0.5f + FR * 0.12f); b.Variant = 1; b.Amount = b.Max = FoodValue * 0.8f; b.Life = 22; } }
+            if (fx.Trail) { trailT -= dt; if (trailT <= 0 && speed01 > 0.12f) { trailT = 1.6f; int n = 0; Thing old = null; for (int i = 0; i < Things.Count; i++) { var t = Things[i]; if (t.Kind == ThingKind.Berries && t.Variant == 1) { n++; if (old == null || t.Age > old.Age) old = t; } } if (n >= 12 && old != null) old.Alive = false; var b = Spawn(ThingKind.Berries, Flock.CenterX - Flock.HeadingX * FR, Flock.CenterY - Flock.HeadingY * FR, 0.5f + FR * 0.12f); b.Variant = 1; b.Amount = b.Max = FoodValue * 0.8f * fx.BerryPay; b.Life = 22; } }
             bloomCallT -= dt;
         }
         ThingKind Pick(int act) { float q = Rnd(); float m = act == 0 ? 0.72f : act == 1 ? 0.6f : 0.5f; return q < m ? ThingKind.Midges : ThingKind.Seeds; }

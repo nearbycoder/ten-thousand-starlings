@@ -16,13 +16,14 @@ namespace Starlings
             Silver = Fx.Lin(.84f, .91f, 1f), Violet = Fx.Lin(.62f, .56f, .86f), Ink = Fx.Lin(.10f, .09f, .15f), Rim = Fx.Lin(1f, .84f, .62f), Moss = Fx.Lin(.42f, .46f, .24f), Rust = Fx.Lin(.72f, .34f, .16f), Berry = Fx.Lin(.84f, .16f, .10f), Reed = Fx.Lin(.46f, .38f, .22f), Slate = Fx.Lin(.30f, .34f, .46f);
 
         sealed class Seen { public readonly Thing t = new Thing(); public bool sat; public float fade, near, last, call, pop; public int mark; public readonly float[] tx = new float[28], ty = new float[28]; public int tn; public float tt, fx = 1, fy; public FalconState st; public float last2, stT, roll, aimX, aimY, px, py, vx, vy; }
-        Color Sunlit = Fx.Lin(1f, .86f, .62f); float sunSide = 1;   // the colour the low light has just now, never brighter than paint
+        Color Sunlit = Fx.Lin(1f, .86f, .62f); float sunSide = 1, bright;   // the colour the low light has just now, never brighter than paint
         void ReadLight()
         {
             var c = Shader.GetGlobalVector(SunColId); float m = Mathf.Max(c.x, Mathf.Max(c.y, c.z)), sx = Shader.GetGlobalVector(SunDirId).x; sunSide = Mathf.Clamp(sx * 3f, -1, 1);
+            var h = Shader.GetGlobalVector(SkyHorId); bright = Fx.S(.14f, .45f, h.x * .25f + h.y * .6f + h.z * .15f);   // light does not show on a bright sky: small things turn to silhouettes there
             if (m > .02f) Sunlit = Color.Lerp(new Color(c.x / m, c.y / m, c.z / m, 1), Cream, .25f);
         }
-        static readonly int SunColId = Shader.PropertyToID("_SunCol"), SunDirId = Shader.PropertyToID("_SunDir");
+        static readonly int SunColId = Shader.PropertyToID("_SunCol"), SunDirId = Shader.PropertyToID("_SunDir"), SkyHorId = Shader.PropertyToID("_SkyHor");
         readonly Dictionary<int, Seen> byId = new Dictionary<int, Seen>(128); readonly List<Seen> seen = new List<Seen>(128); readonly Stack<Seen> spare = new Stack<Seen>(128); int mark;
         readonly List<Thing> demo = new List<Thing>(); bool showDemo;
 

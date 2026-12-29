@@ -28,7 +28,7 @@ namespace Starlings
         void OnDestroy() { if (D != null && D.O != null) D.O.Changed -= Volumes; if (D != null && D.World != null) D.World.Lightning -= Bolt; if (D != null && D.Hud != null) D.Hud.Clicked -= Click; }
         /// Sliders are felt in steps of loudness, not of voltage.
         void Volumes() { var o = D.O; float m = Curve(o.Master); _music = m * Curve(o.Music); _sfx = m * Curve(o.Sfx); _amb = m * Curve(o.Ambience); }
-        static float Curve(float v) => Mathf.Pow(Mathf.Clamp01(v), 1.7f);
+        static float Curve(float v) => Mathf.Pow(Mathf.Clamp01(v), 1.3f);
 
         /// Nothing is started before the device really runs: a browser would save it all up and let it off at once.
         void Listen(float real)

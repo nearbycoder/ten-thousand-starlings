@@ -38,7 +38,7 @@ namespace Starlings
         /// Her comma stands far away from the figures in the font file: 8 ,006. Pull it in on both sides.
         static void Comma(FontAsset a)
         {
-            try { if (!a.TryAddCharacters(",") || !a.characterLookupTable.TryGetValue(',', out var c) || c.glyph == null) return; var m = c.glyph.metrics; float em = a.faceInfo.pointSize; c.glyph.metrics = new UnityEngine.TextCore.GlyphMetrics(m.width, m.height, m.horizontalBearingX - em * .11f, m.horizontalBearingY, m.horizontalAdvance - em * .17f); } catch (Exception e) { Debug.LogException(e); }
+            try { if (!a.TryAddCharacters(",") || !a.characterLookupTable.TryGetValue(',', out var c) || c.glyph == null) return; var m = c.glyph.metrics; float em = a.faceInfo.pointSize; c.glyph.metrics = new UnityEngine.TextCore.GlyphMetrics(m.width, m.height, m.horizontalBearingX - em * .18f, m.horizontalBearingY, m.horizontalAdvance - em * .25f); } catch (Exception e) { Debug.LogException(e); }
         }
         public static FontDefinition Font(Face f) => fonts[(int)f];
 

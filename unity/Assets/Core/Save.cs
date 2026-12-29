@@ -57,6 +57,7 @@ namespace Starlings.Core
                     }
                     if (ok) good++;
                 }
+                if (!flock && s.FlockEver >= 1 && good >= 5) { flock = true; s.Flock = s.Migrations > 0 ? Math.Min(s.FlockEver, 600) : s.FlockEver; }   // the count itself was smudged: the best ever is the next best witness
                 if (!flock || good < 5) return null; s.Version = Current; Mend(s); return s;
             }
             catch (Exception) { return null; }
@@ -74,8 +75,9 @@ namespace Starlings.Core
         public static void Mend(GameState s)
         {
             double L(double v, double a, double b) => double.IsNaN(v) ? a : v < a ? a : v > b ? b : v; s.Flock = Math.Floor(L(s.Flock, 1, 10000)); s.FlockEver = Math.Floor(L(s.FlockEver, s.Flock, 10000)); s.Seed = L(s.Seed, 0, 1e12); s.Murmur = L(s.Murmur, 0, 1e12); s.North = Math.Floor(L(s.North, 0, 1000)); s.SeedEver = L(s.SeedEver, s.Seed, 1e13); s.MurmurEver = L(s.MurmurEver, s.Murmur, 1e13); s.PlaySeconds = L(s.PlaySeconds, 0, 1e9);
-            s.ActsOpen = Math.Max(1, Math.Min(5, s.ActsOpen)); for (int i = 0; i < 4; i++) if (s.GoalsDone[i]) s.ActsOpen = Math.Max(s.ActsOpen, i + 2); if ((int)s.Act >= s.ActsOpen) s.Act = (ActId)(s.ActsOpen - 1); s.Migrations = Math.Max(0, Math.Min(3, s.Migrations)); s.Evenings = Math.Max(0, s.Evenings); s.FalconDances = Math.Max(0, s.FalconDances); s.Threads = Math.Max(0, s.Threads); s.LampsOut = Math.Max(0, s.LampsOut); if (s.Rng == 0) s.Rng = 88172645463325252UL; if (s.LastSeenUnix < 0) s.LastSeenUnix = 0;
-            for (int i = 0; i < 5; i++) s.GoalProgress[i] = float.IsNaN(s.GoalProgress[i]) ? 0 : Math.Max(0, Math.Min(1, s.GoalProgress[i])); if (Content.FindLeader(s.HomeLeader) == null) s.HomeLeader = ""; if (s.GoalsDone[4] && s.Migrations >= 0 && s.EndingSeen) s.ActsOpen = 5;
+            s.ActsOpen = Math.Max(1, Math.Min(5, s.ActsOpen)); for (int i = 0; i < 4; i++) if (s.GoalsDone[i]) s.ActsOpen = Math.Max(s.ActsOpen, i + 2); if ((int)s.Act >= s.ActsOpen) s.Act = (ActId)(s.ActsOpen - 1); s.Migrations = Math.Max(0, Math.Min(3, s.Migrations)); const int Many = 1000000000; s.Evenings = Math.Max(0, Math.Min(1000000, s.Evenings)); s.FalconDances = Math.Max(0, Math.Min(Many, s.FalconDances)); s.Threads = Math.Max(0, Math.Min(Many, s.Threads)); s.LampsOut = Math.Max(0, Math.Min(Many, s.LampsOut)); if (s.Rng == 0) s.Rng = 88172645463325252UL; if (s.LastSeenUnix < 0) s.LastSeenUnix = 0;
+            for (int i = 0; i < 5; i++) s.GoalProgress[i] = float.IsNaN(s.GoalProgress[i]) ? 0 : Math.Max(0, Math.Min(1, s.GoalProgress[i])); if (Content.FindLeader(s.HomeLeader) == null) s.HomeLeader = ""; if (s.EndingSeen) s.GoalsDone[4] = true; if (s.GoalsDone[4]) { s.ActsOpen = 5; s.Flock = s.FlockEver = 10000; }   // the far shore is ten thousand, or it did not happen
+            foreach (var k in new List<string>(s.Flags.Keys)) { int v = s.Flags[k], hi = k == "x.ship" ? 5 : k == "x.stars" ? 0x7FFF : k.StartsWith("kept.", StringComparison.Ordinal) ? Content.Find(k.Substring(5))?.Max ?? 0 : Many; s.Flags[k] = k == "x.stars" ? v & hi : Math.Max(0, Math.Min(hi, v)); }
             var bad = new List<string>(); foreach (var kv in s.Owned) { var u = Content.Find(kv.Key); if (u == null || kv.Value < 1) bad.Add(kv.Key); } foreach (var k in bad) s.Owned.Remove(k); foreach (var u in Content.Upgrades) if (s.Owned.TryGetValue(u.Id, out int n) && n > u.Max) s.Owned[u.Id] = u.Max; s.Leaders.RemoveAll(id => { var u = Content.Find(id); return u == null || !u.Leader || !s.Owned.ContainsKey(id); });
             foreach (var e in s.Echoes) { e.Seed = L(e.Seed, 0, 1e9); e.Murmur = L(e.Murmur, 0, 1e8); e.Birds = L(e.Birds, 0, 10000); e.Seconds = (float)L(e.Seconds, 1, 3600); }
         }
@@ -97,8 +99,8 @@ namespace Starlings.Core
         public void Restart() => Fresh(new GameState { Rng = Mix(seed + (ulong)(clock * 1000)) });
         void Fresh(GameState s)
         {
-            S = s; ClearThings(); Events.Clear(); fal = null; train = storm = null; qCount = 0; quiet = 0; SetPiece = false; Tension = 0; Dawn01 = 0; EveningSeed = EveningMurmur = EveningBirds = 0; EveningT = 0; EveningLength = 50; Array.Clear(echoT, 0, 5); Recalc();
-            Flock.Settle = 0; Flock.Draw = false; Flock.SetBounds(-1000, 0.6f, 2000, 200); Phase = Phase.Title; phaseT = 0; Dusk01 = duskFrom[(int)s.Act]; Flock.Reset(Shown, StartX, StartY + ViewFor(Shown) * 0.1f); if (s.Flock <= 1) Flock.Reset(1, StartX, StartY); UpdateView(true); RefreshGoal();
+            S = s; ClearThings(); Events.Clear(); fal = null; train = storm = null; qCount = 0; quiet = 0; SetPiece = false; Tension = 0; Dawn01 = 0; EveningSeed = EveningMurmur = EveningBirds = 0; EveningT = 0; EveningLength = 50; Drifting = false; owed = 0; idleT = 0; dashT = boostT = 0; Array.Clear(echoT, 0, 5); Recalc();
+            Flock.Settle = 0; Flock.SettleSeconds = 9; Flock.Draw = false; Flock.SetBounds(-1000, 0.6f, 2000, 200); Phase = Phase.Title; phaseT = 0; Dusk01 = duskFrom[(int)s.Act]; Flock.Reset(Shown, StartX, StartY + ViewFor(Shown) * 0.1f); if (s.Flock <= 1) Flock.Reset(1, StartX, StartY); UpdateView(true); RefreshGoal();
         }
     }
 }

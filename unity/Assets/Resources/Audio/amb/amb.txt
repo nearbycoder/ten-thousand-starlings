@@ -1,13 +1,22 @@
 # name L gainDb [fx]   (made by audio/fx_all.py)
-chatter_few 22.000 -7.5 fx
-chatter_host 20.000 -17.0 fx
-chatter_many 20.000 -18.7 fx
+chatter_few 22.000 -5.5 fx
+chatter_host 20.000 -15.0 fx
+chatter_many 20.000 -16.7 fx
+city 32.000 -17.8
+coast 34.000 -7.9
+crossing 36.000 -12.1
 flock_air 11.000 -20.0
-flock_few_hard 14.000 -9.8
-flock_few_soft 14.000 -12.2
-flock_many_hard 16.000 -11.0
-flock_many_soft 16.000 -15.9
-flock_sea_hard 20.000 -10.0
-flock_sea_soft 20.000 -11.9
-flock_turn 12.000 -7.6
+flock_few_hard 14.000 -5.8
+flock_few_soft 14.000 -8.2
+flock_many_hard 16.000 -7.5
+flock_many_soft 16.000 -12.4
+flock_sea_hard 20.000 -9.0
+flock_sea_soft 20.000 -10.9
+flock_turn 12.000 -5.6
+marsh 32.000 -11.1
+rain 18.000 -11.2
 spiral 8.000 -15.9 fx
+storm 26.000 -11.8
+town 32.000 -16.6
+train 14.000 -12.4 fx
+wind 24.000 -15.7

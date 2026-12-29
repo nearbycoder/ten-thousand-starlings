@@ -54,7 +54,7 @@ namespace Starlings
             Ui.Scale = _builtText = Mathf.Clamp(D.O.TextScale, .85f, 1.5f); Ui.Strong = D.O.HighContrastCues; string f = _focus != null ? _focus.Key : null; _focus = null; _root.Clear(); _leaving.Clear();
             _safe = Ui.Box().At(_area.x, _area.y, _area.width, _area.height); _play = Ui.Box().Fill(); _pop = Ui.Box().Fill(); _cap = Ui.Box().Fill(); _stage = Ui.Box().Fill(); _veil = Ui.Box().Fill(); _veil.style.backgroundColor = Ui.Plum; _veil.Fade(0); _menu = Ui.Box().Fill();
             _root.With(_pop, _safe, _veil, _menu); _safe.With(_play, _stage, _cap); BuildEvening(); BuildCaptions(); BuildPops();
-            string scene = _scene?.Id; _scene = null; if (scene != null) { SetScene(scene); if (_scene != null) _scene.A = 1; }
+            string scene = _scene?.Id; _scene = null; if (scene != null) { SetScene(scene); if (_scene != null) { _scene.A = 1; _scene.E.Fade(1); } }
             for (int i = 0; i < _menus.Count; i++) { var m = _menus[i]; var n = m.Again(); n.Again = m.Again; n.A = 1; n.OnClose = m.OnClose; if (m.Roll != null && n.Roll != null) { var at = m.Roll.V.scrollOffset; var nr = n.Roll; nr.V.schedule.Execute(() => nr.V.scrollOffset = at).ExecuteLater(40); } _menus[i] = n; _menu.Add(n.E); n.E.See(i == _menus.Count - 1); }
             if (f != null) _wantFocus = f; _veilA = -1;
         }

@@ -140,12 +140,13 @@ Shader "Starlings/Bird"
                     float ax = abs(i.obj.x), le = 0.12 - saturate((ax - 0.2) / 0.3) * 0.20, ch = (le - i.obj.z) / max(0.235 - saturate((ax - 0.2) / 0.3) * 0.17, 0.03); thin *= 0.12 + 0.88 * smoothstep(0.38, 0.72, ch);
                 }
                 bool dark = kind == K_STARLING || kind == K_JACKDAW || kind == K_SWIFT || kind == K_ROSE;
-                float3 through = dark ? (_BirdHasExt > 0.5 ? float3(0.040, 0.018, 0.0075) : float3(0.060, 0.026, 0.0105)) : m.albedo * 0.30 + float3(0.02, 0.009, 0.004);
+                float3 through = dark ? (_BirdHasExt > 0.5 ? float3(0.028, 0.0135, 0.0085) : float3(0.044, 0.020, 0.0115)) : m.albedo * 0.30 + float3(0.02, 0.009, 0.004);
                 c += through * _SunCol.rgb * thin * (0.10 + 1.5 * b2 * back * back) * lerp(0.30, 1, big) * lerp(1, 0.4, ink * (1 - big));
 
                 // the bright line round a backlit bird
                 float rim = pow(1 - nv, 3.2) * saturate(0.55 + nl * 0.7) * LAB_RIM * ao;
-                c += (_SunCol.rgb * (0.30 + 0.5 * b2) + _SkyHor.rgb * 0.30 + lamps * 0.8) * rim * lerp(0.25, 1, big + lift);
+                c += (_SunCol.rgb * (0.30 + 0.5 * b2) + _SkyHor.rgb * 0.30 + lamps * 0.8) * rim * lerp(0.25, 1, big + lift) * (perched > 0.5 ? 0.6 : 1);
+                if (perched > 0.5) c += (_AmbTop.rgb * 0.6 + _SkyHor.rgb * 0.4) * (0.030 + 0.055 * saturate(N.y * 0.6 + 0.4)) * ao;   // somebody at home, told from the twigs by the last of the sky on them
 
                 // small and far: keep them reading. Ink on a bright sky, silvered edges on a dark one
                 float small = 1 - big;

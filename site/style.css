@@ -103,7 +103,8 @@ html:not(.js) .sketches canvas{display:none}
 .front,.back{grid-area:1/1;backface-visibility:hidden;box-shadow:0 1.6rem 3rem -.8rem rgba(5,3,14,.7),0 .2rem .5rem rgba(5,3,14,.4);background:var(--grain),#f3e8cf;color:var(--ink);position:relative;overflow:hidden;min-width:0;min-height:0}
 .front{padding:4.2%;display:flex}
 .front img{width:100%;height:100%;object-fit:cover;display:block;min-height:0}
-.front .cap{position:absolute;left:7.6%;bottom:9%;font:400 clamp(1.5rem,2.1vw,2.9rem)/1 Goudy,serif;color:var(--cream);text-shadow:0 1px 2px #0009,0 0 1.2rem #000a,0 0 .4rem #0007}
+.front::after{content:"";position:absolute;left:4.2%;right:4.2%;bottom:4.2%;height:38%;margin-bottom:1.4%;background:linear-gradient(transparent,rgba(12,8,24,.72));pointer-events:none}
+.front .cap{position:absolute;z-index:1;left:7.6%;bottom:9%;font:400 clamp(1.5rem,2.1vw,2.9rem)/1 Goudy,serif;color:var(--cream);text-shadow:0 1px 2px #0009,0 0 1.2rem #000a,0 0 .4rem #0007}
 .back{transform:rotateY(180deg);display:grid;grid-template-columns:1.25fr 1fr;padding:7% 6%;gap:6%;align-items:start;font-family:Maud,cursive;font-size:clamp(1.35rem,1.65vw,2.35rem);line-height:1.18}
 .secret .back{transform:none}.secret{cursor:default}
 .back::before{content:"";position:absolute;left:55%;top:9%;bottom:9%;width:1px;background:#8a7a5c}
@@ -179,6 +180,7 @@ code{font-size:.9em;background:#3a322c1c;padding:.05em .35em}
 @media (max-width:1080px){.sketches{grid-template-columns:repeat(2,minmax(0,1fr))}.files{grid-template-columns:repeat(2,minmax(0,1fr))}.lab{grid-template-columns:1fr}.ba-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 2rem}.ba-say{min-height:0}
  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}.cards li,.cards li:nth-child(1),.cards li:nth-child(2){grid-column:auto}.cards li:nth-child(5){grid-column:1/-1;max-width:34rem;justify-self:center;width:100%}.back{font-size:clamp(1.3rem,2.6vw,2rem)}.front .cap{font-size:clamp(1.5rem,3.4vw,2.6rem)}
  .foot-in{grid-template-columns:1fr 1fr}.foot-in>p:first-child{grid-column:1/-1}}
+@media (max-width:899px){.hint{bottom:6.6rem}}
 @media (max-width:820px){.since,.tree{grid-template-columns:1fr}.tree .words{order:-1}.book{font-size:1.28em;padding-right:.8em}.hero h1{font-size:clamp(3.4rem,17.4vw,9rem)}}
 @media (max-width:620px){.gone .bar nav{display:none}.gone .bar .bar-play{margin-left:auto}.bar .bar-name{font-size:1.12rem}
  .sketches{gap:1.1rem .8rem}.sketches h3{padding:.7rem .8rem .2rem;font-size:1.35rem}.sketches p{padding:0 .8rem;font-size:.9rem;line-height:1.36}

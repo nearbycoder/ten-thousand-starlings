@@ -82,7 +82,7 @@ Shader "Starlings/World/Card"
                         n.xy = (m.rg * 2 - 1); if (_Size.z < 0) n.x = -n.x; n.z = sqrt(saturate(1 - dot(n.xy, n.xy))) + 0.05; rough = m.b; ao = m.a; em = e.r * step(_Anim.x, 0.15); tr = e.g; hgt = e.b;
                         // reeds and leaves: dark warm stems, light only towards the tips. A bleached picture is brought back to straw
                         float leaf = step(0.3, _Anim.x) * smoothstep(0.25, 0.6, tr), low = min(c.r, min(c.g, c.b)); float up = smoothstep(0.15, 0.95, i.uv.y);
-                        c.rgb = lerp(c.rgb, float3(0.200, 0.135, 0.070) * (0.35 + 0.95 * hgt) * lerp(0.6, 1.25, frac(low * 7.3)), leaf * smoothstep(0.30, 0.62, low)); c.rgb *= lerp(1, 0.40 + 0.60 * up, leaf); tr *= lerp(1, 0.15 + 0.85 * up * up, leaf);
+                        c.rgb = lerp(c.rgb, float3(0.200, 0.135, 0.070) * (0.35 + 0.95 * hgt) * lerp(0.6, 1.25, frac(low * 7.3)), leaf * smoothstep(0.30, 0.62, low)); c.rgb *= lerp(1, 0.40 + 0.60 * up, leaf); tr *= lerp(1, 0.15 + 0.85 * up * up, leaf); tr *= 1 + 1.6 * step(_Anim.x, 0.01);   // clouds, sails and waves are thin all over
                     }
                 }
                 #if defined(SHADER_API_GLES3) || 1

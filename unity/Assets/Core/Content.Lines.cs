@@ -2,7 +2,7 @@ using System.Collections.Generic;
 namespace Starlings.Core
 {
     public enum When { EveningStart, Dusk, Join, Feed, FalconSeen, FalconWindup, FalconMiss, FalconPerfect, FalconClumsy, Thread, Thermal, Shape, Lamp, Gust, Storm, Rival, Bell, Star, Ship, Glimmer, Echo, Bought, BoughtBird, Home, Idle,
-        GoalStep, GoalDone, ActOpened, District, MigrationOffer, MigrationSouth, MigrationHome, Ending, EndingLanded, Leg }
+        GoalStep, GoalDone, ActOpened, District, MigrationOffer, MigrationSouth, MigrationHome, Ending, EndingLanded, Leg, After }
 
     public sealed class LineDef { public When When; public int Act; public int Arg; public bool Maud; public string Text, Key; }
 
@@ -41,6 +41,9 @@ namespace Starlings.Core
             N(When.EveningStart, M, 3, "I have counted off this pier since 1971. It used to take two of us.");
             N(When.EveningStart, M, 4, "1974: forty thousand. I was twenty. I thought that was normal.");
             N(When.EveningStart, M, 6, "The other handwriting in here is Len's. He did the tens. I did the book.");
+            N(When.EveningStart, M, 8, "They cut the reeds today. They came anyway, and sat on the man's tractor.");
+            N(When.EveningStart, M, 10, "Bought a new pencil. It seemed the right thing to do.");
+            N(When.EveningStart, M, 13, "Len said the trick was to count the gaps and take them away. It was not a trick. He was just quick.");
             Q(When.Join, Any, 2, "Two. That is already a conversation.");
             Q(When.Feed, Any, 1, "Midges. You do not chase them. You just happen to be there with your mouth open.");
             Q(When.Dusk, M, 0, "The sun goes down behind the gasworks without making a thing of it.");
@@ -75,6 +78,9 @@ namespace Starlings.Core
             N(When.EveningStart, T, 2, "Boy from the chip shop asked if it was the same ones every night. I said yes. I have no idea.");
             N(When.EveningStart, T, 4, "Len did the tens until 2009. Then I did the tens and the book.");
             N(When.EveningStart, T, 6, "The boy has started leaving the big light off. He says it is to save money.");
+            N(When.EveningStart, T, 8, "The dog from the first night looked up again. This time he nudged somebody.");
+            N(When.EveningStart, T, 10, "A man from the council asked if I could ask them to stop. I said I would mention it.");
+            N(When.EveningStart, T, 13, "Chips on the house. He would not say why. He was looking up when he said it.");
             Q(When.Dusk, T, 0, "The street lamps come on one at a time, like people being asked to volunteer.");
             Q(When.Lamp, T, 0, "The lamp believes it is winning. Crowd it.");
             Q(When.Lamp, T, 4, "People have stopped on the pavement. One of them has put his shopping down.");
@@ -90,8 +96,12 @@ namespace Starlings.Core
             N(When.EveningStart, C, 2, "1987 took the roof off the cafe. They went round it like water round a stone.");
             N(When.EveningStart, C, 4, "It is Len's coat, if anybody asks. It has a pocket for a flask, and one for a smaller flask.");
             N(When.EveningStart, C, 6, "The harbour man has brought a chair. He says it is for the harbour.");
+            N(When.EveningStart, C, 8, "Force nine. Two other people on the wall. We nodded, as you would in church.");
+            N(When.EveningStart, C, 10, "The smaller flask is empty. It was that sort of forecast.");
+            N(When.EveningStart, C, 13, "Len was a gull man, if he was honest. He would have come round.");
             Q(When.Dusk, C, 0, "There is one strip of yellow left under the cloud, as if somebody forgot to shut it.");
             Q(When.Gust, Any, 0, "Do not fight it. Lean on it.");
+            Q(When.Thread, C, 0, "The sea took nine thousand years to make that hole. You were through it in four seconds.");
             Q(When.Storm, C, 0, "That is not a cloud. That is the front. Stand in its way, all of you, side by side.");
             Q(When.Storm, C, 1, "It has noticed you. It has slowed down to look.");
             Q(When.Storm, C, 2, "It leans. You lean back.");
@@ -105,7 +115,11 @@ namespace Starlings.Core
             N(When.EveningStart, Y, 2, "They sell a postcard of this skyline. There is not one bird on it.");
             N(When.EveningStart, Y, 4, "Told a woman in the lift that they were coming. She held the door.");
             N(When.EveningStart, Y, 6, "Forty people on the roof tonight. I have had to say please do not lean on that.");
+            N(When.EveningStart, Y, 8, "The porter has started a book of his own. His handwriting is worse than Len's.");
+            N(When.EveningStart, Y, 10, "A child asked if I was in charge of them. I said nobody was. She liked that.");
+            N(When.EveningStart, Y, 13, "The woman from the lift has the place next to mine now. We do not talk. It is very nice.");
             Q(When.Dusk, Y, 0, "Every window is somebody not looking out of it. So far.");
+            Q(When.Thread, Y, 0, "Under the bridge, against the traffic. A bus stops for you. It was not a stop.");
             Q(When.Lamp, Y, 0, "You cannot put out a city. You can be better than what is on.");
             Q(When.District, Y, 0, "The wharf goes first. A night watchman finds the switch, and then a chair.");
             Q(When.District, Y, 1, "The market. They turn it off stall by stall, so the children can see.");
@@ -122,6 +136,11 @@ namespace Starlings.Core
             N(When.EveningStart, X, 1, "A deckhand asked what I do. I said I count. He asked what, and I could not think how to put it.");
             N(When.EveningStart, X, 3, "Len always said they went somewhere better. I said it was Algeria.");
             N(When.EveningStart, X, 5, "I have run out of columns. I am writing across the lines.");
+            N(When.EveningStart, X, 7, "The captain has altered course by two degrees. He says it is the weather.");
+            N(When.EveningStart, X, 9, "Counted the passengers instead. Two hundred and six. All of them on deck.");
+            N(When.EveningStart, X, 12, "I keep looking round for the pier.");
+            Q(When.Dusk, X, 0, "The sea and the sky have stopped pretending to be two things.");
+            Q(When.Thread, X, 0, "Through, and out. Behind you it closes over, as if nobody had been.");
             Q(When.Leg, X, 0, "The wind is in your face. Light the stars, and it loses interest.");
             Q(When.Star, X, 0, "That one is Vega. It has been waiting for somebody to use it.");
             Q(When.Star, X, 5, "The one that does not move is Polaris. It is very proud of that.");
@@ -150,6 +169,9 @@ namespace Starlings.Core
             Q(When.BoughtBird, Any, (int)BirdKind.White, "She lands at the very top. The branch does not even move.");
             Q(When.Home, Any, 1, "Everyone goes home the same way: all at once, as if the tree had breathed in.");
             Q(When.Home, Any, 4, "There is a lot of talking before anybody sleeps. It is mostly about you.");
+            Q(When.Home, Any, 9, "Somebody always lands last. Room is made.");
+            N(When.Home, Any, 15, "You can hear the tree from the road now. I stood in the road.");
+            Q(When.Home, Any, 26, "Nobody counts you in. You all just know.");
             Q(When.Idle, Any, 0, "You can stop, you know. They will keep themselves busy.");
             Q(When.Idle, Any, 1, "Nobody is leading. It is rather nice.");
 
@@ -157,6 +179,7 @@ namespace Starlings.Core
             Q(When.MigrationOffer, Any, 0, "The mornings are white now. You know what that means. You have always known.");
             Q(When.MigrationSouth, Any, 0, "South. It takes three weeks, and afterwards nobody can describe it.");
             N(When.MigrationSouth, Any, 1, "0. That is all right. That is what it is meant to say in December.");
+            Q(When.MigrationSouth, Any, 2, "South again. The map is in all of you, and not one of you could draw it.");
             N(When.MigrationHome, Any, 0, "March. Heard them before I saw them. I had the wrong glasses on, and I knew anyway.");
             N(When.MigrationHome, Any, 1, "Back again, and early. They know the way now.");
             N(When.MigrationHome, Any, 2, "I have stopped writing 'returned'. I have started writing 'home'.");
@@ -164,6 +187,9 @@ namespace Starlings.Core
             // The last evening
             N(When.Ending, Any, 0, "Tonight I am not going to write anything down.");
             Q(When.EndingLanded, Any, 0, "Maud closes the notebook. Then she just looks.");
+            N(When.After, Any, 0, "No notebook tonight. Flask, coat, sky.");
+            Q(When.After, Any, 1, "Nobody is counting. You all turned up anyway.");
+            N(When.After, Any, 3, "Found the pencil in my pocket. Put it back.");
             return l.ToArray();
         }
 
