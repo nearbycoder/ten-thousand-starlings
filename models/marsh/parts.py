@@ -37,7 +37,7 @@ def decking(k, x0, x1, z0, z1, h, w=.078, holes=.03, c=GREY, over=.10, th=.028):
         if k.r() > holes:
             k.shade(c.mul(k.rr(.72, 1.18)), .30); a = k.rr(-.3, 1.) * over; b = k.rr(-.3, 1.) * over; y = h(x) + k.rr(-.008, .012); tilt = k.rr(-.010, .010)
             if k.r() < .05: b -= (z1 - z0) * k.rr(.15, .45)     # snapped off
-            B(k, WOOD, (x + k.rr(-.012, .012), y - tilt, z0 - a), (x + k.rr(-.012, .012), y + tilt, z1 + b), X, q, th * k.rr(.8, 1.2), .03)
+            B(k, WOOD, (x + k.rr(-.012, .012), y - tilt, z0 - a), (x + k.rr(-.012, .012), y + tilt, z1 + b), X, q, th * k.rr(.8, 1.2), .007)
             for zz in (z0 + .16, z1 - .14):
                 for s in (-.4, .4): k.c = v(.035, .026, .022); k.el(PLAIN, x + s * q, y + th + .001, zz + k.rr(-.02, .02), .009, .004, .009)
         x += q + w * k.rr(.98, 1.10)
