@@ -8,12 +8,50 @@
   "view": "2D",
   "dimension": "2D painted sky",
   "accent": "#f2a65a",
-  "colors": ["#ffc27a", "#d98f7c", "#55708c", "#203768", "#17110f"],
+  "colors": [
+    "#ffc27a",
+    "#d98f7c",
+    "#55708c",
+    "#203768",
+    "#17110f"
+  ],
   "version": "1.0.0",
   "play": "https://nearbycoder.github.io/ten-thousand-starlings/play/",
   "site": "https://nearbycoder.github.io/ten-thousand-starlings/",
   "repo": "https://github.com/nearbycoder/ten-thousand-starlings",
   "release": "https://github.com/nearbycoder/ten-thousand-starlings/releases/tag/v1.0.0",
-  "media": { "card": "card.jpg", "loop": "loop.mp4", "shots": ["shot-1.jpg", "shot-2.jpg", "shot-3.jpg", "shot-4.jpg"], "logo": "logo.svg", "logoLight": "logo-light.svg" },
-  "downloads": {}
+  "media": {
+    "card": "card.jpg",
+    "loop": "loop.mp4",
+    "shots": [
+      "shot-1.jpg",
+      "shot-2.jpg",
+      "shot-3.jpg",
+      "shot-4.jpg"
+    ],
+    "logo": "logo.svg",
+    "logoLight": "logo-light.svg"
+  },
+  "downloads": {
+    "windows": {
+      "url": "https://github.com/nearbycoder/ten-thousand-starlings/releases/download/v1.0.0/ten-thousand-starlings-1.0.0-windows.zip",
+      "bytes": 359576423,
+      "sha256": "e57faa48ebf7fa09c7e24c9c74b528e5ee4b2875631aa6a36e188a84600476ed"
+    },
+    "mac": {
+      "url": "https://github.com/nearbycoder/ten-thousand-starlings/releases/download/v1.0.0/ten-thousand-starlings-1.0.0-mac.zip",
+      "bytes": 352158986,
+      "sha256": "c40b765f43413eabbc49663bbc6085721750fb8dddc175b16e113e0c6819fb1f"
+    },
+    "linux": {
+      "url": "https://github.com/nearbycoder/ten-thousand-starlings/releases/download/v1.0.0/ten-thousand-starlings-1.0.0-linux.zip",
+      "bytes": 358865111,
+      "sha256": "3f4751ed0799bcc74fec4cf0c9cacb95cd85570509146e824e81fb9189cd49cc"
+    },
+    "android": {
+      "url": "https://github.com/nearbycoder/ten-thousand-starlings/releases/download/v1.0.0/ten-thousand-starlings-1.0.0-android.apk",
+      "bytes": 141426302,
+      "sha256": "4aabfbbcc6d11fe4caba08ec59d6e98bf9ffc13110e8cfe21265367c3922541d"
+    }
+  }
 }

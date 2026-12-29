@@ -66,7 +66,7 @@ section:not(.ink) .words::before{content:"";position:absolute;inset:-14% -16% -1
 .lede{font-size:clamp(1.2rem,1rem + .95vw,2rem);line-height:1.36;margin-bottom:1.3em}
 .hero-go{display:flex;align-items:center;flex-wrap:wrap;gap:1.1rem 2.2rem;margin:0}
 .under{font-size:.94em;line-height:1.35}
-.hint{position:absolute;right:calc(var(--pad) + 2vw);bottom:clamp(6.5rem,17svh,12rem);margin:0;font-size:clamp(1.6rem,1.2rem + 1.2vw,2.7rem);line-height:1.12;transform:rotate(-4deg);transition:opacity .8s}
+.hint{position:absolute;right:calc(var(--pad) + 2vw);bottom:clamp(6.5rem,17svh,12rem);margin:0;font-size:clamp(1.6rem,1.2rem + 1.2vw,2.7rem);line-height:1.12;transform:rotate(-4deg);transition:opacity .8s;color:#fff3dc;text-shadow:0 1px 3px #2a1018,0 0 14px #2a1018cc}
 .hint svg{position:absolute;right:101%;bottom:58%;width:3.1em;height:auto;transform:rotate(-28deg)}
 .for-touch{display:none}
 @media (pointer:coarse){.for-touch{display:inline}.for-mouse{display:none}}

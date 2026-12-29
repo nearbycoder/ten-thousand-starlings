@@ -27,7 +27,7 @@ Shader "Starlings/World/Sky"
             float4 frag(V i) : SV_Target
             {
                 float3 d = i.ws - _WorldSpaceCameraPos; float2 q = d.xy / max(d.z, 1e-3);
-                float2 u = (q - _CanvasRect.xy) / (_CanvasRect.zw - _CanvasRect.xy); u.x = 1 - abs(1 - abs(u.x)); u.y = clamp(u.y, 0.002, 0.995);
+                float2 u = (q - _CanvasRect.xy) / (_CanvasRect.zw - _CanvasRect.xy); u.x = 1 - abs(1 - abs(u.x)); u.y = clamp(1 - abs(1 - abs(u.y)), 0.002, 0.995);
                 float2 e = _SkyCanvas_TexelSize.xy * 1.3;
                 float3 c = SAMPLE_TEXTURE2D_LOD(_SkyCanvas, sampler_SkyCanvas, u, 0).rgb;
                 float4 r = SAMPLE_TEXTURE2D_LOD(_SkyRidge, sampler_SkyRidge, u, 0);

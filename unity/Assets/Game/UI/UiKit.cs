@@ -25,7 +25,7 @@ namespace Starlings
         static readonly List<FontAsset> keep = new List<FontAsset>();
         public static void LoadFonts()
         {
-            if (ready && keep.Count > 0 && keep[0] != null) return; ready = true; keep.Clear(); FontAsset serif = null;
+            if (ready && keep.Count > 0 && keep.TrueForAll(k => k is not FontAsset a || (a && a.material))) return; ready = true; keep.Clear(); FontAsset serif = null;
             for (int i = 0; i < files.Length; i++)
             {
                 var f = Resources.Load<Font>("Fonts/" + files[i]); if (f == null) { Debug.LogWarning("UI font missing: " + files[i]); continue; }
