@@ -20,7 +20,7 @@ class Sheet:
     def noise(s, sx, sy, seed, octv=5, gain=.55, X=None, Y=None):
         """fractal value noise, features sx by sy metres, mean 0, about -1..1, at warped places if given"""
         r = np.random.default_rng(seed * 7919 + s.seed); o = np.zeros((s.H, s.W), np.float32); a, tot = 1., 0.
-        x = s.X + s.w if X is None else X + s.w; y = s.Y + s.h if Y is None else Y + s.h
+        x = np.float32((s.X if X is None else X) + s.w); y = np.float32((s.Y if Y is None else Y) + s.h)
         for k in range(octv):
             fx, fy = 2 ** k / sx, 2 ** k / sy
             if fx * 1.6 > s.k and fy * 1.6 > s.k: break
@@ -194,8 +194,9 @@ def heap(px, name="sky/heap", seed=21, ink=NIGHT):
 
 def bank(px, name="sky/bank", seed=34, ink=NIGHT):
     """the low bank at the edge of the sea"""
-    s = Sheet(300, 58, px, -6, seed); r = np.random.default_rng(seed); top = lambda x: 15 + 20 * max(0, math.sin(x * .035 + 1) * .6 + math.sin(x * .083) * .4) * (1 - (abs(x) / 150) ** 3) + 8 * math.exp(-((x - 40) / 20) ** 2)
-    m = row(r, 120, -140, 138, top, 6, 5, 10, 6); Z, T, N = skin(s, m, r, LESS, 1.2, .4, 9); ia, ix, iy, f, v = fibres(s, lambda x: 7 + 1.5 * np.sin(x * .04), lambda x: 7 + 0 * x, -149, 149, 9, .70, 1., (70, 3.0))
+    s = Sheet(300, 58, px, -6, seed); r = np.random.default_rng(seed); heads = [(-104, 9, 7), (-88, 15, 8), (-60, 7, 6), (-38, 13, 7), (-22, 22, 10), (-4, 12, 7), (22, 24, 9), (38, 33, 12), (58, 20, 9), (84, 9, 6), (102, 14, 8)]
+    top = lambda x: (9 + max(h * math.exp(-((x - c) / w) ** 2) for c, h, w in heads)) * max(0, 1 - (abs(x) / 150) ** 4) ** .8
+    m = row(r, 210, -136, 134, top, 6, 3.2, 8, 6); Z, T, N = skin(s, m, r, PUFF if "PUFF" in globals() else LESS, 1.2, .4, 9); ia, ix, iy, f, v = fibres(s, lambda x: 7 + 1.5 * np.sin(x * .04), lambda x: 1 + 7 * np.clip(1 - np.abs(x / 150) ** 3, 0, 1), -149, 149, 9, .70, 1., (70, 3.0))
     finish(s, name, Z, T, N, 4, 3, lambda X, Y: sst(9, 24, Y) * (1 - .7 * sst(90, 145, np.abs(X))), ink, 1.6, seed, ice=(ia * .9, ix, iy, icecol(ink, f, v, .3), .75))
 
 def shelf(px, name="sky/shelf", seed=45, ink=NIGHT):
@@ -207,7 +208,8 @@ def shelf(px, name="sky/shelf", seed=45, ink=NIGHT):
 def torn(px, name="sky/torn", seed=57, ink=NIGHT):
     """mares' tails and rags: what the wind leaves"""
     s = Sheet(270, 70, px, -4, seed); r = np.random.default_rng(seed); m = []
-    for cx, cy, l, q in ((-40, 22, 44, 5.5), (46, 34, 38, 4.6), (4, 46, 24, 3.2)): m += [(cx + l * t, cy + .06 * l * t + 3 * math.sin(t * 4) + r.uniform(-1.5, 2), r.uniform(-2, 2), q * (1 - t * t) * r.uniform(.6, 1.2) + .8) for t in np.linspace(-1, 1, 20)]
+    for c, t, b, x0, x1, q in ((20, .05, 3, -78, -22, 3.6), (36, .06, 4, 22, 92, 2.9), (50, .05, 2, -26, 34, 2.6)):          # knots of thicker cloud, strung along their own streak
+        m += [(x, c + t * x + b * math.sin(x * .025 + c) + r.uniform(-.8, 1.2), r.uniform(-2, 2), q * (1 - u * u) ** .7 * r.uniform(.5, 1.15) + .6) for u in np.linspace(-1, 1, 24) for x in ((x0 + x1) / 2 + (x1 - x0) / 2 * u,)]
     Z, T, N = skin(s, m, r, LESS, 2.4, .7, 8); A = [fibres(s, (lambda c, t, b: lambda x: c + t * x + b * np.sin(x * .025 + c))(c, t, b), (lambda w: lambda x: w + 0 * x)(w), a, e, sd, d, 1.15, (58, 3.0)) for c, t, b, w, a, e, sd, d in ((20, .05, 3, 10, -132, 60, 3, .5), (36, .06, 4, 9, -60, 133, 4, .45), (50, .05, 2, 6, -90, 90, 6, .3))]
     w = np.stack([q[0] for q in A]); ia = 1 - np.prod(1 - w * .85, 0); tot = np.maximum(w.sum(0), 1e-3); av = lambda i: (w * np.stack([q[i] for q in A])).sum(0) / tot
     finish(s, name, Z, T, N, 2, 3, lambda X, Y: .25 + 0 * X, ink, 1.4, seed, torn=.9, edge=.8, ice=(ia, av(1), av(2), icecol(ink, av(3), av(4), .5), .45))

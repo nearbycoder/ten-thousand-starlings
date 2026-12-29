@@ -187,7 +187,7 @@ pub fn hero(p: Bird, fb: Bird) -> bloodshot.Mesh3D {
     for i in 0..tp.len() { vane(mut half, p, tp[i], tf[i], bx, 0.0, 0.05, 0.0004, -0.0036 * i.to_f32() / tp.len().to_f32(), true, 0.0) }
     // eye
     let el = p.lz(p.eye_z); let s = p.at_z(p.eye_z); let dy = p.eye_y - s.y; let k = c01(1.0 - (dy / mx(if dy > 0.0 { s.hu } else { s.hd }, 0.001)) * (dy / mx(if dy > 0.0 { s.hu } else { s.hd }, 0.001))); let ex = s.w * rt(k)
-    let n = v(1.0, 0.18, 0.28 + 0.0 * el).unit(); eye(mut half, v(ex - p.eye_r * 0.42, p.eye_y, p.eye_z), n, p.eye_r, 3, 10)
+    let n = if p.kind == 10u32 { v(0.50, 0.10, 0.86) } else { v(1.0, 0.18, 0.28 + 0.0 * el) }.unit(); eye(mut half, v(ex - p.eye_r * 0.42, p.eye_y, p.eye_z), n, p.eye_r, 3, 10)
     // feet drawn up: a closed fist against the vent, toes together
     let fz = p.tz0 + 0.062; let f = p.at_z(fz); let fy = f.y - f.hd * 0.88; let sc = 1.0 + p.feet
     limb(mut half, v(0.012, fy + 0.006, fz + 0.026), v(0.0125, fy - 0.0012 * sc, fz), 0.0040 * sc, 0.0034 * sc, 7, 1u32, 0.0, 0.40)

@@ -42,6 +42,10 @@ def cover(S, W, H, k=5):
 def gather(S, d, W, H, thin=1.):
     """Finished-size pictures out of the two passes. A pixel shared by ten hairs keeps the true mean of the ten: every value is a ratio of light."""
     D, E = cards.aov(d + '/a', 'diffuse', True), cards.aov(d + '/m', 'diffuse', True); n, dep, rg = cards.aov(d + '/a', 'normal', True), cards.aov(d + '/a', 'depth', True)[..., 0], cards.aov(d + '/a', 'roughness', True)[..., 0]
+    x0, y0, x1, y1 = S.b; h, w = dep.shape; c = (w - h * (x1 - x0) / (y1 - y0)) / 2      # the camera goes by height, so whole pixels leave the sides a hair too wide or too narrow: at this scale that cuts stems
+    fit = lambda q: cv2.warpAffine(q, np.float32([[(w - 2 * c - 1) / (w - 1), 0, c], [0, 1, 0]]), (w, h), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_REPLICATE)
+    near = lambda q: cv2.warpAffine(q, np.float32([[(w - 2 * c - 1) / (w - 1), 0, c], [0, 1, 0]]), (w, h), flags=cv2.INTER_NEAREST | cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_REPLICATE)
+    if abs(c) > .2: D, E, n, dep, rg = fit(D), fit(E), near(n), near(dep), near(rg)
     hit = (dep < 5e4).astype(np.float32); lo = lambda x: cv2.resize(x, (W, H), interpolation=cv2.INTER_AREA); n = np.where(n[..., 2:3] < 0, -n, n)
     a = cover(S, W, H); D, E, h = lo(D), lo(E), lo(hit); e = np.maximum(E[..., 2], 1e-4); w = (E[..., 2] > 2e-3).astype(np.float32); al = np.where(w > 0, a, 0)
     col = cards.bleed(np.clip(D / e[..., None] * 1.05, .002, .95), w * np.clip(al, .02, 1)); tr = np.clip(E[..., 1] / e, 0, 1) * (w > 0); em = np.clip((E[..., 0] / e - .006) * 1.01, 0, 1) * (w > 0); hh = np.maximum(h, 1e-3)

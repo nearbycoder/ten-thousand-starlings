@@ -108,10 +108,10 @@ pub fn Paint.skin_look(k: Paint, l: f32, a: f32) -> Look {
     let h = lp(0.55, 1.0, small) * dome + 0.022 * barb + 0.05 * spot + 0.30 * wob
     let ao = lp(0.70, 1.0, ramp(0.0, 0.34, sc.t)) * lp(1.0, 0.80, ramp(0.20, 0.0, ab(a - 0.42)) * ramp(0.38, 0.46, t) * ramp(0.70, 0.60, t))
     let r = k.marks(Look { c: c.mul(1.0 + 0.06 * barb), h, r: lp(0.66, 0.40, gl) + 0.20 * spot + 0.05 * nz, ao, tr: 0.04, gl: gl * (1.0 - spot) }, t, l, a, sc, kd, wob)
-    matte(r, p.dull * mx(1.0 - 0.42 * gl, ramp(0.80, 0.92, t)) * (1.0 - spot))
+    matte(r, p.dull * mx(1.0 - 0.10 * gl, ramp(0.80, 0.92, t)) * (1.0 - spot))
 }
 /// The game multiplies its oil sheen by the occlusion: take that down where the feather is matt, and lift the colour by as much.
-priv fn matte(q0: Look, d: f32) -> Look { let q = q0; let k = 1.0 - 0.76 * c01(d); q.ao = q.ao * k; q.c = q.c.mul(1.0 / k); q }
+priv fn matte(q0: Look, d: f32) -> Look { let q = q0; let k = 1.0 - 0.80 * c01(d); q.ao = q.ao * k; q.c = q.c.mul(1.0 / k); q }
 
 /// Order in which vanes cover each other: from above the inner feather lies on the outer one, from below the other way round.
 pub fn Paint.hit(k: Paint, fs: Vec<Fe>, x: f32, z: f32, rev: bool) -> (i64, bloodshot.V3, f32, f32) {
@@ -136,7 +136,7 @@ pub fn Paint.wing_look(k: Paint, x: f32, z: f32, under: bool) -> Look {
     let r = k.flight(f, l.x, l.y, under)
     r.ao = r.ao * lp(0.58, 1.0, ramp(0.0, 0.55, prev)) * (if x < hand { lp(0.65, 1.0, ramp(1.0, 1.45, q)) } else { 1.0 })
     // where vanes lie double they are dark against the light; the last centimetre of the wing is one vane thin
-    let thin = ramp(0.55, 0.92, (le - z) / mx(le - b.te(x), 0.004)); r.tr = c01(r.tr * (if more > 0.5 { 0.50 } else { 1.0 }) * (if more > 1.5 { 0.62 } else { 1.0 }) * lp(0.62, 1.28, thin))
+    let thin = ramp(0.55, 0.92, (le - z) / mx(le - b.te(x), 0.004)); r.tr = c01(r.tr * (if more > 0.5 { 0.50 } else { 1.0 }) * (if more > 1.5 { 0.62 } else { 1.0 }) * lp(0.62 - 0.36 * k.pal.dull, 1.28, thin))
     r = matte(r, p.dull * 0.9); r
 }
 pub fn Paint.covert(k: Paint, sc: Sc, q: f32, x: f32, under: bool) -> Look {
@@ -151,7 +151,7 @@ pub fn Paint.covert(k: Paint, sc: Sc, q: f32, x: f32, under: bool) -> Look {
     c = c.mul(1.0 + 0.05 * barb - 0.16 * rach)
     let h = 0.40 + 0.40 * (1.0 - sc.s * sc.s) * (0.4 + 0.6 * sc.t) + 0.18 * sc.t + 0.10 * rach - 0.30 * ramp(0.10, 0.0, sc.e) + 0.04 * barb
     let r = Look { c, h, r: lp(0.70, 0.40, gl) + 0.12 * rim, ao: lp(0.58, 1.0, ramp(0.0, 0.42, sc.t)), tr: lp(0.05, 0.22, great) * (1.0 - 0.6 * rach), gl: gl * (1.0 - rim) }
-    matte(k.covert_marks(r, sc, q, x, under), p.dull * (1.0 - 0.6 * gl) * (1.0 - rim))
+    matte(k.covert_marks(r, sc, q, x, under), p.dull * (1.0 - 0.25 * gl) * (1.0 - rim))
 }
 pub fn Paint.flight(k: Paint, f: Fe, t: f32, s: f32, under: bool) -> Look {
     let p = k.pal; let i = f.i / f.n; let w = f.wf(t); let edge_d = (1.0 - ab(s)) * w; let tipd = 1.0 - t
@@ -174,7 +174,7 @@ pub fn Paint.flight(k: Paint, f: Fe, t: f32, s: f32, under: bool) -> Look {
 }
 pub fn Paint.tail_look(k: Paint, x: f32, z: f32, under: bool) -> Look {
     let (i, l, prev, more) = k.hit(k.tail, ab(x), z, under); let f = k.tail[i.to_u64()]; let r = k.flight(f, l.x, l.y, under)
-    r.ao = r.ao * lp(0.60, 1.0, ramp(0.0, 0.5, prev)) * lp(0.6, 1.0, ramp(k.b.tz0 + 0.01, k.b.tz0 - 0.035, z)); r.tr = r.tr * (if more > 0.5 { 0.55 } else { 0.9 }) * lp(0.7, 1.2, ramp(k.b.tz0 - 0.5 * k.b.tlen, k.b.tz0 - k.b.tlen, z)); matte(r, k.pal.dull * 0.9)
+    r.ao = r.ao * lp(0.60, 1.0, ramp(0.0, 0.5, prev)) * lp(0.6, 1.0, ramp(k.b.tz0 + 0.01, k.b.tz0 - 0.035, z)); r.tr = r.tr * (if more > 0.5 { 0.55 } else { 0.9 }) * lp(0.7 - 0.36 * k.pal.dull, 1.2, ramp(k.b.tz0 - 0.5 * k.b.tlen, k.b.tz0 - k.b.tlen, z)); matte(r, k.pal.dull * 0.9)
 }
 /// The folded wing: coverts, then tertials over secondaries over primaries.
 pub fn Paint.shut_look(k: Paint, q: f32, e: f32) -> Look {

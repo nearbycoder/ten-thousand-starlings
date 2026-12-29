@@ -48,8 +48,9 @@ def shakes(k, A, Bp, C, D, rows=16, w=.17, c=v(.150, .128, .105), lose=.02, moss
     k.c = c.mul(.34); u, q = np.meshgrid(np.linspace(0, 1, 16), np.linspace(0, 1, 7))
     if not holes: k.lattice(WOOD, at(u, q, -.02))
     else:
-        for r in range(9): k.shade(DARK, .3); a, b = at([0, 1], (r + .5) / 9., -.03); B(k, WOOD, tuple(a), tuple(b), tuple(n), .015, .03, .05)
-        for r in range(int(L / .6) + 1): k.shade(DARK, .3); z = min(1, r * .6 / L); a, b = at(z, [0, 1], -.09); B(k, WOOD, tuple(a), tuple(b), tuple(n), .045, .03, .03)
+        k.c = v(.020, .016, .014); k.lattice(PLAIN, at(u, q, -.19))
+        for r in range(9): k.shade(DARK, .3); k._sweep(WOOD, at(np.linspace(0, 1, 14), (r + .5) / 9., -.045), .019, 5)
+        for r in range(int(L / .6) + 1): k.shade(DARK, .3); z = min(1, r * .6 / L); k._sweep(WOOD, at(z, np.linspace(0, 1, 6), -.11), .036, 6)
     for r in range(rows):
         w0, w1 = r / rows - .012, min(1.01, (r + 1.55) / rows); x = -w * k.r()
         while x < L:

@@ -54,12 +54,12 @@ put("ledge", 111, -0.15, 6.0, 1.1); put("ledge", 80.5, -0.3, 4.4, 0.8, flip=True
 put("wreck_arch", 150, 0.1, 4.0, 1.0); put("wreck", 164, 0.1, 8.0, 1.0); put("groyne", 138.5, 0, 6.2, 1.0, flip=True)
 put("ledge", 180, -0.15, 7.0, 1.15, flip=True); put("ledge", 201, -0.2, 5.0, 1.0)
 # ---- the sea coming in
-for n, x, z, s, r, g in (("wave_b", -16, 60, 2.6, 6, 3), ("wave_a", -10, 36, 2.0, 8, 0), ("wave_b", -8, 18.5, 1.5, 4, 5), ("wave_a", 101, 14, 1.4, 2, 5), ("wave_a", 4, 1.8, 1.0, 2, 9), ("wave_b", 108, 2.6, 1.05, 2, 7), ("wave_b", 176, 2.4, 1.05, 2, 6), ("wave_a", 86, 2.0, 1.0, 1, 0)):
+for n, x, z, s, r, g in (("wave_b", -40, 60, 2.6, 8, 3), ("wave_a", -36, 36, 2.0, 10, 0), ("wave_b", -8, 18.5, 1.5, 4, 5), ("wave_b", 236, 22, 1.6, 3, 4), ("wave_a", 246, 9, 1.3, 2, 11), ("wave_a", 101, 14, 1.4, 2, 5), ("wave_a", 4, 1.8, 1.0, 2, 9), ("wave_b", 108, 2.6, 1.05, 2, 7), ("wave_b", 176, 2.4, 1.05, 2, 6), ("wave_a", 86, 2.0, 1.0, 1, 0)):
     put(n, x, -0.05, z, s, repeat=r, gap=g, jitter=1.6, tag="wave", **far)
 # ---- close to the eye: few, big, dark
 D = "#8b8f9c"
-put("gorse", 3, -1.5, -4.5, 1.0, sway=0.4, tint=D); put("thrift", 38.5, -0.9, -3.0, 1.3, sway=0.5, tint=D); put("groyne", 58, -1.7, -4.2, 0.9, tint=D); put("thorn", 86, -2.0, -5.0, 0.85, sway=0.4, tint=D); put("thrift", 104, -0.9, -3.2, 1.4, flip=True, sway=0.5, tint=D)
-put("gorse", 123, -1.6, -4.6, 1.05, flip=True, sway=0.4, tint=D); put("groyne", 159, -1.7, -4.4, 0.9, flip=True, tint=D); put("thorn", 192, -2.0, -5.2, 0.9, sway=0.4, tint=D); put("thrift", 208, -0.9, -3.0, 1.3, sway=0.5, tint=D)
+put("gorse", 3, -1.5, -4.5, 1.0, sway=0.4, tint=D); put("thrift", 38.5, -1.35, -3.0, 1.0, sway=0.5, tint=D); put("groyne", 58, -1.7, -4.2, 0.9, tint=D); put("thorn", 86, -2.0, -5.0, 0.85, sway=0.4, tint=D); put("thrift", 104, -1.35, -3.2, 1.1, flip=True, sway=0.5, tint=D)
+put("gorse", 123, -1.6, -4.6, 1.05, flip=True, sway=0.4, tint=D); put("groyne", 159, -1.7, -4.4, 0.9, flip=True, tint=D); put("thorn", 192, -2.0, -5.2, 0.9, sway=0.4, tint=D); put("thrift", 208, -1.35, -3.0, 1.0, sway=0.5, tint=D)
 grounds = [
     dict(tex="coast/shingle", x0=38, x1=83, z0=1.6, z1=8.2, y=0.10, tile=4, edge=1.6, wet=0.45),
     dict(tex="coast/sand", x0=134, x1=174, z0=0.8, z1=11, y=0.08, tile=5, edge=1.8, wet=0.85),

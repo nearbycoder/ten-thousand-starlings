@@ -75,7 +75,7 @@ arches = [{"x": 25, "y": 5.6, "hw": 3.0, "hh": 2.2, "tag": "pier"}, {"x": 78, "y
           {"x": 102, "y": 2.3, "hw": 2.9, "hh": 1.9, "tag": "bridge"}, {"x": 139.5, "y": 2.4, "hw": 2.0, "hh": 1.8, "tag": "hide"}, {"x": 161.4, "y": 4.6, "hw": 2.4, "hh": 3.4, "tag": "trees"}]
 lamps = [{"x": 28.84, "y": 3.58, "z": 2.3, "r": 5.5, "warm": 1, "tag": "pier"}, {"x": 44.84, "y": 2.97, "z": 8.1, "r": 4.5, "warm": 1, "tag": "boathouse"},
          {"x": 78.6, "y": 6.78, "z": 16.0, "r": 5, "warm": 1, "tag": "mill"}, {"x": 102.27, "y": 7.7, "z": 3.7, "r": 6, "warm": 1, "tag": "bridge"},
-         {"x": 130.07, "y": .62, "z": 3.1, "r": 3, "warm": 1, "tag": "eel traps"}, {"x": 142.4, "y": 5.66, "z": 7.6, "r": 4.5, "warm": 1, "tag": "hide"}, {"x": 69, "y": 4.6, "z": 146, "r": 13, "warm": 1, "tag": "church"}]
+         {"x": 130.07, "y": .62, "z": 3.1, "r": 3, "warm": 1, "tag": "eel traps"}, {"x": 142.4, "y": 5.6, "z": 7.6, "r": 4.5, "warm": 1, "tag": "hide"}, {"x": 69, "y": 4.6, "z": 146, "r": 13, "warm": 1, "tag": "church"}]
 grounds = [g for g in grounds if have(g["tex"][6:])]
 out = {"act": "marsh", "layers": sorted(L, key=lambda d: -d["z"]), "grounds": grounds, "arches": arches, "lamps": lamps}
 p = os.path.join(R, "unity/Assets/Resources/Acts/marsh.json")

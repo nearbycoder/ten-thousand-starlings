@@ -45,11 +45,11 @@ def boathouse(k):
     # the roof: both slopes, the near one missing a patch down to the laths
     ov, oe = .32, .40; s = (yr - ye) / W; A = lambda x, z: (x, yr + .06 - abs(z) * s, z); col = v(.255, .215, .175)
     shakes(k, A(-L - ov, W + oe), A(L + ov, W + oe), A(L + ov, 0), A(-L - ov, 0), 19, .185, col, .012, .24, .17, holes=((.70, .55, .060, .13),)); shakes(k, A(L + ov, -W - oe), A(-L - ov, -W - oe), A(-L - ov, 0), A(L + ov, 0), 12, .30, col, .01, .24, .17)
-    for q in range(11): x = -L - ov + .1 + q * (2 * L + 2 * ov - .2) / 10; k.shade(DARK, .2); B(k, WOOD, A(x, W + oe + .02), A(x, W - .4), X, .04, .05, .01) if q not in (0,) else None
+    for q in range(11): x = -L - ov + .1 + q * (2 * L + 2 * ov - .2) / 10; k.shade(DARK, .2); sg_ = .17 * math.sin((x + L + ov) / (2 * L + 2 * ov) * PI) * .4 + .17; a, b = A(x, W + oe + .02), A(x, W - .4); B(k, WOOD, (a[0], a[1] - sg_, a[2]), (b[0], b[1] - sg_ - .04, b[2]), X, .04, .05, .01) if q not in (0,) else None
     for sg in (1, -1): k.shade(v(.42, .38, .31), .15); a, b = A(-L - ov - .02, sg * (W + oe + .06)), A(-L - ov - .02, 0); B(k, WOOD, (a[0], a[1] - .05, a[2]), (b[0], b[1] - .03, b[2]), Y, .10, .024, .04)
     k.shade(v(.42, .38, .31), .1); B(k, WOOD, (-L - ov - .04, yr + .34, 0), (-L - ov - .04, yr - .62, 0), Z, .035, .03, .01)
     for a, b in ((-L - ov, -1.4), (-1.5, 1.6), (1.5, L + ov)): m = lambda x: yr + .10 - .17 * math.sin((x + L + ov) / (2 * L + 2 * ov) * PI); k.shade(DARK.mul(1.3), .2); B(k, WOOD, (a, m(a), .05), (b, m(b), .05), (0, .5, 1), .11, .022, .05); B(k, WOOD, (a, m(a), -.05), (b, m(b), -.05), (0, -.5, 1), .11, .022, .05)
-    for q in range(70): u, w = k.rr(.02, .98), k.r() ** 1.6 * .9; x = -L - ov + u * (2 * L + 2 * ov); z = (W + oe) * (1 - w); k.shade(v(.17, .21, .055), .4); y = A(x, z)[1] - .17 * math.sin(u * PI) * (.35 + .65 * w); r = k.rr(.03, .12); k.lump(PLAIN, V(x, y + .035, z), r * 1.5, .028 + r * .15, r, .5) if ((u - .70) / .08) ** 2 + ((w - .55) / .17) ** 2 > 1 else None
+    for q in range(420): c_ = q // 12; u, w = c01(_vn(c_ * 7.3, 1., 2.) * .5 + .5 + k.rr(-.035, .035)), c01((_vn(c_ * 3.7, 5., 2.) * .5 + .5) ** 1.5 * .85 + k.rr(-.03, .03)); x = -L - ov + u * (2 * L + 2 * ov); z = (W + oe) * (1 - w); k.shade(v(.150, .165, .070), .45); y = A(x, z)[1] - .17 * math.sin(u * PI) * (.35 + .65 * w); r = k.rr(.018, .058); k.lump(PLAIN, V(x, y + .046, z), r * 1.25, .016 + r * .22, r, .7) if ((u - .70) / .08) ** 2 + ((w - .55) / .17) ** 2 > 1 else None
     # stove pipe with a hat, a bent weathervane heron
     x, z = 2.3, .75; y = A(x, z)[1]; k.shade(RUST.mul(1.1), .2); k.tb(METAL, V(x, y - .2, z), V(x + .05, y + 1.05, z), .105, .10); k.turn(METAL, [pf(.10, 0), pf(.12, .01), pf(.12, .05), pf(.10, .06)], x + .02, y + .45, z, 20); k.turn(METAL, [pf(0, .17), pf(.19, .02), pf(.18, .0), pf(0, .10)], x + .05, y + 1.17, z, 20); [k.ln(METAL, V(x + .05 + .09 * math.cos(q * 2.1), y + 1.03, z + .09 * math.sin(q * 2.1)), V(x + .05 + .12 * math.cos(q * 2.1), y + 1.2, z + .12 * math.sin(q * 2.1)), .008) for q in range(3)]; R(k, (x, y + .8, z), (x - 1.5, A(x, .1)[1] - .02, .1), .02, .006)
     # what hangs on the long wall: net, oars, floats, a crab pot, a coil, the lamp by the door
@@ -71,11 +71,11 @@ def hide(k):
     """The birdwatchers' hide: thatch gone shaggy, crooked legs, a slot of lamplight with somebody in it."""
     k.view(-26, 6); L, W, y0, ye, yr = 2.05, 1.35, 3.25, 5.15, 6.55
     for x, z, dx in ((-1.75, 1.15, .24), (1.75, 1.15, -.26), (-1.75, -1.1, .20), (1.75, -1.1, -.22)): pile(k, x * 1.10, z * 1.12, y0 + .02, .15, dx=dx * .55, dz=-.08 * z, tide=.5, kelp=18)
-    for a, b in (((-2.0, .70, 1.30), (1.75, 2.95, 1.22)), ((2.0, .85, 1.36), (-1.70, 3.0, 1.26)), ((1.95, .75, -1.2), (1.80, 3.0, 1.1)), ((1.98, .85, 1.25), (1.80, 2.9, -1.1)), ((-1.95, .8, -1.25), (1.7, 2.9, -1.2))): k.shade(DARK, .3); k.tide = .5; B(k, WOOD, a, b, Y, .065, .032, .05); k.tide = -99.
+    for a, b in (((-1.86, 2.15, 1.32), (-.95, 3.12, 1.26)), ((1.86, 2.10, 1.34), (.90, 3.12, 1.26)), ((1.95, .75, -1.2), (1.80, 3.0, 1.1)), ((1.98, .85, 1.25), (1.80, 2.9, -1.1)), ((-1.95, .8, -1.25), (1.7, 2.9, -1.2))): k.shade(DARK, .3); k.tide = .5; B(k, WOOD, a, b, Y, .065, .032, .05); k.tide = -99.
     for z in (-W + .05, W - .05): k.shade(DARK, .2); B(k, WOOD, (-L - .35, y0, z), (L + .35, y0, z), Y, .10, .06, .04)
     decking(k, -L - .30, L + .32, -W - .15, W + .20, lambda x: y0 + .12, .085, .0)
     for x in (-L, 0, L): k.shade(DARK, .2); B(k, WOOD, (x, y0 - .10, -W - .1), (x, y0 - .10, W + .12), Y, .06, .05, .02)
-    c = v(.29, .235, .175); fl = y0 + .15; a0, a1 = fl + 1.0, fl + 1.42
+    c = v(.29, .235, .175); fl = y0 + .15; a0, a1 = fl + .60, fl + 1.04
     P = cladding(k, (-L, W), (L, W), fl, ye + .05, [(.42, 3.72, a0, a1)], up=False, w=.080, c=c, vary=.42, gone=.0); gab = lambda s: ye + (yr - ye) * (1 - abs(s - W) / W)
     for s in (-L, L): cladding(k, (s, W), (s, -W), fl, gab, [(.55, 2.1, a0, a1)] if s > 0 else (), up=False, w=.080, c=c, vary=.42, gone=.0)
     k.c = v(.035, .026, .020); k.bx(PLAIN, -L + .08, fl, -W + .08, L - .08, a0 - .12, W - .06); k.bx(PLAIN, -L + .08, a1 + .05, -W + .08, L - .08, ye + .1, W - .06)
@@ -83,7 +83,7 @@ def hide(k):
     k.c = v(.030, .022, .018); carve(k, PLAIN, lambda q: melt(egg(q, (-.55, a0 + .30, .55), (.105, .135, .11)), egg(q, (-.55, a0 - .02, .5), (.27, .16, .16)), egg(q, (-.55, a0 + .385, .55), (.15, .035, .13)), seg(q, (-.36, a0 + .02, .7), (-.42, a0 + .27, .72), .05), s=.04), (-.95, a0 - .25, .2), (-.1, a0 + .55, .9), .02); k.tb(METAL, V(-.46, a0 + .28, .74), V(-.20, a0 + .27, W + .12), .034, .042)
     for x in (-.4, 1.15): k.shade(DARK, .2); B(k, WOOD, (x + .1, a0 - .02, W + .02), (x + .1, a1 + .02, W + .02), X, .035, .03, .0)
     k.shade(GREY, .1); B(k, WOOD, P(.30, a0 - .03, .12), P(3.82, a0 - .05, .12), Z, .13, .016, .02); k.shade(c.mul(.9), .2); B(k, WOOD, P(.35, a1 + .03, .06), P(3.8, a1 + .03, .06), Y, .05, .03, .02); f0, f1 = P(.42, a1 + .02, .06), P(3.72, a1 + .02, .06); k.shade(c, .3)
-    for q in range(3): k.shade(c.mul(.95), .3); z = .10 + .17 * q; B(k, WOOD, (f0[0] + 2.35, f0[1] + .05 + .13 * q, f0[2] + z), (f1[0], f1[1] + .05 + .12 * q, f1[2] + z), (0, .6, 1), .092, .014, .01)
+    for q in range(1): k.shade(c.mul(.95), .3); z = .10 + .17 * q; B(k, WOOD, (f0[0] + 2.35, f0[1] + .05 + .13 * q, f0[2] + z), (f1[0], f1[1] + .05 + .12 * q, f1[2] + z), (0, .6, 1), .092, .014, .01)
     for x, z in ((-L, W), (L, W), (L, -W), (-L, -W)): k.shade(DARK, .15); B(k, WOOD, (x * 1.012, fl - .05, z * 1.018), (x * 1.012, ye + .05, z * 1.018), X, .06, .055, .02)
     # thatch: a thick coat with combed straw standing off it
     ov, oe = .42, .46; s = (yr - ye) / W
@@ -91,7 +91,7 @@ def hide(k):
         n = _unit3(np.array((0, W, sg * (yr - ye)))) ; u, w = np.meshgrid(np.linspace(0, 1, 80), np.linspace(0, 1, 34)); x = (-L - ov) + (2 * L + 2 * ov) * u; z = sg * (W + oe) * (1 - w); y = yr + .02 - (W + oe) * (1 - w) * s; th = .27 + .06 * nfbm(x * 1.3, w * 3, sg * 4., 3) + .03 * nfbm(x * 7, w * 3, 2, 2) - .14 * np.exp(-((x - .9) ** 2 / .12 + (w - .45) ** 2 / .02)); y = y - .10 * np.sin(u * PI) * w; Q = np.stack([x, y, z], -1) + n * th[..., None]; e = np.minimum(np.minimum(u, 1 - u) * 14, 1) ** .5; Q -= n * ((1 - e) * .16)[..., None]; k.c = v(.40, .295, .155)
         t = (1 + .55 * nfbm(x * 2, w * 4, 3, 3)) * (1 - .25 * nst(.25, 0, w)); g = nst(.05, .5, nfbm(x * .9, w * 2.2, 8, 3))[..., None]; C = t[..., None] * (1 - .55 * g) + np.array((.35, .75, .35)) * .55 * g; Q2 = Q if sg > 0 else Q[:, ::-1]; k.lattice(THATCH, Q2, np.stack([x / 1.6, w * 2.0 / 1.6], -1) if sg > 0 else np.stack([x / 1.6, w * 2.0 / 1.6], -1)[:, ::-1], tone=(C if sg > 0 else C[:, ::-1]).reshape(-1, 3)); k.c = v(.13, .092, .050); k.lattice(THATCH, np.stack([np.stack([x[0], y[0] - .02, z[0] - sg * .1], -1), Q[0]]))
         for q in range(1500 if sg > 0 else 500): i, j = k.r(), k.r() ** 1.5 * .97; a = Q[int(j * 33), int(i * 79)]; k.shade(v(.46, .34, .18), .5); d = np.array((k.rr(-.25, .25), -s, sg)) + n * k.rr(.02, .22); k.blade(REED, V(*(a + n * .005)), V(*d), k.rr(.14, .34), .0085, .15, k.rr(-.5, .5))
-        for q in range(620 if sg > 0 else 200): i = k.r(); a = Q[0, int(i * 79)] - n * k.rr(0, .28); k.shade(v(.44, .32, .165), .5); k.blade(REED, V(*a), V(k.rr(-.22, .22), -1.1, sg * .55), k.rr(.12, .42), .009, .15, k.rr(-.5, .5))
+        for q in range(620 if sg > 0 else 200): i = k.r(); a = Q[0, int(i * 79)] - n * k.rr(0, .28); k.shade(v(.44, .32, .165), .5); k.blade(REED, V(*a), V(k.rr(-.22, .22), -1.1, sg * .55), k.rr(.08, .22 if sg > 0 else .42), .009, .15, k.rr(-.5, .5))
     for ex in (-1, 1):
         for q in range(420): w = k.r(); z = k.rr(-1, 1) * (W + oe); y = yr - abs(z) * s + k.rr(-.02, .30); k.shade(v(.42, .31, .16), .5); k.blade(REED, V(ex * (L + ov - .06), y, z), V(ex * k.rr(.3, 1.), -.9, k.rr(-.2, .2)), k.rr(.10, .26), .009, .3, k.rr(.4, 1.1))
     # ridge roll, pegged, with a straw bird on it
@@ -294,3 +294,25 @@ def eeltraps(k):
     for q in range(11): t = q / 10; a = np.linspace(0, math.tau, 30); k.shade(v(.46, .32, .16), .3); k._sweep(REED, np.stack([.62 + (.195 + .08 * t) * np.cos(a), .10 + .34 * t + .005 * np.sin(a * 13), .86 + (.155 + .06 * t) * np.sin(a)], 1), .012 + .006 * (q == 10), 5, False)
     for q in range(5): a = np.linspace(0, 1, 14); k.shade(v(.10, .115, .095), .2); k._sweep(METAL, np.stack([.44 + .36 * a, .42 + .045 * np.sin(a * 7 + q), .76 + .05 * q + .03 * np.sin(a * 9 + q)], 1), .022 * np.sin(np.clip(a, .06, .97) * PI) ** .5, 7)
     lamp(k, -.55, .60, .86, 1.0); grass(k, -3.1, 2.7, -.05, -.5, .5, 260, (.25, .85), w=.011); k.bed(2.2, 3.2, -.4, -.8, -.1, 34, 1.3, 2.3, .1, v(.44, .32, .14), v(.42, .29, .19))
+
+@card(30)
+def flags(k):
+    """Two old spars lashed behind the pier end and a line of faded signal flags between them: the low sun comes through."""
+    k.view(0, 7); top = {}
+    for sx, h, dx in ((-1, 9.05, -.10), (1, 9.45, .16)):
+        x = 3.35 * sx; k.shade(DARK, .1); k.tide = .5; k.pole(WOOD, V(x, -1.6, -1.35), V(x + dx, h, -1.35), .115, .050, .07); k.tide = -99.; weed(k, x, -1.35, .11, .05, .6, 14); top[sx] = np.array((x + dx, h - .22, -1.35))
+        for y in (1.25, 3.1): wrap(k, x + dx * y / h, y, -1.35, .098, 5, .019)
+        k.shade(v(.40, .31, .20), .1); k.el(WOOD, x + dx, h + .04, -1.35, .085, .075, .085); R(k, tuple(top[sx]), (x + sx * 1.25, 1.45, -1.2), .16, .012)
+    a, b = top[-1], top[1]; L = lambda t: a + (b - a) * np.asarray(t, float)[..., None] + np.stack([0 * np.asarray(t, float), -.78 * 4 * np.asarray(t, float) * (1 - np.asarray(t, float)), 0 * np.asarray(t, float)], -1)
+    rope(k, L(np.linspace(0, 1, 60)), .013)
+    cols = [v(.66, .17, .09), v(.72, .66, .50), v(.13, .34, .36), v(.70, .44, .11), v(.72, .66, .50), v(.18, .24, .42)]; t = .045
+    for q in range(14):
+        w = k.rr(.044, .060); e = t + w
+        if e > .97: break
+        if q != 9:
+            n, m = 14, 14; u, g = np.meshgrid(np.linspace(0, 1, n), np.linspace(0, 1, m)); hh = k.rr(.58, .84); P = L(t + (e - t) * u); tri = q % 3 != 1; ph = k.rr(0, 6)
+            mid = L(np.full_like(u, (t + e) / 2)); P = P * (1 - g[..., None] * (.92 if tri else .04)) + mid * (g[..., None] * (.92 if tri else .04)); P[..., 1] -= hh * g; P[..., 0] -= .22 * hh * g ** 1.4; P[..., 2] += (.07 * np.sin(u * 5 + g * 4 + ph)) * g; P[..., 1] += .03 * nfbm(u * 5 + q * 9, g * 5, 1, 2) * g
+            c = cols[(q * 5 + q // 4) % 6]; tn = 1 + .35 * nfbm(u * 3 + q * 4, g * 3, 2, 3) - .18 * g; T3 = np.repeat(tn[..., None], 3, -1)
+            if q % 3 == 1: T3 = np.where((np.abs(u - .5) < .17)[..., None], T3 * np.array((.72, .66, .50)) / np.array((c.x, c.y, c.z)) * (.95 if q % 2 else .45), T3)
+            k.c = c; k.lattice(CLOTH, P, tone=T3.reshape(-1, 3))
+        t = e + k.rr(.012, .022)
