@@ -15,7 +15,7 @@ Q=1.05                                     # top of the quay
 # --- far: hills with their terraces, then the town's roofs in the haze
 add("hills",-40,1.0,320,170,repeat=3,shadow=False,tint="#d9d4ee")
 add("hills",10,0.4,210,132,repeat=3,flip=True,shadow=False,tint="#e6dff0")
-add("mill",100,0.6,96,40); add("chimney",123,0.6,99,6.6,tag="smoke"); add("chimney",22,0.6,150,7.5,tag="smoke",tint="#d8d2e6")
+add("mill",100,0.6,96,40); add("chimney",123,0.6,99,6.6); add("chimney",22,0.6,150,7.5,tint="#d8d2e6")
 add("mill",4,0.6,156,42,tint="#dcd6ea"); add("gasometer",30,0.4,78,30)
 add("gasometer",186,0.4,120,30,tint="#dcd8ea"); add("church",166,0.8,40,21.2)
 add("rooftops",-22,0.8,44,37,repeat=6); add("terrace_houses",-26,0.9,28,24,repeat=9,gap=3.5,jitter=1.2)
@@ -44,6 +44,10 @@ add("narrowboat",6.5,-0.02,1.6,19.8,tag="boat"); add("narrowboat2",70,-0.02,1.7,
 # --- close to the eye
 add("railings",-7,0.35,-4.2,12,repeat=2); add("railings",100,0.35,-4.2,12); add("railings",164,0.35,-4.2,12,repeat=2)
 add("branches",8,8.8,-3.0,16,sway=.4,shadow=False); add("branches",100,9.4,-3.0,16,sway=.4,shadow=False,flip=True)
+# --- smoke: the picture's foot leaves the pot 12 % in from its left side (smoke.py); only smoke has the tag, for the game lets it drift
+def smoke(card,x,y,z,w,**k): L.append(dict(card="town/"+card,x=round(x+.38*w,3),y=round(y,3),z=z,w=w,flip=False,sway=0,shadow=False,glow=1,tint="#ffffff",repeat=0,gap=0,jitter=0,tag="smoke") | k)
+smoke("smoke_mill",122.6,51.0,99.5,40); smoke("smoke_mill",21.6,58.0,150.5,46,tint="#dcd6ea")
+for x,y,z,w in ((51.0,14.3,12.9,3.4),(72.7,15.6,12.4,3.0),(90.0,14.3,12.9,3.2),(103.2,14.4,12.9,2.8),(1.3,11.6,13.4,3.2),(33.5,11.6,13.8,3.0),(171.6,11.6,13.4,3.2),(183.6,15.6,12.8,3.0)): smoke("smoke_house",x,y,z,w)
 G=[dict(tex="town/cobbles",x0=-40,x1=230,z0=5.2,z1=40,y=Q,tile=4,edge=.6,wet=.75),
    dict(tex="town/quay_stone",x0=-40,x1=110.5,z0=2.9,z1=5.6,y=Q,tile=4,edge=.25,wet=.85),dict(tex="town/quay_stone",x0=154.5,x1=230,z0=2.9,z1=5.6,y=Q,tile=4,edge=.25,wet=.85)]
 A=[dict(x=38,y=3.4,hw=4,hh=3,tag="canal")]+[dict(x=x,y=7,hw=4.2,hh=5.6,tag="viaduct") for x in (116,127,138,149)]
