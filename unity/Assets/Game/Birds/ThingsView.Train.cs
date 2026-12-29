@@ -17,7 +17,7 @@ namespace Starlings
         }
         void DrawTrain(Seen s, float dt)
         {
-            if (!trainGo) MakeTrain(); trainSeen = mark; var t = s.t; float a = s.fade, nose = t.X + 2, z = 8.6f, y = t.Y - 1.2f + Mathf.Sin(T * 23) * .012f, L = trainW, v = Mathf.Max(1, t.VX); trainGo.transform.position = new Vector3(nose - L * .5f, y, z);
+            if (!trainGo) MakeTrain(); trainSeen = mark; var t = s.t; float a = s.fade, nose = t.X + 2, L = trainW, mid = nose - L * .5f, on = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(96, 118, mid)) * (1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(150, 172, mid))), z = Mathf.Lerp(18, 5.6f, on), y = t.Y + 1.8f + Mathf.Sin(T * 23) * .012f, v = Mathf.Max(1, t.VX); trainGo.transform.position = new Vector3(nose - L * .5f, y, z);
             paint.Lit = 1; paint.Add = 0;
             if (!trainArt) for (int c = 0; c < 3; c++)
             {   // three coaches in a few wide pulls, windows lit

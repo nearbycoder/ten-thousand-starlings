@@ -1,0 +1,16 @@
+#!/bin/bash
+# tools/trailer.sh   cuts press/trailer.mp4 (1080p30, own music) and press/loop.mp4 (silent, 720p) from the films shots/tr-1..8.mp4, which tools/shot.sh makes from the running game (video=N; the lines are at the end of this file).
+# The music is the ending's: 80 beats a minute, so a bar and a half is 4.5 s and every cut falls on a chord.
+set -euo pipefail; cd "$(dirname "$0")/.."; T=$(mktemp -d); trap 'rm -rf "$T"' EXIT; F=unity/Assets/Resources/Fonts/SortsMillGoudy.ttf; M=unity/Assets/Resources/Audio/music/ending.ogg
+words() { magick -size 1920x1080 xc:none -font "$F" -pointsize "$3" -gravity "$4" -fill 'rgba(20,12,28,0.75)' -annotate "$5" "$2" -blur 0x9 -fill '#fff3dc' -annotate "$5" "$2" PNG32:"$T/$1.png"; }
+words a "You are one starling at dusk." 78 South +0+150; words b "By the end, there are ten thousand of you." 78 South +0+150; words c $'Ten Thousand\nStarlings' 190 Center +0-40; words d "Free, in your browser. Also for Windows, Mac, Linux and Android." 46 South +0+120
+L=(4.5 4.5 4.5 4.5 4.5 3 6 9); I=(); G=""; C=""; for i in 0 1 2 3 4 5 6 7; do I+=(-i "shots/tr-$((i + 1)).mp4"); G+="[$i:v]trim=0:${L[$i]},setpts=PTS-STARTPTS,fps=30,settb=AVTB[v$i];"; C+="[v$i]"; done
+for k in a b c d; do I+=(-loop 1 -t 41 -i "$T/$k.png"); done
+fade() { echo "[$1:v]format=rgba,fade=in:st=$3:d=0.7:alpha=1,fade=out:st=$4:d=0.6:alpha=1[$2];"; }
+G+="${C}concat=n=8:v=1[cut];$(fade 8 ta 0.8 3.8)$(fade 9 tb 26 30.6)$(fade 10 tc 34 60)$(fade 11 td 35.5 60)"
+G+="[cut][ta]overlay=enable='between(t,0,4.5)'[x1];[x1][tb]overlay=enable='between(t,25.5,31.5)'[x2];[x2][tc]overlay=enable='gte(t,33.5)'[x3];[x3][td]overlay=enable='gte(t,33.5)',fade=in:0:20,fade=out:st=39.6:d=0.9,format=yuv420p[v]"
+ffmpeg -y -loglevel error "${I[@]}" -i "$M" -filter_complex "$G;[12:a]atrim=0:40.5,afade=in:st=0:d=0.4,afade=out:st=37.8:d=2.7,loudnorm=I=-15:TP=-1.2:LRA=14,aresample=48000[a]" -map '[v]' -map '[a]' -t 40.5 -c:v libx264 -preset slow -crf 19 -maxrate 14M -bufsize 24M -c:a aac -b:a 192k -movflags +faststart -metadata title="Ten Thousand Starlings" press/trailer.mp4
+# the loop: two moments that end where they began, melted together
+ffmpeg -y -loglevel error -i shots/tr-7.mp4 -i shots/tr-2.mp4 -filter_complex "[0:v]trim=0:4.6,setpts=PTS-STARTPTS,scale=1280:720,fps=30,settb=AVTB,split[a][a2];[1:v]trim=0:4,setpts=PTS-STARTPTS,scale=1280:720,fps=30,settb=AVTB[b];[a2]trim=0:0.6,setpts=PTS-STARTPTS[h];[a]trim=0.6:4.6,setpts=PTS-STARTPTS[a1];[a1][b]xfade=duration=0.6:offset=3.4[m];[m][h]xfade=duration=0.6:offset=6.8,format=yuv420p[v]" -map '[v]' -an -c:v libx264 -preset slow -crf 24 -maxrate 3800k -bufsize 6000k -movflags +faststart press/loop.mp4
+for f in press/trailer.mp4 press/loop.mp4; do ffprobe -v error -show_entries format=duration,size -of csv=p=0 $f; done
+# tools/shot.sh tr "act=marsh flock=1 dusk=0.1 t=1.5 video=5 x=28 y=8 lead=sweep" "act=marsh flock=140 dusk=0.15 t=3 video=5 x=52 y=8 lead=circle hud=1" "act=town flock=600 dusk=0.35 t=2.5 video=5 x=50 y=9 lead=figure8" "act=coast flock=1800 dusk=0.35 t=2.5 video=5 x=60 y=10 lead=flick" "act=city flock=4500 dusk=0.7 t=2.5 video=5.5 x=60 y=16 lead=circle" "phase=roost act=marsh flock=300 dusk=0.4 t=3 video=3.5 hud=1" "act=crossing flock=8500 dusk=0.35 t=2.5 video=6 x=50 y=12 lead=figure8" "phase=ending act=marsh flock=10000 t=4 video=9 lead=figure8"
