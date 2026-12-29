@@ -36,7 +36,7 @@ namespace Starlings
 #if !UNITY_WEBGL
         public static bool Ready(ActId a) => true; public static bool Failed(ActId a) => false; public static float Progress(ActId a) => 1; public static void Tick(ActId now, int open) { } public static void Need(ActId a) { }
 #else
-        sealed class Pack { public string Name, File; public AssetBundle Bundle; public UnityWebRequest Req; public AssetBundleCreateRequest Open; public bool Wanted, Warm; public int Tries; public float RetryAt; }
+        sealed class Pack { public string Name, File; public AssetBundle Bundle; public UnityWebRequest Req; public AssetBundleCreateRequest Open; public bool Wanted, Warm; public int Tries; public float RetryAt, DropAt; }
         /// Throws the bytes away: only the browser's own store should have them.
         sealed class Sink : DownloadHandlerScript { public Sink() : base(new byte[1 << 16]) { } protected override bool ReceiveData(byte[] d, int n) => true; }
         static Dictionary<string, Pack> _packs; static Pack _warming; static UnityWebRequest _warmReq; static float _warmAt = 20;
@@ -59,7 +59,7 @@ namespace Starlings
         static string Url(Pack p) => Application.streamingAssetsPath + "/acts/" + p.File;
         public static void Need(ActId a)
         {
-            var p = Find(Name(a)); foreach (var q in _packs.Values) if (q != p) { q.Wanted = false; if (q.Bundle) { q.Bundle.Unload(false); q.Bundle = null; } }      // what is on screen now stays until its materials go
+            var p = Find(Name(a)); foreach (var q in _packs.Values) if (q != p) { if (q.Wanted) q.DropAt = Time.realtimeSinceStartup + 10; q.Wanted = false; }      // it goes a little later: its music is still fading (Tick)
             if (p != null) p.Wanted = true;
         }
         /// Every frame. now = the act being played, open = how many acts are open.
@@ -68,6 +68,7 @@ namespace Starlings
             Find(""); float t = Time.realtimeSinceStartup; bool busy = false;
             foreach (var p in _packs.Values)
             {
+                if (!p.Wanted && p.Bundle && t >= p.DropAt) { p.Bundle.Unload(false); p.Bundle = null; }
                 if (p.Open != null) { busy = true; if (!p.Open.isDone) continue; p.Bundle = p.Open.assetBundle; p.Open = null; if (!p.Bundle) { p.Tries++; p.RetryAt = t + 5; } else { p.Tries = 0; p.Warm = true; if (!p.Wanted) { p.Bundle.Unload(false); p.Bundle = null; } } continue; }
                 if (p.Req != null)
                 {

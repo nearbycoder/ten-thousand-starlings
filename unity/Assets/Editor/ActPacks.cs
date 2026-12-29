@@ -15,7 +15,7 @@ namespace Starlings.EditorTools
 
         static void Make(bool phone)
         {
-            string kind = phone ? "astc" : "dxt"; if (!AssetDatabase.IsValidFolder(Home)) AssetDatabase.CreateFolder("Assets", "ActPacks");
+            OneGrain(); string kind = phone ? "astc" : "dxt"; if (!AssetDatabase.IsValidFolder(Home)) AssetDatabase.CreateFolder("Assets", "ActPacks");
             foreach (var a in Acts) { string from = "Assets/Resources/Cards/" + a, to = Home + "/" + a; if (AssetDatabase.IsValidFolder(from)) { if (AssetDatabase.IsValidFolder(to)) AssetDatabase.DeleteAsset(to); var e = AssetDatabase.MoveAsset(from, to); if (e != "") Debug.LogError("PACKS " + e); } }
             foreach (var a in Acts) foreach (var f in Songs("Assets/Resources/Audio/music", a)) { var e = AssetDatabase.MoveAsset(f, Home + "/" + a + "/" + Path.GetFileName(f)); if (e != "") Debug.LogError("PACKS " + e); }
             string tmp = "Temp/packs-" + kind, dir = Out + "/" + kind; if (Directory.Exists(tmp)) Directory.Delete(tmp, true); Directory.CreateDirectory(tmp); if (Directory.Exists(dir)) Directory.Delete(dir, true); Directory.CreateDirectory(dir);
@@ -34,6 +34,18 @@ namespace Starlings.EditorTools
                 Debug.Log("BUILD act pack " + kind + " " + d.assetBundleName + " " + (new FileInfo(dir + "/" + name).Length / 1048576f).ToString("0.0") + " MB, " + d.assetNames.Length + " pictures and stems");
             }
             File.WriteAllText(List, string.Join("\n", lines) + "\n"); AssetDatabase.Refresh();
+        }
+        /// The pipeline ships ten film grain pictures (2.5 MB that do not pack) and the game uses the first. The other nine places get the first one too.
+        static void OneGrain()
+        {
+            try
+            {
+                var t = typeof(UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset).Assembly.GetType("UnityEngine.Rendering.Universal.UniversalRenderPipelineFilmGrainResources");
+                var get = typeof(UnityEngine.Rendering.GraphicsSettings).GetMethods().First(m => m.Name == "GetRenderPipelineSettings" && m.IsGenericMethod && m.GetParameters().Length == 0); var o = get.MakeGenericMethod(t).Invoke(null, null);
+                var p = t.GetProperty("textures"); var a = (Texture2D[])p.GetValue(o); if (a == null || a.Length < 2 || !a[0]) { Debug.LogWarning("PACKS no grain list"); return; }
+                p.SetValue(o, Enumerable.Repeat(a[0], a.Length).ToArray()); foreach (var g in Resources.FindObjectsOfTypeAll<UnityEngine.Rendering.RenderPipelineGlobalSettings>()) EditorUtility.SetDirty(g); AssetDatabase.SaveAssets(); Debug.Log("PACKS one grain picture instead of " + a.Length);
+            }
+            catch (System.Exception e) { Debug.LogWarning("PACKS grain: " + e.Message); }
         }
         static string[] Songs(string dir, string act) => Directory.GetFiles(dir, act + "_*.ogg").Select(f => f.Replace('\\', '/')).OrderBy(f => f, System.StringComparer.Ordinal).ToArray();
         /// Apps carry everything: put back what a web build in the same copy took away.

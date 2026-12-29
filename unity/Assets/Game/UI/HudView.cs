@@ -43,7 +43,8 @@ namespace Starlings
         void Measure(bool force)
         {
             int w = Mathf.Max(64, D.Cam ? D.Cam.pixelWidth : Screen.width), h = Mathf.Max(64, D.Cam ? D.Cam.pixelHeight : Screen.height); var sa = Screen.safeArea; if (!force && w == _sw && h == _sh && !_rebuild && sa == _saWas) return; _sw = w; _sh = h; _saWas = sa; _rebuild = false;
-            float dpr = 1, dpi = Screen.dpi; if (!D.Capturing && !D.Args.Has("shot")) { if (Application.isMobilePlatform) dpr = Mathf.Clamp((dpi > 60 ? dpi : 320) / 160f, 1, 4.5f); else if (Application.platform == RuntimePlatform.WebGLPlayer) dpr = Mathf.Clamp(dpi > 60 ? dpi / 96f : 1, 1, 4); }
+            float dpr = 1, dpi = Screen.dpi; if (!D.Capturing && !D.Args.Has("shot")) { if (Application.platform == RuntimePlatform.WebGLPlayer) { float css = WebPage.Wide; dpr = Mathf.Clamp(css > 60 ? w / css : 1, .5f, 4); }   // a phone's browser calls itself a mobile platform too, with a dpi of its own invention
+                else if (Application.isMobilePlatform) dpr = Mathf.Clamp((dpi > 60 ? dpi : 320) / 160f, 1, 4.5f); }
             float cw = w / dpr, ch = h / dpr; float shortSide = Mathf.Min(cw, ch); float k = shortSide >= 600 ? Mathf.Clamp(Mathf.Min(ch / 760f, cw / 760f), .9f, 5f) : shortSide < 350 ? Mathf.Max(.72f, shortSide / 350f) : 1; _scale = dpr * k; _panel.scale = _scale; W = w / _scale; H = h / _scale;
             bool real = Screen.width == w && Screen.height == h && sa.width > 1; _area = real ? new Rect(sa.xMin / _scale, (h - sa.yMax) / _scale, (w - sa.xMax) / _scale, sa.yMin / _scale) : new Rect(0, 0, 0, 0); float m = Mathf.Min(W, H) < 480 ? 10 : 20; _area = new Rect(Mathf.Max(m, _area.x + 4), Mathf.Max(m * .7f, _area.y + 2), Mathf.Max(m, _area.width + 4), Mathf.Max(m * .8f, _area.height + 2));
             Build();

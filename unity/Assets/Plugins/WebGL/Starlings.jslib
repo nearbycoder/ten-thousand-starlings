@@ -27,6 +27,8 @@ mergeInto(LibraryManager.library, {
   TtsPut: function (k, v) { try { var s = UTF8ToString(v); if (s) localStorage.setItem(UTF8ToString(k), s); else localStorage.removeItem(UTF8ToString(k)); } catch (e) {} },
   TtsGet__deps: ['$tts', '$FS'], TtsGet: function (k) { var s = ''; try { s = localStorage.getItem(UTF8ToString(k)) || ''; } catch (e) {} return tts.str(s); },
   TtsCopy: function (t) { var s = UTF8ToString(t); function old() { var a = document.createElement('textarea'); a.value = s; a.style.position = 'fixed'; a.style.opacity = 0; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch (e) {} a.remove(); } try { navigator.clipboard.writeText(s).catch(old); } catch (e) { old(); } },
+  // How wide the picture is on the page, in CSS pixels: what words must be measured in.
+  TtsWide: function () { var c = Module['canvas']; return c && c.clientWidth || window.innerWidth || 0; },
   TtsCalm: function () { try { return matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 0; } catch (e) { return 0; } },
   TtsMobile: function () { try { return (/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform))) ? 1 : 0; } catch (e) { return 0; } },
   TtsMemory: function () { try { return navigator.deviceMemory || 4; } catch (e) { return 4; } },
