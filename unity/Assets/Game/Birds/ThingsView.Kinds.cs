@@ -208,9 +208,9 @@ namespace Starlings
                 for (int j = 0; j <= m; j++)
                 {
                     float w = j / (float)m, along, off; if (curl && w > .62f) { float q2 = (w - .62f) / .38f, an = -1.57f + q2 * 4.9f, rr = cr * (1 - .62f * q2); along = .62f * L * .75f + Mathf.Cos(an) * rr; off = (Mathf.Sin(an) * rr + cr) * dir; } else { along = w * L * .75f; off = 0; }
-                    float px = -L + u0 * L * 1.45f + along - L * .1f, wv = Mathf.Sin(px * .35f + T * .9f + h * 6) * H * .14f + row + off; paint.To(t.X + dx * px - dy * wv, t.Y + dy * px + dx * wv, (h - .5f) * 2, .115f * U * (.6f + .8f * h) * Fx.Hump(w * .95f + .03f));
+                    float px = -L + u0 * L * 1.45f + along - L * .1f, wv = Mathf.Sin(px * .35f + T * .9f + h * 6) * H * .14f + row + off; paint.To(t.X + dx * px - dy * wv, t.Y + dy * px + dx * wv, (h - .5f) * 2, .062f * U * (.5f + .8f * h) * Fx.Hump(w * .95f + .03f));
                 }
-                paint.Add = .30f + .2f * e; paint.Pull(i & 7, Cream.FxA(a * k * (.45f + .45f * e)));
+                paint.Add = .30f + .2f * e; paint.Pull(i & 7, Cream.FxA(a * k * (.30f + .42f * e)));
             }
             paint.Lit = 1; for (int i = 0; i < 9; i++) { float h = Fx.H(t.Id + 8, i), sp = s.tt * (1.1f + h) + h * 7, u = sp - Mathf.Floor(sp), px = (u * 2 - 1) * L, wv = (Fx.H(i, 4) * 2 - 1) * H * .8f + Mathf.Sin(u * 14 + h * 9) * .5f; paint.Add = 0; paint.Pic(t.X + dx * px - dy * wv, t.Y + dy * px + dx * wv, -.5f, .13f * U, u * 22 + h * 6, FxCanvas.Leaf + i % 3, Rust.FxA(a * Fx.Hump(u)), 0, .4f + .6f * Mathf.Abs(Mathf.Sin(u * 20))); }
             paint.Add = 0;

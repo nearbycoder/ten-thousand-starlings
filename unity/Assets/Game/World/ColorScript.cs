@@ -74,16 +74,16 @@ namespace Starlings
             d.AmbTop = C("5562a8", 0.35f); d.AmbBot = C("352f50", 0.25f); d.Fog = C("3c3b6c", 0.21f); d.Water = C("0b1022", 0.28f); d.SunEl = 10; d.SunAz = 12; d.SunSize = 0.022f; d.Moon = 1; d.Stars = 0.6f; d.Rain = 0.15f; d.Exposure = 1.42f;
             return new[] { a, b, c, d };
         }
-        // The Front. A sulphur break under an indigo storm, teal sea, chalk.
+        // The Front. A pale gold break under a blue storm, teal sea, white chalk.
         static Light0[] Coast()
         {
-            var a = new Light0 { T = 0, Hor = C("ffe07c", 1.55f), Mid = C("7c98b4", 0.70f), Zen = C("445c92", 0.44f), Glow = C("ffdc70", 1.6f), Sun = C("ffdf90", 2.9f), CloudLit = C("ffe49c", 1.45f), CloudDark = C("53648e", 0.62f),
-                AmbTop = C("90a6b8", 0.60f), AmbBot = C("5a7a74", 0.36f), Fog = C("90a4ac", 0.54f), Water = C("12504e", 0.50f), Lamp = C("ffba66", 2.6f), SunEl = 5.6f, SunAz = -8, SunSize = 0.026f,
-                FogDens = 0.0060f, FogFall = 0.050f, FogStart = 10, FogMax = 0.90f, Cover = 0.70f, Lamps = 0.2f, Exposure = 1.02f, Swell = 0.55f, Foam = 0.75f, Rain = 0.0f, Shaft = 1.3f, Wind = 0.85f, Mist = 0.30f, Sat = 1.05f };
-            var b = a; b.T = 0.36f; b.Hor = C("f4c45c", 1.45f); b.Mid = C("586e98", 0.50f); b.Zen = C("2f3f66", 0.32f); b.Glow = C("ffbe48", 1.6f); b.Sun = C("ffc665", 2.7f); b.CloudLit = C("f6c884", 1.15f); b.CloudDark = C("3b4a7e", 0.55f);
-            b.AmbTop = C("7488a8", 0.50f); b.AmbBot = C("44625f", 0.31f); b.Fog = C("6d7f90", 0.40f); b.Water = C("0f4246", 0.42f); b.SunEl = 3.2f; b.Lamps = 0.6f; b.Rain = 0.35f; b.Swell = 0.75f; b.Wind = 1f; b.Exposure = 1.10f; b.Cover = 0.78f;
-            var c = b; c.T = 0.68f; c.Hor = C("a08a70", 0.76f); c.Mid = C("3e4c72", 0.34f); c.Zen = C("1a254c", 0.24f); c.Glow = C("e09a58", 0.7f); c.Sun = C("e2a878", 1.2f); c.CloudLit = C("a89ca4", 0.66f); c.CloudDark = C("2a3a6c", 0.42f);
-            c.AmbTop = C("5e72a4", 0.42f); c.AmbBot = C("2f4654", 0.28f); c.Fog = C("4e5a74", 0.28f); c.Water = C("0a2c38", 0.36f); c.SunEl = -1.6f; c.Lamps = 1f; c.Rain = 0.55f; c.Stars = 0.1f; c.Exposure = 1.25f; c.Shaft = 0.6f;
+            var a = new Light0 { T = 0, Hor = C("ffe6ac", 1.55f), Mid = C("7fb2c8", 0.80f), Zen = C("3f6ca0", 0.52f), Glow = C("ffdc70", 1.6f), Sun = C("ffe9bc", 3.1f), CloudLit = C("fff0d4", 1.45f), CloudDark = C("52789c", 0.66f),
+                AmbTop = C("9cc2da", 0.76f), AmbBot = C("5f9298", 0.44f), Fog = C("a4c6d0", 0.62f), Water = C("0f5c66", 0.58f), Lamp = C("ffba66", 2.6f), SunEl = 5.6f, SunAz = -8, SunSize = 0.026f,
+                FogDens = 0.0060f, FogFall = 0.050f, FogStart = 10, FogMax = 0.90f, Cover = 0.70f, Lamps = 0.2f, Exposure = 1.12f, Swell = 0.55f, Foam = 0.75f, Rain = 0.0f, Shaft = 1.3f, Wind = 0.85f, Mist = 0.30f, Sat = 1.12f };
+            var b = a; b.T = 0.36f; b.Hor = C("ffd092", 1.45f); b.Mid = C("5e92b2", 0.60f); b.Zen = C("2b5280", 0.38f); b.Glow = C("ffc27a", 1.6f); b.Sun = C("ffd6a0", 2.8f); b.CloudLit = C("fadcc0", 1.18f); b.CloudDark = C("3a5a88", 0.56f);
+            b.AmbTop = C("84aace", 0.66f); b.AmbBot = C("4c7a86", 0.40f); b.Fog = C("7fa4b6", 0.48f); b.Water = C("0d4e5c", 0.50f); b.SunEl = 3.2f; b.Lamps = 0.6f; b.Rain = 0.35f; b.Swell = 0.75f; b.Wind = 1f; b.Exposure = 1.24f; b.Cover = 0.78f;
+            var c = b; c.T = 0.68f; c.Hor = C("d0a49a", 0.80f); c.Mid = C("436c96", 0.42f); c.Zen = C("1a345c", 0.28f); c.Glow = C("e09a58", 0.7f); c.Sun = C("f2ba9e", 1.4f); c.CloudLit = C("c4b6c0", 0.72f); c.CloudDark = C("2a4676", 0.44f);
+            c.AmbTop = C("6a92c4", 0.52f); c.AmbBot = C("355a6e", 0.34f); c.Fog = C("5a7c98", 0.33f); c.Water = C("0a3648", 0.40f); c.SunEl = -1.6f; c.Lamps = 1f; c.Rain = 0.55f; c.Stars = 0.1f; c.Exposure = 1.36f; c.Shaft = 0.6f;
             var d = c; d.T = 1f; d.Hor = C("6c84a4", 0.46f); d.Mid = C("33487a", 0.28f); d.Zen = C("101c40", 0.20f); d.Glow = C("a4c0e0", 0.5f); d.Sun = C("c0d6fa", 1.2f); d.CloudLit = C("8ca4c8", 0.46f); d.CloudDark = C("18233f", 0.20f);
             d.AmbTop = C("5674ac", 0.38f); d.AmbBot = C("26405a", 0.25f); d.Fog = C("3f5674", 0.22f); d.Water = C("08202e", 0.32f); d.SunEl = 9; d.SunAz = 8; d.SunSize = 0.026f; d.Moon = 1; d.Rain = 0.1f; d.Stars = 0.75f; d.Cover = 0.5f; d.Swell = 0.45f; d.Wind = 0.6f; d.Exposure = 1.40f;
             return new[] { a, b, c, d };
