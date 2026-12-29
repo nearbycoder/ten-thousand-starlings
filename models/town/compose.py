@@ -32,7 +32,7 @@ add("bench",45.6,Q,4.4,3.4,tag="maud")
 add("poles",-9,Q,17,18,repeat=3); add("poles",158,Q,17,18,repeat=3)
 for x in (52.5,61.5,70.5,79.5,88.5): add("starlight",x,6.0,4.1,9.0,sway=.3,shadow=False,flip=int(x)%2==0)
 # --- canal furniture and the viaduct
-add("quay",-12,0,3.0,16,repeat=8); add("quay",151,0,3.0,16,repeat=5)
+add("quay",-12,0,3.0,16,repeat=8); add("quay",163.5,0,3.0,16,repeat=5); add("quay",118.5,0,5.15,16,repeat=3,tint="#d4d0de")     # the last is the far side of the basin, under the arches
 add("lockgate",20.0,0,3.2,14.0); add("footbridge",38,0,2.4,24.0)
 add("viaduct",121.5,0,4.0,22.04); add("viaduct2",143.5,0,4.0,22.04)   # the arches stand at 116, 127, 138, 149
 # the line comes round behind the high street and goes away behind the houses on the other side

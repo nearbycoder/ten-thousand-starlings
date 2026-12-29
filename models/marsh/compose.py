@@ -21,7 +21,7 @@ def P(n, X, z, s=1., Y=0., flip=False, **k):
 def row(n, X, z, s, count, gap=0., jitter=0., **k): P(n, X, z, s, repeat=count, gap=gap, jitter=jitter, **k)
 
 # far: three folds of hill, tree lines, the church
-row("hills", -300, 380, 2.5, 3, shadow=False)
+row("hills", -300, 380, 2.5, 3, gap=-2, shadow=False)
 row("treeline", -170, 210, 2.1, 5, gap=-6, shadow=False)
 row("treeline", -88, 120, 1.25, 5, gap=-3, jitter=5, shadow=False, tint="#e8e4e6")
 P("church", 62, 150, 1.55, shadow=False)

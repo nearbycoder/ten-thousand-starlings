@@ -79,10 +79,10 @@ priv fn film(st: Settings) -> bloodshot.Scene<Rig> needs { std.sys.Fs } fails { 
     let px0 = if st.mode == 1u32 { 8u32 } else { 768u32 }
     for i in 0..6u32 { t.push(tile(mut g, i, px0)?) }
     // painted by art.py
-    let lit = bloodshot.load_pbr_pack_from_dir(mut g, "target/townart/rooms", 1.0)?.albedo
-    let shop = bloodshot.load_pbr_pack_from_dir(mut g, "target/townart/shops", 1.0)?.albedo
-    let sign = bloodshot.load_pbr_pack_from_dir(mut g, "target/townart/signs", 1.0)?.albedo
-    let stain = bloodshot.load_pbr_pack_from_dir(mut g, "target/townart/stain", 1.0)?.albedo
+    let lit = bloodshot.load_pbr_pack_from_dir(mut g, "target/townpaint/rooms", 1.0)?.albedo
+    let shop = bloodshot.load_pbr_pack_from_dir(mut g, "target/townpaint/shops", 1.0)?.albedo
+    let sign = bloodshot.load_pbr_pack_from_dir(mut g, "target/townpaint/signs", 1.0)?.albedo
+    let stain = bloodshot.load_pbr_pack_from_dir(mut g, "target/townpaint/stain", 1.0)?.albedo
     let ids = Vec.with_capacity<bloodshot.MeshId>(NMAT)
     let used = Vec.with_capacity<bool>(NMAT)
     for i in 0..NMAT {

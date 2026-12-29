@@ -1,6 +1,6 @@
 { "act": "marsh",
  "layers": [
-  {"card": "marsh/hills", "x": -300.0, "y": -1.25, "z": 380, "w": 400.0, "flip": false, "sway": 0, "shadow": false, "glow": 1, "tint": "#ffffff", "repeat": 3, "gap": 0.0, "jitter": 0.0, "tag": ""},
+  {"card": "marsh/hills", "x": -300.0, "y": -1.25, "z": 380, "w": 400.0, "flip": false, "sway": 0, "shadow": false, "glow": 1, "tint": "#ffffff", "repeat": 3, "gap": -2, "jitter": 0.0, "tag": ""},
   {"card": "marsh/treeline", "x": -170.0, "y": -0.63, "z": 210, "w": 126.0, "flip": false, "sway": 0, "shadow": false, "glow": 1, "tint": "#ffffff", "repeat": 5, "gap": -6, "jitter": 0.0, "tag": ""},
   {"card": "marsh/church", "x": 67.509, "y": -0.62, "z": 150, "w": 54.999, "flip": false, "sway": 0, "shadow": false, "glow": 1, "tint": "#ffffff", "repeat": 0, "gap": 0, "jitter": 0, "tag": ""},
   {"card": "marsh/treeline", "x": -88.0, "y": -0.375, "z": 120, "w": 75.0, "flip": false, "sway": 0, "shadow": false, "glow": 1, "tint": "#e8e4e6", "repeat": 5, "gap": -3, "jitter": 5, "tag": ""},

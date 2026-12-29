@@ -97,7 +97,7 @@ PY
 }
 case "$1" in --render) render "$2"; exit;; --finish) finish "$2"; exit;; esac
 # what stands behind the glass is painted by art.py; paint it again when it has changed
-art="$bs/target/townart"; [ "$art/stain/albedo.png" -nt "$here/art.py" ] || "$py" "$here/art.py" "$art" || exit 1
+art="$bs/target/townpaint"; [ "$art/stain/albedo.png" -nt "$here/art.py" ] || "$py" "$here/art.py" "$art" || exit 1
 names="$*"; [ "$names" = all ] && names="$(echo "$table" | grep . | cut -d'|' -f1)"
 for n in $names; do
   echo "$table" | grep -q "^$n|" || { echo "no card called $n"; continue; }

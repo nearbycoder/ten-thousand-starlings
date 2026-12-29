@@ -22,7 +22,7 @@ priv fn Kit.shopfront(mut k: Kit, x0: f32, x1: f32, sign: u64, room: u64, body: 
     // the lit room, and glass bars before it
     k.white()
     let cx = (room % 2).to_f32(); let cy = (room / 2).to_f32()
-    k.pic(SHOP, wx0, 0.66, wx1, 2.66, -0.22, cx, cy, 2.0, 3.0, false)
+    k.pic(SHOP, wx0, 0.66, wx1, 2.66, -0.22, cx, cy, 2.0, 5.0, false)
     k.c = trim
     k.bb(PAINT, wx0 - 0.02, 0.62, -0.05, wx1 + 0.02, 0.74, 0.19, 0.02)
     k.bx(PAINT, wx0, 2.18, 0.0, wx1, 2.25, 0.09)
@@ -30,13 +30,13 @@ priv fn Kit.shopfront(mut k: Kit, x0: f32, x1: f32, sign: u64, room: u64, body: 
     for i in 0..nb + 1 { let q = mixf(wx0 + 0.03, wx1 - 0.03, i.to_f32() / nb.to_f32()); k.bx(PAINT, q - 0.035, 0.7, 0.0, q + 0.035, 2.66, 0.10) }
     for i in 0..nb * 3 { let q = mixf(wx0, wx1, i.to_f32() / (nb * 3).to_f32()); k.bx(PAINT, q - 0.014, 2.22, 0.0, q + 0.014, 2.66, 0.07) }
     // door, set back
-    k.white(); k.pic(SHOP, dx + 0.2, 0.75, dx + dw - 0.2, 2.02, -0.52, cx * 4.0 + 1.38, cy + 0.04, 8.0, 3.0, false)
+    k.white(); k.pic(SHOP, dx + 0.2, 0.75, dx + dw - 0.2, 2.02, -0.52, cx * 4.0 + 1.38, cy + 0.04, 8.0, 5.0, false)
     k.c = trim
     k.bx(PAINT, dx + 0.06, 0.06, -0.55, dx + 0.22, 2.16, -0.42); k.bx(PAINT, dx + dw - 0.22, 0.06, -0.55, dx + dw - 0.06, 2.16, -0.42)
     k.bx(PAINT, dx + 0.2, 0.06, -0.55, dx + dw - 0.2, 0.78, -0.44); k.bx(PAINT, dx + 0.2, 2.0, -0.55, dx + dw - 0.2, 2.16, -0.42)
     k.c = body; k.bb(PAINT, dx + 0.3, 0.2, -0.5, dx + dw - 0.3, 0.64, -0.41, 0.02)
     k.ink(0.75, 0.50, 0.17); k.sp(FLAT, dx + (if door_left { dw - 0.15 } else { 0.15 }), 1.06, -0.40, 0.035)
-    k.white(); k.pic(SHOP, dx + 0.06, 2.24, dx + dw - 0.06, 2.62, -0.52, cx * 4.0 + 1.0, cy * 6.0 + 1.0, 8.0, 18.0, false)
+    k.white(); k.pic(SHOP, dx + 0.06, 2.24, dx + dw - 0.06, 2.62, -0.52, cx * 4.0 + 1.0, cy * 6.0 + 1.0, 8.0, 30.0, false)
     k.c = body; k.bx(PAINT, dx - 0.02, 2.14, -0.55, dx + dw + 0.02, 2.24, -0.40); k.bx(PAINT, dx - 0.04, 0.0, -0.6, dx + 0.06, 2.7, 0.1); k.bx(PAINT, dx + dw - 0.06, 0.0, -0.6, dx + dw + 0.04, 2.7, 0.1)
     k.ink(0.34, 0.31, 0.27); k.bb(FLAT, dx, -0.05, -0.55, dx + dw, 0.07, 0.24, 0.02)
     // fascia, tipped forward a little by the cornice
@@ -134,15 +134,15 @@ priv fn card_pub(mut k: Kit) {
     k.c = gold; k.bb(PAINT, 0.0, 0.88, -0.05, 9.05, 0.96, 0.06, 0.02)
     for i in 0..3 {
         let x = 2.5 + 2.55 * i.to_f32()
-        k.white(); k.pic(SHOP, x - 0.94, 0.95, x + 0.94, 2.99, -0.22, 0.10 + 0.62 * i.to_f32(), 6.0 / 3.0, 5.4, 3.0, false)
+        k.white(); k.pic(SHOP, x - 0.94, 0.95, x + 0.94, 2.99, -0.22, 0.10 + 0.62 * i.to_f32(), 2.0, 5.4, 5.0, false)
         k.ink(0.26, 0.085, 0.035); k.bx(PAINT, x - 0.05, 0.95, -0.2, x + 0.05, 2.99, -0.06); k.bx(PAINT, x - 0.94, 2.28, -0.2, x + 0.94, 2.38, -0.05); k.bx(PAINT, x - 0.94, 0.95, -0.2, x - 0.84, 2.9, -0.06); k.bx(PAINT, x + 0.84, 0.95, -0.2, x + 0.94, 2.9, -0.06)
         for j in 0..9 { let a = PI * (j.to_f32() + 0.0) / 9.0; let b = PI * (j.to_f32() + 1.0) / 9.0; k.c = gold; k.ln(PAINT, v(x + 0.98 * cosf(a), 2.35 + 0.68 * sinf(a), 0.02), v(x + 0.98 * cosf(b), 2.35 + 0.68 * sinf(b), 0.02), 0.05) }
         k.c = v(0.028, 0.100, 0.072); k.bb(PAINT, x - 1.18, 0.0, -0.02, x - 1.02, 3.3, 0.10, 0.02); k.bb(PAINT, x + 1.02, 0.0, -0.02, x + 1.18, 3.3, 0.10, 0.02)
     }
     // double door
     k.ink(0.24, 0.075, 0.03); k.bx(PAINT, 9.2, 0.05, -0.3, 10.8, 2.3, -0.2)
-    k.white(); for i in 0..2 { let x = 9.62 + 0.76 * i.to_f32(); k.pic(SHOP, x - 0.25, 1.15, x + 0.25, 2.12, -0.19, 2.0 + i.to_f32(), 6.0 + 1.0, 14.0, 9.0, false); k.ink(0.30, 0.10, 0.04); k.bb(PAINT, x - 0.26, 0.25, -0.22, x + 0.26, 0.98, -0.16, 0.02); k.ink(0.75, 0.50, 0.17); k.ln(FLAT, v(x + 0.20 - 0.40 * i.to_f32(), 1.02, -0.14), v(x + 0.20 - 0.40 * i.to_f32(), 1.36, -0.14), 0.016); k.white() }
-    k.pic(SHOP, 9.24, 2.4, 10.76, 2.98, -0.2, 0.0, 5.0, 3.0, 9.0, false)
+    k.white(); for i in 0..2 { let x = 9.62 + 0.76 * i.to_f32(); k.pic(SHOP, x - 0.25, 1.15, x + 0.25, 2.12, -0.19, 2.0 + i.to_f32(), 6.0 + 1.0, 14.0, 15.0, false); k.ink(0.30, 0.10, 0.04); k.bb(PAINT, x - 0.26, 0.25, -0.22, x + 0.26, 0.98, -0.16, 0.02); k.ink(0.75, 0.50, 0.17); k.ln(FLAT, v(x + 0.20 - 0.40 * i.to_f32(), 1.02, -0.14), v(x + 0.20 - 0.40 * i.to_f32(), 1.36, -0.14), 0.016); k.white() }
+    k.pic(SHOP, 9.24, 2.4, 10.76, 2.98, -0.2, 1.0, 6.2, 5.0, 15.0, false)
     k.ink(0.30, 0.28, 0.25); k.bb(FLAT, 9.0, -0.05, -0.3, 11.0, 0.10, 0.35, 0.03)
     // fascia with the name
     k.c = g; k.bb(PAINT, -0.05, 3.42, -0.1, 11.45, 4.22, 0.22, 0.03)

@@ -2,6 +2,7 @@
 """Turns one bloodshot export (hero, middle, far, perched, map card) into the game's files, and checks them.
    pack.py <export.glb> <kind name> <out dir> [--size 1024] [--only-hero]"""
 import sys, json, struct, io
+import os; os.environ.setdefault('OPENBLAS_NUM_THREADS', '1')     # small sums: threads only burn the machine
 import numpy as np
 from PIL import Image
 
@@ -67,8 +68,24 @@ def finish(ms, col, nrm, orm, ext, name, out, size, psize, hero_only):
         q = np.asarray(fit(im, n)).astype(float) / 127.5 - 1; q /= np.maximum(np.linalg.norm(q, axis=2, keepdims=True), 1e-6); return Image.fromarray(((q * 0.5 + 0.5) * 255).round().astype(np.uint8))
     lin = lambda c: np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
     # far birds carry one colour for each vertex and no maps, so the occlusion must be in that colour (matt feathers have a lifted colour under a dark occlusion)
-    k = col.width // 64; lit = lin(np.asarray(col.convert('RGB')).astype(float) / 255) * (np.asarray(orm.convert('RGB').resize(col.size, Image.BILINEAR)).astype(float)[:, :, :1] / 255)
-    soft = lit.reshape(64, k, 64, k, 3).mean((1, 3))
+    lit = lin(np.asarray(col.convert('RGB')).astype(float) / 255) * (np.asarray(orm.convert('RGB').resize(col.size, Image.BILINEAR)).astype(float)[:, :, :1] / 255)
+    k = col.width // 64; soft = lit.reshape(64, k, 64, k, 3).mean((1, 3))
+    def far(P, U, I, n=14):
+        # wings and tail: the vertex colours which, spread over the triangles, come closest to the painted bird (least squares, weighed by area)
+        # body and small parts: the mean of the paint around the vertex, else a white belly climbs onto the dark back
+        g = np.array([(a + 1 / 3, b + 1 / 3) for a in range(n) for b in range(n - a)]) / n; w = np.stack([1 - g.sum(1), g[:, 0], g[:, 1]], 1); w = np.clip(w, 0, 1); w /= w.sum(1, keepdims=True)
+        uv = np.einsum('sk,tkc->tsc', w, U[I]); h = lit.shape[0]; c = lit[np.clip((uv[:, :, 1] * h).astype(int), 0, h - 1), np.clip((uv[:, :, 0] * h).astype(int), 0, h - 1)]
+        area = np.linalg.norm(np.cross(P[I[:, 1]] - P[I[:, 0]], P[I[:, 2]] - P[I[:, 0]]), axis=1) + 1e-9; area /= area.mean()
+        A = np.zeros((len(P), len(P))); B = np.zeros((len(P), 3)); M = np.einsum('sk,sl->kl', w, w) / len(w); R = np.einsum('sk,tsc->tkc', w, c) / len(w)
+        for k in range(3):
+            np.add.at(B, I[:, k], R[:, k] * area[:, None])
+            for l in range(3): np.add.at(A, (I[:, k], I[:, l]), M[k, l] * area)
+        # a little pull towards the plain mean around each vertex keeps the fit calm
+        d = np.zeros(len(P)); m = np.zeros((len(P), 3)); mean = c.mean(1)
+        for k in range(3): np.add.at(d, I[:, k], area); np.add.at(m, I[:, k], mean * area[:, None])
+        q = 0.06 * d; best = np.clip(np.linalg.solve(A + np.diag(q + 1e-9), B + m / np.maximum(d, 1e-9)[:, None] * q[:, None]), 0.002, 1)
+        near = soft[np.clip((U[:, 1] * 64).astype(int), 0, 63), np.clip((U[:, 0] * 64).astype(int), 0, 63)]
+        return np.where((U[:, :1] < 0.66) & ((U[:, 1:] < 0.807) | (U[:, :1] < 0.487)), best, near)
     ok = True
     for i, lod in enumerate(['l0', 'l1', 'l2', 'perch']):
         if hero_only and i > 0: break
@@ -80,7 +97,7 @@ def finish(ms, col, nrm, orm, ext, name, out, size, psize, hero_only):
         P = np.round(P, 6); used = np.unique(I); mp = np.zeros(len(P), int); mp[used] = np.arange(len(used)); P, N, U, I = P[used], N[used], U[used], mp[I]
         f = f'{out}/{name}.glb' if hero_only else f'{out}/{name}_{lod}.glb'
         if lod in ('l1', 'l2'):
-            c = soft[np.clip((U[:, 1] * 64).astype(int), 0, 63), np.clip((U[:, 0] * 64).astype(int), 0, 63)]; write(f, P, N, U, I, None, c, f'{name}_{lod}')
+            c = far(P, U, I); write(f, P, N, U, I, None, c, f'{name}_{lod}')
         else:
             n = size if lod == 'l0' else psize; write(f, P, N, U, I, {'col': fit(col, n), 'nrm': fitn(nrm, n), 'orm': fit(orm, n // 2)}, None, name if hero_only else f'{name}_{lod}')
         ok &= check(f, f'{name}_{lod}')

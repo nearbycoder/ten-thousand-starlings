@@ -30,7 +30,7 @@ def treeline(rng, S):
     far, near = (.098, .086, .080), (.072, .058, .049)
     base = lambda x: np.interp(x, [-30, -26, -18, -9, -4, 3, 8, 16, 24, 30], [.62, .85, 1.7, 2.0, .75, .62, 1.5, 1.9, .9, .62]) * (.7 + .7 * vnoise(x * .55, 0, 0, 2))
     T = [(-24.6, 4.4, 4., 'thorn'), (-21.6, 7.0, 5.4, 'oak'), (-18.4, 9.2, 5.6, 'ash'), (-15.2, 8.1, 6.8, 'oak'), (-12.6, 10.0, 5.2, 'ash'), (-10.4, 6.6, 5., 'oak'), (-7.6, 4.2, 4., 'thorn'),
-         (-.9, 3.1, 3.2, 'thorn'), (5.0, 11.2, 1.6, 'poplar'), (6.9, 8.7, 1.5, 'poplar'), (10.1, 5.6, 5., 'oak'), (13.4, 7.6, 6.4, 'oak'), (16.3, 6.2, 4.4, 'ash'), (18.9, 7.9, 4.6, 'ash'), (21.4, 4.8, 4.4, 'oak'), (25.4, 3.2, 3.2, 'thorn')]
+         (-.9, 3.1, 3.2, 'thorn'), (5.0, 10.5, 1.6, 'poplar'), (6.9, 8.7, 1.5, 'poplar'), (10.1, 5.6, 5., 'oak'), (13.4, 7.6, 6.4, 'oak'), (16.3, 6.2, 4.4, 'ash'), (18.9, 7.9, 4.6, 'ash'), (21.4, 4.8, 4.4, 'oak'), (25.4, 3.2, 3.2, 'thorn')]
     for x, h, w, k in T: crown(S, rng, x + rng.normal(0, .2), rng.uniform(-2., 1.), h, w, k, near if rng.uniform() < .6 else far)
     for i in range(4): x = rng.choice([rng.uniform(-23, -9), rng.uniform(9, 22)]); crown(S, rng, x, -4., rng.uniform(4.2, 7.), rng.uniform(3, 5), rng.choice(['oak', 'ash']), np.array(far) * 1.25)
     thicket(S, rng, -30.6, 30.6, 3000, base, -.2, (.078, .062, .050)); thicket(S, rng, -30.6, 30.6, 1700, lambda x: base(x) * .55, 1.4, (.105, .082, .054), .014)
