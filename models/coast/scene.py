@@ -37,7 +37,7 @@ def view(act, t, vh, cx, W=1600):
         C, M, E = smp(c), smp(m), smp(e); al = np.clip(C[..., 3], 0, 1); C = np.dstack([np.clip(C[..., :3] / np.maximum(al, .02)[..., None] if False else C[..., :3], 0, 1), al]); tint = G.lin(np.array([int(l["tint"][i:i + 2], 16) / 255 for i in (1, 3, 5)], np.float32))
         if z < -.5: tint = tint * .72
         o = G.shade(C, M, E, L, z, fl, fog=False, tint=tint); wy = np.maximum(ey + (hz - np.arange(b0, b1)) / s, 0); f = 1 - np.exp(-max(0, z - L["FogStart"]) * L["FogDens"] * (.32 + .95 * np.exp(-wy * L.get("FogFall", .05))) * .92); f = np.minimum(f, L["FogMax"])[:, None, None]; o = o * (1 - f) + L["Fog"] * f
-        A = al if l["tag"] == "cloud" or z < -.5 else np.clip((al - .42) * max(1, 1.4 * k) + .5, 0, 1) if k < 1 else np.clip((al - .42) * 1.6 + .5, 0, 1); dst[b0:b1, a0:a1] = dst[b0:b1, a0:a1] * (1 - A[..., None]) + o * A[..., None]
+        A = al if l["tag"] == "cloud" or z < -.5 else np.clip((al - .42) * max(1.25, 1.4 * k) + .5, 0, 1) if k < 1 else np.clip((al - .42) * 1.6 + .5, 0, 1); dst[b0:b1, a0:a1] = dst[b0:b1, a0:a1] * (1 - A[..., None]) + o * A[..., None]
     wl = lambda z: hz + ey * ppu * dist / (dist + z)
     def water(img, za, zb):
         a, b = int(max(hz, wl(zb))), int(min(H, wl(za)))
@@ -47,17 +47,18 @@ def view(act, t, vh, cx, W=1600):
             z = dist * ey * ppu / max(r_ - hz, 1e-3) - dist; m = int(np.clip(2 * wl(zb) - r_, 0, H - 1)); fr = .75 - .5 * (r_ - hz) / (H - hz); sh = int(rng.normal(0, 1.5 + 3 * (r_ - hz) / H)); img[r_] = np.roll(img[m], sh, 0) * fr * .85 + L["Water"] * (1 - fr) * .8 + L["Hor"] * .05
     cuts = sorted({z for z, *_ in I if z > 0 and True}, reverse=True); prev = 4000.
     for z, x, l, fl in I:
-        if z > 0 and z != prev: water(img, z, prev); prev = z
-        if z <= 0 and prev > 0: water(img, -dist + .6, prev); ground(img, d, L, cx, ey, ppu, dist, hz, W, H); prev = -1
+        if z > 0 and z != prev: water(img, z, prev); ground(img, d, L, cx, ey, ppu, dist, hz, W, H, z, prev); prev = z
+        if z <= 0 and prev > 0: water(img, -dist + .6, prev); ground(img, d, L, cx, ey, ppu, dist, hz, W, H, -dist, prev); prev = -1
         draw(img, z, x, l, fl)
     b = cv2.GaussianBlur(np.maximum(img - 1, 0), (0, 0), W / 90); return (G.aces(img + b * .6, L["Exposure"])[..., ::-1] * 255).astype(np.uint8)
-def ground(img, d, L, cx, ey, ppu, dist, hz, W, H):
+def ground(img, d, L, cx, ey, ppu, dist, hz, W, H, za, zb):
     for g in d["grounds"]:
         q = card(g["tex"])
         if q is None: continue
         c = G.lin(q[0][..., :3]); N = c.shape[0]
         for r_ in range(int(hz) + 1, H):
             s = (r_ - hz) / max(ey - g["y"], 1e-3); z = ppu * dist / s - dist
+            if not za <= z < zb: continue
             if not g["z0"] <= z <= g["z1"]: continue
             wx = cx + (np.arange(W) - W / 2) / s; e = np.minimum(np.minimum(wx - g["x0"], g["x1"] - wx), min(z - g["z0"], g["z1"] - z)) / max(g["edge"], .01); iu, iv = ((wx / g["tile"]) % 1 * N).astype(int) % N, int((z / g["tile"]) % 1 * N) % N; a = np.clip(e * 2, 0, 1)[:, None]; img[r_] = img[r_] * (1 - a) + c[iv, iu] * (L["AmbTop"] * 1.1 + L["Sun"] * .12) * a
 if __name__ == "__main__":

@@ -115,6 +115,7 @@ elif b == "tallship":
     text("MERIDIAN", -22.4, 5.15, .55, (.68, .50, .20), .08, -.075, .1)
 elif b in ("whale_back", "whale_tail"):
     hd = near((.050, .060, .075), .25); n1 = noise(.55, .55, 3, 6); mix(sst(.60, .68, n1) * .55 * hd, (.24, .25, .25)); mix(sst(.66, .70, noise(.9, .10, 7, 3)) * .5 * hd, (.33, .33, .32)); mix(sst(.45, .75, noise(1.8, .8, 9)) * .3 * hd, (.02, .035, .055))
+    if b == "whale_back": l_, n_ = ndimage.label(M[..., 2] > .3); M[..., :3] *= ndimage.binary_dilation(l_ == 1 + np.argmax(ndimage.sum(M[..., 2] > .3, l_, range(1, n_ + 1))), iterations=2)[..., None]      # the whale, and nothing hanging over it
     if b == "whale_tail": q = np.abs(XX / 3.05); mix(sst(.50, .62, noise(.7, .5, 13, 5) + .22 * np.exp(-((q - .45) / .22) ** 2)) * .72 * hd * (YY > 2.3), (.50, .50, .48))
 elif b == "containership":
     hull = near((.040, .17, .18), .24) * (YY < 9.2) * (YY > 1.) * (1 - sst(6.9, 7.2, YY) * (XX < 31)); streaks(hull, RUSTC, .75, 7, .22); patches(hull, RUSTC, .75, 5, 1.6, .58, .65)
