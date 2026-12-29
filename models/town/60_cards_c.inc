@@ -1,16 +1,16 @@
 /// Another terrace: tailor, bookshop with the cat, greengrocer, tea room.
 priv fn card_terrace2(mut k: Kit) {
     let plum = v(0.115, 0.045, 0.085); let ox = v(0.23, 0.045, 0.035); let leaf = v(0.13, 0.20, 0.065); let teal = v(0.040, 0.135, 0.135)
-    k.shopfront(0.0, 5.4, 7, 5, plum, v(0.62, 0.48, 0.26), false)
+    k.shopfront(0.0, 5.4, 7, 6, plum, v(0.62, 0.48, 0.26), false)
     let t0 = k.upper(0.0, 5.4, 2, v(0.70, 0.66, 0.72), 2, [1, -1, -1, 5], CREAM, true)
     k.white(); k.roof(0.0, 5.4, t0, 0.18, 2.2, 3.0)
     k.shopfront(5.4, 11.6, 12, 5, ox, CREAM, true)
     let t1 = k.upper(5.4, 11.6, 1, v(1.0, 0.90, 0.82), 2, [3, 6], CREAM, false)
     k.white(); k.roof(5.4, 11.6, t1, 0.18, 2.8, 3.4)
-    k.shopfront(11.6, 17.8, 13, 3, leaf, CREAM, false)
+    k.shopfront(11.6, 17.8, 13, 7, leaf, CREAM, false)
     let t2 = k.upper(11.6, 17.8, 1, v(0.86, 0.80, 0.80), 2, [2, -1], v(0.30, 0.38, 0.26), true)
     k.white(); k.roof(11.6, 17.8, t2 + 0.2, 0.18, 2.4, 3.2); k.ink(0.86, 0.80, 0.80); k.bx(BRICK, 11.6, t2, -0.1, 17.8, t2 + 0.2, 0.02)
-    k.shopfront(17.8, 23.2, 11, 4, teal, v(0.66, 0.54, 0.32), true)
+    k.shopfront(17.8, 23.2, 11, 8, teal, v(0.66, 0.54, 0.32), true)
     let t3 = k.upper(17.8, 23.2, 2, v(0.95, 0.88, 0.86), 2, [5, 0, 4, 1], CREAM, true)
     k.ink(0.92, 0.88, 0.82)
     k.white(); k.roof(17.8, 23.2, t3, 0.18, 2.1, 2.8)
@@ -101,7 +101,7 @@ priv fn card_mill(mut k: Kit) {
     k.c = b; k.cut(BRICK, rect(0.0, 0.0, w, 18.6).view_of(), hs.view_of(), 0.0, 0.5, 0.0)
     for f in 0..5 { for i in 0..12 {
         let x = 1.7 + 2.78 * i.to_f32(); let y = 1.4 + 3.5 * f.to_f32(); let on = rnd(f * 41 + i * 7) > 0.42 && f < 4 || f == 2
-        if on { k.white(); let c = 0.05 + 0.9 * rnd(i + f * 5); k.pic(SHOP, x - 0.82, y, x + 0.82, y + 2.05, -0.24, 2.0 + 2.0 * c, 8.0 + 0.2, 8.0, 12.0, false) } else { k.ink(0.80, 0.85, 1.0); k.quad(GLASS, v(x - 0.82, y, -0.24), v(x + 0.82, y, -0.24), v(x + 0.82, y + 2.05, -0.24), v(x - 0.82, y + 2.05, -0.24)) }
+        if on { k.white(); let c = 0.05 + 0.9 * rnd(i + f * 5); k.pic(SHOP, x - 0.82, y, x + 0.82, y + 2.05, -0.24, 5.0 + 3.9 * c, 8.62, 10.0, 10.0, false) } else { k.ink(0.80, 0.85, 1.0); k.quad(GLASS, v(x - 0.82, y, -0.24), v(x + 0.82, y, -0.24), v(x + 0.82, y + 2.05, -0.24), v(x - 0.82, y + 2.05, -0.24)) }
         k.ink(0.09, 0.115, 0.105); for j in 1..4 { let q = x - 0.8 + 0.4 * j.to_f32(); k.bx(IRON, q - 0.022, y, -0.22, q + 0.022, y + 2.0, -0.16) }; for j in 1..4 { let q = y + 0.5 * j.to_f32(); k.bx(IRON, x - 0.8, q - 0.022, -0.22, x + 0.8, q + 0.022, -0.16) }
         k.ink(0.90, 0.86, 0.80); k.bb(STONE, x - 0.95, y - 0.20, -0.2, x + 0.95, y, 0.12, 0.03)
     } }
@@ -111,7 +111,7 @@ priv fn card_mill(mut k: Kit) {
     for i in 0..8 { let x = 1.0 + 4.1 * i.to_f32(); k.ink(0.9, 0.9, 0.95); k.cut(SLATE, [px(x, 19.9), px(x + 3.6, 19.9), px(x + 1.1, 21.7)], [], -1.0, 0.3, 0.0); if i % 3 != 1 { k.white(); k.pic(LIT, x + 0.95, 20.1, x + 1.3, 21.2, -0.99, 1.0, 0.0, 8.0, 4.0, false) } }
     // hoist tower with the name on it
     k.c = b; k.bx(BRICK, 13.2, 0.0, -0.2, 20.4, 25.6, 0.9); k.ink(0.90, 0.86, 0.80); k.bb(STONE, 12.9, 25.4, -0.3, 20.7, 26.0, 1.2, 0.05); k.white(); k.pic(SIGN, 13.5, 21.7, 20.1, 23.2, 0.92, 0.0, 5.0, 2.0, 16.0, false)
-    for f in 0..5 { let y = 1.6 + 3.9 * f.to_f32(); for i in 0..2 { let x = 15.1 + 3.4 * i.to_f32(); k.white(); if (f + i) % 2 == 0 { k.pic(LIT, x - 0.7, y, x + 0.7, y + 2.2, 0.91, if f == 1 { 1.0 } else { 2.0 }, 0.0, 4.0, 2.0, false) } else { k.ink(0.8, 0.85, 1.0); k.quad(GLASS, v(x - 0.7, y, 0.91), v(x + 0.7, y, 0.91), v(x + 0.7, y + 2.2, 0.91), v(x - 0.7, y + 2.2, 0.91)) }; k.ink(0.09, 0.115, 0.105); k.bx(IRON, x - 0.03, y, 0.9, x + 0.03, y + 2.2, 0.97); k.bx(IRON, x - 0.7, y + 1.1, 0.9, x + 0.7, y + 1.16, 0.97); k.ink(0.90, 0.86, 0.80); k.bb(STONE, x - 0.85, y - 0.2, 0.8, x + 0.85, y, 1.05, 0.03); k.bb(STONE, x - 0.85, y + 2.2, 0.8, x + 0.85, y + 2.5, 1.0, 0.03) } }
+    for f in 0..5 { let y = 1.6 + 3.9 * f.to_f32(); for i in 0..2 { let x = 15.1 + 3.4 * i.to_f32(); k.white(); if (f + i) % 2 == 0 { k.pic(SHOP, x - 0.7, y, x + 0.7, y + 2.2, 0.91, 6.0 + 0.83 * f.to_f32() + 0.41 * i.to_f32(), 7.95, 12.0, 9.5, false) } else { k.ink(0.8, 0.85, 1.0); k.quad(GLASS, v(x - 0.7, y, 0.91), v(x + 0.7, y, 0.91), v(x + 0.7, y + 2.2, 0.91), v(x - 0.7, y + 2.2, 0.91)) }; k.ink(0.09, 0.115, 0.105); k.bx(IRON, x - 0.03, y, 0.9, x + 0.03, y + 2.2, 0.97); k.bx(IRON, x - 0.7, y + 1.1, 0.9, x + 0.7, y + 1.16, 0.97); k.ink(0.90, 0.86, 0.80); k.bb(STONE, x - 0.85, y - 0.2, 0.8, x + 0.85, y, 1.05, 0.03); k.bb(STONE, x - 0.85, y + 2.2, 0.8, x + 0.85, y + 2.5, 1.0, 0.03) } }
     k.ink(0.06, 0.055, 0.05); k.turn(IRON, [pf(1.5, 0.0), pf(1.5, 2.2), pf(0.0, 2.9)], 16.8, 25.9, -1.0, 20)
 }
 priv fn card_gas(mut k: Kit) {
