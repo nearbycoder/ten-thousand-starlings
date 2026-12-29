@@ -58,7 +58,7 @@ namespace Kit.EditorTools
         public static void Web()
         {
             var c = KitConfig.Load(); PlayerSettings.WebGL.template = "PROJECT:Kit"; Fresh("web"); Fresh("web-phone");
-            CodeOptimization(Quick ? "BuildTimes" : "RuntimeSpeedLTO"); PlayerSettings.SetIl2CppCodeGeneration(NamedBuildTarget.WebGL, Quick ? Il2CppCodeGeneration.OptimizeSize : Il2CppCodeGeneration.OptimizeSpeed);
+            CodeOptimization(Quick ? "BuildTimes" : "RuntimeSpeed"); PlayerSettings.SetIl2CppCodeGeneration(NamedBuildTarget.WebGL, Il2CppCodeGeneration.OptimizeSize);
             if (!Quick) { Textures(true); BeforeWeb?.Invoke(true); if (!Go(c, BuildTarget.WebGL, "web-phone", BuildOptions.None)) return; }
             Textures(false); BeforeWeb?.Invoke(false); if (!Go(c, BuildTarget.WebGL, "web", BuildOptions.None)) return; WebPack.Run(c, Out + "/web", Quick ? null : Out + "/web-phone");
         }

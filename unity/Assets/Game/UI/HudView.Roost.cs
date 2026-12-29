@@ -127,7 +127,7 @@ namespace Starlings
             {
                 var row = Ui.Box().Row(Align.Center, Justify.Center).Top(tight ? 5 : 14); float tw = Mathf.Min(tight ? 52 : 74, (roomW - 8) / show - 8);
                 for (int i = 0; i < show; i++) { int k = i; bool blank = i >= open; var c = new Cardlet(() => { if (blank) return; _place_ = k; RoostDirty = true; }) { Key = "go." + i, Chosen = i == _place_, Off = blank }; c.Add(Postcard(i, tw, blank, false).Turn((Draw.Hash(i + 3) - .5f) * 5)); c.style.width = tw + 8; c.style.minHeight = 48; c.style.alignItems = Align.Center; c.style.justifyContent = Justify.Center; if (blank) c.style.opacity = .7f; row.Add(c); }
-                _placeHold.Add(row); if (more && !tight) _placeHold.Add(Ui.Over("There is somewhere past this. Finish the wonder first.", 14.5f, Ui.Cream, Face.Italic, TextAnchor.UpperCenter).Top(9));
+                _placeHold.Add(row); if (more && !tight) _placeHold.Add(Ui.Over("There is somewhere past this. Finish the wonder first.", 17, Ui.Cream, Face.Bold, TextAnchor.UpperCenter).Top(9));
             }
             var extra = Ui.Box().Row(Align.Center, Justify.Center, true); if (G.CanStartEnding) extra.Add(new Btn("One last evening", AskEnding, tight ? 18 : 21, false, Icon.Moon).K("ending")); if (G.CanMigrate) extra.Add(new Btn("Go south for the winter", () => Open("south", SouthPage), tight ? 17 : 19, false, Icon.North).K("south")); if (extra.childCount > 0) _placeHold.Add(extra.Top(2)); if (f != null) _wantFocus = f;
         }
