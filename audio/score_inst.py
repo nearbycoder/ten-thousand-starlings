@@ -63,7 +63,7 @@ def body(name,k=0): return minphase(BODY[name](k))
 def conv(x,h): return signal.oaconvolve(x,np.atleast_2d(h),axes=1)[:,:x.shape[1]].astype(np.float32)
 
 # ---------------------------------------------------------------- sources: how the harmonics grow with loudness (b 0..1)
-def bow(k,f,b): return k**-1.02*(.55+.45*np.abs(np.sin(np.pi*k*.13)))*np.exp(-f/(1300*(7.5**b)))
+def bow(k,f,b): return k**-1.02*(.55+.45*np.abs(np.sin(np.pi*k*.13)))*np.exp(-f/(950*(10.5**b)))
 def lips(lo,hi,sh=1.15):
     def s(k,f,b): fc=lo*(hi/lo)**b; return (.5+.5*np.minimum(1,f/320))*np.exp(-(f/fc)**sh)*k**-.12
     return s
@@ -83,11 +83,11 @@ def tabs(src):
 SRC=dict(bow=bow,horn=lips(330,2300),cornet=lips(520,4300),tuba=lips(210,1100),reed=reed,single=single,glot=glot,pipe=pipe)
 # attack, release, vibrato cents/rate/delay, noise level/centre/q/pulse, jitter, brightness floor and range, detune and time scatter of a section, slide
 INS={
- 'violin':dict(src='bow',body='violin',a=.10,r=.16,vib=17,vr=5.6,vd=.16,nz=.16,nf=2600,nq=.6,np=.55,jit=.0035,sh=.05,b0=.12,b1=.75,sl=.020),
- 'sord':  dict(src='bow',body='sord',a=.16,r=.22,vib=12,vr=5.3,vd=.22,nz=.13,nf=1900,nq=.6,np=.5,jit=.003,sh=.05,b0=.05,b1=.6,sl=.022),
- 'viola': dict(src='bow',body='viola',a=.11,r=.18,vib=16,vr=5.2,vd=.20,nz=.17,nf=1900,nq=.6,np=.55,jit=.004,sh=.06,b0=.12,b1=.75,sl=.024),
- 'cello': dict(src='bow',body='cello',a=.11,r=.20,vib=15,vr=5.1,vd=.20,nz=.16,nf=1300,nq=.6,np=.6,jit=.004,sh=.06,b0=.12,b1=.8,sl=.026),
- 'bass':  dict(src='bow',body='bass',a=.15,r=.26,vib=7,vr=4.7,vd=.3,nz=.14,nf=800,nq=.6,np=.6,jit=.004,sh=.05,b0=.1,b1=.75,sl=.03),
+ 'violin':dict(src='bow',body='violin',a=.10,r=.16,vib=17,vr=5.6,vd=.16,nz=.095,nf=2900,nq=.6,np=.55,jit=.0035,sh=.05,b0=.12,b1=.75,sl=.020),
+ 'sord':  dict(src='bow',body='sord',a=.16,r=.22,vib=12,vr=5.3,vd=.22,nz=.085,nf=2100,nq=.6,np=.5,jit=.003,sh=.05,b0=.05,b1=.6,sl=.022),
+ 'viola': dict(src='bow',body='viola',a=.11,r=.18,vib=16,vr=5.2,vd=.20,nz=.10,nf=2100,nq=.6,np=.55,jit=.004,sh=.06,b0=.12,b1=.75,sl=.024),
+ 'cello': dict(src='bow',body='cello',a=.11,r=.20,vib=15,vr=5.1,vd=.20,nz=.095,nf=1500,nq=.6,np=.6,jit=.004,sh=.06,b0=.12,b1=.8,sl=.026),
+ 'bass':  dict(src='bow',body='bass',a=.15,r=.26,vib=7,vr=4.7,vd=.3,nz=.09,nf=900,nq=.6,np=.6,jit=.004,sh=.05,b0=.1,b1=.75,sl=.03),
  'horn':  dict(src='horn',body='horn',a=.075,r=.13,vib=2.5,vr=4.6,vd=.5,nz=.028,nf=900,nq=.7,np=.2,jit=.0025,sh=.03,b0=.0,b1=1.,sl=.016,blip=.35),
  'cornet':dict(src='cornet',body='cornet',a=.050,r=.10,vib=11,vr=5.3,vd=.28,nz=.03,nf=1900,nq=.7,np=.2,jit=.0025,sh=.03,b0=.0,b1=.9,sl=.012,blip=.25),
  'harmon':dict(src='cornet',body='harmon',a=.045,r=.10,vib=12,vr=5.1,vd=.30,nz=.05,nf=2300,nq=.8,np=.2,jit=.003,sh=.04,b0=.15,b1=.8,sl=.014,blip=.3),
@@ -133,7 +133,7 @@ def fin(x,L,dur,rel):
 def piano(n,v,dur,felt=1.):
     f0=hz(n); L=min(dur+.8,9. if n<55 else 6.5); N=int(L*SR); R=rng('pn',n); K_=int(np.clip(8500/f0,4,38)); k=np.arange(1,K_+1.); B=2.2e-4*2**((n-60)/8.5) if n>44 else 1.1e-4
     fk=f0*k*np.sqrt(1+B*k*k); reg=(f0/261.6)**.42; fc=(430+2700*v**1.6)*reg/felt**.7
-    a=(.12+np.abs(np.sin(np.pi*k/8.3)))*k**-.72*np.exp(-(fk/fc)**.9)*10**(R.uniform(-1.6,1.6,K_)/20); a/=np.sqrt((a**2).sum()); d0=.42*2**((n-60)/13.)
+    a=(.12+np.abs(np.sin(np.pi*k/8.3)))*k**-.72*np.exp(-(fk/fc)**.9)*10**(R.uniform(-1.6,1.6,K_)/20); a/=np.sqrt((a**2).sum()); d0=.30*2**((n-60)/15.)
     f=[];al=[];ar=[];ph=[];de=[]; pp=np.clip((n-62)/40,-.55,.55)*.7
     # una corda: the hammer meets two of the three strings, the third wakes up late and sings on
     for s,(c,g,dm,q) in enumerate(((-.45,.62,2.6,-.22),(.38,.50,1.9,.22),(.05,.30,.62,-.08),(.05+.35,-.14,3.4,.05)) if n>43 else ((-.25,.8,2.0,-.15),(.22,.45,.75,.15))):

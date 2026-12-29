@@ -47,8 +47,6 @@ namespace Starlings
         {
             // the telegraph wires behind the tree
             for (int s = 0; s < WireCount; s++) for (float t = 0.02f; t < 0.98f; t += 0.010f + 0.012f * (float)r.NextDouble()) { var p = Wire(s, t); to.Add(new Vector3(p.x, p.y, p.z - 0.05f)); }
-            // the swing seat and the bench back
-            for (int i = 0; i < 9; i++) to.Add(new Vector3(Foot.x - 5.6f + i * 0.31f, Foot.y + 2.02f, 1.5f));
             var ta = Resources.Load<TextAsset>("Acts/" + act.ToString().ToLowerInvariant()); ActFile f = null; if (ta != null) try { f = JsonUtility.FromJson<ActFile>(ta.text); } catch { }
             if (f != null && f.layers != null) foreach (var l in f.layers)
             {

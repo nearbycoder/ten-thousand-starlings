@@ -128,7 +128,7 @@ namespace Starlings
             for (int i = 0; i < n; i++)
             {
                 float h = Fx.H(t.Id, i + 20), h2 = Fx.H(i, t.Id + 21), an = 2.5f - (i % 3) * .95f + Fx.H(t.Id, i % 3) * .3f, len = R * (1.1f + .3f * Fx.H(i % 3, t.Id)), u = .3f + .7f * h, x = t.X + Mathf.Cos(an) * len * u + sway * u, y = t.Y - R * .55f + Mathf.Sin(an) * len * u - u * u * R * .35f - sz * .8f;
-                paint.Pic(x, y, .1f - h2 * .2f, sz * (.8f + .4f * h2), Mathf.Sin(T * 1.4f + h * 20) * .12f, FxCanvas.Berries, Berry.FxK(1.1f).FxA(a));
+                paint.Pic(x, y, .1f - h2 * .2f, sz * (.8f + .4f * h2), Mathf.Sin(T * 1.4f + h * 20) * .12f, FxCanvas.Berries, Berry.FxK(.72f).FxA(a));
                 paint.Add = .8f; paint.Lit = 0; paint.Pic(x + sz * .3f, y + sz * .4f, -.2f, sz * .30f * (.5f + .5f * Mathf.Sin(T * 1.9f + h * 30)), .3f, FxCanvas.Glint, Cream.FxA(a * .8f)); paint.Add = 0; paint.Lit = 1;
             }
             Eaten(s, full * 3, left, R, 2, sz, 0, 0);
@@ -191,7 +191,7 @@ namespace Starlings
             if (on > .02f)
             {
                 paint.Add = .9f; paint.Pic(t.X, t.Y, z + .3f, R * (.28f + .34f * on), t.Id, FxCanvas.Pool, Amber.FxK(1.1f).FxA(a * on * (.20f + .2f * s.near) * fl)); paint.Pic(t.X, t.Y, z, .38f * U * (.4f + .6f * on), .4f, FxCanvas.Star8, Gold.FxK(2.2f).FxA(a * on * fl));
-                paint.Add = .3f; paint.Ring(t.X, t.Y, z - .1f, R * .62f, .10f * U, 1.57f, 6.1f * on, 2, Gold.FxK(1.1f).FxA(a * .8f * Fx.S(.15f, .7f, s.near)), .12f); // how much light is left, as a ring that empties
+                paint.Add = .3f; paint.Ring(t.X, t.Y, z - .1f, R * .62f, .042f * U, 1.57f, 6.1f * on, 2, Gold.FxA(a * .5f * Fx.S(.25f, .85f, s.near)), .22f); // how much light is left, as a ring that empties
             }
             int n = Mathf.RoundToInt(Mathf.Lerp(3, 12, Mathf.Max(dimming, 1 - on)) * (t.State == 2 ? .5f : 1)); paint.Add = .55f;
             for (int i = 0; i < n; i++) { float h = Fx.H(t.Id, i), an = T * (1.1f + h) * (h > .5f ? 1 : -1) * (Calm ? .5f : 1) + h * 40, r = R * (.18f + .35f * h) * (1 + .3f * Mathf.Sin(T * 2.3f + h * 9)); paint.Pic(t.X + Mathf.Cos(an) * r, t.Y + Mathf.Sin(an * 1.3f) * r * .8f + (1 - on) * R * .4f, z - .2f, .11f * U * (.8f + .4f * h), Mathf.Sin(T * 2 + h * 9) * .5f, FxCanvas.Moth + ((int)(T * 11 + h * 7) & 1), Cream.FxK(1.3f).FxA(a * .8f), 0, .6f + .4f * Mathf.Sin(T * 19 + h * 30)); }

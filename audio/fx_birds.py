@@ -84,10 +84,10 @@ def crowd(L,birds,key,busy,wet,dull,m=90,soft=0.):
             at.append(t); ps.append(p); g.append(lev*r.uniform(.5,1)*(1 if mood is None else .25+mood[min(len(mood)-1,int(max(t,0)*20))])); w.append(r.integers(m)+m*d); t+=r.exponential(busy)+.25
     x=scatter(int(L*SR),B,np.array(at),np.array(w),np.array(g)/np.sqrt(birds),np.array(ps),r.uniform(.82,1.15,len(at))); return reverb(x,'sky',wet)
 XF=2.5
-def chat_few(): loop('chatter_few',crowd(22+XF,5,'c0',1.6,.12,.2),22,play=-36,bus='fx')
-def chat_many(): loop('chatter_many',crowd(20+XF,110,'c1',.9,.2,.5,140),20,play=-33,bus='fx')
+def chat_few(): loop('chatter_few',crowd(18+XF,5,'c0',1.6,.12,.2),18,play=-36,bus='fx')
+def chat_many(): loop('chatter_many',crowd(16+XF,110,'c1',.9,.2,.5,140),16,play=-33,bus='fx')
 def chat_host():
-    x=crowd(20+XF,2600,'c2',.5,.25,.6,180); n=x.shape[1]; a=1+.35*(slowrand(n,'ch',.5)-.5)*2; loop('chatter_host',eq(x*a,lambda f:lp(f,6500,1)*hp(f,700,1)),20,play=-30,bus='fx')
+    x=crowd(16+XF,2600,'c2',.5,.25,.6,180); n=x.shape[1]; a=1+.35*(slowrand(n,'ch',.5)-.5)*2; loop('chatter_host',eq(x*a,lambda f:lp(f,6500,1)*hp(f,700,1)),16,play=-30,bus='fx')
 
 # ---------------------------------------------------------------- him
 def kak(k,m,d=.165,key=0):
@@ -125,8 +125,8 @@ def gull(k):
     for i in range((3,1,5)[k%3]): L=(.42,1.1,.24)[k%3]*r.uniform(.9,1.1); n=int(L*SR); t=T(n); f=curve(n,[(0,850),(L*.22,1420+60*i),(L*.6,1250),(L,820)]); x=voice(f,smooth(t/.03)*smooth((L-t)/.1),(.8,1,.6,.4,.22,.12,.06),fm=.15,fmr=47,breath=.05,key=('g',k,i),rough=.3); o.append((eq(x,lambda q:.3+bump(q,1500,1.5,1)+.6*bump(q,3100,2,1)),at,1-.1*i,0)); at+=L*1.25
     return place(o,ch=1)
 def shore():
-    fx('curlew',[far(curlew(i),.62,.7) for i in range(3)],play=-33,spread=40,gap=6,stereo=True); fx('bittern',[far(bittern(i),.35,.45) for i in range(2)],play=-31,spread=40,gap=8,stereo=True); fx('owl',[far(owl(i),.55,.8) for i in range(2)],play=-35,spread=40,gap=8,stereo=True)
-    fx('duck',[far(duck(i),.66,.6) for i in range(3)],play=-37,spread=60,gap=6,stereo=True); fx('gull',[far(gull(i),.52,.55) for i in range(5)],play=-34,spread=90,gap=3,stereo=True)
+    fx('curlew',[far(curlew(i),.62,.55) for i in range(2)],play=-33,spread=40,gap=6,q=.12); fx('bittern',[far(bittern(i),.35,.45) for i in range(2)],play=-31,spread=40,gap=8,q=.12); fx('owl',[far(owl(i),.55,.8) for i in range(2)],play=-35,spread=40,gap=8,q=.12)
+    fx('duck',[far(duck(i),.66,.4) for i in range(2)],play=-37,spread=60,gap=6,q=.12); fx('gull',[far(gull(i),.52,.4) for i in range(3)],play=-34,spread=90,gap=3,q=.12)
 from fx_wings import flap
 JOBS=dict(join=joins,feed=feeds,talk=talk,chat_few=chat_few,chat_many=chat_many,chat_host=chat_host,falcon=falcon,shore=shore)
 if __name__=='__main__': run(JOBS,sys.argv[1:])

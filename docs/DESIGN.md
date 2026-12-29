@@ -14,7 +14,11 @@
 
 **Two currencies.** Seed is food. Murmur is beauty: falcon dances, gaps, shapes, lamps. **North** is what a migration leaves you with, and it buys the roots of the tree, for good.
 
-**An evening** lasts 50 s the first time and 120 to 210 s after that. Then the flock pours home, and you stand at the tree: buy roosts, choose who leads (1 to 4 slots), choose where. Refunds are free and full. Going home early is always allowed and costs nothing.
+**The show** (`G.Show`, 0 to 1) is how good the last minute has been to look at. Every bit of Murmur adds to it and it fades over about 40 seconds. The better the show, the faster stragglers and other flocks turn up to see it: from about half the usual rate for a flock that only drifts, to nearly half as much again for one that dances. This is what makes flying well matter to the number. The first two evenings are always generous.
+
+**Letting go.** If the hand stops (12 s still, or 4 s with no pointer at all) the flock leads itself (`G.Drifting`): slower, resting often, with no great plans, but it does get round to everything in the end. Any movement takes it back at once. So a player who only presses the buttons at the tree still reaches the ending, in roughly twice the time.
+
+**An evening** lasts 40 s the first time, 90 s the second and 125 to 210 s after that. Then the flock pours home, and you stand at the tree: buy roosts, choose who leads (1 slot, up to 5), choose where. Refunds are free and full, and never make money: what the owl minded over a winter (`home.owl`) can be let go and taken back for nothing. Going home early is always allowed and costs nothing, but after an evening of less than 45 s nobody new is waiting at the tree.
 
 **The falcon** (`FalconState`): Away, Circling, Windup (1.6 s, he hangs still and points), Stoop (a straight line at the flock), Pass, Climb. He always misses. Move across his line late, or ball up, and the closeness of the miss becomes a black wave and Murmur. Closer than 0.8 is *perfect*. If you do nothing the flock scatters for a second, and that is all.
 
@@ -30,16 +34,21 @@
 
 Each act holds only so many birds (`Content.Capacity`), so stragglers thin out when it is time to move on. Nothing is ever locked behind waiting.
 
-**Migration** is offered after the wonders of Town, Coast and City. The flock goes south. You keep North, the roots, wonders, open acts and echoes, and you choose one of three to lead them home. Each leader changes a rule for good (`Content.HomeLeaders`).
+**Migration** is offered after the wonders of Town, Coast and City, and no longer once the far shore is reached. The flock goes south. You keep North, the roots, wonders, open acts and echoes, and you choose one of three to lead them home. Each leader changes a rule for good (`Content.HomeLeaders`).
 
-**Echoes.** The best evening in each act is kept, path and all, and flies itself. It pays a share of what you earned, always, and in full while you are away, up to 12 hours.
+**Echoes.** The best evening in each act is kept, path and all, and flies itself. It pays a share of what you earned, always, and all the time while you are away, up to 12 hours. A night away never counts as part of an evening, or the next echo would repeat the whole night.
 
 **Ending.** The last evening: 60 seconds, ten thousand birds, no prompts, nothing to collect. The flock draws what you draw. Then they land. Maud closes the notebook.
+
+## Balance, and how it is checked
+
+`tests/bot/run.sh` plays three whole games with the real rules (careful, sloppy, and idle: hands off in the evening, buttons at the tree) and then attacks the rules and the saves (`Attack.cs`). `-v` prints every evening, `play` leaves out the attacks, `quick` runs only them, `only=text` one group, `scale` compares an evening with 40 to 1,200 birds drawn (`scale full`: up to 10,000), `many` adds six more players. It fails when the first bird takes over 5 s, the first roost is out of reach after 60 s, the first act turn comes after 15 minutes, 4 minutes pass with nothing new, or a game ends outside its hours.
 
 ## Things other agents can rely on
 
 - Costs come from `G.CostOf(u)`. Show a roost when `Visible(u)`, bright when `CanBuy(u)`. A `Leader` roost works only while it leads tonight (`IsLeading`), everything else always works. Buying a leader puts it in a free slot by itself.
 - `G.GoalLine` is the current step of the wonder as one short sentence; `Goal01` is its progress.
+- `G.Show` (0 to 1) and `G.Drifting` are there for light, sound and the crowd on the pier; nothing has to use them.
 - `G.ViewHint` is the view height the rules assume (things appear just outside it).
 - Arch things: `Charge` = share of the flock inside right now. Lamp: `Amount` 1 to 0. Falcon: `Charge` = wind-up 0 to 1, `VX, VY` = his line while he hangs. Thermal: `State` 0 cold, 1 charged. Storm: `X` is the front, `Charge` how far it has turned. Star: `State` 1 lit. Ship: `State` 1 rested. Rival: `Variant` is the `FlockShape` they are flying.
 - Falcon with `Variant` 1 is flying with you, not at you.

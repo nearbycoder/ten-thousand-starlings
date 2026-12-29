@@ -15,7 +15,7 @@ def wave(side,k):
     puff=noise(n,('wp',k),lambda q:bump(q,420,.8,1)*lp(q,1500,1))*smooth(t/.03)*np.exp(-t/.13)*.8
     x,_=flock(L,900,('wv',k),.9,13,gl=.05,cl=3,sway=.1,dull=(.1,.4,.6)); x=x/np.sqrt((x**2).mean()); sh=smooth((t-.07)/.20)*np.exp(-np.maximum(t-.30,0)/.46); p=travel(n,-.85,.95,.7)*side; h=panned(mono(x)*1.4,p)*sh*.20; br=panned(hiss(n,('wb',k),500,3800),p)*sh*.10
     y=st((w*.62+puff*.35).astype(np.float32))+h+br; return reverb(np.pad(y,((0,0),(0,int(1.6*SR)))),'sky',.16)
-def waves(): fx('wave_r',[wave(1,k) for k in range(2)],play=-14,spread=60,gap=.35,rank=4,stereo=True,out=.3); fx('wave_l',[wave(-1,k) for k in range(2)],play=-14,spread=60,gap=.35,rank=4,stereo=True,out=.3)
+def waves(): fx('wave_r',[wave(1,0)],play=-14,spread=60,gap=.35,rank=4,stereo=True,out=.3); fx('wave_l',[wave(-1,1)],play=-14,spread=60,gap=.35,rank=4,stereo=True,out=.3)
 
 # ---------------------------------------------------------------- his dive
 def breath():
@@ -42,15 +42,15 @@ def perfect():
 
 # ---------------------------------------------------------------- tuned things. Recorded at a few notes; the game picks the nearest and bends it to the chord.
 def glass():
-    for m in (62,66,70,74,78,82,86,90,94,98):
-        x=mallet(m,.62,'glass',L=3.4)[:,:]; c=mallet(m,.45,'celesta')*.55; y=x.copy(); k=min(c.shape[1],y.shape[1]); y[:,:k]+=c[:,:k]; y=y*smooth(T(y.shape[1])/.004); fx('glass_%d'%m,reverb(np.pad(y,((0,0),(0,int(.8*SR)))),'hall',.30),play=-27-(m-62)*.05,spread=3,gap=.02,rank=2,stereo=True,q=.35,out=.5)
+    for m in (62,69,76,83,90,97):
+        x=mallet(m,.62,'glass',L=2.8)[:,:]; c=mallet(m,.45,'celesta')*.55; y=x.copy(); k=min(c.shape[1],y.shape[1]); y[:,:k]+=c[:,:k]; y=y*smooth(T(y.shape[1])/.004); fx('glass_%d'%m,reverb(np.pad(y,((0,0),(0,int(.8*SR)))),'hall',.30),play=-27-(m-62)*.05,spread=3,gap=.02,rank=2,stereo=True,q=.22,out=.5)
 def arch():
     """The arch answers: a bowed, breathy ring, like a finger on a glass the size of a bridge."""
-    for m in (50,55,60,65,70,75):
-        L=2.6; n=int(L*SR); t=T(n); f=hz(m); x=noise(n,('ar',m)); y=reso(x,[f,2*f*1.001,3*f*.999,4*f,5.02*f],[90,110,120,130,140],[1,.7,.42,.3,.2]); y/=np.sqrt((y**2).mean()); s=sum(g*np.sin(2*np.pi*f*k*t*(1+d)+k) for k,g,d in ((1,.8,0),(1,.8,.0011),(2,.35,.0004),(3,.16,-.0007),(4,.08,0))); y=(y*.35+s*.8)*smooth(t/.16)*np.exp(-np.maximum(t-.16,0)/.62); fx('arch_%d'%m,reverb(np.pad(st(y.astype(np.float32)),((0,0),(0,int(1.4*SR)))),'hall',.5),play=-26,spread=3,gap=.02,rank=2,stereo=True,q=.33,out=.4)
+    for m in (50,57,64,71):
+        L=2.2; n=int(L*SR); t=T(n); f=hz(m); x=noise(n,('ar',m)); y=reso(x,[f,2*f*1.001,3*f*.999,4*f,5.02*f],[90,110,120,130,140],[1,.7,.42,.3,.2]); y/=np.sqrt((y**2).mean()); s=sum(g*np.sin(2*np.pi*f*k*t*(1+d)+k) for k,g,d in ((1,.8,0),(1,.8,.0011),(2,.35,.0004),(3,.16,-.0007),(4,.08,0))); y=(y*.35+s*.8)*smooth(t/.16)*np.exp(-np.maximum(t-.16,0)/.62); fx('arch_%d'%m,reverb(np.pad(st(y.astype(np.float32)),((0,0),(0,int(1.0*SR)))),'hall',.5),play=-26,spread=3,gap=.02,rank=2,stereo=True,q=.22,out=.4)
 def thread():
     ys=[]
-    for k in range(3):
+    for k in range(2):
         L=1.5; n=int(L*SR); t=T(n); s=(-1)**k; c=.34; a=np.exp(-np.abs(t-c)/np.where(t<c,.12,.26)); f=700+2300*np.exp(-((t-c)/.17)**2); x=sweepbp(noise(n,('th',k)),f,1.0)+.6*sweepbp(noise(n,('th2',k)),f*.4,1.3); w,_=flock(L,300,('thf',k),.95,13,gl=.03,cl=3,sway=.1,dull=(0,.3)); w/=np.sqrt((w**2).mean()); y=panned(x*a,travel(n,-.8*s,.8*s))*1.1+w*a*.22; ys.append(reverb(np.pad(y,((0,0),(0,int(1.*SR)))),'hall',.20))
     fx('thread',ys,play=-19,spread=60,gap=.4,rank=3,stereo=True)
 def lift():
@@ -88,13 +88,13 @@ def bells():
         for f,g,d in part:
             for c in (-1,1): o+=(.5*g*np.sin(2*np.pi*hz(m)*f*(1+c*r.uniform(.0002,.0011))*t+r.uniform(0,6))*np.exp(-t/(T0*d))).astype(np.float32)
         o+=noise(n,('bs',m,key),lambda q:bump(q,hz(m)*6,1,1)*lp(q,7000,1))*np.exp(-t/.02)*strike; return o*smooth(t/.0015)*smooth((L-t)/.4)
-    fx('bell_town',[far(place([(ring(55,6.5,key=k),0,1,0),(ring(55,6,key=k+5),1.9,.55,0)],ch=1),.12,.35,'vast') for k in range(2)],play=-19,spread=4,gap=2,rank=3,stereo=True,out=.8,q=.35)
-    hb=((1,1,1),(2.02,.5,.6),(2.9,.4,.4),(4.3,.25,.25),(5.9,.12,.15)); fx('bell_marsh',[far(place([(ring(69+k,3.4,hb,1.1,.6,k),0,1,-.1),(ring(69+k,3.,hb,1.1,.5,k+3),.52,.5,.1)]),.15,.3) for k in range(2)],play=-22,spread=10,gap=2,rank=2,stereo=True,out=.5,q=.35)
-    fx('bell_coast',[far(place([(ring(62,4.2,hb,1.5,.9,k),0,1,0),(ring(62,4.2,hb,1.5,.7,k+1),1.35,.7,.1),(ring(62,4.2,hb,1.5,.7,k+2),1.72,.4,-.1)]),.2,.4,'vast') for k in range(2)],play=-22,spread=10,gap=2,rank=2,stereo=True,out=.5,q=.35)
-    fx('bell_city',far(place([(ring(m,5,key=9),i*.62,.9,(-.3,.3,0,.2)[i]) for i,m in enumerate((67,63,65,58))]),.18,.4,'vast'),play=-21,spread=4,gap=3,rank=3,stereo=True,out=.8,q=.35)
-    fx('bell_ship',[far(place([(ring(74,3.6,hb,1.3,1.,k),0,1,0),(ring(74,3.6,hb,1.3,1.,k+4),.30,.85,0)]),.1,.3) for k in range(2)],play=-21,spread=8,gap=2,rank=3,stereo=True,out=.5,q=.35)
-    fx('bell_far',[far(place([(ring(60,6,key=20+i),i*2.3,.9,0) for i in range(3+k)],ch=1),.82,1.1,'vast') for k in range(2)],play=-36,spread=4,gap=10,rank=0,stereo=True,out=1,q=.25)
-    fx('buoy',[far(place([(ring(58,3.6,hb,1.2,.5,k),0,.9,0),(ring(58,3.6,hb,1.2,.5,k+1),.95+.2*k,.5,0),(ring(58,3.6,hb,1.2,.5,k+2),2.6-.2*k,.75,0)],ch=1),.72,.8) for k in range(3)],play=-37,spread=25,gap=6,rank=0,stereo=True,out=.8,q=.25)
+    fx('bell_town',[far(place([(ring(55,6.5,key=k),0,1,0),(ring(55,6,key=k+5),1.9,.55,0)],ch=1),.12,.35,'vast') for k in range(1)],play=-19,spread=4,gap=2,rank=3,stereo=True,out=.8,q=.22)
+    hb=((1,1,1),(2.02,.5,.6),(2.9,.4,.4),(4.3,.25,.25),(5.9,.12,.15)); fx('bell_marsh',[far(place([(ring(69+k,3.4,hb,1.1,.6,k),0,1,-.1),(ring(69+k,3.,hb,1.1,.5,k+3),.52,.5,.1)]),.15,.3) for k in range(2)],play=-22,spread=10,gap=2,rank=2,stereo=True,out=.5,q=.22)
+    fx('bell_coast',[far(place([(ring(62,4.2,hb,1.5,.9,k),0,1,0),(ring(62,4.2,hb,1.5,.7,k+1),1.35,.7,.1),(ring(62,4.2,hb,1.5,.7,k+2),1.72,.4,-.1)]),.2,.4,'vast') for k in range(1)],play=-22,spread=10,gap=2,rank=2,stereo=True,out=.5,q=.22)
+    fx('bell_city',far(place([(ring(m,5,key=9),i*.62,.9,(-.3,.3,0,.2)[i]) for i,m in enumerate((67,63,65,58))]),.18,.4,'vast'),play=-21,spread=4,gap=3,rank=3,stereo=True,out=.8,q=.22)
+    fx('bell_ship',[far(place([(ring(74,3.6,hb,1.3,1.,k),0,1,0),(ring(74,3.6,hb,1.3,1.,k+4),.30,.85,0)]),.1,.3) for k in range(2)],play=-21,spread=8,gap=2,rank=3,stereo=True,out=.5,q=.22)
+    fx('bell_far',[far(place([(ring(60,6,key=20+i),i*2.3,.9,0) for i in range(3+k)],ch=1),.82,1.1,'vast') for k in range(1)],play=-36,spread=4,gap=10,rank=0,stereo=True,out=1,q=.1)
+    fx('buoy',[far(place([(ring(58,3.6,hb,1.2,.5,k),0,.9,0),(ring(58,3.6,hb,1.2,.5,k+1),.95+.2*k,.5,0),(ring(58,3.6,hb,1.2,.5,k+2),2.6-.2*k,.75,0)],ch=1),.72,.8) for k in range(2)],play=-37,spread=25,gap=6,rank=0,stereo=True,out=.8,q=.1)
 def harp(ns,step,L=4.,vel=.6,bus='hall',wet=.35,rev=False):
     n=int(L*SR); o=np.zeros((2,n),np.float32)
     for i,m in enumerate(ns): x=pluck(m,vel*(.8+.2*i/len(ns)),2.5,1.1,.8,pan=-.4+.8*i/max(1,len(ns)-1)); a=int(i*step*SR); k=min(x.shape[1],n-a); o[:,a:a+k]+=x[:,:k]
@@ -104,8 +104,8 @@ def big():
     L=4.5; n=int(L*SR); t=T(n); w,_=flock(L,1500,'won',.9,12,gl=.05,cl=8,sway=.4,dull=(.1,.4,.6)); w/=np.sqrt((w**2).mean()); a=smooth(t/1.1)*np.exp(-np.maximum(t-1.3,0)/1.1); sub=np.sin(2*np.pi*np.cumsum(41+22*np.exp(-np.maximum(t-1.05,0)/.12)*(t>1.05))/SR)*smooth((t-1.05)/.03)*np.exp(-np.maximum(t-1.05,0)/.8); air=hiss(n,'wona',1500,8000,1,2)*np.exp(-((t-1.25)/.5)**2)*.35
     fx('wonder',reverb(np.pad(w*a*.22+st((sub*.40).astype(np.float32))+air,((0,0),(0,int(2*SR)))),'vast',.35),play=-16,spread=0,gap=3,rank=5,stereo=True,out=.8)
     L=1.6; n=int(L*SR); t=T(n); w,_=flock(L,160,'mil',.8,12,gl=.05,cl=4,sway=.2,dull=(0,.3)); w/=np.sqrt((w**2).mean()); s=sum(place([(pencil_(k,.14,.8),.12*k,.8,-.1+.05*k) for k in range(5)],L)[:,:n]*g for g in (1,)); fx('milestone',reverb(np.pad(w*.14*env(t,.25,.4)+s*.30,((0,0),(0,int(.8*SR)))),'felt',.15),play=-25,spread=0,gap=1,rank=4,stereo=True)
-    fx('homeward',[reverb(np.pad(place([(mallet(m,.6,'bell',L=4.)*.5,i*.42,1,(-.2,.2,0)[i])for i,m in enumerate((69,74,66+k*0))]),((0,0),(0,SR))),'vast',.5) for k in range(1)],play=-29,spread=0,gap=3,rank=2,stereo=True,out=.8,q=.35)
-    L=6.; n=int(L*SR); t=T(n); w,_=flock(L,2200,'mig',.8,11,gl=.1,cl=10,sway=.6,dull=(.05,.35,.6,.8)); w/=np.sqrt((w**2).mean()); p=travel(n,-.7,.9); y=np.stack([w[0]*np.cos((p+1)*np.pi/4),w[1]*np.sin((p+1)*np.pi/4)])*1.3*smooth(t/1.2)*smooth((L-t)/3.2); y+=hiss(n,'migw',200,1200,1,2)*np.sin(np.pi*t/L)**2*.35; fx('migrate',reverb(np.pad(y*.3,((0,0),(0,int(1.5*SR)))),'sky',.3),play=-20,spread=0,gap=3,rank=4,stereo=True,out=.8,q=.35)
+    fx('homeward',[reverb(np.pad(place([(mallet(m,.6,'bell',L=4.)*.5,i*.42,1,(-.2,.2,0)[i])for i,m in enumerate((69,74,66+k*0))]),((0,0),(0,SR))),'vast',.5) for k in range(1)],play=-29,spread=0,gap=3,rank=2,stereo=True,out=.8,q=.22)
+    L=6.; n=int(L*SR); t=T(n); w,_=flock(L,2200,'mig',.8,11,gl=.1,cl=10,sway=.6,dull=(.05,.35,.6,.8)); w/=np.sqrt((w**2).mean()); p=travel(n,-.7,.9); y=np.stack([w[0]*np.cos((p+1)*np.pi/4),w[1]*np.sin((p+1)*np.pi/4)])*1.3*smooth(t/1.2)*smooth((L-t)/3.2); y+=hiss(n,'migw',200,1200,1,2)*np.sin(np.pi*t/L)**2*.35; fx('migrate',reverb(np.pad(y*.3,((0,0),(0,int(1.5*SR)))),'sky',.3),play=-20,spread=0,gap=3,rank=4,stereo=True,out=.8,q=.22)
 
 # ---------------------------------------------------------------- the notebook
 def pencil_(k,L=.12,hard=.6,back=False):

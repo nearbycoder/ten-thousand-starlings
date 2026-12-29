@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using Starlings.Core;
 using UnityEngine;
 namespace Starlings
 {
@@ -8,11 +9,11 @@ namespace Starlings
     public sealed partial class AudioView
     {
         /// A sound and its variants (Resources/Audio/fx/<name>.ogg or <name>_1, _2 ...). Level, pitch spread and shortest gap come from fx/fx.txt.
-        sealed class Bank { public string Name; public readonly List<AudioClip> Clips = new List<AudioClip>(); public float Gain = 1, Spread, Gap = 0.03f; public int Last = -1, Rank = 1; public float Next; }
+        sealed class Bank { public string Name; public readonly List<AudioClip> Clips = new List<AudioClip>(); public float Gain = 1, Spread, Gap = 0.03f; public int Last = -1, Rank = 1; public float Next; public int Acts; }
         readonly Dictionary<string, Bank> _banks = new Dictionary<string, Bank>(128);
 
         sealed class Voice { public AudioSource S; public Transform T; public float Until; public int Rank; }
-        const int Voices = 20; readonly Voice[] _pool = new Voice[Voices]; Transform _ear;
+        const int Voices = 24; readonly Voice[] _pool = new Voice[Voices]; Transform _ear;
 
         static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
         static float F(string s, float or = 0) => float.TryParse(s, NumberStyles.Float, Inv, out var v) ? v : or;
@@ -25,7 +26,7 @@ namespace Starlings
             foreach (var c in Resources.LoadAll<AudioClip>("Audio/fx"))
             {
                 if (c == null) continue; string n = c.name; int u = n.LastIndexOf('_'); if (u > 0 && int.TryParse(n.Substring(u + 1), out int v) && v < 30) n = n.Substring(0, u);   // 30 and up is a note, not a variant
-                Get(n, true).Clips.Add(c); if (c.loadState == AudioDataLoadState.Unloaded) c.LoadAudioData();
+                Get(n, true).Clips.Add(c);
             }
             foreach (var l in Lines("Audio/fx/fx"))
             {
@@ -33,6 +34,14 @@ namespace Starlings
                 b.Gain = Db(F(p[1])); if (p.Length > 2) b.Spread = F(p[2]); if (p.Length > 3) b.Gap = F(p[3], 0.03f); if (p.Length > 4) b.Rank = (int)F(p[4], 1);
             }
         }
+        /// Sounds that belong to one shore are only in memory while we are there. The rest are fetched at the start.
+        void Fetch(ActId act)
+        {
+            for (int a = 0; a < Spots.Length; a++) { foreach (var s in Spots[a]) if (_banks.TryGetValue(s.Name, out var b)) b.Acts |= 1 << a; foreach (var n in Only[a]) if (_banks.TryGetValue(n, out var b)) b.Acts |= 1 << a; }
+            foreach (var b in _banks.Values) { bool here = b.Acts == 0 || (b.Acts & 1 << (int)act) != 0; foreach (var c in b.Clips) { if (c.preloadAudioData) continue; if (here) { if (c.loadState == AudioDataLoadState.Unloaded) c.LoadAudioData(); } else if (c.loadState == AudioDataLoadState.Loaded && !Busy(c)) c.UnloadAudioData(); } }
+        }
+        static readonly string[][] Only = { new[] { "bell_marsh" }, new[] { "bell_town" }, new[] { "bell_coast", "thunder_near", "thunder_far" }, new[] { "bell_city" }, new[] { "bell_ship", "horn_ship" } };
+        bool Busy(AudioClip c) { for (int i = 0; i < Voices; i++) if (_pool[i].S.clip == c && _pool[i].Until > _now) return true; return false; }
         Bank Get(string n, bool make) { if (_banks.TryGetValue(n, out var b)) return b; if (!make) return null; b = new Bank { Name = n }; _banks[n] = b; return b; }
         bool Has(string n) => _banks.TryGetValue(n, out var b) && b.Clips.Count > 0;
 
@@ -76,7 +85,7 @@ namespace Starlings
         sealed class Loop
         {
             public string Name; public float L, Gain = 1; public AudioClip Clip; public readonly AudioSource[] S = new AudioSource[2]; public readonly Transform[] T = new Transform[2];
-            public float Level, Pan, Pitch = 1; public ResourceRequest Req; public bool Asked, Missing; public float Quiet; public int At; public bool On, Keep, Fx;
+            public float Level, Pan, Pitch = 1; public ResourceRequest Req; public bool Asked, Missing; public float Quiet; public int At; public bool On, Fx;
         }
         readonly List<Loop> _loops = new List<Loop>(40); readonly Dictionary<string, Loop> _loopBy = new Dictionary<string, Loop>(40);
 
@@ -85,10 +94,10 @@ namespace Starlings
             foreach (var l in Lines("Audio/amb/amb"))
             {
                 if (l.Length == 0 || l[0] == '#') continue; var p = l.Split(White, StringSplitOptions.RemoveEmptyEntries); if (p.Length < 2 || _loopBy.ContainsKey(p[0])) continue;
-                var q = new Loop { Name = p[0], L = Mathf.Max(0.5f, F(p[1], 10)), Gain = Db(p.Length > 2 ? F(p[2]) : 0) }; q.Keep = p[0].StartsWith("flock", StringComparison.Ordinal); q.Fx = q.Keep || (p.Length > 3 && p[3] == "fx"); _loops.Add(q); _loopBy[p[0]] = q;
+                var q = new Loop { Name = p[0], L = Mathf.Max(0.5f, F(p[1], 10)), Gain = Db(p.Length > 2 ? F(p[2]) : 0) }; q.Fx = p[0].StartsWith("flock", StringComparison.Ordinal) || (p.Length > 3 && p[3] == "fx"); _loops.Add(q); _loopBy[p[0]] = q;
             }
         }
-        /// Say how loud a texture should be this frame (0 lets it go). Loads it when first wanted, lets it go again after a while of silence.
+        /// Say how loud a texture should be this frame. Anything above 0, however little, fetches it and keeps it at hand; after a while at 0 it is let go.
         void Hum(string name, float level, float pan = 0, float pitch = 1) { if (_loopBy.TryGetValue(name, out var l)) { l.Level = Mathf.Max(l.Level, level); l.Pan = pan; l.Pitch = pitch; } }
 
         void TickLoops(float dt, float bus)
@@ -99,8 +108,8 @@ namespace Starlings
                 if (g < 0.0008f)
                 {
                     if (l.On) { l.S[0].volume = 0; l.S[1].volume = 0; l.Quiet += dt; if (l.Quiet > 6) { l.S[0].Stop(); l.S[1].Stop(); l.On = false; } }
-                    else if (l.Clip != null && !l.Keep) { l.Quiet += dt; if (l.Quiet > 40) { l.S[0].clip = null; l.S[1].clip = null; Resources.UnloadAsset(l.Clip); l.Clip = null; l.Asked = false; l.Quiet = 0; } }
-                    if (!l.Keep || l.Asked) continue;                  // the flock's own voices are fetched ahead of time
+                    else if (l.Clip != null && want <= 0) { l.Quiet += dt; if (l.Quiet > 40) { l.S[0].clip = null; l.S[1].clip = null; Resources.UnloadAsset(l.Clip); l.Clip = null; l.Asked = false; l.Quiet = 0; } }
+                    if (want <= 0) continue;
                 }
                 else l.Quiet = 0;
                 if (l.Clip == null)

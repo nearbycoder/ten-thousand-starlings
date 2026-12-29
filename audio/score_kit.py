@@ -5,12 +5,14 @@ from score_inst import *
 from score_inst import eq,lp,hp,bump
 from synth import limit
 TOK=re.compile(r'\[([^\]]+)\](?::([\d.]+))?([\'>cdgb]*)|(r|[A-G][#b]?\d)(?::([\d.]+))?([\'>cdgb]*)|(/)|(\|)')
+BAR=[0]
 def seq(s,at=0.):
     """'F#4:1 A4 [D4 F#4]:2 r:1 / ...' -> [(beat,dur,[midi],flags,phrase)]. / a new phrase, ' lift the bow after, > lean, c grow, d fade, g slide, b new bow."""
-    out=[]; b=at; d=1.; ph=0
+    out=[]; b=at; d=1.; ph=0; w=BAR[0]
     for g in TOK.finditer(s):
+        if (g[7] or g[8]) and w and abs(b/w-round(b/w))*w>.03: print(f'   BAR LINE at {b:.2f} (bar {b/w+1:.2f}) in: ...{s[max(0,g.start()-60):g.start()+2]}')
         if g[7]: ph+=1; continue
-        if g[8]: continue
+        if g[8]: b=round(b/w)*w if w and abs(b/w-round(b/w))*w<.03 else b; continue
         ns=[m(x) for x in g[1].split()] if g[1] else ([] if g[4]=='r' else [m(g[4])]); q=g[2] or g[5]; d=float(q) if q else d; fl=g[3] or g[6] or ''
         if ns: out.append((b,d,ns,fl,ph))
         b+=d
@@ -120,7 +122,7 @@ from zlib import crc32 as zlib_crc
 class Cue:
     def __init__(s,name,bpm,bpb,bars,key,tail=5.,rub=(0,),tempo=None,target=-18.,gain=0.):
         s.name,s.bpm,s.bpb,s.bars,s.key,s.target,s.gain=name,bpm,bpb,bars,key,target,gain; nb=bars*bpb; s.nb=nb; per=np.array([1+rub[int(i//bpb)%len(rub)]*(.6+.8*((i%bpb)/max(bpb-1,1))) for i in range(int(nb))]) if tempo is None else np.array(tempo,float)
-        L=nb*60/bpm; per=per*(nb/per.sum()) if tempo is None else per; s.unit=1.; s.grid=np.append(0,np.cumsum(per*60/bpm)); s.L=float(s.grid[-1]) if tempo is not None else L; s.L=round(s.L*SR)/SR; s.n=int(round((s.L+tail)*SR)); s.parts=[]; s.chords=[]
+        L=nb*60/bpm; per=per*(nb/per.sum()) if tempo is None else per; s.unit=1.; BAR[0]=bpb; s.grid=np.append(0,np.cumsum(per*60/bpm)); s.L=float(s.grid[-1]) if tempo is not None else L; s.L=round(s.L*SR)/SR; s.n=int(round((s.L+tail)*SR)); s.parts=[]; s.chords=[]
     def t(s,b):
         nb=s.nb; k=len(s.grid)-1
         if b<0: return b*60/s.bpm
@@ -140,7 +142,8 @@ class Cue:
             x=p.done(); st.setdefault(p.stem,np.zeros((2,s.n),np.float32)); st[p.stem]+=x; r=rooms.setdefault((p.stem,p.room),np.zeros((2,s.n),np.float32)); r+=x*p.wet; s.report.append((p.stem,p.name,p.lufs)); p.x=p.alt=None
         for (k,r),x in rooms.items(): st[k]+=fconv(x,room(r))
         f=np.ones(s.n,np.float32); q=int(.5*SR); f[-q:]=smooth(np.linspace(1,0,q))
-        for k in st: st[k]=tape(st[k],.9)*f
+        for k in st: st[k]=eq(tape(st[k],.9),lambda q:(1+.55*(q/4200)**2)/(1+(q/4200)**2)*hp(q,34,2))*f
+        for k in st: a=(st[k][0]+st[k][1])*.5; b=eq((st[k][0]-st[k][1])*.5,lambda q:hp(q,170,1)*.92); st[k]=np.stack((a+b,a-b))
         g=db(s.target-lufs(sum(st.values()))); s.g=g
         for k in st: st[k]=st[k]*g
         return st

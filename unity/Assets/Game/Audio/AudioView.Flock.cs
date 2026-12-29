@@ -26,12 +26,13 @@ namespace Starlings
             float menu = D.Paused ? 0.25f : 1, e = _effort, flying = 1 - _landed; flying *= flying;
             float level = _heard * menu * flying * (1 - 0.75f * _hush) * _flockDuck, hard = S01(0.12f, 0.85f, e), soft = Mathf.Sqrt(1 - 0.85f * hard * hard);
             float few = S01(0.45f, 1.05f, lg) * (1 - 0.8f * S01(1.7f, 2.6f, lg)), many = S01(1.45f, 2.3f, lg) * (1 - 0.45f * S01(3.0f, 3.8f, lg)), sea = S01(2.35f, 3.7f, lg);
+            float k1 = lg > 0.3f && lg < 3.2f ? 1e-6f : 0, k2 = lg > 1.1f ? 1e-6f : 0, k3 = lg > 2.1f ? 1e-6f : 0;   // the next size up is fetched before it is needed
             float width = Mathf.Lerp(0.7f, 0.22f, S01(1, 3.4f, lg)), pan = PanAt(f.CenterX) * width, ball = f.BallWeight; float pitch = 0.94f + 0.13f * e - 0.05f * ball + 0.02f * Mathf.Sin(_now * 0.37f), push = 0.30f + 0.70f * Mathf.Clamp01(0.25f + e);
-            Hum("flock_few_soft", level * few * soft * push, pan, pitch); Hum("flock_few_hard", level * few * hard * push, pan, pitch);
-            Hum("flock_many_soft", level * many * soft * push, pan, pitch); Hum("flock_many_hard", level * many * hard * push, pan, pitch);
-            Hum("flock_sea_soft", level * sea * (0.55f + 0.45f * soft) * (0.45f + 0.55f * push), pan * 0.6f, 0.96f + 0.08f * e); Hum("flock_sea_hard", level * sea * hard * push * (1 - 0.3f * ball), pan * 0.8f, pitch);
-            Hum("flock_turn", level * S01(1.3f, 3.2f, lg) * Mathf.Clamp01(0.9f * _turn * _turn + 0.8f * _rush), pan, 0.92f + 0.2f * Mathf.Clamp01(_turn + _rush * 0.5f));
-            Hum("flock_air", level * (1 - 0.7f * S01(0.8f, 2.4f, lg)) * _speed * _speed * (0.55f + 0.45f * _turn), pan * 0.5f, 0.85f + 0.35f * _speed);
+            Hum("flock_few_soft", k1 + level * few * soft * push, pan, pitch); Hum("flock_few_hard", k1 + level * few * hard * push, pan, pitch);
+            Hum("flock_many_soft", k2 + level * many * soft * push, pan, pitch); Hum("flock_many_hard", k2 + level * many * hard * push, pan, pitch);
+            Hum("flock_sea_soft", k3 + level * sea * (0.55f + 0.45f * soft) * (0.45f + 0.55f * push), pan * 0.6f, 0.96f + 0.08f * e); Hum("flock_sea_hard", k3 + level * sea * hard * push * (1 - 0.3f * ball), pan * 0.8f, pitch);
+            Hum("flock_turn", k2 + level * S01(1.3f, 3.2f, lg) * Mathf.Clamp01(0.9f * _turn * _turn + 0.8f * _rush), pan, 0.92f + 0.2f * Mathf.Clamp01(_turn + _rush * 0.5f));
+            Hum("flock_air", k1 + level * (1 - 0.7f * S01(0.8f, 2.4f, lg)) * _speed * _speed * (0.55f + 0.45f * _turn), pan * 0.5f, 0.85f + 0.35f * _speed);
 
             // the first few birds, each on its own wings
             float one = (1 - S01(0.75f, 1.35f, lg)) * level;

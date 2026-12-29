@@ -56,7 +56,7 @@ Shader "Starlings/World/Card"
                     // low wooded rises: one long slow line, the round heads of trees along it, both ends let down to nothing
                     float x = m.x + s * 40, H = min(_Size.y, _Size.x * 0.10), end = smoothstep(0, 0.22, uv.x) * smoothstep(1, 0.78, uv.x);
                     float slow = PNoiseLod(float2(x * 0.0011, s), 3).r, wood = PNoiseLod(float2(x * 0.0022, s + 0.3), 3).g;
-                    float k = 0.5 + 0.004 * _Size.x, u = x / k, cell = floor(u), r0 = PHash(float2(cell, s)), f = frac(u) - 0.5; float crown = sqrt(saturate(1 - f * f * 3.4)) * (0.55 + 0.45 * r0) * smoothstep(0.30, 0.52, wood);
+                    float k = 0.5 + 0.004 * _Size.x, u = x / k, f = frac(u + 1.7 * wood) - 0.5, tuft = PNoiseLod(float2(x * 0.035 / k, s + 0.6), 1).g; float crown = (0.22 * sqrt(saturate(1 - f * f * 3.4)) + 1.35 * tuft) * smoothstep(0.30, 0.52, wood);
                     float top = (H * (0.08 + 0.34 * slow) + crown * k * 0.42) * end;
                     float a = saturate((top - m.y) * 3 / max(k * 0.25, 0.3)) * step(0.02, end); float4 d = PDabs(float2(m.x, m.y * 1.6) * 0.035); n.xy = (d.rg - 0.5) * 0.7 + float2(f * 0.5 * crown, 0.25 * exp(-(top - m.y)));
                     return float4(lerp(float3(0.075, 0.095, 0.090), float3(0.15, 0.145, 0.105), d.a) * (0.85 + 0.35 * saturate(m.y / max(top, 0.1))), a);

@@ -15,7 +15,7 @@ namespace Starlings
 
         void Start()
         {
-            D = Director.I; if (!D.Args.Has("speed")) D.Speed = 8f; if (D.Speed > 4f) { D.Governor.Test = 2500; G.VisibleCap = D.Governor.Cap(D.Q); } _limit = D.Args.Float("limit", 5 * 3600f); _phase = G.Phase; _real = Time.realtimeSinceStartup; Say("starts at speed " + N(D.Speed));
+            D = Director.I; if (!D.Args.Has("speed")) D.Speed = 8f; if (D.Speed > 4f) { D.Governor.Test = 1200; G.VisibleCap = D.Governor.Cap(D.Q); } _limit = D.Args.Float("limit", 5 * 3600f); _phase = G.Phase; _real = Time.realtimeSinceStartup; Say("starts at speed " + N(D.Speed));
         }
         void Say(string s) { Line = s; Debug.Log("AUTOPILOT " + Clock(_t) + " real " + N(Time.realtimeSinceStartup - _real) + "s | " + G.S.Act + " " + G.Phase + " flock " + N(G.S.Flock) + " seed " + N(G.S.Seed) + " murmur " + N(G.S.Murmur) + " north " + N(G.S.North) + " errors " + D.Errors + " | " + s); }
         static string Clock(float t) => ((int)(t / 60)).ToString("00") + ":" + ((int)t % 60).ToString("00");

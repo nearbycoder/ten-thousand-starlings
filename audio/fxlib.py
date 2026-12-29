@@ -71,19 +71,22 @@ def ogg(path,x,q=.45):
 _rows={}
 def _note(kind,name,row):
     d=os.path.join(TMP,'rows'); os.makedirs(d,exist_ok=True); open(os.path.join(d,kind+'~'+name),'w').write(row)
-def trim(x,db_=-62):
+def trim(x,db_=-52):
     y=np.abs(st(x)).max(0); k=y.max()*10**(db_/20); w=np.nonzero(y>k)[0]; a=max(0,w[0]-int(.001*SR)); b=min(len(y),w[-1]+int(.01*SR)); return x[...,a:b]
-def fx(name,takes,play=-26,spread=25,gap=.05,rank=1,stereo=False,q=.42,cut=True,out=.012,start=.0008):
+WIDE={'wave_r','wave_l','miss','thread','perfect','wonder','migrate','takeoff','thunder_near','lift'}   # everything else is mono, and the game puts it where it belongs
+def fx(name,takes,play=-26,spread=25,gap=.05,rank=1,stereo=False,q=.3,cut=True,out=.012,start=.0008):
     """Write variants and the level row. play: how loud it should be in the game (loudest 120 ms, K weighted dB)."""
-    takes=takes if isinstance(takes,(list,tuple)) else [takes]; ys=[]
+    takes=takes if isinstance(takes,(list,tuple)) else [takes]; ys=[]; stereo=name in WIDE
     for x in takes:
-        x=x if stereo else mono(x)[None]; x=eq(np.atleast_2d(x),lambda f:hp(f,24,2)); x=np.atleast_2d(x); x=trim(x) if cut else x; x=fadeio(x,start,min(out,x.shape[1]/SR*.3)); ys.append(x)
+        x=x if stereo else mono(x)[None]; x=eq(np.atleast_2d(x),lambda f:hp(f,24,2)); x=np.atleast_2d(x); x=trim(x) if cut else x; x=fadeio(x,start,max(min(out,x.shape[1]/SR*.35),x.shape[1]/SR*.12)); ys.append(x)
     ref=[mom(y) for y in ys]; m=np.mean(ref); ys=[y*db(m-r) for y,r in zip(ys,ref)]; pk=max(tpeak(y) for y in ys); g=-1.6-pk; ys=[y*db(g) for y in ys]; lev=m+g
     if lev<play:   # too spiky to be as loud as asked: hold the peaks
         need=play-lev; ys=[limit(y*db(need),-1.5) for y in ys]; lev=play
+    for f in os.listdir(os.path.join(OUT,'fx')) if os.path.isdir(os.path.join(OUT,'fx')) else []:
+        if re.match(re.escape(name)+r'(_[0-9]{1,2})?\.ogg$',f) and not re.match(re.escape(name)+r'_[3-9][0-9]\.ogg$',f): os.remove(os.path.join(OUT,'fx',f))
     for i,y in enumerate(ys): ogg(os.path.join(OUT,'fx',name+('_%d'%(i+1) if len(ys)>1 else '')+'.ogg'),y,q)
     _note('fx',name,'%s %.1f %d %.3f %d'%(name,play-lev,spread,gap,rank)); print('fx  %-16s %d take(s) %5.2fs  play %.0f gain %.1f'%(name,len(ys),ys[0].shape[1]/SR,play,play-lev),flush=True)
-def loop(name,x,L,play=-34,bus='',X=None,q=.36,cross=True,stereo=True):
+def loop(name,x,L,play=-34,bus='',X=None,q=.2,cross=True,stereo=True):
     """x: (2, L+X) of texture. The first X seconds fade in and the last X fade out with equal power, so a pass begun L after the last joins it unheard."""
     n=int(L*SR); x=np.atleast_2d(x); X=(x.shape[1]-n)/SR if X is None else X; k=int(X*SR); x=x[:,:n+k].copy(); x=eq(x,lambda f:hp(f,24,2)); x=np.atleast_2d(x)
     if cross: u=np.arange(k)/k*np.pi/2; x[:,:k]*=np.sin(u); x[:,n:n+k]*=np.cos(u)

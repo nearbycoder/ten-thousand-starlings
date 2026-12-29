@@ -17,7 +17,7 @@ namespace Starlings
         };
         readonly float[] _spotT = new float[8]; float _spotQuiet, _ambA, _storm, _thunderAt = -1, _thunderK, _thunderPan; ActId _ambAct; readonly float[] _placeK = new float[5];
 
-        void OpenPlace(ActId a) { _ambAct = a; var s = Spots[(int)a]; for (int i = 0; i < _spotT.Length; i++) _spotT[i] = i < s.Length ? Random.Range(s[i].Min * 0.25f, s[i].Max * 0.8f) : 1e9f; _spotQuiet = 3; }
+        void OpenPlace(ActId a) { _ambAct = a; var s = Spots[(int)a]; for (int i = 0; i < _spotT.Length; i++) _spotT[i] = i < s.Length ? Random.Range(s[i].Min * 0.25f, s[i].Max * 0.8f) : 1e9f; _spotQuiet = 3; Fetch(a); }
 
         void Places(float dt)
         {
