@@ -16,19 +16,25 @@ def put(name, x, y, z, s=1., flip=False, sway=0, tag="", tint="#ffffff", glow=1,
     L.append(dict(card="coast/" + name, x=round(x + s * i["x"] * (-1 if flip else 1), 3), y=round(y + s * i["y"], 3), z=z, w=round(s * i["w"], 3),
         flip=flip, sway=sway, shadow=shadow, glow=glow, tint=tint, repeat=repeat, gap=round(gap, 2), jitter=jitter, tag=tag))
 far = dict(shadow=False)
-# ---- sky: the storm, and the slot of light under it
-put("cloud_wall", 150, 34, 390, 7.6, **far, tag="cloud"); put("cloud_wall", -250, 40, 398, 7.0, flip=True, **far, tag="cloud"); put("cloud_wall", 520, 44, 396, 7.4, flip=True, **far, tag="cloud")
-put("cloud_tower", -60, 24, 372, 6.0, **far, tag="cloud"); put("cloud_tower", 330, 30, 368, 6.6, flip=True, **far, tag="cloud")
-put("cloud_roll", 60, 70, 340, 4.6, **far, tag="cloud"); put("cloud_roll", 300, 88, 336, 4.2, flip=True, **far, tag="cloud"); put("cloud_roll", -190, 80, 344, 4.4, flip=True, **far, tag="cloud")
+# ---- sky: the storm, and the slot of light under it. The clouds are made at the size they stand (clouds.py), so s is about 1
+for n, x, y, z, q, f in (("cloud_wall", -232, 14, 398, 1.15, 1), ("cloud_wall", 492, 14, 396, 1.12, 1), ("cloud_wall", 138, 15, 390, 1.0, 0), ("cloud_tower", -52, 17, 372, 1.02, 0), ("cloud_tower", 334, 16, 368, 1.08, 1),
+        ("cloud_roll", 226, 13, 350, .86, 1), ("cloud_roll", -176, 12, 346, .9, 0), ("cloud_roll", 46, 74, 338, .62, 0)): put(n, x, y, z, q, flip=bool(f), **far, tag="cloud")
 # ---- headlands in three depths
 put("head_c", -190, -1, 320, 3.6, **far, repeat=3, gap=26, jitter=10)
 put("head_b", -70, -1, 215, 2.7, **far); put("head_b", 250, -1, 225, 2.9, flip=True, **far)
 put("head_a", 120, -1, 128, 1.9, **far); put("head_a", -60, -1, 140, 1.9, flip=True, **far); put("head_a", 300, -1, 120, 2.0, **far)
 # ---- cliffs that carry the middle of the act
-put("cliff_a", 131, -0.4, 22, 1.28); put("cliff_b", 189, -0.4, 26, 1.42); put("cliff_a", 22, -0.4, 74, 1.5, flip=True); put("cliff_b", 82, -0.4, 66, 1.6, flip=True)
-put("cliff_b", -26, -0.4, 40, 1.3)
-put("stack", 212, -0.4, 46, 0.95, flip=True)
-put("cottage", 187.5, 15.8, 30.5, 1.12); put("thorn", 176, 14.6, 28.5, 1.0, sway=0.35); put("mast", 124, 25.0, 27, 1.0, sway=0.1); put("thorn", 138.5, 25.2, 26, 1.15, sway=0.35); put("gorse", 116, 22.6, 25, 1.1, sway=0.25); put("gorse", 200, 11.5, 28, 1.1, flip=True, sway=0.25)
+put("cliff_a", 128, 0, 22, .92); put("cliff_b", 190, 0, 26, 1.08); put("cliff_a", 14, 0, 84, 1.12, flip=True); put("cliff_b", 70, 0, 72, .98, flip=True)
+put("cliff_b", -30, 0, 40, 1.05)
+put("stack", 212, 0, 46, 0.95, flip=True)
+def top(cliff, x, half, sink=.35):
+    """the lowest turf under something half metres wide each side, read from the finished picture of the n-th cliff"""
+    import cv2, numpy as np
+    l = [q for q in L if q["card"] == "coast/" + cliff[0]][cliff[1]]; a = cv2.imread(os.path.join(ROOT, "unity/Assets/Resources/Cards", l["card"] + "_col.png"), -1)[..., 3]; a = a[:, ::-1] if l["flip"] else a
+    k = a.shape[1] / l["w"]; c = [int(np.clip((q - l["x"] + l["w"] / 2) * k, 0, a.shape[1] - 1)) for q in (x - half, x + half)]; m = a[:, c[0]:c[1] + 1] > 140; m[:2] = False
+    solid = cv2.erode(m.astype(np.uint8), np.ones((int(.5 * k) | 1, 1), np.uint8), borderValue=1); return l["y"] + (a.shape[0] - solid.argmax(0).max()) / k - sink
+A, B = ("cliff_a", 0), ("cliff_b", 0)
+put("cottage", 189.2, top(B, 189, 5.5), 28, .82); put("thorn", 180, top(B, 180, .5, .1), 27, .9, sway=0.35); put("mast", 121.5, top(A, 121.5, .8), 23, .9, sway=0.1); put("thorn", 131, top(A, 131, .5, .1), 23, .95, sway=0.35); put("gorse", 113, top(A, 113, 2), 23, .8, sway=0.25); put("gorse", 203, top(B, 203, 2), 27, .85, flip=True, sway=0.25)
 # ---- harbour, home end
 put("mole", 13.5, 0, 12, 1.0); put("crane", 17.5, 3.86, 14, 1.0); put("boat_a", 8.5, 0.05, 6.5, 1.0, tag="boat"); put("boat_b", 20.5, 0.05, 8.5, 1.0, flip=True, tag="boat"); put("boat_b", 113, 0.05, 40, 1.1, tag="boat"); put("boat_a", 171, 0.05, 34, 1.1, flip=True, tag="boat")
 # ---- the old pier head: fly through it
@@ -42,7 +48,7 @@ for x in (44.4, 64.6, 78.4): put("lamp", x, 2.36, 9.4, 1.0)
 put("maud", 63.0, 2.38, 8.5, 1.0, sway=0.12, tag="maud")
 put("groyne", 44.5, 0, 3.4, 1.0); put("groyne", 72.5, -0.1, 4.6, 0.95, flip=True)
 # ---- the arch in the stack
-put("stack", 96 - 3.0 * 1.42, -0.5, 7.0, 1.42)
+put("stack", 96 - 3.0 * 1.42, 0, 7.0, 1.42)
 put("ledge", 111, -0.15, 6.0, 1.1); put("ledge", 80.5, -0.3, 4.4, 0.8, flip=True)
 # ---- the wreck
 put("wreck_arch", 150, 0.1, 4.0, 1.0); put("wreck", 164, 0.1, 8.0, 1.0); put("groyne", 138.5, 0, 6.2, 1.0, flip=True)

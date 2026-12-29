@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # bake.sh <name>...  Renders both passes of each card in cards.tsv and paints it. DRAFT=1 is half size, KEEP=1 keeps the renders in $BS/target/bake.
-here="$(cd "$(dirname "$0")" && pwd)"; root="$here/../.."; bs="${BS:-$HOME/idle8/tts/bs-coast}"; PY="$HOME/idle8/tts/py/bin/python"
+here="$(cd "$(dirname "$0")" && pwd)"; root="$here/../.."; bs="${BS:-$HOME/idle8/tts-work/bs-coast}"; PY="${PY:-$HOME/idle8/tts-work/py/.venv/bin/python}"; [ -x "$PY" ] || PY=python3
 export BLOODSHOT_TRACE="${BLOODSHOT_TRACE:-auto}"; TMP="${TMPD:-$bs/target/bake}"; mkdir -p "$TMP"
 one() {
   local name="$1"; IFS=$'\t' read -r _ film card x0 y0 x1 y1 size opts <<<"$(grep -E "^$name[[:space:]]" "$here/cards.tsv")"
