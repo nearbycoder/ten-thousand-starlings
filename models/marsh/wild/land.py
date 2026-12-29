@@ -70,6 +70,9 @@ def field(h, C, S, slot=0, n=560, top=.0):
 def per(x, y, f, o=4, s=0, z=0., g=.5):
     """Noise that repeats with the patch; f cells to a patch."""
     return fbm((x + 9.) / T * f, (y + 9.) / T * f, z, o, s, f, f, g)
+def warp(x, y, f, o=4, s=0, a=.35):
+    """Repeating noise with its grid bent out of sight."""
+    return per(x + a * per(x, y, 4, 3, s + 40), y + a * per(x, y, 4, 3, s + 50), f, o, s)
 def wrap(P):
     """Copies of points (n,3) so nothing is cut by the seam. Returns places and which one each is."""
     q = [(P + [i * T, j * T, 0]) for i in (-1, 0, 1) for j in (-1, 0, 1)]; Q = np.concatenate(q); k = np.tile(np.arange(len(P)), 9); ok = (np.abs(Q[:, 0]) < 3.25) & (np.abs(Q[:, 1]) < 3.25); return Q[ok], k[ok]
@@ -123,17 +126,18 @@ def press(tr, w=.0050):
 def mud(rng, S):
     # soft marsh mud above the water: long slack folds, pocked by rain and worms, a runnel or two, wader prints, tide wrack, algae
     pr = press(tracks(rng, 10), .0065)
+    def run(x, y): return np.exp(-(np.abs(warp(x, y, 3, 3, 60, .5)) / (.022 + .05 * vnoise(x * 1.1 + 3, y * 1.1, 0, 5) * 0 + .030 * sst(-.3, .5, per(x, y, 5, 2, 71)))) ** 2) * sst(.02, .42, warp(x, y, 4, 2, 72))
     def h(x, y):
-        wx = x + .16 * per(x, y, 4, 3, 61); fold = 1 - np.abs(per(wx, y, 5, 3, 62)) * 1.6; run = np.abs(per(x, y, 2, 4, 60)); pit = np.clip(per(x, y, 58, 2, 68) - .42, 0, 1); return .080 * per(x, y, 3, 4, 63) + .024 * fold + .014 * per(x, y, 15, 4, 64) - .040 * np.exp(-(run / .045) ** 2) - .020 * pit + .015 * pr(x, y)
+        fold = 1 - np.abs(warp(x, y, 5, 3, 62)) * 1.6; pit = np.clip(per(x, y, 58, 2, 68) - .42, 0, 1); return .075 * warp(x, y, 3, 4, 63) + .024 * fold + .014 * per(x, y, 15, 4, 64) - .034 * run(x, y) - .020 * pit + .015 * pr(x, y)
     def col(x, y, H):
-        c = mixc((.098, .080, .060), (.185, .152, .112), np.clip(.45 + 3.4 * H + .25 * per(x, y, 9, 3, 65), 0, 1)); c = c * (1 + .20 * per(x, y, 34, 3, 66))[..., None]; g = sst(.05, .75, per(x, y, 6, 5, 67)); return c * (1 - g[..., None] * np.array([.26, .08, .34])) * (1 - .30 * np.exp(-(np.abs(per(x, y, 2, 4, 60)) / .05) ** 2))[..., None]
+        c = mixc((.100, .082, .062), (.188, .155, .115), np.clip(.45 + 3.4 * H + .28 * warp(x, y, 9, 3, 65), 0, 1)); c = c * (1 + .20 * per(x, y, 34, 3, 66))[..., None]; g = sst(.0, .9, warp(x, y, 6, 5, 67) + .25 * per(x, y, 24, 2, 73)); return c * (1 - g[..., None] * np.array([.20, .055, .27])) * (1 - .26 * run(x, y))[..., None]
     field(h, col, S, 2, 1100); debris(S, rng, h, 170, 90, 20)
     n = 300; p = places(rng, n); q = per(p[:, 0], p[:, 1], 4, 2, 69) > -.05; p = p[q]; n = len(p); z = h(p[:, 0], p[:, 1]); q = np.repeat(np.arange(n), 9); a = np.tile(np.linspace(0, 11, 9), n); r = np.tile(np.linspace(.013, .002, 9), n); c = np.stack([p[q, 0] + np.cos(a + q) * r, p[q, 1] + np.sin(a + q) * r, z[q] + np.tile(np.linspace(.002, .015, 9), n)], 1); Q, k = wrap(c); beads(S, 1, Q, np.full(len(Q), .0050), np.array((.165, .136, .100)))
 def wetmud(rng, S):
     # the shore just after the water left: ripples, runnels, skins of water holding the sky, prints filling up
     pr = press(tracks(rng, 9), .0070); lay = .0
     def h(x, y):
-        w = .22 * per(x, y, 3, 3, 81); u = (y + w) / T * 2 * math.pi; rip = np.sin(u * 21 + 1.6 * per(x, y, 6, 2, 82) + (x / T) * 2 * math.pi * 2); amp = .3 + .7 * sst(-.3, .4, per(x, y, 4, 2, 83)); run = np.abs(per(x, y, 3, 3, 84)); return .060 * per(x, y, 3, 3, 95) + .0105 * (rip - .35 * rip ** 2) * amp - .055 * np.exp(-(run / .085) ** 2) + .010 * per(x, y, 26, 3, 86) + .013 * pr(x, y)
-    def col(x, y, H): c = mixc((.066, .058, .048), (.128, .110, .086), sst(-.09, .08, H)); g = sst(-.1, .8, per(x, y, 6, 5, 87)); return c * (1 + .18 * per(x, y, 34, 3, 88))[..., None] * (1 - g[..., None] * np.array([.24, .06, .30]))
+        w = .22 * per(x, y, 3, 3, 81); u = (y + w) / T * 2 * math.pi; rip = np.sin(u * 21 + 1.6 * per(x, y, 6, 2, 82) + (x / T) * 2 * math.pi * 2); amp = .3 + .7 * sst(-.3, .4, per(x, y, 4, 2, 83)); run = np.abs(warp(x, y, 3, 3, 84, .5)); return .060 * warp(x, y, 3, 3, 95, .5) + .0105 * (rip - .35 * rip ** 2) * amp - .055 * np.exp(-(run / .085) ** 2) * sst(-.1, .4, warp(x, y, 4, 2, 89)) + .010 * per(x, y, 26, 3, 86) + .013 * pr(x, y)
+    def col(x, y, H): c = mixc((.066, .058, .048), (.128, .110, .086), sst(-.09, .08, H)); g = sst(-.1, .9, warp(x, y, 6, 5, 87)); return c * (1 + .18 * per(x, y, 34, 3, 88))[..., None] * (1 - g[..., None] * np.array([.19, .05, .25]))
     field(h, col, S, 2, 1100); debris(S, rng, h, 90, 60, 18)
     lvl = -.034; g = np.linspace(-3., 3., 40); X, Y = np.meshgrid(g, g); surface(S, 3, np.stack([X, Y, np.full(X.shape, lvl)], -1), np.array((.062, .062, .060)))

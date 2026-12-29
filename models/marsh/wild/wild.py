@@ -12,7 +12,7 @@ CARDS = {
  'reeds_a': ((-3.8, -.4, 4.1, 3.7), 1280, 'reeds', dict(stroke=.55, detail=1.5, ragged=.25)),
  'reeds_b': ((-2.6, -.4, 3.2, 3.4), 1024, 'reeds', dict(stroke=.55, detail=1.5, ragged=.25)),
  'alder': ((-4.6, -.6, 4.6, 9.6), 1408, 'trees', dict(gain=1.7, stroke=.6, detail=1.5, ragged=.35, over=2., thin=1.35)),
- 'willow': ((-4.8, -.6, 4.8, 7.6), 1408, 'trees', dict(gain=1.35, stroke=.6, detail=1.5, ragged=.35, over=2., thin=1.35)),
+ 'willow': ((-4.8, -.6, 4.8, 7.6), 1408, 'trees', dict(gain=1.6, stroke=.6, detail=1.5, ragged=.35, over=2., thin=1.35)),
  'reeds_c': ((-4., -.4, 4.3, 2.4), 1280, 'reeds', dict(stroke=.55, detail=1.5, ragged=.25)),
  'reeds_far': ((-10, -.4, 10, 2.9), 2048, 'reeds', dict(stroke=.55, detail=1.5, ragged=.3, over=2., thin=1.35)),
  'sedge_a': ((-3.2, -.5, 3.4, 2.6), 1024, 'reeds', dict(stroke=.6, detail=1.5, ragged=.3)),
@@ -68,6 +68,7 @@ def make(n, a):
     op = options(kw); base = f'{cards.CARDS}/marsh/{n}'
     if ground: return print(s, ground_out(v, op, base, int(size * a.s), n), f'traced {t1 - t:.0f}s all {time.time() - t:.0f}s', flush=True)
     col, al, nr, ex = cards.finish(*v, op); ex[..., 0] = np.where(ex[..., 0] < .03, 0, ex[..., 0]) if kw.get('glow') else 0
+    cut = [round(float(q.max()), 2) for q in (al[:H * 3 // 4, 0], al[:H * 3 // 4, -1], al[0])]; print('  touching the frame (left, right, top):', cut) if max(cut) > .15 and n not in ('hills', 'treeline') else None
     cards.put(base + '_col.png', np.dstack([col, al])); cards.put(base + '_nrm.png', nr); cards.put(base + '_ext.png', cv2.resize(ex.astype(np.float32), (W // 2, H // 2), interpolation=cv2.INTER_AREA)); print(s, info(n, b, W, H), f'traced {t1 - t:.0f}s all {time.time() - t:.0f}s', flush=True)
 def ground_out(v, op, base, N, n):
     """The patch repeats every N pixels by its own shapes, so the overlap only has to hide the brush."""

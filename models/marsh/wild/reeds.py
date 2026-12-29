@@ -69,23 +69,23 @@ def reeds_b(rng, S):
     # a tall stand with the wind in it: heavy on the left, a notch you can see the sky through, a thinner clump, stragglers
     top = lambda x: np.interp(x, [-2.55, -2.1, -1.4, -.7, -.1, .35, .75, 1.3, 1.9, 2.5, 3.05], [1.05, 1.75, 2.45, 2.62, 2.25, 1.55, 1.50, 1.95, 1.85, 1.25, .75])
     den = lambda x: np.interp(x, [-2.5, -2.1, -1.5, -.8, -.2, .3, .62, 1.1, 1.7, 2.2, 2.8], [.05, .35, .9, 1., .75, .22, .14, .62, .60, .24, .03]) * (.55 + .9 * vnoise(x * 3.1, 0., 0., 4))
-    n = 300; X = clumped(rng, n, den, -2.5, 2.75); H = top(X) * rng.uniform(.74, 1.06, n); H[rng.uniform(0, 1, n) < .10] *= .6
+    n = 300; X = clumped(rng, n, den, -2.4, 2.6); H = top(X) * rng.uniform(.74, 1.06, n); H[rng.uniform(0, 1, n) < .10] *= .6
     stand(S, rng, X, rng.uniform(-.9, .9, n), H, .035 + .05 * (X + .3) / 2.5 + rng.normal(0, .055, n), broken=.09)
     litter(S, rng, -2.45, 2.7, 130, .6, env=lambda x: np.clip(den(x) * 1.6, 0, 1))
 def reeds_a(rng, S):
     top = lambda x: np.interp(x, [-3.7, -3.0, -2.2, -1.5, -.6, .2, 1.0, 1.7, 2.4, 3.1, 3.9], [.8, 1.5, 1.9, 1.65, 2.35, 2.95, 2.8, 2.15, 2.3, 1.7, .9])
     den = lambda x: np.interp(x, [-3.7, -3., -2.3, -1.6, -.9, 0, .9, 1.55, 2.2, 3.0, 3.8], [.04, .4, .72, .2, .7, 1., .95, .26, .66, .4, .03]) * (.5 + 1. * vnoise(x * 2.7, 3., 0., 7))
-    n = 430; X = clumped(rng, n, den, -3.65, 3.85); H = top(X) * rng.uniform(.72, 1.06, n); H[rng.uniform(0, 1, n) < .10] *= .6
-    stand(S, rng, X, rng.uniform(-1., 1., n), H, .03 + .04 * X / 3.5 + rng.normal(0, .055, n), broken=.08)
-    litter(S, rng, -3.6, 3.75, 190, .6, env=lambda x: np.clip(den(x) * 1.6, 0, 1))
+    n = 430; X = clumped(rng, n, den, -3.6, 3.45); H = top(X) * rng.uniform(.72, 1.06, n); H[rng.uniform(0, 1, n) < .10] *= .6
+    stand(S, rng, X, rng.uniform(-1., 1., n), H, .025 + .025 * X / 3.5 - .05 * sst(2.4, 3.4, X) + rng.normal(0, .05, n), broken=.08)
+    litter(S, rng, -3.6, 3.3, 190, .6, env=lambda x: np.clip(den(x) * 1.6, 0, 1))
 
 def reeds_far(rng, S):
     # twenty metres to repeat: seen from far off, so stalks are drawn thick and heads loose; the top wanders, and both ends thin out to be overlapped
     e = lambda x: sst(10.1, 7.6, np.abs(x)); top = lambda x: (1.55 + .62 * np.sin(x * .62 + .8) * np.sin(x * .23 + 1.9) + .55 * (vnoise(x * .9, 0, 0, 12) - .5)) * (.62 + .38 * e(x))
     den = lambda x: (.20 + 1.0 * sst(.25, .72, vnoise(x * .75, 5., 0, 14))) * (.35 + .65 * e(x)) * (.6 + .8 * vnoise(x * 4.1, 1, 0, 15))
-    n = 1250; X = clumped(rng, n, den, -9.9, 9.75); H = top(X) * rng.uniform(.70, 1.12, n); H[rng.uniform(0, 1, n) < .07] *= 1.16
+    n = 1250; X = clumped(rng, n, den, -9.7, 9.3); H = top(X) * rng.uniform(.70, 1.12, n); H[rng.uniform(0, 1, n) < .07] *= 1.16
     stand(S, rng, X, rng.uniform(-1.4, 1.4, n), np.minimum(H, 2.45), .05 + rng.normal(0, .06, n), thick=1.75, leaf=3, broken=.07, size=(.20, .36), n=15, fine=3, hair=.0036, sides=3, lw=(.011, .019), leafL=(.28, .55), k=9, back=.60)
-    litter(S, rng, -9.9, 9.9, 420, .55, z=(-1.2, 1.5), thick=1.7, env=lambda x: np.clip(den(x) * 1.2, .12, 1))
+    litter(S, rng, -9.6, 9.4, 420, .55, z=(-1.2, 1.5), thick=1.7, env=lambda x: np.clip(den(x) * 1.2, .12, 1))
 
 def bulrush(S, rng, X, Z, H, lean, light):
     """Reedmace: a stiff stem, a brown velvet club, some of them bursting into down; long flat leaves."""
@@ -102,9 +102,9 @@ def bulrush(S, rng, X, Z, H, lean, light):
 def reeds_c(rng, S):
     # the low ragged edge of a bed: beaten down by the wind, half of it snapped, a stand of reedmace, open water showing between
     top = lambda x: np.interp(x, [-3.9, -3.1, -2.3, -1.5, -.7, .1, .9, 1.7, 2.5, 3.3, 4.2], [.55, 1.0, 1.45, 1.35, .85, .70, 1.05, 1.5, 1.72, 1.2, .6]); den = lambda x: np.interp(x, [-3.8, -3.1, -2.3, -1.4, -.75, -.1, .6, 1.3, 2.2, 3.1, 4.0], [.05, .45, .9, .8, .22, .10, .30, .75, 1., .5, .04]) * (.5 + 1. * vnoise(x * 3.3, 8., 0, 17))
-    n = 330; X = clumped(rng, n, den, -3.75, 3.85); H = top(X) * rng.uniform(.62, 1.08, n); stand(S, rng, X, rng.uniform(-1., .9, n), H, .10 + rng.normal(0, .10, n), broken=.24, leaf=4, wind=.09, size=(.15, .28), head=.80)
+    n = 330; X = clumped(rng, n, den, -3.7, 3.6); H = top(X) * rng.uniform(.62, 1.08, n); stand(S, rng, X, rng.uniform(-1., .9, n), H, .10 + rng.normal(0, .10, n), broken=.24, leaf=4, wind=.09, size=(.15, .28), head=.80)
     m = 15; x = np.concatenate([rng.normal(-1.45, .33, 7), rng.normal(1.05, .30, 5), rng.normal(3.0, .2, 3)]); bulrush(S, rng, x, rng.uniform(.1, 1., m), np.array([1.75, 1.95, 1.5, 1.85, 1.3, 1.62, 1.1, 1.8, 1.55, 1.92, 1.25, 1.4, 1.35, 1.1, 1.5]), rng.normal(.05, .07, m), rng.uniform(.8, 1.1, m))
-    litter(S, rng, -3.7, 3.9, 260, .5, env=lambda x: np.clip(den(x) * 1.7, .15, 1))
+    litter(S, rng, -3.6, 3.5, 260, .5, env=lambda x: np.clip(den(x) * 1.7, .15, 1))
 
 def tussock(S, rng, x, z, n, L, spread, green=.35, y=-.35, w=(.0045, .0085), light=1., lean=0.):
     """One sedge: hundreds of arching blades out of a stool, dead skirts under them."""
