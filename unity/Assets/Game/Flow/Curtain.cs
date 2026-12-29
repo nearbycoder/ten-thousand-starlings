@@ -10,6 +10,7 @@ namespace Starlings
         Director D; Mesh _mesh; Material _mat; RenderTexture _pic; float _t, _len = 1.6f, _delay; bool _on, _plain; int _warm; float _seed;
         MeshRenderer _r; Transform _q;
         public bool Active => _on;
+        public bool Wait;                                             // keep the canvas up: the new act's pictures are not here yet
         public bool Holding => _on && _t <= 0f && _warm > 0;          // the new scene is still being put together: rules wait
         static readonly int Prog = Shader.PropertyToID("_Prog"), Pic = Shader.PropertyToID("_Pic"), Plain = Shader.PropertyToID("_Plain"), Seed = Shader.PropertyToID("_Seed"), Asp = Shader.PropertyToID("_Asp"), Tint = Shader.PropertyToID("_Tint");
 
@@ -35,11 +36,11 @@ namespace Starlings
         public void CoverPlain() { if (!_mat) return; _plain = true; Put(); }
         void Put() { _on = true; _t = 0; _warm = 3; _delay = 0; _seed = Random.value * 50f; _mat.SetFloat(Plain, _plain ? 1 : 0); _mat.SetFloat(Seed, _seed); if (!_plain) _mat.SetTexture(Pic, _pic); _mat.SetFloat(Prog, 0); _r.enabled = true; }
         public void Reveal(float seconds, float delay = 0) { if (!_on) return; _len = D.O.ReducedMotion ? seconds * 0.6f : seconds; _delay = delay; }
-        public void Clear() { _on = false; _t = 0; _warm = 0; if (_r) _r.enabled = false; }
+        public void Clear() { Wait = false; _on = false; _t = 0; _warm = 0; if (_r) _r.enabled = false; }
 
         public void Tick(float dt)
         {
-            if (!_on) return; dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+            if (!_on) return; dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f); if (Wait) _warm = 3;
             if (_warm > 0) _warm--; else if (_delay > 0) _delay -= dt; else _t += dt;
             float p = Mathf.Clamp01(_t / _len); if (p >= 1f) { Clear(); return; }
             _mat.SetFloat(Prog, p); _mat.SetFloat(Asp, D.Rig.Aspect); _mat.SetFloat("_Calm", D.O.ReducedMotion ? 1 : 0);

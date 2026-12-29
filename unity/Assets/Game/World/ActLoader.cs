@@ -56,8 +56,8 @@ namespace Starlings
         }
         void AddLayer(LayerFile l, float width, ref int k)
         {
-            var col = Resources.Load<Texture2D>("Cards/" + l.card + "_col"); if (col == null && !(l.z >= 60 && l.w > 50 && l.y < 1) && !l.card.Contains("reed")) return;    // only the far land gets a stand-in; a missing prop is simply not there yet
-            var nrm = Resources.Load<Texture2D>("Cards/" + l.card + "_nrm"); var ext = Resources.Load<Texture2D>("Cards/" + l.card + "_ext");
+            var col = Art.Load<Texture2D>("Cards/" + l.card + "_col"); if (col == null && !(l.z >= 60 && l.w > 50 && l.y < 1) && !l.card.Contains("reed")) return;    // only the far land gets a stand-in; a missing prop is simply not there yet
+            var nrm = Art.Load<Texture2D>("Cards/" + l.card + "_nrm"); var ext = Art.Load<Texture2D>("Cards/" + l.card + "_ext");
             float w = l.w > 0 ? l.w : 8, h = col != null ? w * col.height / col.width : w * 0.4f; int from = 0, to = Mathf.Max(1, l.repeat); float step = Mathf.Max(0.5f, w + l.gap);
             if (l.repeat > 1 && l.z > 90) { float half = 74f * (1 + l.z / 108f); while (l.x + from * step > -half && from > -40) from--; while (l.x + to * step < width + half && to < 60) to++; }   // the horizon has no ends
             for (int i = from; i < to; i++)
@@ -92,7 +92,7 @@ namespace Starlings
         }
         void AddGround(GroundFile g)
         {
-            var col = string.IsNullOrEmpty(g.tex) ? null : Resources.Load<Texture2D>("Cards/" + g.tex + "_col"); var nrm = string.IsNullOrEmpty(g.tex) ? null : Resources.Load<Texture2D>("Cards/" + g.tex + "_nrm"); Grounds.Add(g);
+            var col = string.IsNullOrEmpty(g.tex) ? null : Art.Load<Texture2D>("Cards/" + g.tex + "_col"); var nrm = string.IsNullOrEmpty(g.tex) ? null : Art.Load<Texture2D>("Cards/" + g.tex + "_nrm"); Grounds.Add(g);
             float len = g.x1 - g.x0; if (len <= 0 || g.z1 <= g.z0) return; int n = Mathf.Clamp(Mathf.CeilToInt(len / 14f), 1, 40);
             for (int i = 0; i < n; i++)
             {

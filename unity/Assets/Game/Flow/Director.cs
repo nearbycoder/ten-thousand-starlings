@@ -90,7 +90,7 @@ namespace Starlings
             Tree = Add<TreeView>("Tree"); Hud = Add<HudView>("Hud"); Sound = Add<AudioView>("Sound");
             Curtain = new GameObject("Curtain").AddComponent<Curtain>(); Curtain.transform.SetParent(transform, false); Curtain.Init(this);
 
-            Saves.LoadGame(G);                                    // does nothing when saves are off
+            Saves.LoadGame(G); Art.Need(G.S.Act);                 // does nothing when saves are off
             Governor.Apply(Q);
             foreach (var m in Modules) Guard(m, "Init", () => m.Init(this));
             foreach (var m in Modules) Guard(m, "OnQuality", () => m.OnQuality(Q));
@@ -101,7 +101,7 @@ namespace Starlings
             Rig.Snap(); _booted = true;
             if (Args.HasState) ApplyState(Args);
             if (Args.Flag("autoplay")) Pilot = gameObject.AddComponent<AutoPlayer>();
-            if (!Args.Has("shot")) { Curtain.CoverPlain(); Curtain.Reveal(1.6f, 0.15f); }
+            if (!Args.Has("shot")) { Curtain.CoverPlain(); Curtain.Reveal(1.6f, 0.15f); } Await();
             WebPage.Watch(gameObject.name); WebPage.Status(this);
         }
 
@@ -147,7 +147,7 @@ namespace Starlings
                 try { m.Tick(dt); } catch (Exception e) { Oops(m, e); }
                 Meter(m.name);
             }
-            Curtain.Tick(dt);
+            TickArt(); Curtain.Tick(dt);
             Governor.Tick(Time.unscaledDeltaTime);
 
             _autosave += Time.unscaledDeltaTime; if (_autosave > 10f) { _autosave = 0; SaveNow(); }
@@ -174,11 +174,25 @@ namespace Starlings
             if (G.S.Act != _act)
             {
                 Curtain.Freeze();                                 // the last picture, while the views still hold it
-                _act = G.S.Act; foreach (var m in Modules) try { m.OnActChanged(_act); } catch (Exception e) { Oops(m, e); }
+                _act = G.S.Act; Art.Need(_act); Await(); foreach (var m in Modules) try { m.OnActChanged(_act); } catch (Exception e) { Oops(m, e); }
                 if (G.Phase != _phase) PassPhase();
                 Rig.Snap(); Curtain.Reveal(1.9f, 0.1f);
             }
             else if (G.Phase != _phase) PassPhase();
+        }
+        // The browser fetches each act's pictures when they are needed (Art.cs). Until they are here the canvas stays up and the rules wait; after three failed tries we play on with
+        // painted stand-ins, and swap the real ones in when they come. Everywhere else Ready is always true.
+        int _await; float _tidy;
+        void Await() { _await = Art.Ready(_act) ? 0 : 1; Curtain.Wait = _await == 1; _tidy = 1f; }
+        void TickArt()
+        {
+            Art.Tick(_act, G.S.ActsOpen); if (_tidy > 0 && (_tidy -= Time.unscaledDeltaTime) <= 0) Resources.UnloadUnusedAssets();      // the act before is gone from the screen now
+            Hud.OnTheWay(_await == 1 ? Mathf.Min(.99f, Art.Progress(_act)) : 1, Time.unscaledDeltaTime); if (_await == 0) return;
+            if (Art.Ready(_act))
+            {
+                if (_await == 2) Curtain.Freeze(); _await = 0; Curtain.Wait = false; foreach (var m in Modules) Guard(m, "OnActChanged", () => m.OnActChanged(_act)); Rig.Snap(); Curtain.Reveal(1.9f, 0.1f);
+            }
+            else if (_await == 1 && Art.Failed(_act)) { _await = 2; Curtain.Wait = false; }
         }
         void PassPhase()
         {
@@ -197,7 +211,7 @@ namespace Starlings
         /// Forget everything and start again. Options stay.
         public void NewGame()
         {
-            Curtain.Freeze(); Saves.Wipe(); G = new Game((ulong)DateTime.UtcNow.Ticks | 1UL); G.VisibleCap = Governor.Cap(Q); _act = G.S.Act; _phase = G.Phase; _leftAt = 0; Input.Forget(); EmptySky();
+            Curtain.Freeze(); Saves.Wipe(); G = new Game((ulong)DateTime.UtcNow.Ticks | 1UL); G.VisibleCap = Governor.Cap(Q); _act = G.S.Act; Art.Need(_act); Await(); _phase = G.Phase; _leftAt = 0; Input.Forget(); EmptySky();
             foreach (var m in Modules) { Guard(m, "OnActChanged", () => m.OnActChanged(_act)); Guard(m, "OnPhase", () => m.OnPhase(_phase, _phase)); }
             Paused = false; Rig.Snap(); Curtain.Reveal(1.8f, 0.1f);
         }

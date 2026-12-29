@@ -51,7 +51,7 @@ namespace Starlings
             if (f != null && f.layers != null) foreach (var l in f.layers)
             {
                 if (l.card == null || l.x > 90 || l.z < -4 || l.z > 16) continue; string c = l.card.ToLowerInvariant(); bool rail = c.Contains("pier") || c.Contains("rail") || c.Contains("jetty") || c.Contains("wall") || c.Contains("quay"), reed = c.Contains("reed");
-                if (!rail && !reed) continue; var tex = Resources.Load<Texture2D>("Cards/" + l.card + "_col"); if (tex == null) continue; float h = l.w * tex.height / tex.width; int copies = Mathf.Clamp(l.repeat, 1, 6);
+                if (!rail && !reed) continue; var tex = Art.Load<Texture2D>("Cards/" + l.card + "_col"); if (tex == null) continue; float h = l.w * tex.height / tex.width; int copies = Mathf.Clamp(l.repeat, 1, 6);
                 for (int q = 0; q < copies; q++)
                 {
                     float x0 = l.x + q * (l.w + l.gap) - l.w * 0.5f; int birds = rail ? Mathf.RoundToInt(l.w * 3.2f) : Mathf.RoundToInt(l.w * 1.6f); birds = Mathf.Min(birds, 260);

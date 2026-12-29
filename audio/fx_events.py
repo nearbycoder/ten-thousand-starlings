@@ -124,7 +124,7 @@ def ui():
     fx('page_open',[o(paper(k,.42,600,7000,70)) for k in range(2)],play=-29,spread=40,gap=.1,rank=3); fx('page_close',[o(place([(paper(k+4,.26,500,4500,40),0,1,0),(tap(30+k)*.5,.2,1,0)],ch=1)) for k in range(2)],play=-30,spread=40,gap=.1,rank=3)
     fx('page_turn',[o(place([(paper(k+8,.75,450,7500,140),0,1,0),(paper(k+18,.25,300,2500,20),.62,.8,0)],ch=1)) for k in range(2)],play=-27,spread=30,gap=.3,rank=3)
     def perch(k):   # wings brake, feet find the twig, the twig dips, leaves
-        r=rng('pe',k); it=[(flap(('pe',k,i),1.1,.6),.0+i*.075-.004*i*i*.2,.5+.12*i,0) for i in range(5)]; n=int(.5*SR); t=T(n); tw=(np.sin(2*np.pi*(190+30*np.exp(-t/.03)+7*np.sin(2*np.pi*9*t))*t)*np.exp(-t/.05)*.8+noise(n,('tw',k),lambda f:bump(f,1300,1.6,1))*np.exp(-t/.007)*1.5).astype(np.float32); it+=[(tw*.55,.36,1,0),(paper(k+40,.5,1500,8000,60)*.30,.40,1,0)]; return place(it,ch=1)
+        r=rng('pe',k); it=[(flap(('pe',k,i),1.1,.6),.0+i*.075-.004*i*i*.2,.5+.12*i,0) for i in range(5)]; n=int(.5*SR); t=T(n); tw=(np.sin(2*np.pi*(190+30*np.exp(-t/.03)+7*np.sin(2*np.pi*9*t))*t)*np.exp(-t/.05)*.8+noise(n,('tw',k),lambda f:bump(f,1300,1.6,1))*np.exp(-t/.007)*1.5).astype(np.float32); it+=[(tw*.55,.36,1,0),(paper(k+40,.55,1800,5200,90)*.13,.38,1,0)]; return place(it,ch=1)
     fx('perch',[o(perch(k),.12) for k in range(3)],play=-23,spread=50,gap=.1,rank=3)
     fx('refund',[o(place([(paper(k+60,.3,1200,7000,40)*.35,0,1,0)]+[(flap(('rf',k,i),1.,.7),.05+i*.082,1-.12*i,0) for i in range(6)],ch=1),.14) for k in range(2)],play=-26,spread=40,gap=.2,rank=3)
 JOBS=dict(wave=waves,breath=breath,stoop=stoop,miss=miss,perfect=perfect,glass=glass,arch=arch,thread=thread,lift=lift,spiral=spiral,shape=shape,gust=gust,murmur=murmur,lamp=lamp,bells=bells,big=big,ui=ui)

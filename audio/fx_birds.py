@@ -38,7 +38,7 @@ def whistle(k):
     else: L=r.uniform(.6,.9); p=[(0,3000),(L*.3,2700),(L*.7,2750),(L,2100)]
     n=int(L*SR); t=T(n); f=curve(n,p); a=smooth(t/.03)*smooth((L-t)/.09)*(.75+.25*slowrand(n,('wa',k),9)); 
     if kind==2: a*=1-.98*bell(t,.26,.03)
-    return voice(f,a,(1,.07,.02),fm=.12 if kind==3 else .04,fmr=r.uniform(18,34),breath=.035,key=('w',k))
+    return voice(f,a,(1,.07,.02),fm=.12 if kind==3 else .04,fmr=r.uniform(18,34),breath=.012,key=('w',k))
 def click(k):
     r=rng('ck',k); m=r.integers(3,9); d=r.uniform(.045,.10); L=m*d+.08; n=int(L*SR); o=np.zeros(n,np.float32); fq=r.uniform(1900,4200)
     for i in range(m): q=int(.03*SR); t=T(q); c=(np.sin(2*np.pi*fq*r.uniform(.96,1.04)*t)*np.exp(-t/.0035)+.5*np.sin(2*np.pi*fq*2.3*t)*np.exp(-t/.0016)+.5*noise(q,('cn',k,i),lambda f:bump(f,fq*.55,1.5,1))*np.exp(-t/.003)).astype(np.float32); a=int(i*d*r.uniform(.96,1.04)*SR); o[a:a+q]+=c*r.uniform(.6,1)*(.6+.4*np.sin(np.pi*(i+.5)/m))
