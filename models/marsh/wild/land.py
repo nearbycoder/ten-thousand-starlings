@@ -119,16 +119,14 @@ def press(tr, w=.0050):
     return f
 
 def mud(rng, S):
-    # firmer mud above the water: drying plates, worm casts, prints, wrack
-    pr = press(tracks(rng, 7), .0065); K = places(rng, 420); from scipy.spatial import cKDTree; tr = cKDTree((K + T / 2) % T, boxsize=T)
-    def crack(x, y):
-        wx, wy = x + .09 * per(x, y, 9, 3, 61), y + .09 * per(x, y, 9, 3, 62); d, _ = tr.query(np.stack([(np.ravel(wx) + T / 2) % T, (np.ravel(wy) + T / 2) % T], 1) % T, k=2); return ((d[:, 1] - d[:, 0])).reshape(np.shape(x))
+    # soft marsh mud above the water: long slack folds, pocked by rain and worms, a runnel or two, wader prints, tide wrack, algae
+    pr = press(tracks(rng, 10), .0065)
     def h(x, y):
-        dry = sst(.10, .55, per(x, y, 4, 3, 65)); e = crack(x, y); return .085 * per(x, y, 3, 4, 63) + .020 * per(x, y, 22, 3, 64) + dry * (.018 * sst(0, .10, e) - .020 * np.exp(-(e / .011) ** 2)) + .014 * pr(x, y)
+        wx = x + .16 * per(x, y, 4, 3, 61); fold = 1 - np.abs(per(wx, y, 5, 3, 62)) * 1.6; run = np.abs(per(x, y, 2, 4, 60)); pit = np.clip(per(x, y, 58, 2, 68) - .42, 0, 1); return .080 * per(x, y, 3, 4, 63) + .024 * fold + .014 * per(x, y, 15, 4, 64) - .040 * np.exp(-(run / .045) ** 2) - .020 * pit + .015 * pr(x, y)
     def col(x, y, H):
-        dry = sst(.10, .55, per(x, y, 4, 3, 65)); c = mixc((.090, .074, .054), (.172, .142, .104), np.clip(.35 + .5 * dry + 2.2 * H, 0, 1)); c = c * (1 + .22 * per(x, y, 34, 3, 66))[..., None]; g = sst(-.1, .8, per(x, y, 6, 5, 67)); return c * (1 - g[..., None] * np.array([.24, .10, .30])) * (1 - .42 * np.exp(-(crack(x, y) / .011) ** 2) * dry)[..., None]
-    field(h, col, S, 1, 1100); debris(S, rng, h, 210, 90, 22)
-    n = 260; p = places(rng, n); z = h(p[:, 0], p[:, 1]); q = np.repeat(np.arange(n), 9); a = np.tile(np.linspace(0, 11, 9), n); r = np.tile(np.linspace(.013, .002, 9), n); c = np.stack([p[q, 0] + np.cos(a + q) * r, p[q, 1] + np.sin(a + q) * r, z[q] + np.tile(np.linspace(.002, .015, 9), n)], 1); Q, k = wrap(c); beads(S, 1, Q, np.full(len(Q), .0050), np.array((.150, .124, .090)))
+        c = mixc((.098, .080, .060), (.185, .152, .112), np.clip(.45 + 3.4 * H + .25 * per(x, y, 9, 3, 65), 0, 1)); c = c * (1 + .20 * per(x, y, 34, 3, 66))[..., None]; g = sst(.05, .75, per(x, y, 6, 5, 67)); return c * (1 - g[..., None] * np.array([.26, .08, .34])) * (1 - .30 * np.exp(-(np.abs(per(x, y, 2, 4, 60)) / .05) ** 2))[..., None]
+    field(h, col, S, 2, 1100); debris(S, rng, h, 170, 90, 20)
+    n = 300; p = places(rng, n); q = per(p[:, 0], p[:, 1], 4, 2, 69) > -.05; p = p[q]; n = len(p); z = h(p[:, 0], p[:, 1]); q = np.repeat(np.arange(n), 9); a = np.tile(np.linspace(0, 11, 9), n); r = np.tile(np.linspace(.013, .002, 9), n); c = np.stack([p[q, 0] + np.cos(a + q) * r, p[q, 1] + np.sin(a + q) * r, z[q] + np.tile(np.linspace(.002, .015, 9), n)], 1); Q, k = wrap(c); beads(S, 1, Q, np.full(len(Q), .0050), np.array((.165, .136, .100)))
 def wetmud(rng, S):
     # the shore just after the water left: ripples, runnels, skins of water holding the sky, prints filling up
     pr = press(tracks(rng, 9), .0070); lay = .0

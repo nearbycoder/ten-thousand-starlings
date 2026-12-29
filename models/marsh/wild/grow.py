@@ -140,3 +140,18 @@ def bole(S, slot, P, R, C, sides=40, k=60, seed=3, ridge=.10, lump=.18, colour=N
     V = P[:, None] + (sx[:, None] * ca[..., None] + b[:, None] * sa[..., None]) * rr[..., None]; c = np.asarray(C)[None, None] * (.42 + .85 * np.clip(rd, 0, 1))[..., None] * (1 + .35 * l)[..., None]
     if colour: c = colour(c, V, a, Y, l, rd)
     surface(S, slot, V, c, trans, wrap=True)
+
+def _ico():
+    g = (1 + 5 ** .5) / 2; V = [(-1, g, 0), (1, g, 0), (-1, -g, 0), (1, -g, 0), (0, -1, g), (0, 1, g), (0, -1, -g), (0, 1, -g), (g, 0, -1), (g, 0, 1), (-g, 0, -1), (-g, 0, 1)]; F = [(0, 11, 5), (0, 5, 1), (0, 1, 7), (0, 7, 10), (0, 10, 11), (1, 5, 9), (5, 11, 4), (11, 10, 2), (10, 7, 6), (7, 1, 8), (3, 9, 4), (3, 4, 2), (3, 2, 6), (3, 6, 8), (3, 8, 9), (4, 9, 5), (2, 4, 11), (6, 2, 10), (8, 6, 7), (9, 8, 1)]
+    V = [np.array(v) / math.hypot(1, g) for v in V]; m = {}; out = []
+    def mid(a, b):
+        k = (min(a, b), max(a, b))
+        if k not in m: p = V[a] + V[b]; V.append(p / np.linalg.norm(p)); m[k] = len(V) - 1
+        return m[k]
+    for a, b, c in F: x, y, z = mid(a, b), mid(b, c), mid(c, a); out += [(a, x, z), (b, y, x), (c, z, y), (x, y, z)]
+    return np.array(V), np.array(out)
+_IV, _II = _ico()
+def balls(S, slot, P, r, C, trans=0.):
+    """Beads that are round enough to be looked at."""
+    P = np.asarray(P, float); m = len(P); r = np.asarray(r, float); r = r[:, None].repeat(3, 1) if r.ndim == 1 else r; n = len(_IV); I = (np.arange(m)[:, None, None] * n + _II[None]).reshape(-1, 3); M = np.zeros((m * n, 2)); M[:, 1] = trans; C = np.broadcast_to(C, (m, 3)); d = C[:, None] * (1.12 + .25 * _IV[None, :, 1:2]) if True else C
+    S.add(slot, (P[:, None] + _IV[None] * r[:, None]).reshape(-1, 3), np.broadcast_to(_IV[None], (m, n, 3)).reshape(-1, 3), d.reshape(-1, 3), M, I)

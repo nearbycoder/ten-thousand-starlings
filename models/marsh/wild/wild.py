@@ -11,18 +11,18 @@ import cards, grow
 CARDS = {
  'reeds_a': ((-3.8, -.4, 4.1, 3.7), 1280, 'reeds', dict(stroke=.55, detail=1.5, ragged=.25)),
  'reeds_b': ((-2.6, -.4, 3.2, 3.4), 1024, 'reeds', dict(stroke=.55, detail=1.5, ragged=.25)),
- 'alder': ((-4.6, -.6, 4.6, 9.6), 1408, 'trees', dict(stroke=.6, detail=1.5, ragged=.35, over=2., thin=1.35)),
- 'willow': ((-4.8, -.6, 4.8, 7.6), 1408, 'trees', dict(stroke=.6, detail=1.5, ragged=.35, over=2., thin=1.35)),
+ 'alder': ((-4.6, -.6, 4.6, 9.6), 1408, 'trees', dict(gain=1.7, stroke=.6, detail=1.5, ragged=.35, over=2., thin=1.35)),
+ 'willow': ((-4.8, -.6, 4.8, 7.6), 1408, 'trees', dict(gain=1.35, stroke=.6, detail=1.5, ragged=.35, over=2., thin=1.35)),
  'reeds_c': ((-4., -.4, 4.3, 2.4), 1280, 'reeds', dict(stroke=.55, detail=1.5, ragged=.25)),
  'reeds_far': ((-10, -.4, 10, 2.9), 2048, 'reeds', dict(stroke=.55, detail=1.5, ragged=.3, over=2., thin=1.35)),
  'sedge_a': ((-3.2, -.5, 3.4, 2.6), 1024, 'reeds', dict(stroke=.6, detail=1.5, ragged=.3)),
  'sedge_b': ((-3., -.5, 3.4, 2.9), 1024, 'reeds', dict(stroke=.6, detail=1.5, ragged=.3)),
- 'treeline': ((-30, -.3, 30, 11.5), 2048, 'land', dict(stroke=.6, detail=1.4, ragged=.5, over=2., thin=1.5)),
+ 'treeline': ((-30, -.3, 30, 11.5), 2048, 'land', dict(gain=1.25, stroke=.6, detail=1.4, ragged=.5, over=2., thin=1.5)),
  'hills': ((-80, -.5, 80, 20), 2048, 'land', dict(stroke=.9, detail=1.1, ragged=.6, over=2., thin=1.3)),
  'turf': ((-2.9, -2.9, 2.9, 2.9), 768, 'land', dict(ground=1, stroke=.7, detail=1.4, over=2.)),
  'mud': ((-2.9, -2.9, 2.9, 2.9), 768, 'land', dict(ground=1, stroke=.8, detail=1.3, over=2.)),
  'wetmud': ((-2.9, -2.9, 2.9, 2.9), 768, 'land', dict(ground=1, stroke=.8, detail=1.3, over=2.)),
- 'scrub': ((-4.4, -.6, 4.4, 3.6), 1280, 'trees', dict(stroke=.6, detail=1.5, ragged=.35, over=2., thin=1.3)),
+ 'scrub': ((-4.4, -.6, 4.4, 3.6), 1280, 'trees', dict(gain=1.6, stroke=.6, detail=1.5, ragged=.35, over=2., thin=1.3)),
 }
 def options(kw):
     d = dict(stroke=1., detail=1., relief=1., ragged=1.1, jitter=1., angle=None, gain=1., sat=1.06, seed=1); d.update({k: v for k, v in kw.items() if k in d}); return argparse.Namespace(**d)
