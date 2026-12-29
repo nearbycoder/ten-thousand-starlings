@@ -114,7 +114,7 @@ chord crossing 20 39,55,58,62
 chord crossing 24 40,55,58,60
 chord crossing 28 41,57,60,65
 chord crossing 30 33,57,60,65
-chord crossing 32 34,53,58,62
+chord crossing 32 34,53,57,62
 chord crossing 36 36,52,55,60
 chord crossing 40 38,54,57,62
 chord crossing 44 42,54,57,62
@@ -158,7 +158,7 @@ chord credits 22 36,55,58,63
 chord credits 24 36,55,58,63
 chord credits 26 41,57,60,63
 chord credits 28 34,53,58,62
-chord credits 32 39,55,58,62
+chord credits 32 39,55,58,65
 chord credits 36 38,53,58,62
 chord credits 40 38,53,57,60
 chord credits 44 36,55,58,63

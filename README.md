@@ -58,7 +58,7 @@ The scene is one empty file. Everything in it is made in code from `unity/Assets
 
 ## How it was made
 
-- **Nearly everything you see was a solid model first.** The piers, roofs, cliffs, ships and birds are `.blood` files in `models/`, path traced with [bloodshot](https://github.com/anomalyco/bloodshot). Each one is turned into a painted card that also knows its own bumps, shine, shadow, lamps and thickness, so the game can light it again, live, with whatever sun is left.
+- **Most of what you see was a solid model first.** The piers, roofs, ships and birds are `.blood` files in `models/`, path traced with [bloodshot](https://github.com/anomalyco/bloodshot). Clouds, cliffs, waves and swells are sculpted and painted by Python instead. Each one is turned into a painted card that also knows its own bumps, shine, shadow, lamps and thickness, so the game can light it again, live, with whatever sun is left.
 - **The flock does not look at its neighbours.** Ten thousand birds asking each other the way would melt a laptop. They read a coarse grid of how crowded it is and which way everyone is going, like people leaving a football ground.
 - **The website does the same trick.** The sky behind it is a few thousand brush strokes laid down once. Each remembers where its brush was dipped, so the evening can change colour under it. No libraries, about 160 KB before pictures.
 

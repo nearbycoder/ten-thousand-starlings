@@ -73,7 +73,7 @@ namespace Starlings
             ("Ten Thousand Starlings", "A game about being one of them."),
             ("For", "Maud, who counted. And Len, who did the tens."),
             ("Rules, birds, light, words, sound", "Written and built with Claude, by Anthropic, for nearbycoder."),
-            ("Every branch, brick, boat and bird", "Modelled and path-traced with bloodshot, then painted over in the engine. No asset packs. No image generators."),
+            ("Every branch, brick, boat and bird", "Modelled or sculpted in code, most of it path-traced with bloodshot, then painted. No asset packs. No image generators."),
             ("The engine", "Unity 7, with the Universal Render Pipeline and UI Toolkit."),
             ("The letters", "La Belle Aurore, by Kimberly Geswein. Spectral, by Production Type. Sorts Mill Goudy, by Barry Schwartz. All three under the SIL Open Font License."),
             ("The way they fly", "Every bird watches about seven neighbours. That is from the work of the STARFLAG project in Rome, and from Craig Reynolds, whose boids worked it out on paper first."),

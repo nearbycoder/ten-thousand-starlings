@@ -7,7 +7,7 @@ The code, models and sound were made with Claude and [bloodshot](https://github.
 | What | Made with | Licence |
 | --- | --- | --- |
 | Game code, rules, shaders, website | Written by Claude (Anthropic), directed by nearbycoder | MIT, see `LICENSE` |
-| Models, birds, painted cards, textures | Modelled as code in `models/` and path traced with bloodshot, then painted by `tools/cards.py` | MIT |
+| Models, birds, painted cards, textures | Modelled as code in `models/` and path traced with bloodshot, then painted by `tools/cards.py`. Clouds, cliffs, headlands, waves and some plants are sculpted and painted in Python | MIT |
 | Music and sound effects | Synthesised by code in this repository. No recordings, no samples of real birds | MIT |
 | Writing | Claude, as Maud | MIT |
 | Engine | Unity 7000.0.0b2, Universal Render Pipeline, Input System | Unity's own terms. Unity is a trademark of Unity Technologies |
