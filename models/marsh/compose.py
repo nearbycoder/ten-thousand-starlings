@@ -12,7 +12,9 @@ def info(n):
     if n in d and "w" in d[n]: return d[n]
     x0, y0, x1, y1 = SPEC[n]; return {"x": (x0 + x1) / 2, "y": y0, "w": x1 - x0}
 L = []
+def have(n): return os.path.exists(os.path.join(R, 'unity/Assets/Resources/Cards/marsh', n + '_col.png'))
 def P(n, X, z, s=1., Y=0., flip=False, **k):
+    if not have(n): return      # only cards that exist
     i = info(n); m = -1 if flip else 1
     d = {"card": "marsh/" + n, "x": round(X + m * i["x"] * s, 3), "y": round(Y + i["y"] * s, 3), "z": z, "w": round(i["w"] * s, 3), "flip": flip, "sway": 0, "shadow": True, "glow": 1, "tint": "#ffffff", "repeat": 0, "gap": 0, "jitter": 0, "tag": ""}
     d.update(k); L.append(d)
@@ -64,6 +66,7 @@ arches = [{"x": 25, "y": 5.6, "hw": 3.0, "hh": 2.2, "tag": "pier lamp"}, {"x": 7
 lamps = [{"x": 28.86, "y": 3.45, "z": 2.2, "r": 5.5, "warm": 1, "tag": "pier"}, {"x": 49.2, "y": 2.7, "z": 6.6, "r": 4.5, "warm": 1, "tag": "boathouse"},
          {"x": 78, "y": 7.1, "z": 13.0, "r": 5, "warm": 1, "tag": "mill"}, {"x": 102.6, "y": 6.75, "z": 3.4, "r": 6, "warm": 1, "tag": "bridge"},
          {"x": 139.4, "y": 5.95, "z": 6.6, "r": 4, "warm": 1, "tag": "hide"}, {"x": 74, "y": 5.4, "z": 142, "r": 14, "warm": 1, "tag": "church"}]
+grounds = [g for g in grounds if have(g["tex"][6:])]
 out = {"act": "marsh", "layers": sorted(L, key=lambda d: -d["z"]), "grounds": grounds, "arches": arches, "lamps": lamps}
 p = os.path.join(R, "unity/Assets/Resources/Acts/marsh.json")
 with open(p + ".tmp", "w") as f:

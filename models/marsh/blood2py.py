@@ -142,9 +142,10 @@ class P:
             elif s.is_('.') : 
                 s.i += 1; n = s.nx()[1]
                 if n in ('to_f32', 'to_u64', 'to_u32', 'to_i32'): s.need('('); s.need(')'); a = f"float({a})" if n == 'to_f32' else f"int({a})"
-                elif n == 'len' and s.is_('('): s.need('('); s.need(')'); a = f"len({a})"
-                elif n == 'len': a = f"len({a})"
+                elif n == 'len' and s.is_('('): s.need('('); s.need(')'); a = f"nlen({a})"
+                elif n == 'len': a = f"nlen({a})"
                 elif n == 'view_of': s.need('('); s.need(')')
+                elif n == 'push' and s.is_('('): a = f"{a}.append"
                 else: a = f"{a}.{n}"
             else: return a
 def convert(text): return P(text.replace('(t / 5).to_f32()', 'idiv(t, 5)')).top()

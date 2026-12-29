@@ -21,7 +21,7 @@ class V:
 v = V
 def c01(x): return 0. if x < 0 else 1. if x > 1 else x
 def mixf(a, b, t): return a + (b - a) * t
-minf, maxf, absf, sinf, cosf = min, max, abs, math.sin, math.cos
+minf, maxf, absf, sinf, cosf, nlen = min, max, abs, math.sin, math.cos, len
 def sst(a, b, x): t = c01((x - a) / (b - a)); return t * t * (3 - 2 * t)
 def nst(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
 def idiv(a, b): return float(int(a) // b)
@@ -129,8 +129,11 @@ def _ball(nu, nw):
     return _sph[nu, nw]
 class Kit:
     def __init__(k, *b):
-        k.m = [Slot(k, i) for i in range(16)]; k.t = [[] for _ in range(16)]; k.c = V(.5, .5, .5); k.vary = .25; k.x = Pose(); k.tide = -99.; k.n = 1; k.b = b; k.rnd = random.Random(1)
+        k.m = [Slot(k, i) for i in range(16)]; k.t = [[] for _ in range(16)]; k.c = V(.5, .5, .5); k.vary = .25; k.x = Pose(); k.tide = -99.; k.n = 1; k.b = b; k.rnd = random.Random(1); k.turned = None
     def r(k): k.n += 1; return k.rnd.random()
+    def view(k, yaw=0., pitch=0.):
+        """Turns the finished model, tide marks and all, towards the painter. Degrees; yaw > 0 brings its left side to the front, pitch > 0 looks down on it."""
+        a, b = math.radians(yaw), math.radians(pitch); c, s, d, e = math.cos(a), math.sin(a), math.cos(b), math.sin(b); k.turned = np.array(((1, 0, 0), (0, d, -e), (0, e, d))) @ np.array(((c, 0, s), (0, 1, 0), (-s, 0, c)))
     def rr(k, a, b): return a + (b - a) * k.r()
     def ink(k, r, g, b): k.c = V(r, g, b)
     def shade(k, c, a): q = 1 + (k.r() - .5) * 2 * a; w = 1 + (k.r() - .5) * .7 * a; k.c = V(c.x * q * w, c.y * q, c.z * q / w)
@@ -277,6 +280,7 @@ class Kit:
             if h.any():
                 X, Y, Z = x[h], y[h], z[h]; e = td[h] + .20 * nfbm(X * 5, Y * 2, Z * 5, 3); wet = 1 - nst(e - .10, e + .16, Y); weed = wet * nst(-.25, .35, nfbm(X * 7, Y * 3, Z * 7 + 9, 2) + .3 * (e - Y)) * .85; c = C[h] * (1 - .66 * wet)[:, None]; c = c + (np.array((.042, .066, .020)) - c) * weed[:, None]
                 ln = (1 - np.clip(np.abs(Y - e - .10) / .10, 0, 1)) * .40 * nst(-.1, .3, nfbm(X * 14, Y * 14, Z * 14, 2)); C[h] = c + (np.array((.40, .38, .31)) - c) * ln[:, None]
+            if k.turned is not None: P = (P @ k.turned.T).astype(np.float32); N = N @ k.turned.T
             o[i] = (P, _unit(N), U, np.clip(C, .003, .95).astype(np.float32), T)
         return o
     def save(k, path, spp):
@@ -297,4 +301,7 @@ def new(card, bounds):
         for n, m in own.items():
             if n not in take: setattr(Kit, n, m)
     k = Kit(*bounds); k.n = card * 1000 + 1; k.rnd = random.Random(card * 77 + 5)
+    if os.path.exists(os.path.join(HERE, 'made.py')):
+        import made
+        if card in made.CARDS: made.CARDS[card](k); return k
     src = open(os.path.join(HERE, 'z_index.inc')).read(); e = re.search(rf'^\s*{card} => (.*)$', src, re.M).group(1); exec(convert('priv fn go(mut k: Kit) { ' + e + '\n}') + '\ngo(k)', g, {'k': k} | g); return k
