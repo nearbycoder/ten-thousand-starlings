@@ -34,8 +34,8 @@ bench|16|-1.7|1.7|0|2.2|1024|--detail 1.6 --stroke .7 --bottom
 tree|17|-5.6|5.6|0|12.6|1536|--detail 1.4 --stroke .7 --bottom
 footbridge|18|-12|12|-0.5|9.6|2048|--detail 1.4 --stroke .8 --bottom
 poles|19|0|18|0|9.6|1280|--detail 1.5 --stroke .7 --keep
-hills|20|0|170|-1|40|2048|--detail 1.4 --stroke .8 --keep
-railings|21|0|12|-1.2|2.4|1536|--detail 1.3 --stroke .8 --keep
+hills|20|0|170|-0.6|40|2048|--detail 1.4 --stroke .8 --keep
+railings|21|0|12|-3.2|2.4|1536|--detail 1.3 --stroke .8 --keep
 branches|22|-8|8|-6|1|1280|--detail 1.3 --stroke .8
 starlight|23|0|12|-2.4|0.4|1024|--detail 1.4 --stroke .7 --keep
 tower|25|-2.3|2.3|-0.6|22.2|1536|--detail 1.3 --stroke .8
@@ -73,6 +73,7 @@ weather() {
     church) w="--soot .62 --damp 1.2 --moss .4 --salt .1";;
     mill|chimney) w="--soot .7 --damp 1.5 --moss .3 --salt .3";;
     gasometer) w="--soot .6 --damp 1 --moss .2 --salt 0 --wall .4";;
+    footbridge) w="--soot .5 --damp 1.3 --moss .6 --salt .3 --wall .35";;
     rooftops) w="--soot .5 --damp .4 --moss .2 --salt .15";;
     lockgate) w="--soot .45 --damp 1.2 --moss .8 --salt .1";;
     *) return;;

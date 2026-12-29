@@ -40,7 +40,7 @@ P("boat_a", 17.2, 1.2, 1.05, tag="boat")
 # boathouse bay: the lugger drying her sail, open water, the slip
 P("boat_b", 35.4, 5.0, 1.15, tag="boat")
 P("reeds_c", 41.6, 11.5, 1.15, sway=.6, flip=True); P("boathouse", 48.5, 8.5, 1.12); P("reeds_b", 55.6, 7.0, 1.2, sway=.6); P("reeds_a", 58.6, 10.0, 1.2, sway=.6, flip=True)
-P("reeds_c", 58.8, 4.6, 1.1, sway=.6); P("gate", 63.4, 5.8, 1.25, Y=.05); P("fence", 66.4, 5.9, 1.1, Y=.05); P("reeds_b", 71.6, 3.8, 1.0, sway=.6, flip=True)
+P("reeds_c", 56.6, 5.0, 1.0, sway=.6); P("gate", 63.4, 5.8, 1.25, Y=.05); P("fence", 66.4, 5.9, 1.1, Y=.05); P("reeds_b", 73.4, 4.2, .95, sway=.6, flip=True)
 # mill water: open, then the bridge
 P("reeds_a", 70.6, 13, 1.35, sway=.55, flip=True); P("reeds_c", 86.8, 9, 1.3, sway=.55); P("alder", 93.0, 15, 1.12, sway=.2)
 P("reeds_a", 91.2, 3.2, 1.2, sway=.6); P("footbridge", 101.6, 4.0, 1.4); P("reeds_b", 112.6, 3.4, 1.2, sway=.6, flip=True); P("willow", 114.6, 11, 1.15, sway=.35)
@@ -75,7 +75,7 @@ arches = [{"x": 25, "y": 5.6, "hw": 3.0, "hh": 2.2, "tag": "pier"}, {"x": 78, "y
           {"x": 102, "y": 2.3, "hw": 2.9, "hh": 1.9, "tag": "bridge"}, {"x": 139.5, "y": 2.4, "hw": 2.0, "hh": 1.8, "tag": "hide"}, {"x": 161.4, "y": 4.6, "hw": 2.4, "hh": 3.4, "tag": "trees"}]
 lamps = [{"x": 28.84, "y": 3.58, "z": 2.3, "r": 5.5, "warm": 1, "tag": "pier"}, {"x": 44.84, "y": 2.97, "z": 8.1, "r": 4.5, "warm": 1, "tag": "boathouse"},
          {"x": 78.6, "y": 6.78, "z": 16.0, "r": 5, "warm": 1, "tag": "mill"}, {"x": 102.27, "y": 7.7, "z": 3.7, "r": 6, "warm": 1, "tag": "bridge"},
-         {"x": 130.07, "y": .62, "z": 3.1, "r": 3, "warm": 1, "tag": "eel traps"}, {"x": 142.4, "y": 5.6, "z": 7.6, "r": 4.5, "warm": 1, "tag": "hide"}, {"x": 69, "y": 4.6, "z": 146, "r": 13, "warm": 1, "tag": "church"}]
+         {"x": 130.07, "y": .62, "z": 3.1, "r": 3, "warm": 1, "tag": "eel traps"}, {"x": 142.4, "y": 5.6, "z": 7.6, "r": 4.5, "warm": 1, "tag": "hide"}, {"x": 71.5, "y": 4.4, "z": 146, "r": 13, "warm": 1, "tag": "church"}]
 grounds = [g for g in grounds if have(g["tex"][6:])]
 out = {"act": "marsh", "layers": sorted(L, key=lambda d: -d["z"]), "grounds": grounds, "arches": arches, "lamps": lamps}
 p = os.path.join(R, "unity/Assets/Resources/Acts/marsh.json")
