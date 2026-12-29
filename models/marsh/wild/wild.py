@@ -55,7 +55,7 @@ def info(n, b, W, H):
 def make(n, a):
     b, size, mod, kw = CARDS[n]; t = time.time(); S = grow.Sheet(b); getattr(__import__(mod), n)(np.random.default_rng(zlib.crc32(n.encode())), S); s = f'{n} {S.tris()} triangles, grown {time.time() - t:.1f}s'; b = S.b
     os.makedirs(cards.PREV + '/marsh', exist_ok=True)
-    if a.peek: S.peek(f'{cards.PREV}/marsh/{n}_peek.png', 1400); print(s, f'peek {time.time() - t:.1f}s', flush=True); return
+    if a.peek: S.peek(f'{cards.PREV}/marsh/{n}_peek.png', a.wide); print(s, f'peek {time.time() - t:.1f}s', flush=True); return
     ground = kw.get('ground'); w, h = b[2] - b[0], b[3] - b[1]; k = size * a.s / max(w, h); W, H = [int(round(q * k / 4)) * 4 for q in (w, h)]; o = kw.get('over', a.over); d = f'{BS}/target/wk/{n}'
     if ground: W = H = int(round(size * a.s * 1.22))
     if a.draft: import draft; v = draft.look(S, W, H, 3 if ground else 4, thin=kw.get('thin', 1.)); t1 = t
@@ -78,5 +78,5 @@ def ground_out(v, op, base, N, n):
     cards.put(base + '_col.png', np.dstack([tile(col), np.ones((N, N), np.float32)])); cards.put(base + '_nrm.png', tile(nr)); ex[..., 0] = 0; cards.put(base + '_ext.png', cv2.resize(tile(ex), (N // 2, N // 2), interpolation=cv2.INTER_AREA))
     cv2.imwrite(f'{cards.PREV}/marsh/{n}.png', np.tile(cv2.imread(base + '_col.png'), (2, 2, 1))); return N
 if __name__ == '__main__':
-    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); p.add_argument('names', nargs='*'); p.add_argument('-s', type=float, default=1., help='share of the finished size, .5 for a quick look'); p.add_argument('--over', type=float, default=2.5); p.add_argument('--spp', type=int, default=16); p.add_argument('--peek', action='store_true'); p.add_argument('--draft', action='store_true', help='no bloodshot: draft.py, seconds, no slot needed'); p.add_argument('--again', action='store_true', help='paint the last trace again'); a = p.parse_args()
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); p.add_argument('names', nargs='*'); p.add_argument('-s', type=float, default=1., help='share of the finished size, .5 for a quick look'); p.add_argument('--over', type=float, default=2.5); p.add_argument('--spp', type=int, default=16); p.add_argument('--peek', action='store_true'); p.add_argument('--wide', type=int, default=1400); p.add_argument('--draft', action='store_true', help='no bloodshot: draft.py, seconds, no slot needed'); p.add_argument('--again', action='store_true', help='paint the last trace again'); a = p.parse_args()
     for n in a.names or CARDS: make(n, a)
