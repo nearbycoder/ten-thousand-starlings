@@ -50,7 +50,7 @@ You need Unity 7000.0.0b2 with the Web, Windows, Mac, Linux and Android modules 
 ```sh
 tools/check.sh                 # compile everything in a couple of seconds, without Unity
 tools/build.sh linux           # or windows, mac, android, web, all
-tools/release.sh 1.0.0         # pack what was built into dist/
+tools/release.sh 1.0.1         # pack what was built into dist/
 tools/site.sh                  # put the website together in build/site, with real sizes and checksums
 ```
 
