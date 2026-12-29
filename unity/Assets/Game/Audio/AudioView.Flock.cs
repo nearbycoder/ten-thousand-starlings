@@ -7,7 +7,7 @@ namespace Starlings
     // Each size has a soft layer (gliding, slow) and a hard one (working, turning), crossed over by effort, because browsers have no filters.
     public sealed partial class AudioView
     {
-        readonly float[] _wing = new float[6]; float _speed, _effort, _turn, _glow, _rush, _hush, _heard, _flapNext, _callNext = 4, _vx, _vy, _landed; int _joinStep, _joinDir = 1; float _joinLast = -99, _joinFree, _strokeNext, _feedLast; int _feedStep;
+        readonly float[] _wing = new float[6]; float _speed, _effort, _turn, _glow, _rush, _hush, _heard, _flapNext, _callNext = 4, _vx, _vy, _landed; int _joinStep, _joinDir = 1; double _joinFree; float _joinLast = -99, _strokeNext, _feedLast; int _feedStep;
 
         void Flock(float dt)
         {
@@ -70,7 +70,7 @@ namespace Starlings
                 // up mostly, sometimes a skip, sometimes a turn
                 float r = UnityEngine.Random.value; _joinStep += _joinDir * (r < 0.72f ? 1 : 2); if (r > 0.93f) _joinDir = -_joinDir; at += step;
             }
-            _joinFree = (float)at - 0.01f; float lg = Mathf.Log10(Mathf.Max(1, (float)birds)); if (birds >= 4) Play("flurry", Mathf.Clamp01(0.35f + 0.22f * lg), pan); _glow = Mathf.Min(1, _glow + 0.10f + 0.06f * lg);
+            _joinFree = at - 0.01; float lg = Mathf.Log10(Mathf.Max(1, (float)birds)); if (birds >= 4) Play("flurry", Mathf.Clamp01(0.35f + 0.22f * lg), pan); _glow = Mathf.Min(1, _glow + 0.10f + 0.06f * lg);
             if (G.S.Flock < 75 && _now > _strokeNext) { _strokeNext = _now + 0.25f; Play((int)G.S.Flock % 5 == 0 ? "stroke_across" : "stroke", 0.8f); }
         }
         void Ate(float x, double seed, int what)

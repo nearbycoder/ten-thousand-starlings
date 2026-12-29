@@ -1,0 +1,5 @@
+# name gainDb pitchSpreadCents minGapSeconds rank   (made by audio/fx_all.py)
+flap -10.9 70 0.020 0
+flap_hard -8.8 70 0.020 0
+flurry -10.5 60 0.120 1
+takeoff -11.0 40 1.000 2

@@ -30,7 +30,8 @@ while [ "$E" -gt 0 ] && [ $GOT = 0 ]; do
 done
 S=$(date +%s)
 for TRY in 1 2 3; do
-  calm "${RUN[@]}" "$U" "${A[@]}" "$@" 7>&-; C=$?      # helpers that Unity leaves running must not keep the place
+  # Never start an editor with nice: all editors of a user share one C# compiler server, and it keeps the priority of the editor that came first. At niceness 10 on a full machine every project then stands still at "Compiling Scripts".
+  apple "${RUN[@]}" "$U" "${A[@]}" "$@" 7>&-; C=$?      # helpers that Unity leaves running must not keep the place
   # 7000.0.0b2 forgets to restore the projects it generates when an assembly turns up after the first start (new package, module installed later) and calls that a compiler error.
   # Its build folder is only a cache: without it the next start restores everything (about 15 s more).
   if [ $C != 0 ] && [ $TRY -lt 3 ] && grep -aq "NETSDK1004" "$L" && ! grep -aq "error CS" "$L"; then echo "unity: beta restore bug (NETSDK1004), clearing Library/MSBuild and starting again"; rm -rf "$PROJ/Library/MSBuild"; continue; fi; break

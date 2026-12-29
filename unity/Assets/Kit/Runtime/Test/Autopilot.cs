@@ -41,12 +41,13 @@ namespace Kit.Test
         public static string OutDir = "";
 
         // ---- start ---------------------------------------------------------------------------------
-        static Autopilot me; bool busy, stay; int failed; readonly List<string> fails = new(), shots = new(), firstErrors = new(); int errors, exceptions, warnings; float limit = 1800; double clock, started;
+        static Autopilot me; static bool quiet; static float loud = 1; bool busy, stay; int failed; readonly List<string> fails = new(), shots = new(), firstErrors = new(); int errors, exceptions, warnings; float limit = 1800; double clock, started;
         readonly List<float> frames = new(1 << 16); readonly List<string> memory = new(); float nextMemory; ProfilerRecorder used, gc, system; Recorder rec; internal Pointers hands;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
         {
+            quiet = Array.IndexOf(Environment.GetCommandLineArgs(), "-silent") >= 0; if (quiet) { loud = AudioListener.volume; AudioListener.volume = 0; }
             string s = Arg("-test") ?? FromAddress(); if (!string.IsNullOrEmpty(s)) { Run(s); return; }
 #if UNITY_WEBGL && !UNITY_EDITOR
             Make();      // only listens for window.__kitTest.run(...)
@@ -89,6 +90,8 @@ namespace Kit.Test
 #if UNITY_WEBGL && !UNITY_EDITOR
             if (Time.frameCount > 3 && !told) { told = true; KitTestReady(); } if (told && !busy) { var s = KitTestPoll(); if (!string.IsNullOrEmpty(s)) Run(s); }
 #endif
+            if (quiet && rec == null) AudioListener.volume = 0;      // -silent, for a Mac: the mixer runs at the right speed, nobody hears it. A film takes its sound from the mixer, so not then
+            else if (quiet) AudioListener.volume = loud;
             if (!busy) return; float dt = rec != null ? Time.captureDeltaTime : Time.unscaledDeltaTime; clock += dt; if (rec == null && frames.Count < 2000000) frames.Add(Time.unscaledDeltaTime * 1000);
             if (Time.realtimeSinceStartup >= nextMemory) { nextMemory = Time.realtimeSinceStartup + 5; if (memory.Count < 2000) memory.Add(MemoryNow()); }
         }
@@ -97,7 +100,7 @@ namespace Kit.Test
 #endif
         string MemoryNow()
         {
-            long rss = 0; try { if (Application.platform == RuntimePlatform.LinuxPlayer || Application.platform == RuntimePlatform.LinuxEditor) rss = long.Parse(File.ReadAllText("/proc/self/statm").Split(' ')[1]) * 4096; } catch { }
+            long rss = 0; try { if (Application.platform == RuntimePlatform.LinuxPlayer || Application.platform == RuntimePlatform.LinuxEditor) rss = long.Parse(File.ReadAllText("/proc/self/statm").Split(' ')[1]) * 4096; else if (Application.platform == RuntimePlatform.OSXPlayer || Application.platform == RuntimePlatform.OSXEditor) { using var me = System.Diagnostics.Process.GetCurrentProcess(); rss = me.WorkingSet64; } } catch { }
             string M(long b) => (b / 1048576.0).ToString("0.0", CultureInfo.InvariantCulture); return $"{{\"t\":{N(Time.realtimeSinceStartupAsDouble - started)},\"usedMB\":{M(used.LastValue)},\"gcMB\":{M(gc.Valid && gc.LastValue > 0 ? gc.LastValue : GC.GetTotalMemory(false))},\"systemMB\":{M(system.LastValue)},\"rssMB\":{M(rss)}}}";
         }
 

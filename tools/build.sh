@@ -9,7 +9,7 @@
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; T="$ROOT/tools"; if [ -z "${PROJ:-}" ]; then for d in "$ROOT/unity" "$ROOT/game" "$ROOT"; do [ -f "$d/ProjectSettings/ProjectVersion.txt" ] && { PROJ="$d"; break; }; done; fi; export KIT_OUT="${KIT_OUT:-$ROOT/build/out}"
 Q=(); HERE=0; SET=1; W=""; ARGS=("$@"); for a in "$@"; do case "$a" in --quick|-quick) Q=(-quick);; --here) HERE=1;; --no-setup) SET=0;; -*) echo "unknown option $a"; exit 2;; *) W="$a";; esac; done
-[ -n "$W" ] || { sed -n 2,9p "$0"; exit 2; }; mkdir -p "$KIT_OUT" "$ROOT/build/logs" "$ROOT/build/twin"
+[ -n "$W" ] || { sed -n 2,8p "$0"; exit 2; }; mkdir -p "$KIT_OUT" "$ROOT/build/logs" "$ROOT/build/twin"
 twin() {        # a copy of the project for one group of targets, brought up to date
   [ $HERE = 1 ] && { echo "$PROJ"; return; }; local d="$ROOT/build/twin/$1"
   if [ ! -d "$d/Library" ]; then mkdir -p "$d"; [ -d "$PROJ/Library" ] && { rm -rf "$d/Library.new"; { [ -z "$MAC" ] && [ "$(stat -c %i "$PROJ/Library")" = 256 ] && btrfs subvolume snapshot "$PROJ/Library" "$d/Library.new" >/dev/null 2>&1; } || clone "$PROJ/Library" "$d/Library.new" 2>/dev/null; rm -rf "$d"/Library.new/{MSBuild,Bee,ArtifactDB-lock,SourceAssetDB-lock}; mv "$d/Library.new" "$d/Library"; }; fi
