@@ -16,7 +16,7 @@ namespace Starlings.Core
         {
             var u = new UpgradeDef
             {
-                Id = id, Name = name, Bird = bird, Act = act, Pay = pay, Cost = cost, TreeX = x, TreeY = y, Effect = effect, Blurb = blurb, Max = max, CostGrowth = growth,
+                Id = id, Name = name, Bird = bird, Act = act, Pay = pay, Cost = act == ActId.Marsh || pay == Currency.North || cost < 200 ? cost : Math.Round(cost * 1.6 / 10) * 10, TreeX = x, TreeY = y, Effect = effect, Blurb = blurb, Max = max, CostGrowth = growth,
                 ChangesVerb = verb, Leader = leader, Either = either, Needs = string.IsNullOrEmpty(needs) ? Array.Empty<string>() : needs.Split(',')
             };
             Upgrades.Add(u); byId[id] = u; return u;

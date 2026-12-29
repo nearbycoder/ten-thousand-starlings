@@ -10,7 +10,7 @@ namespace Starlings.Core
             int a = Math.Max(0, Math.Min(4, (int)act)); var s = S; s.Act = (ActId)a; s.ActsOpen = Math.Max(s.ActsOpen, a + 1); for (int i = 0; i < a; i++) s.GoalsDone[i] = true; s.Flock = Math.Max(1, Math.Min(10000, Math.Floor(Good(flock)))); s.FlockEver = Math.Max(s.FlockEver, s.Flock); s.Evenings = Math.Max(s.Evenings, 3 + a * 8);
             double budget = a == 0 ? 300 : a == 1 ? 3000 : a == 2 ? 24000 : a == 3 ? 90000 : 1e9; if (s.Owned.Count == 0 && s.Flock > 20) foreach (var u in Content.Upgrades) if (u.Pay != Currency.North && (int)u.Act <= a && u.Cost * 12 < budget * (u.Pay == Currency.Murmur ? 0.2 : 1) && Other(u) == null) { s.Owned[u.Id] = 1; Recalc(); if (u.Leader && s.Leaders.Count < fx.Slots) s.Leaders.Add(u.Id); }
             if (s.Seed < 1) { s.Seed = budget * 0.1; s.Murmur = budget * 0.012; s.SeedEver = Math.Max(s.SeedEver, s.Seed * 4); s.MurmurEver = Math.Max(s.MurmurEver, s.Murmur * 4); } Recalc(); if (phase == Phase.Ending || phase == Phase.Credits) { for (int i = 0; i < 5; i++) s.GoalsDone[i] = true; s.Flock = s.FlockEver = 10000; s.ActsOpen = 5; }
-            qCount = 0; quiet = 0; Phase = Phase.Roost; ClearThings(); fal = null;
+            qCount = 0; quiet = 0; Phase = Phase.Roost; ClearThings(); fal = null; train = null; storm = null;
             switch (phase)
             {
                 case Phase.Title: Phase = Phase.Title; Flock.Settle = 0; Flock.Reset(Shown, StartX, StartY + ViewFor(Shown) * 0.1f); break;

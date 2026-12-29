@@ -22,7 +22,7 @@ namespace Starlings.Core
         float FoodValue => (float)((1.0 + 0.35 * Math.Pow(Math.Min(S.Flock, 10000), 0.62)) * actFood[(int)S.Act]);
         /// Share of new birds still to be found here: 1 plenty .. near 0 when this place has given all it can.
         public float Plenty { get { float cap = Content.Capacity[(int)S.Act]; float p = 1f - (float)(S.Flock / cap); return Math.Max(S.Flock >= FlockCap ? 0.02f : 0.05f, p <= 0 ? 0 : (float)Math.Pow(p, 0.6)); } }
-        double GroupSize { get { int a = (int)S.Act; double g = (groupMin[a] + groupFrac[a] * Math.Min(S.Flock, Content.Capacity[a])) * fx.Group * Plenty; return Math.Max(1, g); } }
+        double GroupSize { get { int a = (int)S.Act; double g = (groupMin[a] + groupFrac[a] * Math.Min(S.Flock, Content.Capacity[a])) * fx.Group * Plenty * (a > 0 ? 0.88 : 1); return Math.Max(1, g); } }
 
         // ---- spawning: always something within a screen or two, ahead of the flock ------------------------------
         bool opened; float foodT, stragT, thermT, gustT, rivalT, rareT, bellT, trailT; int rareN;
