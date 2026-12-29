@@ -15,8 +15,8 @@ heavy="${HEAVY:-nice}"
 table='
 terrace|0|-0.3|25.7|-0.1|15.6|2048|--detail 1.5 --stroke .8 --bottom
 pub|1|-2.1|13.6|-0.1|17.3|1536|--detail 1.5 --stroke .8 --bottom
-viaduct|2|0|22|-0.6|16.4|2048|--detail 1.2 --stroke .9 --keep
-viaduct2|24|0|22|-0.6|16.4|2048|--detail 1.2 --stroke .9 --keep --seed 7
+viaduct|2|0|22|-0.6|17.3|2048|--detail 1.2 --stroke .9 --keep
+viaduct2|24|0|22|-0.6|17.3|2048|--detail 1.2 --stroke .9 --keep --seed 7
 train|3|-0.4|38.0|0|3.8|2048|--detail 1.7 --stroke .6 --bottom
 lamp|4|-0.7|0.7|0|5.2|1024|--detail 1.6 --stroke .7 --bottom
 narrowboat|5|-0.7|19.1|-0.45|3.1|2048|--detail 1.7 --stroke .6 --bottom
@@ -38,6 +38,7 @@ hills|20|0|170|-1|40|2048|--detail 1.4 --stroke .8 --keep
 railings|21|0|12|-1.2|2.4|1536|--detail 1.3 --stroke .8 --keep
 branches|22|-8|8|-6|1|1280|--detail 1.3 --stroke .8
 starlight|23|0|12|-2.4|0.4|1024|--detail 1.4 --stroke .7 --keep
+tower|25|-2.3|2.3|-0.6|22.2|1536|--detail 1.3 --stroke .8
 cobbles|50|0|4|0|4|512|GROUND --detail 1.2
 quay_stone|51|0|4|0|4|512|GROUND --detail 1.2
 '
@@ -64,6 +65,7 @@ render() {
 weather() {
   case "$1" in
     viaduct) w="--soot .62 --damp 1.6 --moss .7 --salt .55 --wall .35 --wrap";;
+    tower) w="--soot .6 --damp 1.6 --moss .7 --salt .5 --wall .35";;
     viaduct2) w="--soot .66 --damp 1.6 --moss .7 --salt .6 --wall .35 --wrap --seed 4";;
     terrace|terrace2|terrace_houses) w="--soot .5 --damp .35 --moss .1 --salt .2";;
     pub) w="--soot .42 --damp .3 --moss .1 --salt .15";;

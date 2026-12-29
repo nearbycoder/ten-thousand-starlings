@@ -25,6 +25,7 @@ priv fn model(mut k: Kit, card: u32) {
         22u32 => card_branches(mut k)
         23u32 => card_strings(mut k)
         24u32 => card_viaduct(mut k, 1)
+        25u32 => card_tower(mut k)
         50u32 => card_ground(mut k, 0)
         _ => card_ground(mut k, 1)
     }
