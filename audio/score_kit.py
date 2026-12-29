@@ -51,7 +51,7 @@ class Part:
         end=min(C.n,int((max(a+b for a,b,*_ in notes)+1.6)*SR)); nc=int(np.ceil(end/HOP))+2; hair=None
         if s.h: bt=np.array(s.h[0],float); tm=np.array([C.t(x) for x in bt]); lv=np.array(s.h[1],float); hair=lambda tt:np.interp(tt-s.lag,tm,lv)
         for p in range(players):
-            R=rng(C.name,s.name,s.lines,p); cur=perform(notes,ins,nc,R,players>1,hair,s.trem,s.vibx,s.atk,s.swl,s.porta); x=voice(end,ins,cur,R.uniform(0,1) if players>1 else 0.,int(R.integers(1,2**31)),src); q=np.clip(pan+(0 if players==1 else (p/(players-1)*2-1)*width+R.normal(0,.05)),-1,1); a=(q+1)*np.pi/4; g=gain*.30/players**.6
+            R=rng(C.name,s.name,s.lines,p); cur=perform(notes,ins,nc,R,players>1,hair,s.trem,s.vibx,s.atk,s.swl,s.porta); cur=cur if players>1 or INS[ins]['src']!='bow' else cur[:3]+(cur[3]*1.7,); x=voice(end,ins,cur,R.uniform(0,1) if players>1 else 0.,int(R.integers(1,2**31)),src); q=np.clip(pan+(0 if players==1 else (p/(players-1)*2-1)*width+R.normal(0,.05)),-1,1); a=(q+1)*np.pi/4; g=gain*.30/players**.6
             dl=int(max(0,q)*16)+(int(R.uniform(0,220)) if players>1 else 0); dr=int(max(0,-q)*16)+(int(R.uniform(0,220)) if players>1 else 0); c=s.alt if (s.alt is not None and p%2) else s.x; k=end-max(dl,dr); c[0,dl:dl+k]+=x[:k]*g*np.cos(a)*1.3; c[1,dr:dr+k]+=x[:k]*g*np.sin(a)*1.3
         return s
     def pad(s,ch,v=.5,tie=True,spread=.55,arc=.0,**kw):
