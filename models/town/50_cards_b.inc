@@ -62,7 +62,9 @@ priv fn card_lamp(mut k: Kit) {
     k.turn(IRON, [pf(0.0, 4.43), pf(0.33, 4.43), pf(0.34, 4.48), pf(0.21, 4.62), pf(0.13, 4.72), pf(0.13, 4.82), pf(0.165, 4.84), pf(0.10, 4.92), pf(0.0, 4.95)], 0.0, 0.0, 0.0, 4)
     k.home(); k.ink(0.022, 0.050, 0.042); k.ln(IRON, v(0.0, 4.9, 0.0), v(0.0, 5.10, 0.0), 0.014); k.sp(IRON, 0.0, 5.02, 0.0, 0.034)
 }
-priv fn card_boat(mut k: Kit) {
+/// Two boats, two liveries: 0 Marigold, 1 Kingfisher with her winter fuel on the roof.
+priv fn card_boat(mut k: Kit, seed: u64) {
+    let frame = if seed == 0 { v(0.040, 0.125, 0.070) } else { v(0.215, 0.040, 0.034) }; let panel = if seed == 0 { v(0.34, 0.032, 0.026) } else { v(0.022, 0.075, 0.150) }; let strake = if seed == 0 { v(0.46, 0.055, 0.035) } else { v(0.52, 0.36, 0.13) }
     // hull, bow to the right
     let n = 60u64
     let blk = v(0.022, 0.022, 0.027)
@@ -79,20 +81,20 @@ priv fn card_boat(mut k: Kit) {
     k.c = blk
     let s = k.m[PAINT].positions.len(); k.m[PAINT].push_mesh(me, bloodshot.Transform3D {}); k.done(PAINT, s)
     // rubbing strakes and rust
-    for r in 0..2 { let last = v(0.0, 0.0, 0.0); for i in 0..n + 1 { let u = i.to_f32() / n.to_f32(); let bow = c01((u - 0.80) / 0.20); let aft = c01((0.10 - u) / 0.10); let w = 1.04 * std.f32.sqrt(std.f32.max(0.002, 1.0 - bow * bow * bow)) * std.f32.sqrt(std.f32.max(0.02, 1.0 - 0.85 * aft * aft)); let p = v(mixf(-0.3, 18.2, u) + 0.5 * bow * bow * (if r == 0 { 1.0f32 } else { 0.6 }), (if r == 0 { 0.76f32 } else { 0.36 }) + 0.46 * bow * bow * (if r == 0 { 1.0f32 } else { 0.7 }) + 0.10 * aft, w + 0.02); if i > 0 { if r == 0 { k.ink(0.46, 0.055, 0.035) } else { k.ink(0.05, 0.045, 0.045) }; k.ln(PAINT, last, p, if r == 0 { 0.045 } else { 0.035 }) }; last = p } }
+    for r in 0..2 { let last = v(0.0, 0.0, 0.0); for i in 0..n + 1 { let u = i.to_f32() / n.to_f32(); let bow = c01((u - 0.80) / 0.20); let aft = c01((0.10 - u) / 0.10); let w = 1.04 * std.f32.sqrt(std.f32.max(0.002, 1.0 - bow * bow * bow)) * std.f32.sqrt(std.f32.max(0.02, 1.0 - 0.85 * aft * aft)); let p = v(mixf(-0.3, 18.2, u) + 0.5 * bow * bow * (if r == 0 { 1.0f32 } else { 0.6 }), (if r == 0 { 0.76f32 } else { 0.36 }) + 0.46 * bow * bow * (if r == 0 { 1.0f32 } else { 0.7 }) + 0.10 * aft, w + 0.02); if i > 0 { if r == 0 { k.c = strake } else { k.ink(0.05, 0.045, 0.045) }; k.ln(PAINT, last, p, if r == 0 { 0.045 } else { 0.035 }) }; last = p } }
     // rust weeps from the strakes and the scrapes of a hundred locks; a pale tide line where she sits
     for i in 0..95 { let x = 0.5 + 15.6 * rnd(i + 70); let top = if i % 3 == 0 { 0.74f32 } else { 0.35 }; let l = 0.08 + 0.26 * rnd(i + 170); let g = 0.6 + 0.7 * rnd(i + 270); k.ink(0.105 * g, 0.050 * g, 0.026 * g); k.tb(FLAT, v(x, top, 1.045), v(x + 0.02 * (rnd(i + 370) - 0.5), top - l, 1.043), 0.012 + 0.014 * rnd(i + 470), 0.002) }
     for i in 0..60 { let x = 0.5 + 15.4 * rnd(i + 570); let l = 0.15 + 0.7 * rnd(i + 670); let y = 0.08 + 0.05 * rnd(i + 770); let g = 0.6 + 0.6 * rnd(i + 870); k.ink(0.085 * g, 0.088 * g, 0.070 * g); k.tb(FLAT, v(x, y, 1.034), v(x + l, y + 0.01, 1.034), 0.008, 0.003) }
     // cabin side: red panels in green frames, cream lines
     let y0 = 0.80f32; let y1 = 1.92f32; let z = 0.86f32
-    k.ink(0.040, 0.125, 0.070); k.bb(PAINT, 1.9, y0 - 0.1, -0.86, 14.2, y1, z, 0.05)
+    k.c = frame; k.bb(PAINT, 1.9, y0 - 0.1, -0.86, 14.2, y1, z, 0.05)
     k.ink(0.13, 0.14, 0.15); k.bb(PAINT, 1.75, y1 - 0.02, -0.92, 14.35, y1 + 0.07, z + 0.08, 0.03); k.ink(0.64, 0.50, 0.24); k.ln(PAINT, v(1.9, y1 - 0.06, z + 0.02), v(14.2, y1 - 0.06, z + 0.02), 0.022)
     let ps: [f32; 6] = [2.05, 4.35, 6.35, 8.9, 11.1, 14.05]
     for i in 0..5 {
         let a = ps[i] + 0.05; let b = ps[i + 1] - 0.05
-        k.ink(0.72, 0.56, 0.26); k.bx(PAINT, a, y0 + 0.06, 0.7, b, y1 - 0.14, z + 0.012); k.ink(0.34, 0.032, 0.026); k.bx(PAINT, a + 0.045, y0 + 0.105, 0.7, b - 0.045, y1 - 0.185, z + 0.018)
+        k.ink(0.72, 0.56, 0.26); k.bx(PAINT, a, y0 + 0.06, 0.7, b, y1 - 0.14, z + 0.012); k.c = panel; k.bx(PAINT, a + 0.045, y0 + 0.105, 0.7, b - 0.045, y1 - 0.185, z + 0.018)
     }
-    k.white(); k.pic(SIGN, 6.46, y0 + 0.18, 8.80, y1 - 0.26, z + 0.024, 0.0, 4.0, 2.0, 16.0, false)
+    k.white(); k.pic(SIGN, 6.46, y0 + 0.18, 8.80, y1 - 0.26, z + 0.024, 0.0, if seed == 0 { 4.0 } else { 7.0 }, 2.0, 16.0, false)
     // portholes
     let ph: [f32; 7] = [3.0, 3.75, 5.05, 5.75, 9.6, 10.4, 12.55]
     for i in 0..7 { let c = if i == 6 { 12.95f32 } else { ph[i] }; k.ink(0.62, 0.40, 0.12); k.ring(IRON, c, 1.40, z + 0.03, 0.215, 0.038); k.white(); k.pic(LIT, c - 0.152, 1.248, c + 0.152, 1.552, z + 0.026, 1.0 + 0.2 * i.to_f32(), 1.0, 8.0, 5.0, false); k.pic(LIT, c - 0.19, 1.33, c + 0.19, 1.47, z + 0.0265, 1.0 + 0.2 * i.to_f32(), 1.0, 8.0, 9.0, false); k.pic(LIT, c - 0.07, 1.21, c + 0.07, 1.59, z + 0.0268, 1.4 + 0.2 * i.to_f32(), 1.0, 11.0, 5.0, false) }
@@ -109,8 +111,14 @@ priv fn card_boat(mut k: Kit) {
     k.ink(0.03, 0.03, 0.035); k.tb(IRON, v(3.2, 1.95, 0.2), v(3.2, 2.72, 0.2), 0.105, 0.10); k.ink(0.70, 0.45, 0.13); for i in 0..3 { let y = 2.12 + 0.20 * i.to_f32(); k.tb(IRON, v(3.2, y, 0.2), v(3.2, y + 0.05, 0.2), 0.118, 0.118) }; k.tb(IRON, v(3.2, 2.70, 0.2), v(3.2, 2.78, 0.2), 0.135, 0.125)
     for i in 0..2 { let x = 4.5 + 0.62 * i.to_f32(); let h = 0.40 - 0.08 * i.to_f32(); k.c = if i == 0 { v(0.40, 0.04, 0.03) } else { v(0.045, 0.15, 0.085) }; k.turn(PAINT, [pf(0.0, 0.0), pf(0.19, 0.0), pf(0.20, h * 0.55), pf(0.12, h * 0.75), pf(0.12, h), pf(0.14, h + 0.02), pf(0.0, h + 0.02)], x, 1.99, 0.3, 20); k.ink(0.80, 0.66, 0.30); k.turn(PAINT, [pf(0.195, h * 0.20), pf(0.207, h * 0.20), pf(0.207, h * 0.36), pf(0.195, h * 0.36)], x, 1.99, 0.3, 20); k.ink(0.62, 0.42, 0.14); k.st(PAINT, v(x + 0.17, 2.08, 0.3), v(x + 0.36, 2.36, 0.3), 0.02, 0.02); k.ink(0.82, 0.14, 0.10); k.sp(FLAT, x, 1.99 + h * 0.3, 0.50, 0.05); k.sp(FLAT, x - 0.09, 1.99 + h * 0.3, 0.48, 0.04); k.sp(FLAT, x + 0.09, 1.99 + h * 0.3, 0.48, 0.04) }
     for i in 0..3 { let x = 6.6 + 0.95 * i.to_f32(); k.ink(0.36, 0.17, 0.075); k.bb(FLAT, x - 0.40, 1.98, 0.2, x + 0.40, 2.18, 0.5, 0.03); for j in 0..22 { let a = (rnd(i * 50 + j) - 0.5) * 1.9; let g = 0.7 + 0.6 * rnd(j + i * 9); k.ink(0.09 * g, 0.19 * g, 0.055 * g); let b = x - 0.34 + 0.68 * rnd(i * 60 + j + 7); k.tb(FLAT, v(b, 2.15, 0.35), v(b + 0.22 * a, 2.15 + 0.16 + 0.20 * rnd(j * 3 + i), 0.36), 0.016, 0.006); if j % 4 == 0 { k.ink(0.80, 0.30, 0.09); k.sp(FLAT, b + 0.2 * a, 2.36, 0.4, 0.038) } } }
-    for w in 0..2 { let c = 10.5 + 1.02 * w.to_f32(); k.ink(0.04, 0.04, 0.045); k.ring(IRON, c, 2.31, 0.3, 0.315, 0.017); for i in 0..8 { let a = PI * i.to_f32() / 8.0; k.ln(IRON, v(c - 0.31 * cosf(a), 2.31 - 0.31 * sinf(a), 0.3), v(c + 0.31 * cosf(a), 2.31 + 0.31 * sinf(a), 0.3), 0.0035) } }
-    k.ink(0.05, 0.13, 0.24); k.ln(PAINT, v(10.5, 2.31, 0.3), v(10.86, 2.72, 0.3), 0.017); k.ln(PAINT, v(10.5, 2.31, 0.3), v(10.95, 2.30, 0.3), 0.015); k.ln(PAINT, v(10.95, 2.30, 0.3), v(10.80, 2.82, 0.3), 0.017); k.ln(PAINT, v(10.95, 2.30, 0.3), v(11.36, 2.76, 0.3), 0.018); k.ln(PAINT, v(10.85, 2.72, 0.3), v(11.34, 2.72, 0.3), 0.017); k.ln(PAINT, v(11.52, 2.31, 0.3), v(11.33, 2.88, 0.3), 0.017); k.ink(0.09, 0.045, 0.02); k.el(FLAT, 10.79, 2.85, 0.3, 0.12, 0.03, 0.05); k.ink(0.35, 0.36, 0.38); k.ln(IRON, v(11.33, 2.88, 0.3), v(11.20, 2.94, 0.42), 0.014)
+    if seed == 0 {
+        for w in 0..2 { let c = 10.5 + 1.02 * w.to_f32(); k.ink(0.04, 0.04, 0.045); k.ring(IRON, c, 2.31, 0.3, 0.315, 0.017); for i in 0..8 { let a = PI * i.to_f32() / 8.0; k.ln(IRON, v(c - 0.31 * cosf(a), 2.31 - 0.31 * sinf(a), 0.3), v(c + 0.31 * cosf(a), 2.31 + 0.31 * sinf(a), 0.3), 0.0035) } }
+        k.ink(0.05, 0.13, 0.24); k.ln(PAINT, v(10.5, 2.31, 0.3), v(10.86, 2.72, 0.3), 0.017); k.ln(PAINT, v(10.5, 2.31, 0.3), v(10.95, 2.30, 0.3), 0.015); k.ln(PAINT, v(10.95, 2.30, 0.3), v(10.80, 2.82, 0.3), 0.017); k.ln(PAINT, v(10.95, 2.30, 0.3), v(11.36, 2.76, 0.3), 0.018); k.ln(PAINT, v(10.85, 2.72, 0.3), v(11.34, 2.72, 0.3), 0.017); k.ln(PAINT, v(11.52, 2.31, 0.3), v(11.33, 2.88, 0.3), 0.017); k.ink(0.09, 0.045, 0.02); k.el(FLAT, 10.79, 2.85, 0.3, 0.12, 0.03, 0.05); k.ink(0.35, 0.36, 0.38); k.ln(IRON, v(11.33, 2.88, 0.3), v(11.20, 2.94, 0.42), 0.014)
+    } else {
+        // split logs under the edge of a sheet, three sacks of coal, a wheelbarrow upside down
+        for r in 0..4 { for i in 0..17 - r { let g = 0.7 + 0.6 * rnd(i * 7 + r * 31 + 900); let rr = 0.062 + 0.014 * rnd(i + r * 13 + 910); let x = 9.9 + 0.066 * r.to_f32() + 0.132 * i.to_f32(); let y = 2.07 + 0.108 * r.to_f32(); k.ink(0.120 * g, 0.080 * g, 0.050 * g); k.tb(FLAT, v(x, y, 0.0), v(x, y, 0.50), rr, rr); k.ink(0.46 * g, 0.31 * g, 0.165 * g); k.tb(FLAT, v(x, y, 0.49), v(x, y, 0.512), rr * 0.86, rr * 0.86); k.ink(0.30 * g, 0.19 * g, 0.095 * g); k.tb(FLAT, v(x, y, 0.51), v(x, y, 0.516), rr * 0.36, rr * 0.36) } }
+        for i in 0..3 { let x = 8.0 + 0.50 * i.to_f32(); let h = 0.44 + 0.06 * rnd(i + 930); k.ink(0.075, 0.066, 0.055); k.loft(FLAT, [x, 1.98, 0.25, 0.205, 0.20, x + 0.01, 2.10, 0.25, 0.225, 0.22, x - 0.01, 1.98 + h * 0.75, 0.25, 0.200, 0.19, x + 0.02, 1.98 + h, 0.25, 0.085, 0.08, x + 0.03, 2.06 + h, 0.25, 0.120, 0.11, x + 0.03, 2.07 + h, 0.25, 0.02, 0.02], 0.10, i.to_f32()); k.ink(0.40, 0.33, 0.20); k.turn(FLAT, [pf(0.080, 0.0), pf(0.100, 0.012), pf(0.080, 0.024)], x + 0.02, 1.97 + h, 0.25, 14) }
+    }
     k.ink(0.42, 0.29, 0.14); k.ln(FLAT, v(12.0, 2.03, 0.5), v(16.2, 2.05, 0.5), 0.035); k.ink(0.40, 0.24, 0.10); k.bx(FLAT, 12.1, 1.99, 0.0, 14.1, 2.04, 0.38)
     // cratch cloth and foredeck
     k.ink(0.062, 0.082, 0.080); k.cut(CLOTH, [px(14.2, 0.86), px(16.7, 1.02), px(16.15, 1.86), px(14.2, 1.94)], [], z - 0.05, 0.6, 0.03); k.ink(0.7, 0.62, 0.45); for i in 0..7 { k.ln(FLAT, v(14.4 + 0.33 * i.to_f32(), 0.90 + 0.02 * i.to_f32(), z), v(14.4 + 0.33 * i.to_f32(), 1.02 + 0.02 * i.to_f32(), z), 0.010) }
@@ -119,6 +127,6 @@ priv fn card_boat(mut k: Kit) {
     // stern: slide hatch, tiller striped like a barber's pole, a figure with a mug
     k.ink(0.050, 0.10, 0.17); k.bb(PAINT, 1.35, 0.85, -0.5, 1.95, 1.98, 0.6, 0.04); k.ink(0.03, 0.03, 0.03); k.ln(IRON, v(-0.15, 0.7, 0.0), v(-0.15, 1.42, 0.0), 0.05); k.ln(IRON, v(-0.15, 1.42, 0.0), v(0.25, 1.60, 0.0), 0.04)
     for i in 0..8 { let a = i.to_f32() / 8.0; let b = (i.to_f32() + 1.0) / 8.0; if i % 2 == 0 { k.ink(0.80, 0.72, 0.52) } else { k.ink(0.44, 0.05, 0.035) }; k.ln(PAINT, v(mixf(0.25, 0.95, a), mixf(1.60, 1.72, a), 0.0), v(mixf(0.25, 0.95, b), mixf(1.60, 1.72, b), 0.0), 0.032) }
-    k.person(0.80, 0.72, 0.3, 1.66, v(0.055, 0.080, 0.135), v(0.42, 0.13, 0.05), 1.0, 1.1); k.ink(0.8, 0.75, 0.62); k.tb(FLAT, v(1.08, 1.60, 0.5), v(1.08, 1.70, 0.5), 0.04, 0.045)
+    if seed == 0 { k.person(0.80, 0.72, 0.3, 1.66, v(0.055, 0.080, 0.135), v(0.42, 0.13, 0.05), 1.0, 1.1) } else { k.person(0.78, 0.72, 0.3, 1.74, v(0.20, 0.115, 0.050), v(0.07, 0.08, 0.075), 1.0, 1.0) }; k.ink(0.8, 0.75, 0.62); k.tb(FLAT, v(1.08, 1.60, 0.5), v(1.08, 1.70, 0.5), 0.04, 0.045)
     for i in 0..4 { let x = 2.6 + 3.7 * i.to_f32(); k.ink(0.30, 0.24, 0.15); k.ln(FLAT, v(x, 0.78, 1.08), v(x, 0.36, 1.12), 0.012); for j in 0..7 { k.ink(0.23 - 0.02 * (j % 2).to_f32() * 3.0, 0.18 - 0.015 * (j % 2).to_f32() * 3.0, 0.115); k.tb(FLAT, v(x, 0.40 - 0.05 * j.to_f32(), 1.13), v(x, 0.355 - 0.05 * j.to_f32(), 1.13), 0.074, 0.070) } }
 }

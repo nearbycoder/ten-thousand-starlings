@@ -311,7 +311,7 @@ def signs():
     A = np.full((2048, 2048, 3), .1, np.float32)
     B = [("THE GOLDEN FRY", "Fish & chips fried to order", (.34, .028, .020), CREAM, BLK, SER), ("J. BRAITHWAITE & SONS", "Ironmongers  ·  Paraffin  ·  Keys cut", (.014, .055, .038), GOLD, BLK, GOU), ("THE WOOL SHOP", "", (.045, .066, .175), WHITE, BLK, GOU), ("HOBBS, BAKER", "Hot bread at six", (.56, .36, .17), (.11, .028, .016), (.36, .20, .08), SER),
          ("THE LOCK KEEPER", "", (.022, .042, .033), GOLD, BLK, SER), ("ALES & STOUTS", "", (.022, .042, .033), CREAM, BLK, GOU), ("TELEPHONE", "", (.80, .75, .60), (.02, .02, .02), None, SER), ("WREN & CO.", "Tailors", (.045, .024, .040), GOLD, BLK, GOU), ("MARIGOLD", "", (.040, .10, .050), (.86, .52, .08), BLK, SER), ("CANAL STREET", "", (.70, .66, .54), BLK, None, SER),
-         ("ALBION MILL", "", (.34, .28, .21), (.72, .64, .50), None, SER), ("CHEMIST", "", (.022, .090, .090), CREAM, BLK, GOU), ("BOOKS", "Bought & sold", (.125, .028, .022), GOLD, BLK, GOU), ("GREENGROCER", "", (.085, .15, .040), CREAM, BLK, SER), ("TEA", "", (.55, .42, .22), (.30, .03, .02), None, SER), ("OPEN", "", (.70, .64, .48), (.35, .03, .02), None, SER)]
+         ("ALBION MILL", "", (.34, .28, .21), (.72, .64, .50), None, SER), ("CHEMIST", "", (.022, .090, .090), CREAM, BLK, GOU), ("BOOKS", "Bought & sold", (.125, .028, .022), GOLD, BLK, GOU), ("GREENGROCER", "", (.085, .15, .040), CREAM, BLK, SER), ("KINGFISHER", "", (.022, .060, .120), (.86, .60, .20), BLK, SER), ("OPEN", "", (.70, .64, .48), (.35, .03, .02), None, SER)]
     for i, (t, small, g, ink, sh, f) in enumerate(B):
         c = Cv(1024, 128); c.a[:] = np.array(g, np.float32) * (.80 + .4 * noise(256, 2048, 300, 14, 4))[..., None]; m = 13
         for q, w, k in ((m, 3.5, .85), (m + 8, 1.4, .6)):

@@ -129,7 +129,7 @@ priv fn card_gas(mut k: Kit) {
         for t in 0..2 { let y = 0.6 + 6.8 * t.to_f32() + 0.2; k.ln(IRON, v(x, y, z), v(x2, y + 5.6, z2), 0.035); k.ln(IRON, v(x2, y, z2), v(x, y + 5.6, z), 0.035) }
         k.sp(IRON, x, 20.95, z, 0.34); k.ln(IRON, v(x, 20.6, z), v(x, 21.7, z), 0.05)
     }
-    k.white(); k.sp(BULB, r * sinf(0.2), 21.3, r, 0.22); k.sp(BULB, 0.0 - r * 0.92, 21.3, 2.0, 0.20)
+    k.white(); k.sp(BULB, r * sinf(0.2), 21.3, r, 0.22); k.sp(BULB, 0.0 - r * sinf(0.9817), 21.5, r * cosf(0.9817), 0.20)
     k.ink(0.80, 0.74, 0.74); k.bx(BRICK, -13.5, 0.0, 12.6, 13.5, 1.7, 13.0); k.ink(0.9, 0.86, 0.8); k.bb(STONE, -13.6, 1.65, 12.5, 13.6, 1.9, 13.1, 0.04)
 }
 priv fn card_roofs(mut k: Kit) {

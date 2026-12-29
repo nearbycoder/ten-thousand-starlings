@@ -40,7 +40,7 @@ add("viaduct",121.5,0,4.0,22.04); add("viaduct2",143.5,0,4.0,22.04)   # the arch
 for x,c in ((55.5,"viaduct2"),(77.5,"viaduct"),(99.5,"viaduct2"),(110.5,"viaduct"),(154.5,"viaduct"),(176.5,"viaduct2"),(198.5,"viaduct"),(220.5,"viaduct2"),(242.5,"viaduct")): add(c,x,0.5,17.0 if x!=110.5 else 17.1,22.08,tint="#e2dcec")
 add("viaduct",-75,0.5,47.0,22.0,repeat=7,tint="#d8d2e6")
 for x,z,y in ((109.6,3.7,0),(155.4,3.7,0),(44.2,16.7,.5)): add("tower",x,y,z,4.6)     # the pier towers that end each stretch, with their signals
-add("narrowboat",6.5,-0.02,1.6,19.8,tag="boat"); add("narrowboat",64,-0.02,1.7,19.8,tag="boat",tint="#dfe6ff"); add("narrowboat",172,-0.02,1.9,19.8,tag="boat")
+add("narrowboat",6.5,-0.02,1.6,19.8,tag="boat"); add("narrowboat2",70,-0.02,1.7,19.8,tag="boat"); add("narrowboat",172,-0.02,1.9,19.8,tag="boat")
 # --- close to the eye
 add("railings",-7,0.35,-4.2,12,repeat=2); add("railings",100,0.35,-4.2,12); add("railings",164,0.35,-4.2,12,repeat=2)
 add("branches",8,8.8,-3.0,16,sway=.4,shadow=False); add("branches",100,9.4,-3.0,16,sway=.4,shadow=False,flip=True)
@@ -55,8 +55,8 @@ for x,r in ((47.3,4.6),(53.5,4.6),(60.0,4.6),(66.2,4.6),(88.2,4.4),(94.0,4.4),(1
 for x in (73.2,75.8,78.4,81.6): lamp(x,Q+1.9,11.0,3.6,1,"pub")
 for x,y in ((31.8,8.1),(38.0,8.7),(44.2,8.1)): lamp(x,y,2.2,3.6,1,"bridge")
 for x in (121.5,143.5): lamp(x,5.5,3.4,4.2,1,"viaduct")
-lamp(13.6,4.7,2.6,3.2,1,"lock"); lamp(87.6,Q+1.4,7.8,2.6,.8,"phone"); lamp(24.0,Q+1.4,9.0,2.6,.8,"phone"); lamp(169.6,14.5,39,7,1,"clock")
-LETTERED={"town/"+n for n in ("viaduct2","narrowboat","pub","mill","terrace","terrace2","phonebox")}
+lamp(13.6,4.7,2.6,3.2,1,"lock"); lamp(87.6,Q+1.4,7.8,2.6,.8,"phone"); lamp(24.0,Q+1.4,9.0,2.6,.8,"phone"); lamp(172,14.5,39,7,1,"clock")
+LETTERED={"town/"+n for n in ("viaduct2","narrowboat2","narrowboat","pub","mill","terrace","terrace2","phonebox")}
 for l in L: assert not (l["card"] in LETTERED and (l["flip"] or l["repeat"]>1)), "backwards lettering: "+l["card"]
 assert len(P)<=48, "the game keeps 48 lamps"
 json.dump(dict(act="town",layers=L,grounds=G,arches=A,lamps=P),open(os.path.join(here,"../../unity/Assets/Resources/Acts/town.json"),"w"),indent=1)
