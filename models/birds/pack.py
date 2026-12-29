@@ -66,7 +66,9 @@ def finish(ms, col, nrm, orm, ext, name, out, size, psize, hero_only):
     def fitn(im, n):
         q = np.asarray(fit(im, n)).astype(float) / 127.5 - 1; q /= np.maximum(np.linalg.norm(q, axis=2, keepdims=True), 1e-6); return Image.fromarray(((q * 0.5 + 0.5) * 255).round().astype(np.uint8))
     lin = lambda c: np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
-    soft = lin(np.asarray(col.resize((64, 64), Image.BOX)).astype(float) / 255)
+    # far birds carry one colour for each vertex and no maps, so the occlusion must be in that colour (matt feathers have a lifted colour under a dark occlusion)
+    k = col.width // 64; lit = lin(np.asarray(col.convert('RGB')).astype(float) / 255) * (np.asarray(orm.convert('RGB').resize(col.size, Image.BILINEAR)).astype(float)[:, :, :1] / 255)
+    soft = lit.reshape(64, k, 64, k, 3).mean((1, 3))
     ok = True
     for i, lod in enumerate(['l0', 'l1', 'l2', 'perch']):
         if hero_only and i > 0: break
