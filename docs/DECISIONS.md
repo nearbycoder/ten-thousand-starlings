@@ -8,3 +8,9 @@
 - **Phones** (12:54): text is 1.2 times larger when the short side is under 480 points, and the rules know how narrow the view is, so that strays turn up in sight of an upright phone. The first evenings bring a stray every 4.6 seconds instead of 6.
 - **Birds at night** (12:41): street lamps light them from below in the town and the city, the moon silvers them. Black birds on black houses could not be played.
 - **Metas**: the project carries `.meta` files only for what needs settings. Everything is loaded by path, so the ones Unity makes on first opening are as good as any.
+- **Words on phones, the real cause** (14:40): a phone's browser tells Unity it is a mobile platform with a dpi of its own, and the words came out at half size. The game now asks the page how wide the picture is in CSS pixels. Below 440 of those, seed and murmur stand under each other and a long place name shrinks to its line.
+- **The day's count** (14:16): "came along" instead of "birds came with you", because the longer line ran off the page on every screen. Story lines stand above the page on a tall screen and beside it on a wide one.
+- **Empty nests glow** (14:14): dark wood on dark wood could not be found, and the first tip asks for exactly that. When nothing can be had yet, the nearest roost still shows its price.
+- **Web sound** (14:41): Unity 7 refuses per-platform sound settings for the Web without a word, so a Web import changes the ordinary settings. 83 kbit/s instead of about 145, twice what our files hold.
+- **One grain picture** (14:41): the render pipeline ships ten film grain textures and the game uses one. A web build points all ten places at it.
+- **An act's pack leaves ten seconds late** (14:36), because its music is still fading. At sixteen times speed that was five errors on the way from the town to the coast.
