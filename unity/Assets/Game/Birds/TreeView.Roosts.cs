@@ -202,6 +202,11 @@ namespace Starlings
                 if (open) { float nh = Mathf.Clamp(h * 0.62f, 0.38f, 0.8f); DrawSmall(nest, new Vector3(c.x, c.y - nh * 0.16f, c.z + 0.02f), nh, sway * 0.25f, s, Mathf.Lerp(0.72f, 1.25f, Mathf.Max(r, foc ? 1 : 0)), false); if (nest == null) Mark(CellRing, c.x, c.y + 0.1f, 0.5f, 0.3f, sway * 0.02f, new Color(0.30f, 0.20f, 0.11f), 0.9f * s, 0); }
                 else { DrawSmall(feather, new Vector3(c.x, c.y + 0.04f, c.z), foc ? 0.95f : 0.66f, sway, s * (foc ? 0.95f : 0.62f), foc ? 1.25f : 0.72f, true); if (feather == null) Mark(CellLeaf, c.x, c.y - 0.4f, 0.12f, 0.5f, sway * 0.02f, new Color(0.2f, 0.18f, 0.18f), 0.8f * s, 0); }
             }
+            if (lv == 0 && open && r < 0.98f)
+            {   // an empty nest is dark wood on dark wood: a little light finds it, more of it the nearer you are to its price
+                float near = Mathf.Clamp01((float)(G.Wallet(u.Pay) / System.Math.Max(1, G.CostOf(u)))), a = (0.16f + 0.20f * near * near) * (1 - r) * s * (0.88f + 0.12f * Mathf.Sin(time * 1.4f + sd));
+                Mark(CellGlow, c.x, c.y + 0.08f, 1.5f, 1.3f, 0, u.Pay == Currency.Murmur ? new Color(0.70f, 0.66f, 1.0f) : u.Pay == Currency.North ? new Color(0.62f, 0.95f, 0.88f) : new Color(1.0f, 0.78f, 0.46f), a, 1);
+            }
             if (r > 0.02f)
             {
                 float pulse = 0.82f + 0.18f * Mathf.Sin(time * 2.1f + sd); var warm = u.Pay == Currency.Murmur ? new Color(0.62f, 0.60f, 1.0f) : u.Pay == Currency.North ? new Color(0.55f, 0.95f, 0.85f) : new Color(1.0f, 0.66f, 0.28f);

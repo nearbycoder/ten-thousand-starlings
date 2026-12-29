@@ -182,7 +182,8 @@ namespace Starlings
         bool _capBeside; void PlaceCaption() { bool c = _capBeside; _saidBox.style.bottom = c && Tall ? H * .53f : Slim ? 124 : Tiny ? 48 : 92; _saidBox.style.right = c && !Tall ? PageWide() + (Tiny ? 16 : 48) : 0; }
         bool _lineMaud; void SetLine(string s, bool maud) { _line = s; _lineMaud = maud; _said.See(!maud); _hers.See(maud); var l = maud ? _hers : _said; l.text = s;
             // Two lines of about the same length, never one word left over.
-            float room = Mathf.Min(W - 48 - (_capBeside && !Tall ? PageWide() + 20 : 0), 960), est = s.Length * l.style.fontSize.value.value * (maud ? .51f : .45f); int n = Mathf.CeilToInt(est / room); l.style.maxWidth = n > 1 ? Mathf.Min(room, est / n * 1.18f) : room; }
+            float room = Mathf.Min(W - 48 - (_capBeside && !Tall ? PageWide() + 20 : 0), 960); Balance(l, s, maud, room); }
+        static void Balance(Label l, string s, bool maud, float room) { float est = s.Length * l.style.fontSize.value.value * (maud ? .51f : .45f); int n = Mathf.CeilToInt(est / room); l.style.maxWidth = n > 1 ? Mathf.Min(room, est / n * 1.18f) : room; }
         void ClearCaptions() { _lines.Clear(); _line = null; _saidBox?.Fade(0); _act?.Fade(0); _actT = -1; _mileT = -1; _mile?.Fade(0); }
         void Say(string s, bool maud, float t) { if (string.IsNullOrEmpty(s) || _lines.Count > 3) return; _lines.Enqueue((s, maud, t)); }
         void ActCard() { if (G.S.Endless && G.S.Evenings > 0 && _actSeen == (int)G.S.Act) return; if (_actSeen == (int)G.S.Act) return; _actSeen = (int)G.S.Act; _actT = 0; _actName.text = G.Act.Name; _actSub.text = G.Act.Subtitle; }
