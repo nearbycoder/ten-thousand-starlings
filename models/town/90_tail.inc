@@ -12,7 +12,7 @@ priv fn controls(mut p: bloodshot.FilmParams) -> Settings fails { bloodshot.Erro
     let cy = num(mut p, "cy", 6.0)?
     Settings { card: card.to_u32(), mode: mode.to_u32(), h, cx, cy }
 }
-pub struct Rig { priv ids: Vec<bloodshot.MeshId>, priv used: Vec<bool>, priv t: Vec<Tile>, priv lit: bloodshot.Map3D, priv shop: bloodshot.Map3D, priv sign: bloodshot.Map3D, priv st: Settings }
+pub struct Rig { priv ids: Vec<bloodshot.MeshId>, priv used: Vec<bool>, priv t: Vec<Tile>, priv lit: bloodshot.Map3D, priv shop: bloodshot.Map3D, priv sign: bloodshot.Map3D, priv stain: bloodshot.Map3D, priv st: Settings }
 
 priv fn expose(r: Rig, mut s: bloodshot.Scene3D) {
     let d = r.st.h * 60.0
@@ -34,8 +34,8 @@ priv fn expose(r: Rig, mut s: bloodshot.Scene3D) {
             let e = if i == BULB { 1.0f32 } else { 0.0 }
             let t = if i == CLOTH { 0.55f32 } else { 0.0 }
             bloodshot.Material3D { albedo: v(e, t, 1.0), roughness: 1.0, base_ior: 1.0 }
-        } else if i == LIT || i == SHOP {
-            let map = if i == LIT { r.lit } else { r.shop }
+        } else if i == LIT || i == SHOP || i == STAIN {
+            let map = if i == LIT { r.lit } else if i == SHOP { r.shop } else { r.stain }
             if r.st.mode == 2u32 { bloodshot.Material3D { albedo: v(0.0, 0.0, 0.0), base_ior: 1.0, roughness: 1.0, emissive_map: map, emission: v(1.3, 1.3, 1.3) } }
             else { bloodshot.Material3D { albedo: v(0.96, 0.96, 0.96), albedo_map: map, roughness: 0.16 } }
         } else if i == BULB {
@@ -50,7 +50,7 @@ priv fn expose(r: Rig, mut s: bloodshot.Scene3D) {
             let q = r.t[4]
             bloodshot.Material3D { albedo: v(1.0, 1.0, 1.0), roughness: if i == PAINT { 0.40 } else { 0.80 }, albedo_map: q.col, normal_map: q.nrm, normal_strength: 0.7 }
         } else {
-            let q = if i == BRICK || i == BRICK2 { r.t[0] } else if i == STONE { r.t[1] } else if i == SLATE { r.t[2] } else { r.t[3] }
+            let q = if i == BRICK || i == BRICK2 { r.t[0] } else if i == STONE { r.t[1] } else if i == SLATE { r.t[2] } else if i == DRESS { r.t[5] } else { r.t[3] }
             bloodshot.Material3D {
                 albedo: if i == BRICK2 { v(0.74, 0.70, 0.80) } else { v(1.0, 1.0, 1.0) }
                 roughness: 1.0, albedo_map: q.col, normal_map: q.nrm, roughness_map: q.rgh
@@ -71,16 +71,18 @@ priv fn drift(p: bloodshot.V3, i: u64) -> bloodshot.V3 {
     let k = 1.0 + 0.20 * a + 0.14 * b
     v(k * (1.0 + 0.07 * a), k, k * (1.0 - 0.08 * a))
 }
-priv fn film(st: Settings) -> bloodshot.Scene<Rig> fails { bloodshot.Error } {
+priv fn film(st: Settings) -> bloodshot.Scene<Rig> needs { std.sys.Fs } fails { bloodshot.Error } {
     let g = bloodshot.Geometry3D {}
     let k = new_kit()
     model(mut k, st.card)
-    let t = Vec.with_capacity<Tile>(5)
+    let t = Vec.with_capacity<Tile>(6)
     let px0 = if st.mode == 1u32 { 8u32 } else { 768u32 }
-    for i in 0..5u32 { t.push(tile(mut g, i, px0)?) }
-    let lit = rooms(mut g)?
-    let shop = shops(mut g)?
-    let sign = signs(mut g)?
+    for i in 0..6u32 { t.push(tile(mut g, i, px0)?) }
+    // painted by art.py
+    let lit = bloodshot.load_pbr_pack_from_dir(mut g, "target/townart/rooms", 1.0)?.albedo
+    let shop = bloodshot.load_pbr_pack_from_dir(mut g, "target/townart/shops", 1.0)?.albedo
+    let sign = bloodshot.load_pbr_pack_from_dir(mut g, "target/townart/signs", 1.0)?.albedo
+    let stain = bloodshot.load_pbr_pack_from_dir(mut g, "target/townart/stain", 1.0)?.albedo
     let ids = Vec.with_capacity<bloodshot.MeshId>(NMAT)
     let used = Vec.with_capacity<bool>(NMAT)
     for i in 0..NMAT {
@@ -88,7 +90,7 @@ priv fn film(st: Settings) -> bloodshot.Scene<Rig> fails { bloodshot.Error } {
         let paint = Vec.with_capacity<bloodshot.Paint3D>(k.t[i].len())
         for q in k.t[i] {
             let d = drift(q.source, i)
-            let flat = i == LIT || i == SHOP || i == SIGN || i == BULB
+            let flat = i == LIT || i == SHOP || i == SIGN || i == BULB || i == STAIN
             paint.push(if flat { bloodshot.Paint3D { source: q.source } } else { bloodshot.Paint3D { tint: v(c01(q.tint.x * d.x), c01(q.tint.y * d.y), c01(q.tint.z * d.z)), source: q.source } })
         }
         used.push(true)
@@ -98,16 +100,29 @@ priv fn film(st: Settings) -> bloodshot.Scene<Rig> fails { bloodshot.Error } {
     let seq = bloodshot.Seq.new()
     seq.seek(bloodshot.ms(100))
     bloodshot.Scene<Rig> {
-        title: "Closing Time", duration_ns: bloodshot.ms(100), rig: Rig { ids: move ids, used: move used, t: move t, lit, shop, sign, st }, geometry: move g
+        title: "Closing Time", duration_ns: bloodshot.ms(100), rig: Rig { ids: move ids, used: move used, t: move t, lit, shop, sign, stain, st }, geometry: move g
         spec: bloodshot.CanvasSpec.hd1080p60(), tl: seq.compile_timeline()?, audio: []
     }
 }
 priv fn bind_controls(mut p: bloodshot.FilmParams) -> Result<Settings, bloodshot.Error> {
     try { .Ok(controls(mut p)?) } catch { e => .Err(e) }
 }
-priv fn build_film(s: Settings) -> Result<bloodshot.Scene<Rig>, bloodshot.Error> {
-    try { .Ok(film(s)?) } catch { e => .Err(e) }
+/// The usual parametric main, but the scene may read files (the pictures behind the glass).
+pub fn run(args: Vec<str>) -> u8 needs {
+    std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, std.sys.Clock,
+    ui.WindowHost, bloodshot.Host, bloodshot.TextHost
+} {
+    let params = try { bloodshot.FilmParams.parse(args)? } catch { u => return cli.report(u) }
+    try {
+        params.apply_cli_overrides()?
+        let pose = match bind_controls(mut params) { .Ok(p) => p
+            .Err(e) => fail e }
+        let .Some(opts) = params.finish()? else { return 0u8 }
+        bloodshot.run_scene_cli(film(pose)?, opts)
+    } catch {
+        e => { std.sys.Stdio.eprintln("town: ${e.detail}"); 1u8 }
+    }
 }
 pub fn main() -> u8 {
-    provide { bloodshot.FilmHost } { bloodshot.run_parametric_cli(std.os.args(), bind_controls, build_film) }
+    provide { bloodshot.FilmHost } { run(std.os.args()) }
 }

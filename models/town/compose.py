@@ -1,34 +1,41 @@
-"""Writes Resources/Acts/town.json: where every card stands."""
-import json, os
-L=[]
+"""Writes Resources/Acts/town.json: where every card stands.
+Cards that carry lettering (narrowboat, pub, mill, terrace, terrace2, phonebox) are never flipped and never repeated: a repeat flips every other copy."""
+import json, os, re
+here=os.path.dirname(os.path.abspath(__file__)); info=json.load(open(os.path.join(here,"info.json"))); L=[]
+FRAME={m[1]:tuple(float(q) for q in m[2].split("|")) for m in re.finditer(r"^(\w+)\|\d+\|((?:-?[\d.]+\|){3}-?[\d.]+)\|",open(os.path.join(here,"cards.sh")).read(),re.M)}
 def add(card,x,y,z,w,**k):
-    d=dict(card="town/"+card,x=x,y=y,z=z,w=w,flip=False,sway=0,shadow=True,glow=1,tint="#ffffff",repeat=0,gap=0,jitter=0,tag=""); d.update(k); L.append(d)
+    """x: middle of the model's frame (the table in cards.sh), y: where the model's own ground stands, w: width of that frame.
+    The game wants the middle, foot and width of the trimmed picture, so what was trimmed away (info.json) is taken off here."""
+    x0,x1,y0,y1=FRAME[card]; s=w/(x1-x0); i=info.get(card) or dict(x=(x0+x1)/2,y=y0,w=x1-x0); dx=(i["x"]-(x0+x1)/2)*s
+    if k.get("repeat",0)>1: k["gap"]=k.get("gap",0)+w-i["w"]*s
+    d=dict(card="town/"+card,x=x+(-dx if k.get("flip") else dx),y=y+i["y"]*s,z=z,w=i["w"]*s,flip=False,sway=0,shadow=True,glow=1,tint="#ffffff",repeat=0,gap=0,jitter=0,tag=""); d.update(k)
+    for q in ("x","y","w","gap"): d[q]=round(d[q],3)
+    L.append(d)
 Q=1.05                                     # top of the quay
 # --- far: hills with their terraces, then the town's roofs in the haze
 add("hills",-40,1.0,320,170,repeat=3,shadow=False,tint="#d9d4ee")
 add("hills",10,0.4,210,132,repeat=3,flip=True,shadow=False,tint="#e6dff0")
 add("mill",100,0.6,96,40); add("chimney",123,0.6,99,6.6,tag="smoke"); add("chimney",22,0.6,150,7.5,tag="smoke",tint="#d8d2e6")
-add("mill",4,0.6,156,42,flip=True,tint="#dcd6ea"); add("gasometer",30,0.4,78,30)
+add("mill",4,0.6,156,42,tint="#dcd6ea"); add("gasometer",30,0.4,78,30)
 add("gasometer",186,0.4,120,30,tint="#dcd8ea"); add("church",166,0.8,40,21.2)
 add("rooftops",-22,0.8,44,37,repeat=6); add("terrace_houses",-26,0.9,28,24,repeat=9,gap=3.5,jitter=1.2)
 # --- the near bank: back streets, the high street, the far side of the viaduct
 add("terrace_houses",3.5,Q,13.0,24.0); add("terrace_houses",28.5,Q,13.4,24.0,flip=True,tint="#eee6f2")
 add("terrace",57.0,Q,12.5,26.0); add("pub",77.6,Q,12.0,15.7); add("terrace2",97.2,Q,12.5,23.8)
-add("terrace_houses",169.0,Q,13.0,24.0); add("pub",188.6,Q,12.4,15.7,flip=True)
+add("terrace_houses",169.0,Q,13.0,24.0); add("pub",188.6,Q,12.4,15.7)
 for x,z,f in ((4.6,8.5,False),(33.0,9.4,True),(69.8,9.2,False),(110.4,9.8,True),(157.4,9.0,False),(178.6,9.5,True)): add("tree",x,Q,z,11.2,sway=.25,flip=f)
 ST=(48,57,66,75,84,93)                     # the six lamps of the high street; the rules use the same numbers
 for x in ST: add("lamp",x,Q,4.0,1.667,tag="lamp")
 for x in (11.0,26.0,106.0,161.0,174.0): add("lamp",x,Q,6.8,1.5,tag="lamp")
-add("phonebox",87.6,Q,8.2,1.5); add("phonebox",24.0,Q,9.4,1.5,flip=True)
+add("phonebox",87.6,Q,8.2,1.5); add("phonebox",24.0,Q,9.4,1.5)
 add("bench",45.6,Q,4.4,3.4,tag="maud")
 add("poles",-9,Q,17,18,repeat=3); add("poles",158,Q,17,18,repeat=3)
 for x in (52.5,61.5,70.5,79.5,88.5): add("starlight",x,6.0,4.1,9.0,sway=.3,shadow=False,flip=int(x)%2==0)
 # --- canal furniture and the viaduct
 add("quay",-12,0,3.0,16,repeat=8); add("quay",151,0,3.0,16,repeat=5)
 add("lockgate",20.0,0,3.2,14.0); add("footbridge",38,0,2.4,24.0)
-add("viaduct",121.5,0,4.0,22.0); add("viaduct",143.5,0,4.0,22.0,flip=True)
-add("train",120,15.45,6.0,38.4,tag="train")
-add("narrowboat",6.5,-0.02,1.6,19.8,tag="boat"); add("narrowboat",64,-0.02,1.7,19.8,flip=True,tag="boat",tint="#dfe6ff"); add("narrowboat",172,-0.02,1.9,19.8,tag="boat")
+add("viaduct",121.5,0,4.0,22.0); add("viaduct2",143.5,0,4.0,22.0)   # the arches stand at 116, 127, 138, 149
+add("narrowboat",6.5,-0.02,1.6,19.8,tag="boat"); add("narrowboat",64,-0.02,1.7,19.8,tag="boat",tint="#dfe6ff"); add("narrowboat",172,-0.02,1.9,19.8,tag="boat")
 # --- close to the eye
 add("railings",-7,0.35,-4.2,12,repeat=2); add("railings",100,0.35,-4.2,12); add("railings",164,0.35,-4.2,12,repeat=2)
 add("branches",8,8.8,-3.0,16,sway=.4,shadow=False); add("branches",100,9.4,-3.0,16,sway=.4,shadow=False,flip=True)
@@ -42,6 +49,10 @@ for x in (11.0,26.0,106.0,161.0,174.0): lamp(x,Q+4.45,6.6,5.0,1,"side")
 for x,r in ((47.3,4.6),(53.5,4.6),(60.0,4.6),(66.2,4.6),(88.2,4.4),(94.0,4.4),(100.0,4.4),(106.0,4.0)): lamp(x,Q+1.9,11.2,r,1,"shop")
 for x in (73.2,75.8,78.4,81.6): lamp(x,Q+1.9,11.0,3.6,1,"pub")
 for x,y in ((31.8,8.1),(38.0,8.7),(44.2,8.1)): lamp(x,y,2.2,3.6,1,"bridge")
+for x in (121.5,143.5): lamp(x,5.5,3.4,4.2,1,"viaduct")
 lamp(13.6,4.7,2.6,3.2,1,"lock"); lamp(87.6,Q+1.4,7.8,2.6,.8,"phone"); lamp(24.0,Q+1.4,9.0,2.6,.8,"phone"); lamp(169.6,14.5,39,7,1,"clock")
-json.dump(dict(act="town",layers=L,grounds=G,arches=A,lamps=P),open(os.path.join(os.path.dirname(os.path.abspath(__file__)),"../../unity/Assets/Resources/Acts/town.json"),"w"),indent=1)
+LETTERED={"town/"+n for n in ("narrowboat","pub","mill","terrace","terrace2","phonebox")}
+for l in L: assert not (l["card"] in LETTERED and (l["flip"] or l["repeat"]>1)), "backwards lettering: "+l["card"]
+assert len(P)<=48, "the game keeps 48 lamps"
+json.dump(dict(act="town",layers=L,grounds=G,arches=A,lamps=P),open(os.path.join(here,"../../unity/Assets/Resources/Acts/town.json"),"w"),indent=1)
 print(len(L),"layers")

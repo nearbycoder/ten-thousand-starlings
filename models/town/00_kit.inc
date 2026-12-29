@@ -31,7 +31,9 @@ priv const CLOTH: u64 = 10
 priv const BULB: u64 = 11
 priv const COBBLE: u64 = 12
 priv const FLAT: u64 = 13
-priv const NMAT: u64 = 14
+priv const DRESS: u64 = 14
+priv const STAIN: u64 = 15
+priv const NMAT: u64 = 16
 
 priv struct Kit {
     m: Vec<bloodshot.Mesh3D>
@@ -71,10 +73,27 @@ priv fn Kit.bx(mut k: Kit, i: u64, x0: f32, y0: f32, z0: f32, x1: f32, y1: f32, 
     k.m[i].push_box_world_uv(v(x0, y0, z0), v(x1, y1, z1), uvs(i))
     k.done(i, s)
 }
-priv fn Kit.bb(mut k: Kit, i: u64, x0: f32, y0: f32, z0: f32, x1: f32, y1: f32, z1: f32, r: f32) {
+priv fn Kit.bb(mut k: Kit, i0: u64, x0: f32, y0: f32, z0: f32, x1: f32, y1: f32, z1: f32, r: f32) {
+    // a single stone is dressed stone, without the joints of a wall, and no two are cut from the same place
+    let i = if i0 == STONE { DRESS } else { i0 }
     let s = k.m[i].positions.len()
     k.m[i].push_beveled_aabb(v(x0, y0, z0), v(x1, y1, z1), r, 1)
+    if i == DRESS || i == PAINT || i == FLAT { let n = k.m[i].positions.len(); let o = NZ.hash2((x0 * 97.0).to_i32(), (y0 * 89.0).to_i32()); for j in s..n { let p = k.m[i].positions[j]; let side = absf(k.m[i].normals[j].x) > 0.7; let up = absf(k.m[i].normals[j].y) > 0.7; k.m[i].uvs[j] = bloodshot.UV3D { u: (if side { p.z } else { p.x }) * 0.35 + o * 7.0, v: (if up { p.z } else { p.y }) * 0.35 + o * 3.0 } } }
     k.done(i, s)
+}
+/// Skin a body through ellipses. p holds x, y, z, half width, half depth for each, from the bottom up; fold ruffles the hem.
+priv fn Kit.loft(mut k: Kit, i: u64, p: [f32], fold: f32, seed: f32) {
+    let me = bloodshot.Mesh3D {}; let n = p.len / 5; let m = 22u64
+    for r in 0..n { for a in 0..m + 1 {
+        let t = 6.2831853 * a.to_f32() / m.to_f32(); let e = r * 5; let h = 1.0 - r.to_f32() / (n - 1).to_f32()
+        let w = 1.0 + fold * h * (0.6 * sinf(t * 5.0 + seed) + 0.4 * sinf(t * 9.0 + seed * 2.3 + r.to_f32() * 0.5))
+        let c = cosf(t); let s = sinf(t); let sc = std.f32.sqrt(absf(c)) * (if c < 0.0 { -1.0f32 } else { 1.0 }); let ss = std.f32.sqrt(absf(s)) * (if s < 0.0 { -1.0f32 } else { 1.0 }); let cx = mixf(c, sc, 0.22); let cz = mixf(s, ss, 0.22)
+        let lo = if r == 0 { 0u64 } else { r - 1 }; let hi = if r + 1 == n { r } else { r + 1 }; let dy = p[hi * 5 + 1] - p[lo * 5 + 1]; let dr = p[hi * 5 + 3] - p[lo * 5 + 3]; let sl = if absf(dy) < 0.0001 { 0.0f32 } else { std.f32.max(-3.0, std.f32.min(3.0, 0.0 - dr / dy)) }
+        let nn = v(c / std.f32.max(0.02, p[e + 3]) * 0.1 - fold * h * 2.0 * cosf(t * 5.0 + seed) * s, sl * 0.8, s / std.f32.max(0.02, p[e + 4]) * 0.1)
+        me.vertex(v(p[e] + p[e + 3] * w * cx, p[e + 1], p[e + 2] + p[e + 4] * w * cz), nn.unit(), a.to_f32() * 0.05 + seed, p[e + 1] * 0.5)
+    } }
+    for r in 0..n - 1 { for a in 0..m { let q = r * (m + 1) + a; me.triangle(q, q + m + 2, q + 1); me.triangle(q, q + m + 1, q + m + 2) } }
+    let s = k.m[i].positions.len(); k.m[i].push_mesh(me, bloodshot.Transform3D {}); k.done(i, s)
 }
 priv fn Kit.tb(mut k: Kit, i: u64, a: bloodshot.V3, b: bloodshot.V3, r0: f32, r1: f32) {
     let s = k.m[i].positions.len()
