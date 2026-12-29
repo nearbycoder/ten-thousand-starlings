@@ -9,13 +9,13 @@ def crown(S, rng, x, z, h, w, kind, col, scale=1., g0=-.35):
     T = np.array(col, float) * np.exp(rng.normal(0, .12)); tip = T * np.array([1.35, 1.12, 1.02]) + .012; r = h * .026; k = 14; lean = rng.normal(.03, .05)
     if kind == 'poplar':
         P = march(rng, np.array([[x, g0, z]]), np.array([[lean * .4, 1, 0]]), np.array([h]), k, up=.2, wander=.02); R = (r * .8 * np.linspace(1, .1, k))[None]; tubes(S, 0, P, R, T, 0, 5)
-        twigs(S, rng, P, R, np.array([h]), [dict(n=int(h * 7), u=(.10, .97), angle=(16, 28), ratio=(.13, .20), rr=.42, k=6, taper=.3, rmin=.024, shape=.45, up=.5, wander=.06), dict(n=8, u=(.1, .98), angle=(12, 28), ratio=(.35, .60), rr=.6, k=4, taper=.5, rmin=.017, shape=.3, up=.4, wander=.08)], T, tip, sides=(3, 3)); return
+        twigs(S, rng, P, R, np.array([h]), [dict(n=int(h * 4.6), u=(.10, .97), angle=(14, 34), ratio=(.09, .24), rr=.42, k=7, taper=.3, rmin=.018, shape=.45, up=.35, wander=.11, keep=.86), dict(n=9, u=(.1, .99), angle=(12, 32), ratio=(.25, .60), rr=.55, k=5, taper=.5, rmin=.0095, shape=.3, up=.3, wander=.12)], T, tip, sides=(3, 3)); return
     m = {'oak': 5, 'ash': 3, 'thorn': 5, 'pine': 1}[kind]; f = {'oak': .22, 'ash': .30, 'thorn': .08, 'pine': .55}[kind]
     B = march(rng, np.array([[x, g0, z]]), np.array([[lean, 1, 0]]), np.array([h * f]), 5, wander=.03); R0 = np.linspace(1.25, .95, 5)[None] * r; tubes(S, 0, B, R0, T * .9, 0, 6)
     a = np.linspace(-1, 1, m) * {'oak': .95, 'ash': .55, 'thorn': 1.0, 'pine': 0.}[kind] + rng.normal(0, .10, m); L = np.full(m, h * (1 - f)) * rng.uniform(.80, 1.0, m) * np.cos(a * .55); P = march(rng, B[0, -1][None].repeat(m, 0), np.stack([np.sin(a) * w / h * 1.9, np.cos(a), rng.normal(0, .4, m)], 1), L, k, up=.10, wander=.13); R = rng.uniform(.55, .8, m)[:, None] * r * np.linspace(1, .16, k)[None]; tubes(S, 0, P, R, T, 0, 5)
     if kind == 'pine':
         A, Ra, La, _ = shoots(rng, P, R, L, 13, u=(.25, .98), angle=(55, 95), ratio=(.22, .5), rr=.5, k=7, taper=.4, rmin=.03, shape=.5, up=.1); tubes(S, 0, A, Ra, T, 0, 3); Q, Rq, Lq, _ = shoots(rng, A, Ra, La, 26, u=(.3, 1.), angle=(30, 80), ratio=(.18, .34), rmin=.03, k=3, up=.3); tubes(S, 0, Q, np.maximum(Rq, .035), np.array((.040, .048, .034)), 0, 3); return
-    twigs(S, rng, P, R, L, [dict(n=9, u=(.14, .98), angle=(30, 62), ratio=(.26, .48), rr=.5, k=8, taper=.25, rmin=.026, shape=.5, up=.10, wander=.16), dict(n=8, u=(.12, .98), angle=(28, 58), ratio=(.28, .52), rr=.55, k=6, taper=.4, rmin=.018, shape=.4, up=.12, wander=.18), dict(n=6, u=(.10, .98), angle=(26, 56), ratio=(.30, .62), rr=.7, k=4, taper=.6, rmin=.0135, shape=.3, up=.14, wander=.18)], T, tip, sides=(4, 3, 3))
+    twigs(S, rng, P, R, L, [dict(n=9, u=(.14, .98), angle=(30, 62), ratio=(.26, .48), rr=.5, k=8, taper=.25, rmin=.022, shape=.5, up=.06, wander=.16), dict(n=9, u=(.12, .98), angle=(28, 58), ratio=(.28, .52), rr=.55, k=6, taper=.4, rmin=.013, shape=.4, up=.08, wander=.18), dict(n=9, u=(.08, .99), angle=(24, 56), ratio=(.30, .70), rr=.6, k=5, taper=.5, rmin=.0085, shape=.3, up=.14, wander=.18)], T, tip, sides=(4, 3, 3))
     if rng.uniform() < .22 and kind != 'thorn':
         n = 500; i = rng.integers(0, m, n); p, _ = at(P[i], rng.beta(1, 1.6, (n, 1))); s = rng.uniform(.05, .13, n); beads(S, 0, p[:, 0] + rng.normal(0, .16, (n, 3)), np.stack([s * 1.3, s, s], 1), tone(rng, (.030, .040, .024), n, .4))
 def thicket(S, rng, x0, x1, n, H, z, col, r=.016):
@@ -28,7 +28,7 @@ def treeline(rng, S):
     far, near = (.098, .086, .080), (.072, .058, .049)
     base = lambda x: np.interp(x, [-30, -26, -18, -9, -4, 3, 8, 16, 24, 30], [.62, .85, 1.7, 2.0, .75, .62, 1.5, 1.9, .9, .62]) * (.7 + .7 * vnoise(x * .55, 0, 0, 2))
     T = [(-24.6, 4.4, 4., 'thorn'), (-21.6, 7.0, 5.4, 'oak'), (-18.4, 9.2, 5.6, 'ash'), (-15.2, 8.1, 6.8, 'oak'), (-12.6, 10.0, 5.2, 'ash'), (-10.4, 6.6, 5., 'oak'), (-7.6, 4.2, 4., 'thorn'),
-         (-.9, 3.1, 3.2, 'thorn'), (5.3, 11.0, 1.6, 'poplar'), (7.1, 9.1, 1.5, 'poplar'), (10.1, 5.6, 5., 'oak'), (13.4, 7.6, 6.4, 'oak'), (16.3, 6.2, 4.4, 'ash'), (18.6, 8.3, 3.4, 'pine'), (21.4, 4.8, 4.4, 'oak'), (25.4, 3.2, 3.2, 'thorn')]
+         (-.9, 3.1, 3.2, 'thorn'), (5.3, 11.0, 1.6, 'poplar'), (7.1, 9.1, 1.5, 'poplar'), (10.1, 5.6, 5., 'oak'), (13.4, 7.6, 6.4, 'oak'), (16.3, 6.2, 4.4, 'ash'), (18.9, 7.9, 4.6, 'ash'), (21.4, 4.8, 4.4, 'oak'), (25.4, 3.2, 3.2, 'thorn')]
     for x, h, w, k in T: crown(S, rng, x + rng.normal(0, .2), rng.uniform(-2., 1.), h, w, k, near if rng.uniform() < .6 else far)
     for i in range(9): x = rng.choice([rng.uniform(-23, -9), rng.uniform(9, 22)]); crown(S, rng, x, -4., rng.uniform(4.2, 7.), rng.uniform(3, 5), rng.choice(['oak', 'ash']), np.array(far) * 1.25)
     thicket(S, rng, -30.6, 30.6, 3000, base, -.2, (.078, .062, .050)); thicket(S, rng, -30.6, 30.6, 1700, lambda x: base(x) * .55, 1.4, (.105, .082, .054), .014)
@@ -42,7 +42,7 @@ def hills(rng, S):
     def ridge(j, x):
         a = [lambda x: 6.6 + 2.5 * np.exp(-((x + 26) / 26) ** 2) + 1.2 * np.exp(-((x - 44) / 22) ** 2), lambda x: 4.3 + 2.2 * np.exp(-((x - 24) / 26) ** 2) - .8 * np.exp(-((x + 14) / 14) ** 2), lambda x: 2.6 + 1.5 * np.exp(-((x + 52) / 22) ** 2) + .7 * np.exp(-((x - 2) / 17) ** 2), lambda x: 1.05 + .65 * np.exp(-((x - 58) / 18) ** 2) + .35 * np.exp(-((x + 18) / 14) ** 2)][j]
         return a(x) + .35 * fbm(x * .035, j * 3.1, 0, 3, 50 + j)
-    down, plough, stubble, wint, wood = np.array((.150, .155, .098)), np.array((.150, .112, .088)), np.array((.255, .215, .132)), np.array((.118, .138, .070)), np.array((.078, .066, .060)); sets = [down, stubble, wint, plough, down * 1.2, stubble * .85, wint * .85]
+    down, plough, stubble, wint, wood = np.array((.158, .154, .108)), np.array((.150, .116, .096)), np.array((.250, .212, .140)), np.array((.124, .134, .082)), np.array((.078, .066, .060)); sets = [down, stubble, wint, plough, down * 1.2, stubble * .85, wint * .85]
     for j in range(4):
         air = [1.35, 1.2, 1.05, .9][j]; x = np.linspace(-82, 82, 900); n = 70; q = np.linspace(0, 1, n)[:, None]; top = ridge(j, x); Y = -1.2 + (top + 1.2) * np.sin(q * math.pi / 2) ** .85; z = -40. * j * -1 - 30 * q
         # fields: slanting strips cut by a second set of hedges, each its own crop
@@ -86,14 +86,17 @@ def turf(rng, S):
         p = places(rng, n); hh = h(p[:, 0], p[:, 1]); dens = np.clip(wt(p[:, 0], p[:, 1]), 0, 1); q = rng.uniform(0, 1, n) < dens; p, hh = p[q], hh[q]; m = len(p); a = lay + 1.1 * per(p[:, 0], p[:, 1], 3, 2, 8) + rng.normal(0, .75, m)
         P = march(rng, np.stack([p[:, 0], p[:, 1], hh + lift], 1), np.stack([np.cos(a), np.sin(a), rng.uniform(.4, 1.6, m) * up], 1), rng.uniform(*ln, m), 6, wander=.12); P[:, :, 2] -= np.linspace(0, 1, 6)[None] ** 2 * rng.uniform(.0, .08, m)[:, None]
         c = np.array(cols)[rng.integers(0, len(cols), m)] * np.exp(rng.normal(0, .3, (m, 1))) * (.75 + .5 * vnoise(p[:, 0] * 1.3, p[:, 1] * 1.3, 0, 7) * 1.)[:, None]; D = unit(np.cross(P[:, 3] - P[:, 0], np.array([0, 0, 1.]) + rng.normal(0, .3, (m, 3)))); strew(S, 0, rng, P, 'leaf', c[:, None] * lerp(.45, 1.12, np.linspace(0, 1, 6))[None, :, None], .35, D=D, W=rng.uniform(*w, m)[:, None] * blade(6)[None])
-    low = lambda x, y: .45 + .9 * sst(-.35, .25, per(x, y, 5, 3, 21)); tall = lambda x, y: sst(.12, .50, per(x, y, 4, 3, 33)) * 1.
+    low = lambda x, y: .45 + .9 * sst(-.35, .25, per(x, y, 5, 3, 21)); tall = lambda x, y: np.clip(.10 + .62 * sst(-.25, .65, per(x, y, 7, 4, 33)), 0, 1)
     grass(26000, (.05, .13), .4, (.004, .008), [(.120, .135, .046), (.150, .150, .058), (.095, .115, .045), (.220, .185, .085)], low); grass(20000, (.14, .34), .55, (.005, .009), [(.36, .285, .140), (.27, .205, .095), (.42, .345, .19), (.150, .145, .062)], tall, .8, .02)
     p = places(rng, 1500); q = per(p[:, 0], p[:, 1], 6, 2, 44) > .28; p = p[q]; Q, k = wrap(np.stack([p[:, 0], p[:, 1], h(p[:, 0], p[:, 1]) + .01], 1)); s = rng.uniform(.012, .035, len(p))[k]; beads(S, 0, Q, np.stack([s, s, s * .8], 1), tone(rng, (.100, .125, .030), len(p), .4)[k])
-    n = 150; p = places(rng, n); a = rng.uniform(0, 6.28, n); P = np.stack([np.stack([p[:, 0] + np.cos(a) * t, p[:, 1] + np.sin(a) * t, h(p[:, 0], p[:, 1]) + .10 + .02 * math.sin(t * 60)], 1) for t in np.linspace(0, .09, 6)], 1); strew(S, 1, rng, P, 'leaf', tone(rng, (.30, .155, .060), n, .5)[:, None] * np.ones((1, 6, 1)), .4, D=np.stack([-np.sin(a), np.cos(a), rng.normal(0, .3, n)], 1), W=rng.uniform(.014, .026, n)[:, None] * blade(6, .5, .5)[None])
+    n = 42; p = places(rng, n); a = rng.uniform(0, 6.28, n); P = np.stack([np.stack([p[:, 0] + np.cos(a) * t, p[:, 1] + np.sin(a) * t, h(p[:, 0], p[:, 1]) + .10 + .02 * math.sin(t * 60)], 1) for t in np.linspace(0, .065, 6)], 1); strew(S, 1, rng, P, 'leaf', tone(rng, (.20, .115, .055), n, .5)[:, None] * np.ones((1, 6, 1)), .4, D=np.stack([-np.sin(a), np.cos(a), rng.normal(0, .3, n)], 1), W=rng.uniform(.010, .018, n)[:, None] * blade(6, .5, .5)[None])
 
+def wrack(rng, n):
+    """Places along two wandering tide lines, thinning out below them."""
+    p = places(rng, n); k = rng.integers(0, 3, n); x = p[:, 0]; w = .30 * per(x, k * 1.0, 2, 3, 91) + .16 * per(x, k * 1.0, 7, 2, 92); on = rng.uniform(0, 1, n) < .84; p[:, 1] = np.where(on, np.array([-1.55, .35, 1.25])[k] + w - rng.gamma(1.2, np.array([.045, .07, .16])[k]), p[:, 1]); return p
 def debris(S, rng, h, n, stones, shells):
-    p = places(rng, n); a = rng.normal(.35, .8, n); P = march(rng, np.stack([p[:, 0], p[:, 1], h(p[:, 0], p[:, 1]) + .012], 1), np.stack([np.cos(a), np.sin(a), np.zeros(n)], 1), rng.uniform(.12, .75, n), 7, wander=.03, flat=.2); P[..., 2] = np.maximum(P[..., 2], h(P[..., 0], P[..., 1]) + .004); strew(S, 1, rng, P, 'tube', tone(rng, (.36, .27, .145), n, .5)[:, None] * np.ones((1, 7, 1)), .05, R=rng.uniform(.0045, .0085, n)[:, None] * np.ones((1, 7)))
-    m = int(n * 1.3); p = places(rng, m); a = rng.normal(.35, 1.1, m); P = march(rng, np.stack([p[:, 0], p[:, 1], h(p[:, 0], p[:, 1]) + .012], 1), np.stack([np.cos(a), np.sin(a), rng.uniform(0, .4, m)], 1), rng.uniform(.08, .32, m), 7, wander=.16, flat=.4); P[..., 2] = np.maximum(P[..., 2], h(P[..., 0], P[..., 1]) + .003); strew(S, 1, rng, P, 'leaf', tone(rng, (.33, .245, .125), m, .6)[:, None] * np.ones((1, 7, 1)), .35, D=unit(np.stack([-np.sin(a), np.cos(a), rng.normal(0, .4, m)], 1)), W=rng.uniform(.006, .013, m)[:, None] * blade(7)[None])
+    p = wrack(rng, n); a = rng.normal(.10, .42, n); P = march(rng, np.stack([p[:, 0], p[:, 1], h(p[:, 0], p[:, 1]) + .012], 1), np.stack([np.cos(a), np.sin(a), np.zeros(n)], 1), rng.uniform(.08, .5, n), 7, wander=.05, flat=.2); P[..., 2] = np.maximum(P[..., 2], h(P[..., 0], P[..., 1]) + .004); strew(S, 1, rng, P, 'tube', tone(rng, (.235, .180, .108), n, .6)[:, None] * np.ones((1, 7, 1)), .05, R=rng.uniform(.0035, .0070, n)[:, None] * np.ones((1, 7)))
+    m = int(n * 2.2); p = wrack(rng, m); a = rng.normal(.10, .7, m); P = march(rng, np.stack([p[:, 0], p[:, 1], h(p[:, 0], p[:, 1]) + .012], 1), np.stack([np.cos(a), np.sin(a), rng.uniform(0, .4, m)], 1), rng.uniform(.08, .32, m), 7, wander=.16, flat=.4); P[..., 2] = np.maximum(P[..., 2], h(P[..., 0], P[..., 1]) + .003); strew(S, 1, rng, P, 'leaf', tone(rng, (.205, .150, .085), m, .7)[:, None] * np.ones((1, 7, 1)), .35, D=unit(np.stack([-np.sin(a), np.cos(a), rng.normal(0, .4, m)], 1)), W=rng.uniform(.006, .013, m)[:, None] * blade(7)[None])
     p = places(rng, stones); s = rng.gamma(1.6, .010, stones) + .007; z = h(p[:, 0], p[:, 1]) + s * .15; Q, k = wrap(np.stack([p[:, 0], p[:, 1], z], 1)); c = tone(rng, (.21, .195, .175), stones, .6, .1); g = np.linspace(0, math.tau, 13)
     for b in range(0, len(Q), 1): i = k[b]; e = 1 + .25 * np.sin(g * 2 + i) + .12 * np.sin(g * 3 + i * 2.); e[-1] = e[0]; V = np.stack([np.stack([Q[b, 0] + np.cos(g) * s[i] * math.cos(f) * e, Q[b, 1] + np.sin(g) * s[i] * .8 * math.cos(f) * e, np.full(13, Q[b, 2] + s[i] * .62 * math.sin(f))], -1) for f in np.linspace(-.4, 1.57, 7)]); surface(S, 2, V, c[i], wrap=True)
     p = places(rng, shells); Q, k = wrap(np.stack([p[:, 0], p[:, 1], h(p[:, 0], p[:, 1]) + .006], 1)); s = rng.uniform(.010, .021, shells); th = rng.uniform(0, 6.28, shells); c = tone(rng, (.50, .46, .40), shells, .35)
@@ -117,20 +120,20 @@ def press(tr, w=.0050):
 
 def mud(rng, S):
     # firmer mud above the water: drying plates, worm casts, prints, wrack
-    pr = press(tracks(rng, 7), .0065); K = places(rng, 170); from scipy.spatial import cKDTree; tr = cKDTree((K + T / 2) % T, boxsize=T)
+    pr = press(tracks(rng, 7), .0065); K = places(rng, 420); from scipy.spatial import cKDTree; tr = cKDTree((K + T / 2) % T, boxsize=T)
     def crack(x, y):
         wx, wy = x + .09 * per(x, y, 9, 3, 61), y + .09 * per(x, y, 9, 3, 62); d, _ = tr.query(np.stack([(np.ravel(wx) + T / 2) % T, (np.ravel(wy) + T / 2) % T], 1) % T, k=2); return ((d[:, 1] - d[:, 0])).reshape(np.shape(x))
     def h(x, y):
-        dry = sst(-.05, .35, per(x, y, 3, 3, 65)); e = crack(x, y); return .085 * per(x, y, 3, 4, 63) + .020 * per(x, y, 22, 3, 64) + dry * (.018 * sst(0, .10, e) - .030 * np.exp(-(e / .018) ** 2)) + .014 * pr(x, y)
+        dry = sst(.10, .55, per(x, y, 4, 3, 65)); e = crack(x, y); return .085 * per(x, y, 3, 4, 63) + .020 * per(x, y, 22, 3, 64) + dry * (.018 * sst(0, .10, e) - .020 * np.exp(-(e / .011) ** 2)) + .014 * pr(x, y)
     def col(x, y, H):
-        dry = sst(-.05, .35, per(x, y, 3, 3, 65)); c = mixc((.090, .074, .054), (.172, .142, .104), np.clip(.35 + .5 * dry + 2.2 * H, 0, 1)); c = c * (1 + .22 * per(x, y, 34, 3, 66))[..., None]; g = sst(.15, .5, per(x, y, 5, 4, 67)); return c * (1 - g[..., None] * np.array([.30, .10, .38])) * (1 - .55 * np.exp(-(crack(x, y) / .016) ** 2) * dry)[..., None]
-    field(h, col, S, 1, 1100); debris(S, rng, h, 150, 130, 34)
+        dry = sst(.10, .55, per(x, y, 4, 3, 65)); c = mixc((.090, .074, .054), (.172, .142, .104), np.clip(.35 + .5 * dry + 2.2 * H, 0, 1)); c = c * (1 + .22 * per(x, y, 34, 3, 66))[..., None]; g = sst(-.1, .8, per(x, y, 6, 5, 67)); return c * (1 - g[..., None] * np.array([.24, .10, .30])) * (1 - .42 * np.exp(-(crack(x, y) / .011) ** 2) * dry)[..., None]
+    field(h, col, S, 1, 1100); debris(S, rng, h, 210, 90, 22)
     n = 260; p = places(rng, n); z = h(p[:, 0], p[:, 1]); q = np.repeat(np.arange(n), 9); a = np.tile(np.linspace(0, 11, 9), n); r = np.tile(np.linspace(.013, .002, 9), n); c = np.stack([p[q, 0] + np.cos(a + q) * r, p[q, 1] + np.sin(a + q) * r, z[q] + np.tile(np.linspace(.002, .015, 9), n)], 1); Q, k = wrap(c); beads(S, 1, Q, np.full(len(Q), .0050), np.array((.150, .124, .090)))
 def wetmud(rng, S):
     # the shore just after the water left: ripples, runnels, skins of water holding the sky, prints filling up
     pr = press(tracks(rng, 9), .0070); lay = .0
     def h(x, y):
-        w = .22 * per(x, y, 3, 3, 81); u = (y + w) / T * 2 * math.pi; rip = np.sin(u * 21 + 1.6 * per(x, y, 6, 2, 82) + (x / T) * 2 * math.pi * 2); amp = .3 + .7 * sst(-.3, .4, per(x, y, 4, 2, 83)); run = np.abs(per(x, y, 3, 3, 84)); return .075 * per(x, y, 2, 3, 85) + .0105 * (rip - .35 * rip ** 2) * amp - .055 * np.exp(-(run / .085) ** 2) + .010 * per(x, y, 26, 3, 86) + .013 * pr(x, y)
-    def col(x, y, H): c = mixc((.066, .058, .048), (.128, .110, .086), sst(-.09, .08, H)); g = sst(.1, .5, per(x, y, 5, 4, 87)); return c * (1 + .18 * per(x, y, 34, 3, 88))[..., None] * (1 - g[..., None] * np.array([.24, .06, .30]))
-    field(h, col, S, 2, 1100); debris(S, rng, h, 70, 70, 26)
-    lvl = -.028; g = np.linspace(-3., 3., 40); X, Y = np.meshgrid(g, g); surface(S, 3, np.stack([X, Y, np.full(X.shape, lvl)], -1), np.array((.062, .062, .060)))
+        w = .22 * per(x, y, 3, 3, 81); u = (y + w) / T * 2 * math.pi; rip = np.sin(u * 21 + 1.6 * per(x, y, 6, 2, 82) + (x / T) * 2 * math.pi * 2); amp = .3 + .7 * sst(-.3, .4, per(x, y, 4, 2, 83)); run = np.abs(per(x, y, 3, 3, 84)); return .060 * per(x, y, 3, 3, 95) + .0105 * (rip - .35 * rip ** 2) * amp - .055 * np.exp(-(run / .085) ** 2) + .010 * per(x, y, 26, 3, 86) + .013 * pr(x, y)
+    def col(x, y, H): c = mixc((.066, .058, .048), (.128, .110, .086), sst(-.09, .08, H)); g = sst(-.1, .8, per(x, y, 6, 5, 87)); return c * (1 + .18 * per(x, y, 34, 3, 88))[..., None] * (1 - g[..., None] * np.array([.24, .06, .30]))
+    field(h, col, S, 2, 1100); debris(S, rng, h, 90, 60, 18)
+    lvl = -.034; g = np.linspace(-3., 3., 40); X, Y = np.meshgrid(g, g); surface(S, 3, np.stack([X, Y, np.full(X.shape, lvl)], -1), np.array((.062, .062, .060)))
