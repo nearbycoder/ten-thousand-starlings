@@ -152,6 +152,11 @@ priv fn Kit.cut(mut k: Kit, i: u64, outer: [bloodshot.Point2], holes: [Vec<blood
 priv fn Kit.turn(mut k: Kit, i: u64, prof: [bloodshot.Profile3D], x: f32, y: f32, z: f32, seg: u64) {
     let s = k.m[i].positions.len()
     k.m[i].push_mesh(bloodshot.Mesh3D.lathe_profile(prof, bloodshot.LatheOptions { segments: seg.to_u32(), crease_deg: 38.0 }), bloodshot.Transform3D.at(v(x, y, z)))
+    if i <= STONE || i == SLATE || i == BRICK2 {
+        // courses keep their size round a turret; on a cone they narrow as they climb
+        let r = 0.1f32; for j in 0..prof.len { r = std.f32.max(r, prof[j].radius) }
+        for j in s..k.m[i].positions.len() { let p = k.m[i].positions[j]; k.m[i].uvs[j] = bloodshot.UV3D { u: std.f32.atan2(p.x - x, p.z - z) * r * (if i == SLATE { 0.62f32 } else { 1.0 }) * uvs(i), v: (p.y - y) * uvs(i) } }
+    }
     k.done(i, s)
 }
 /// Ring facing the camera.

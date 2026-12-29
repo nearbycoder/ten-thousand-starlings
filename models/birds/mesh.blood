@@ -206,7 +206,7 @@ pub fn hero(p: Bird, fb: Bird) -> bloodshot.Mesh3D {
 /// A crest of n wisps. The lapwing's is long, thin and curls up; the others lie back over the nape.
 priv fn crest(mut o: bloodshot.Mesh3D, p: Bird, c: bloodshot.V3, f: bloodshot.V3, u: bloodshot.V3, r: bloodshot.V3, n: u64) {
     let lap = p.kind == 5u32; let w = if lap { 0.0042 } else { 0.0150 }; let curl = if lap { 0.52 } else if p.kind == 1u32 { 0.20 } else { -0.20 }
-    for k in 0..n { let e = if n == 1 { 0.0f32 } else { 2.0 * k.to_f32() / (n - 1).to_f32() - 1.0 }; let far = ab(e); plume(mut o, c.add(r.mul((if lap { 0.0030 } else { 0.0085 }) * e)).sub(u.mul(0.0030 * far)).sub(f.mul(0.004 * far)), f.mul(-1.0).add(r.mul(0.14 * e)).add(u.mul(if lap { 0.20 } else { 0.06 - 0.10 * far })).unit(), u, p.crest * (1.0 - 0.28 * far), w * (if n == 1 { 1.5 } else { 1.0 }), curl * (1.0 - 0.35 * far)) }
+    for k in 0..n { let e = if n == 1 { 0.0f32 } else { 2.0 * k.to_f32() / (n - 1).to_f32() - 1.0 }; let far = ab(e); plume(mut o, c.add(r.mul((if lap { 0.0030 } else { 0.0085 }) * e)).sub(u.mul(0.0030 * far)).sub(f.mul(0.004 * far)), f.mul(-1.0).add(r.mul(0.14 * e)).add(u.mul(if lap { 0.20 } else if p.kind == 1u32 { 0.34 - 0.10 * far } else { 0.06 - 0.10 * far })).unit(), u, p.crest * (1.0 - 0.28 * far), w * (if n == 1 { 1.5 } else { 1.0 }), curl * (1.0 - 0.35 * far)) }
 }
 /// Station whose z is nearest.
 pub fn Bird.at_z(b: Bird, z: f32) -> St {

@@ -39,6 +39,7 @@ railings|21|0|12|-1.2|2.4|1536|--detail 1.3 --stroke .8 --keep
 branches|22|-8|8|-6|1|1280|--detail 1.3 --stroke .8
 starlight|23|0|12|-2.4|0.4|1024|--detail 1.4 --stroke .7 --keep
 tower|25|-2.3|2.3|-0.6|22.2|1536|--detail 1.3 --stroke .8
+narrowboat2|26|-0.7|19.1|-0.45|3.1|2048|--detail 1.7 --stroke .6 --bottom
 cobbles|50|0|4|0|4|512|GROUND --detail 1.2
 quay_stone|51|0|4|0|4|512|GROUND --detail 1.2
 '

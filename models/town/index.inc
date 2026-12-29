@@ -5,7 +5,7 @@ priv fn model(mut k: Kit, card: u32) {
         2u32 => card_viaduct(mut k, 0)
         3u32 => card_train(mut k)
         4u32 => card_lamp(mut k)
-        5u32 => card_boat(mut k)
+        5u32 => card_boat(mut k, 0)
         6u32 => card_terrace2(mut k)
         7u32 => card_church(mut k)
         8u32 => card_chimney(mut k)
@@ -26,6 +26,7 @@ priv fn model(mut k: Kit, card: u32) {
         23u32 => card_strings(mut k)
         24u32 => card_viaduct(mut k, 1)
         25u32 => card_tower(mut k)
+        26u32 => card_boat(mut k, 1)
         50u32 => card_ground(mut k, 0)
         _ => card_ground(mut k, 1)
     }

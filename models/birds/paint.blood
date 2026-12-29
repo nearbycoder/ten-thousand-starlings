@@ -13,7 +13,7 @@ pub struct Pal {
     pub tail: u32 = 0x29262Au32, pub tedge: u32 = 0x6E5F4Cu32, pub utail: u32 = 0x453F39u32
     pub spot: u32 = 0xDCCBA8u32, pub sh: f32 = 0.62, pub sb: f32 = 0.86, pub sl: f32 = 0.58, pub under: f32 = 0.5
     pub gloss: f32 = 0.70, pub g1: u32 = 0x35234Au32, pub g2: u32 = 0x19392Fu32, pub g3: u32 = 0x3A2C1Cu32
-    pub bill: u32 = 0x2E2B2Au32, pub bill2: u32 = 0x5E5342u32, pub leg: u32 = 0x5C3A30u32, pub iris: u32 = 0x2C1C12u32, pub crest: u32 = 0x2A2036u32
+    pub bill: u32 = 0x2E2B2Au32, pub bill2: u32 = 0x5E5342u32, pub leg: u32 = 0x47362Fu32, pub iris: u32 = 0x2C1C12u32, pub crest: u32 = 0x2A2036u32
     pub vary: f32 = 1.0
     /// dull: how much of the game's oil sheen the plumage swallows (through the occlusion map, the colour is lifted to match). spotw: width of the pale tips. rimw: width of the pale feather edges.
     pub dull: f32 = 0.0, pub spotw: f32 = 1.0, pub rimw: f32 = 1.0
