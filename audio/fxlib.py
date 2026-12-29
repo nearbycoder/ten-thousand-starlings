@@ -32,7 +32,7 @@ def place(items,L=None,ch=2):
     """items: (x, at seconds, gain, pan) onto one canvas."""
     n=int((L or max(at+x.shape[-1]/SR for x,at,_,_ in items)+.05)*SR); o=np.zeros((2,n),np.float32)
     for x,at,g,p in items:
-        i=int(at*SR); y=st(x); a=(p+1)*np.pi/4; gl,gr=np.cos(a)*1.414*g,np.sin(a)*1.414*g; k=min(y.shape[1],n-i)
+        i=max(0,int(at*SR)); y=st(x); a=(p+1)*np.pi/4; gl,gr=np.cos(a)*1.414*g,np.sin(a)*1.414*g; k=min(y.shape[1],n-i)
         if k>0: o[0,i:i+k]+=y[0,:k]*gl; o[1,i:i+k]+=y[1,:k]*gr
     return o if ch==2 else o.mean(0)
 def sweepbp(x,fc,q=1.2,block=512):
@@ -88,7 +88,7 @@ def loop(name,x,L,play=-34,bus='',X=None,q=.36,cross=True,stereo=True):
     n=int(L*SR); x=np.atleast_2d(x); X=(x.shape[1]-n)/SR if X is None else X; k=int(X*SR); x=x[:,:n+k].copy(); x=eq(x,lambda f:hp(f,24,2)); x=np.atleast_2d(x)
     if cross: u=np.arange(k)/k*np.pi/2; x[:,:k]*=np.sin(u); x[:,n:n+k]*=np.cos(u)
     x=x if stereo else x.mean(0)[None]; lev=lufs(x if stereo else np.repeat(x,2,0)); g=min(-1.8-tpeak(x),-13-lev); x=x*db(g); x=limit(x,-1.5); lev+=g
-    ogg(os.path.join(OUT,'amb',name+'.ogg'),x,q); _note('amb',name,('%s %.3f %.1f %s'%(name,L,play-lev,bus)).strip()); print('amb %-16s L %.1f + %.1f  play %.0f gain %.1f'%(name,L,X,play,play-lev),flush=True)
+    ogg(os.path.join(OUT,'amb',name+'.ogg'),x,q); _note('amb',name,('%s %.3f %.1f %s'%(name,L,play-lev,bus)).strip()); print('amb %-16s L %.1f + %.1f  play %.0f gain %.1f'%(name,L,X,play,play-lev)+('   '+__import__('fx_wings').grainy(x) if name.startswith('flock') else ''),flush=True)
 def tables():
     d=os.path.join(TMP,'rows'); 
     for kind,head in (('fx','# name gainDb pitchSpreadCents minGapSeconds rank   (made by audio/fx_all.py)'),('amb','# name L gainDb [fx]   (made by audio/fx_all.py)')):

@@ -152,7 +152,7 @@ code{font-size:.9em;background:#3a322c1c;padding:.05em .35em}
 
 /* five labels. One with no address yet is a label, not a button */
 .files{grid-template-columns:repeat(auto-fit,minmax(min(100%,12.8rem),1fr))}@media (max-width:1080px){.files li:last-child{grid-column:1/-1}}
-.files li{display:grid}.files a{align-content:start}
+.files li{display:grid}.files a{align-content:start;grid-template-columns:1fr}.files span{font-weight:600}.files small:empty{display:none}
 .files a:not([href]){transform:none;background:var(--grain),#ddcfb1}
 .files small{grid-column:1/-1;font-size:.86em;color:#4b3f34;margin-top:.55em}.files .sum{font:500 .75rem/1.45 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
 

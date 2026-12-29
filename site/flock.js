@@ -19,7 +19,7 @@ export class Flock {
   start(x, y) { this.tx = x; this.ty = y; this.x[0] = x; this.y[0] = y; this.vx[0] = 60; this.hist.length = 0; }
   spawn(i) {   // newcomers arrive from beyond the edges, mostly from the sides, low
     const side = Math.random() < (this.from ?? .5) ? 1 : -1, up = Math.random();
-    this.x[i] = side < 0 ? -30 - Math.random() * this.w * .12 : this.w + 30 + Math.random() * this.w * .12; this.y[i] = this.h * (.15 + up * .6);
+    this.x[i] = side < 0 ? -30 - Math.random() * this.w * .12 : this.w + 30 + Math.random() * this.w * .12; this.y[i] = this.h * (this.low ? .62 + up * .2 : .15 + up * .6);
     const v = 260 * this.k; this.vx[i] = -side * v; this.vy[i] = (Math.random() - .5) * v; this.fade[i] = 0; this.dark[i] = 0;
   }
   scatter(r) { const R = r ?? this.radius(); for (let i = 0; i < this.cap; i++) { const a = Math.random() * TAU, q = Math.sqrt(Math.random()) * R; this.x[i] = this.tx + Math.cos(a) * q * 1.4; this.y[i] = this.ty + Math.sin(a) * q * .7; this.vx[i] = -Math.sin(a) * 90; this.vy[i] = Math.cos(a) * 60; this.fade[i] = 1; } }
@@ -66,7 +66,7 @@ export class Flock {
       let dx = tx - px, dy = ty - py; const q = Math.hypot(dx, dy) + .001; dx /= q; dy /= q; const near = q / (70 * k), pull = near < 1 ? near * 1.5 : Math.min(4.6, 1.5 + (near - 1) * .55), press = m > full * .8 ? Math.min(2.4, (m / full - .8) * .9) : 0;
       const wob = Math.sin(px * f1 + T * .53) * 1.4 + Math.sin(py * f1 * 1.3 - T * .41 + 1.7) * 1.4 + Math.cos(px * f2 - T * .77) * .5 + this.ph[i] + Math.sin(T * (.7 + this.lag[i]) + this.ph[i] * 3) * 1.6, calm = 1 - this.hold * .6;
       let fx2 = dx * pull * A + (ux - u) * 1.9 - gx * press * A / (m + .6) + Math.cos(wob) * 130 * k * calm, fy2 = dy * pull * A + (uy - v) * 1.9 - gy * press * A / (m + .6) + Math.sin(wob) * 105 * k * calm;
-            if (av && px > av.x0 && px < av.x1 && py > av.y0 && py < av.y1) { const ex = (px - (av.x0 + av.x1) / 2) / (av.x1 - av.x0), ey = (py - (av.y0 + av.y1) / 2) / (av.y1 - av.y0), p = 1 - Math.max(Math.abs(ex), Math.abs(ey)) * 1.4; fx2 += ((av.side || 0) * .5 + ex * 2.2) * p * 2100 * k; fy2 += (ey * 2.2 + (ey < 0 ? -.35 : .35)) * p * 1500 * k; }   // manners: go round the words
+            if (av && px > av.x0 && px < av.x1 && py > av.y0 && py < av.y1) { const ex = (px - (av.x0 + av.x1) / 2) / (av.x1 - av.x0), ey = (py - (av.y0 + av.y1) / 2) / (av.y1 - av.y0), p = 1 - Math.max(Math.abs(ex), Math.abs(ey)) * 1.4; fx2 += ((av.side || 0) * .5 + ex * 2.2) * p * 2100 * k; fy2 += (ey * 2.2 + (ey < 0 ? -.35 : .35)) * p * 1500 * k; if (this.low) fy2 += 1500 * k; }   // manners: go round the words
       let dk = this.dark[i] * damp;
       if (this.hawk) { const ex = px - this.hawk.x, ey = py - this.hawk.y, L = Math.hypot(ex, ey) + .01, rr = 120 * k; if (L < rr) { const p = 1 - L / rr; fx2 += ex / L * p * 3600 * k; fy2 += ey / L * p * 3600 * k; dk = Math.max(dk, p); } }
       for (const wv of this.waves) { const ex = px - wv.x, ey = py - wv.y, L = Math.hypot(ex, ey) + .01, z = (L - wv.t * 620 * k) / (46 * k); if (z > -1 && z < 1) { const p = (1 - z * z) * wv.p; dk = Math.max(dk, p); fx2 += ex / L * p * 1500 * k; fy2 += ey / L * p * 1300 * k; } }

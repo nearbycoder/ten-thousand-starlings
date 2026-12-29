@@ -86,7 +86,7 @@ def horns():
     fx('horn_far',[far(place([(horn(((f,1),(f*1.26,.9)),d,('hf',k),.02),0,1,0)]+([(horn(((f,1),(f*1.26,.9)),.2,('hf',k),.02),d+.12,1,0)] if k else [])),.8,.9,'vast') for k,(f,d) in enumerate(((370,.5),(415,.22),(330,.9)))],play=-38,spread=80,gap=6,rank=0,stereo=True,out=.8,q=.28)
     def siren(k): L=6.; n=int(L*SR); t=T(n); f=np.where((t/.62)%2<1,466,622.); f=signal.lfilter([.004],[1,-.996],f-466)+466; return osc(f*(1-.03*t/L),table(24,.8))*np.sin(np.pi*t/L)**1.5
     fx('siren_far',far(siren(0),.88,1.2,'vast'),play=-40,spread=30,gap=20,rank=0,stereo=True,out=1.5,q=.25)
-def small():
+def small(only=None):
     r=rng('small'); 
     def shutter(k):
         L=2.3; it=[]; t0=0; i=0

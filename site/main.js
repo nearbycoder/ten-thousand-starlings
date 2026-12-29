@@ -28,7 +28,7 @@ function manners() {
 let sky = null, flock = null, hand = null, cap = 10000, T = 0, pointerAt = -99, hero = false, shown = 1, hawk = null, dirty = true;
 function boot() {
   const cv = $('#sky'); W = stage.clientWidth; H = stage.clientHeight; cap = Math.round(clamp(W * H / 1296000 * 14000, 2600, 10000));
-  sky = new Sky(cv, cap); flock = new Flock(cap, { area: 44 }); hand = new Hand(flock); words = [$('.hero-words'), $('.dawn .words')]; fit(); flock.start(W * .74, H * .36); measure(); read();
+  sky = new Sky(cv, cap); flock = new Flock(cap, { area: 44 }); hand = new Hand(flock); words = [$('.hero-words'), $('.dawn .words')]; fit(); flock.start(W * .74, H * (W < 900 ? .7 : .36)); measure(); read();
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); sky.lost = true; }); cv.addEventListener('webglcontextrestored', () => { sky.init(); fit(); });
 }
 function fit() { W = stage.clientWidth; H = stage.clientHeight; const d = Math.min(devicePixelRatio || 1, W * H > 2.2e6 ? 1.25 : 2); sky.resize(W, H, d); flock.resize(W, H); dirty = true; }
@@ -36,7 +36,7 @@ const birdSize = n => clamp(Math.sqrt(W * H) * .0082, 6.2, 13) * (1 + 2.6 / (1 +
 
 // With nobody at the page they fly themselves, and show what a hand can do: drift, flick, circle, drift.
 function wander(t) {
-  const left = now.id === 'tree', mid = now.id === 'end', small = W < 900, top = now.id === 'top', cx = small ? .5 : mid ? .74 : left ? .3 : top ? .73 : .69, cy = mid ? .4 : small ? (top ? .68 : .42) : top ? .42 : .36, R = Math.min(W, H), c = t % 19; let x = cx * W + Math.sin(t * .37) * W * (small ? .24 : top ? .1 : .15), y = cy * H + Math.sin(t * .53 + 1) * H * .13;
+  const left = now.id === 'tree', mid = now.id === 'end', small = W < 900, top = now.id === 'top', cx = small ? .5 : mid ? .74 : left ? .3 : top ? .73 : .69, cy = mid ? .4 : small ? (top ? .8 : .42) : top ? .42 : .36, R = Math.min(W, H), c = t % 19; let x = cx * W + Math.sin(t * .37) * W * (small ? .24 : top ? .1 : .15), y = cy * H + Math.sin(t * .53 + 1) * H * (small && top ? .06 : .13);
   if (c > 8 && c < 11.4) { const a = (c - 8) * 4.2, r = R * .15 * Math.min(1, (c - 8) * 3) * Math.min(1, (11.4 - c) * 3); x += Math.cos(a) * r; y += Math.sin(a) * r; }
   if (c > 15 && c < 15.5) { const s = Math.sin((c - 15) / .5 * Math.PI); x += s * W * .16; y -= s * H * .1; }
   return [x, y];
@@ -46,7 +46,7 @@ function frame(ms) {
   requestAnimationFrame(frame); const real = Math.min(.25, (ms - last) / 1000 || .016), dt = Math.min(.05, real); last = ms; if (document.hidden || sky.lost) return; T += dt; age += real;
   // a tired machine gets fewer birds, not a slideshow
   if (++frames > 40) { slow = mix(slow, dt, .03); if (frames > 160 && slow > .026 && cap > 1500) { cap = Math.round(cap * .72); frames = 60; slow = .016; } }
-  const up = age < 1.1 ? 1 : age < 6 ? Math.round(Math.pow(birds, ease(clamp((age - 1.1) / 4.4)))) : birds; flock.want = Math.min(cap, up); flock.from = now.id === 'top' && W >= 900 ? 1 : .5;
+  const up = age < 1.1 ? 1 : age < 6 ? Math.round(Math.pow(birds, ease(clamp((age - 1.1) / 4.4)))) : birds; flock.want = Math.min(cap, up); flock.from = now.id === 'top' && W >= 900 ? 1 : .5; flock.low = now.id === 'top' && W < 900;
   if (T - pointerAt > 4) { const [x, y] = wander(T), k = Math.min(1, dt * 2.4 + (T - pointerAt > 5.5 ? 1 : 0)); hand.move(mix(flock.tx, x, k), mix(flock.ty, y, k), T); flock.gather = false; } flock.shy = T - pointerAt < 1.5 ? [flock.tx, flock.ty] : null;
   if (hawk) stoop(dt); flock.step(dt); shown += (up - shown) * Math.min(1, dt * 7); if (Math.abs(up - shown) < 1.5) shown = up; const say = commas(shown); if (count.textContent !== say) count.textContent = say;
   if (ms - paintAt > (dirty ? 33 : 95)) { paint(); paintAt = ms; dirty = false; }
@@ -136,7 +136,7 @@ function lab(list) {
 async function files() {
   const d = await get('downloads.json'), ua = navigator.userAgent, plat = navigator.userAgentData?.platform ?? navigator.platform ?? '', touchMac = /Mac/.test(plat) && navigator.maxTouchPoints > 1;
   const os = /Android/i.test(ua) ? 'android' : /iPhone|iPad|iPod/.test(ua) || touchMac ? 'ios' : /Win/i.test(plat + ua) ? 'windows' : /Mac/i.test(plat) ? 'mac' : /Linux|X11|CrOS/i.test(plat + ua) ? 'linux' : '', names = { windows: 'Windows', mac: 'Mac', linux: 'Linux', android: 'Android' };
-  const mb = b => b >= 1e6 ? (b / 1e6).toFixed(b < 1e7 ? 1 : 0) + ' MB' : Math.round(b / 1e3) + ' KB';
+  const mb = b => b >= 1e6 ? (b / 1e6).toFixed(b < 1e7 ? 1 : 0) + ' MB' : Math.max(1, Math.round(b / 1e3)) + ' KB';
   for (const a of $$('.files a')) { const f = d?.files?.[a.dataset.os]; if (f?.url && f.bytes) { const s = $('small', a); a.href = f.url; $('span', a).textContent = `${f.url.split('.').pop()}, ${mb(f.bytes)}`; s.textContent = f.sha256 ? `SHA-256 ${f.sha256}` : ''; s.classList.toggle('sum', !!f.sha256); } if (a.dataset.os === os) a.classList.add('yours'); }
   const f = d?.files?.[os]; if (f?.url && f.bytes) { $('.mine').hidden = false; $('#mine').href = f.url; $('#mine span').textContent = `Download for ${names[os]}`; $('#mine-say').textContent = `Version ${d.version}, ${mb(f.bytes)}. Free.`; } else if (os === 'ios') { $('.mine').hidden = false; $('#mine').href = 'play/'; $('#mine span').textContent = 'Play it here'; $('#mine-say').textContent = 'There is no iPhone or iPad app. The browser version works, with a finger.'; }
   const how = $(`details[data-for="${os}"]`); if (how) how.open = true; measure();

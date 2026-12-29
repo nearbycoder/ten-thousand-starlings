@@ -12,13 +12,16 @@
 //   --do "<steps>"    steps split by ;  x and y are fractions of the window, seconds last:
 //        wait s | move x y [s] | flick x y x2 y2 | circle x y r [s] [turns] | hold x y [s] | click x y | tap x y | drag x y x2 y2 [s]
 //        key Enter [s] | scroll px | top <css selector> | press <css selector> | js <expression> (printed) | shot name | size WxH | fps [s]
+//        until s <js expression> (wait until it is true, at most s seconds)
+//   --credits [min]   play itself from the title to the credits (?autoplay=1, --speed 8), say how far it is every 15 s, fail when it fails, stands still for 4 minutes or needs more than min (45)
+//        node tools/webtest.mjs build/site shots/auto --path play/ --game --credits 45 --speed 16 --sizes 1280x720
 //   --allow a,b       console errors holding this text are fine     --jpg   pictures as jpg
 // Prints one JSON line per size. Exit 0 clean, 1 for any console error, exception, failed request or sideways overflow, 2 never ready, 3 no real GPU.
 import fs from 'fs'; import path from 'path'; import { chrome, serve, sleep, PHONE_UA, GPU, isSoft } from './chrome.mjs';
 const argv = process.argv.slice(2), opt = (n, d = null) => { const i = argv.indexOf('--' + n); return i < 0 ? d : (argv[i + 1] ?? ''); }, has = n => argv.includes('--' + n);
 if (argv.length < 2) { console.log(fs.readFileSync(new URL(import.meta.url), 'utf8').split('\n').filter(l => l.startsWith('//')).map(l => l.slice(3)).join('\n')); process.exit(2); }
 const out = path.resolve(argv[1]); fs.mkdirSync(path.dirname(out), { recursive: true });
-const srv = /^(https?|file):/.test(argv[0]) ? null : await serve(argv[0], opt('sub', 'ten-thousand-starlings')), url = (srv?.url ?? argv[0]) + opt('path', '');
+const srv = /^(https?|file):/.test(argv[0]) ? null : await serve(argv[0], opt('sub', 'ten-thousand-starlings')), url = (srv?.url ?? argv[0]) + opt('path', '') + (has('credits') ? (/\?/.test(argv[0] + opt('path', '')) ? '&' : '?') + `autoplay=1&direct=1&speed=${+opt('speed', 8) || 8}` : '');
 const sizes = opt('sizes', '1440x900').split(',').map(s => s.split('x').map(Number)), allow = opt('allow', '').split(',').filter(Boolean), ext = has('jpg') ? '.jpg' : '.png';
 const ready = opt('ready') ?? (has('game') ? '!!window.__starlings' : 'document.readyState==="complete"'), LIMIT = +opt('timeout', has('game') ? 90 : 20);
 const C = await chrome({ width: sizes[0][0], height: sizes[0][1] }), { send, js } = C; let errors = [], logs = [], bytes = 0, code = 0;
@@ -47,9 +50,19 @@ for (let [W, H] of sizes) {
   const finger = async f => { if (phone && !down) { await pt('down', px, py); await f(); await pt('up', px, py); } else await f(); }, line = (a, b, c, d) => t => [(a + (c - a) * t) * W, (b + (d - b) * t) * H];
   const KEY = c => ({ code: c, key: /^Key/.test(c) ? c[3].toLowerCase() : /^Digit/.test(c) ? c[5] : c === 'Space' ? ' ' : c, windowsVirtualKeyCode: /^Key|^Digit/.test(c) ? c.charCodeAt(c.length - 1) : { Enter: 13, Escape: 27, Space: 32, Tab: 9, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, End: 35, Home: 36 }[c] ?? 0, ...(c === 'Enter' ? { text: '\r' } : {}) });
   const shot = n => C.shot(`${tag}-${n}${ext}`, has('jpg') ? { quality: 88 } : {});
+  if (has('credits') && ok) {
+    const W0 = Date.now(), end = W0 + (+opt('credits') || 45) * 60000; let s = {}, told = 0, mark = '', moved = Date.now();
+    while (Date.now() < end) {
+      s = await js('window.__starlings||{}') ?? {}; if (s.done || s.contextLost || errors.some(e => e.includes('page crashed'))) break;
+      const m = [s.phase, s.act, Math.floor(s.flock ?? 0), s.evenings, s.autopilot].join(); if (m !== mark) { mark = m; moved = Date.now(); } else if (Date.now() - moved > 240000) { bad('autoplay stands still: ' + m); break; }
+      if (Date.now() - told > 15000) { told = Date.now(); console.log(`${((told - W0) / 60000).toFixed(1)} min  ${s.act} ${s.phase}  ${Math.round(s.flock ?? 0)} birds  evening ${s.evenings}  ${s.fps} fps  errors ${s.errors}  ${s.autopilot ?? ''}`); }
+      await sleep(1000);
+    }
+    console.log(`autoplay ${s.done ? s.ok ? 'PASS' : 'FAIL' : 'NOT FINISHED'} after ${((Date.now() - W0) / 60000).toFixed(1)} min: ${s.autopilot ?? ''}`); if (!s.done || !s.ok) bad('autoplay did not reach the credits cleanly: ' + (s.lastError || s.autopilot || s.phase)); await shot('credits');
+  }
   for (const step of opt('do', '').split(';').map(s => s.trim()).filter(Boolean)) {
     const [v, ...a] = step.split(/\s+/), n = a.map(Number), rest = step.slice(v.length + 1);
-    if (v === 'wait') await sleep(n[0] * 1000); else if (v === 'shot') await shot(a[0]); else if (v === 'size') await size(...a[0].split('x').map(Number));
+    if (v === 'wait') await sleep(n[0] * 1000); else if (v === 'until') { const what = rest.slice(a[0].length + 1), end = Date.now() + n[0] * 1000; let yes = false; while (!(yes = await js(`!!(${what})`) === true) && Date.now() < end) await sleep(200); if (!yes) bad(`waited ${n[0]} s for ${what}`); } else if (v === 'shot') await shot(a[0]); else if (v === 'size') await size(...a[0].split('x').map(Number));
     else if (v === 'move') await finger(() => glide(line(px / W, py / H, n[0], n[1]), n[2] ?? .4)); else if (v === 'flick') { px = n[0] * W; py = n[1] * H; await finger(() => glide(line(...n), .12)); }
     else if (v === 'circle') { px = (n[0] + n[2]) * W; py = n[1] * H; await finger(() => glide(t => [n[0] * W + Math.cos(t * 6.2832 * (n[4] ?? 2)) * n[2] * W, n[1] * H + Math.sin(t * 6.2832 * (n[4] ?? 2)) * n[2] * W], n[3] ?? 2)); }
     else if (v === 'hold' || v === 'click' || v === 'tap') { await pt('move', n[0] * W, n[1] * H); await pt('down', px, py); await sleep((n[2] ?? (v === 'hold' ? 1.5 : .08)) * 1000); await pt('up', px, py); }

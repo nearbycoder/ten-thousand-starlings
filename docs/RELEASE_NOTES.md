@@ -8,3 +8,7 @@ Play in the browser: https://nearbycoder.github.io/ten-thousand-starlings/play/
 - **Android** (ARM64): install the APK. Your phone asks you to allow installs from the browser or file app you used.
 
 The apps are not signed with paid certificates, which is why each system asks once. `SHA256SUMS.txt` lists the checksums.
+
+Mouse, touch, keyboard or gamepad. It saves on your device and nowhere else. The website, with all of this and Maud's postcards: https://nearbycoder.github.io/ten-thousand-starlings/
+
+The code, models and sound were made with Claude and [bloodshot](https://github.com/anomalyco/bloodshot).

@@ -2,13 +2,15 @@
 // a bough dips when a bird lands on it, and the bark near the chosen roost warms. TreeView.Bend() is the same sum on the C# side, so birds stay on their twigs.
 Shader "Starlings/TreeCard"
 {
-    Properties { _Col("Colour", 2D) = "white" {} _Nrm("Normal", 2D) = "bump" {} _Ext("Extra", 2D) = "black" {} }
+    Properties { _Col("Colour", 2D) = "white" {} _Nrm("Normal", 2D) = "bump" {} _Ext("Extra", 2D) = "black" {} _Rect("Rect", Vector) = (0,0,1,1) _Card("Card", Vector) = (0,0,1,1) }
     HLSLINCLUDE
     #pragma target 3.0
     #include "Assets/Shaders/Painted.hlsl"
     TEXTURE2D(_Col); SAMPLER(sampler_Col); TEXTURE2D(_Nrm); SAMPLER(sampler_Nrm); TEXTURE2D(_Ext); SAMPLER(sampler_Ext);
+    CBUFFER_START(UnityPerMaterial)      // must be here and in Properties: otherwise the SRP batcher skips them and every card gets the size of the last thing drawn
     float4 _Rect;        // world x0, y0, width, height of the picture (bending cards). Others: size only, placed by the matrix
     float4 _Card;        // bends 0/1, light in the window, fade, dim
+    CBUFFER_END
     float4 _TreeWind;    // time, strength, foot x, foot y
     float4 _TreeDip[8];  // x, y, radius, drop
     float4 _TreeFocus;   // x, y, radius, strength

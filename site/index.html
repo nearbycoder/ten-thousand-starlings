@@ -54,15 +54,16 @@
 <!-- One looping picture place. tools/site.sh copies press/loop.mp4 to assets/loop.mp4 when it exists; until then assets/loop.jpg stands still in the same frame.
      INTEGRATOR: replace these with captures of the released build.
        site/assets/hero.jpg    1920x1080, stands in when the live painting at the top cannot run (now: a still of that painting, not the game)
-       site/assets/loop.jpg    1920x1080, the still for the loop (site.sh cuts a new one from press/loop.mp4)
-       press/shot-1..4.jpg     1920x1080: marsh, town, coast, city. site.sh makes the four postcards from them
+       site/assets/loop.jpg    1920x1080, the still for the loop (a capture of the 29 December build; site.sh cuts a new one from press/loop.mp4)
+       site/assets/places/*.webp    1200x800 postcards (same build, cropped). Put press/places/marsh|town|coast|city.jpg there and site.sh makes them again
+       press/shot-1..4.jpg     1920x1080: marsh, town, coast, city, for the page that lists all eight games
        press/card.jpg, docs/cover.jpg, site/assets/share.jpg    key art (now: stills of the live painting) -->
 <section class="real" id="game" data-q=".07" data-x=".4">
   <div class="words wide">
     <h2>One hand, one flock.</h2>
     <p>You lead starlings through the last light of an evening, and every stray who joins you makes the number bigger. When it gets dark they all go home to a bare winter tree, and each branch you fill brings a new kind of bird.</p>
   </div>
-  <figure class="frame"><video id="loop" muted loop playsinline preload="none" poster="assets/loop.jpg" width="1280" height="720" aria-label="The game: a flock of starlings follows one hand over the marsh at dusk."></video></figure>
+  <figure class="frame"><video id="loop" muted loop playsinline preload="none" poster="assets/loop.jpg" width="1280" height="720" aria-label="The game: three hundred starlings swing low over still water at sunset. The number in the corner says 301."></video></figure>
 </section>
 
 <section class="since" id="maud" data-q=".13" data-x=".9">
@@ -125,10 +126,10 @@
     <p>Maud goes along too. She sends cards. Turn them over.</p>
   </div>
   <ul class="cards">
-    <li><button class="card" aria-pressed="false"><span class="front"><img src="assets/places/marsh.webp" width="1200" height="800" loading="lazy" alt="A marsh at low water, the sun going down behind a windmill and a flock over the reeds."><span class="cap">The Marsh</span></span><span class="back"><span class="note">Mud, mostly. Very good mud. The end of the pier is the place to stand. M.</span><span class="addr">Low water,<br>late October</span></span></button></li>
-    <li><button class="card" aria-pressed="false"><span class="front"><img src="assets/places/town.webp" width="1200" height="800" loading="lazy" alt="Rooftops and a church at dusk with the first lamps lit, and starlings turning above."><span class="cap">Closing Time</span></span><span class="back"><span class="note">Had my supper on the bench outside the chip shop. They went round the church twice. M.</span><span class="addr">The town, as<br>the shops shut</span></span></button></li>
-    <li><button class="card" aria-pressed="false"><span class="front"><img src="assets/places/coast.webp" width="1200" height="800" loading="lazy" alt="Chalk cliffs under a violet storm light, the flock stretched out along the edge."><span class="cap">The Front</span></span><span class="back"><span class="note">Weather coming in. I have the yellow coat on, so they can find me. M.</span><span class="addr">The coast, and<br>what is coming in</span></span></button></li>
-    <li><button class="card" aria-pressed="false"><span class="front"><img src="assets/places/city.webp" width="1200" height="800" loading="lazy" alt="A city at night with its windows lit in a black river, and a huge flock across the moon."><span class="cap">Ten Thousand Windows</span></span><span class="back"><span class="note">The hotel let me up on the roof. All those windows and nobody looked up. Their loss. M.</span><span class="addr">The city,<br>quite late</span></span></button></li>
+    <li><button class="card" aria-pressed="false"><span class="front"><img src="assets/places/marsh.webp" width="1200" height="800" loading="lazy" alt="The marsh at sunset: a pier and two small boats on pink water, and the flock pouring over them."><span class="cap">The Marsh</span></span><span class="back"><span class="note">Mud, mostly. Very good mud. The end of the pier is the place to stand. M.</span><span class="addr">Low water,<br>late October</span></span></button></li>
+    <li><button class="card" aria-pressed="false"><span class="front"><img src="assets/places/town.webp" width="1200" height="800" loading="lazy" alt="An iron footbridge in the town after sunset, its lamps lit, and starlings over the bare trees."><span class="cap">Closing Time</span></span><span class="back"><span class="note">Had my supper on the bench outside the chip shop. They went round the church twice. M.</span><span class="addr">The town, as<br>the shops shut</span></span></button></li>
+    <li><button class="card" aria-pressed="false"><span class="front"><img src="assets/places/coast.webp" width="1200" height="800" loading="lazy" alt="The front in the rain: a pier, a big wheel, a chalk cliff behind, and the flock leaning into the wind."><span class="cap">The Front</span></span><span class="back"><span class="note">Weather coming in. I have the yellow coat on, so they can find me. M.</span><span class="addr">The coast, and<br>what is coming in</span></span></button></li>
+    <li><button class="card" aria-pressed="false"><span class="front"><img src="assets/places/city.webp" width="1200" height="800" loading="lazy" alt="The city at night, lit windows in black water, and a great flock crossing the moon."><span class="cap">Ten Thousand Windows</span></span><span class="back"><span class="note">The hotel let me up on the roof. All those windows and nobody looked up. Their loss. M.</span><span class="addr">The city,<br>quite late</span></span></button></li>
     <li><div class="card secret"><span class="back"><span class="note">Not telling you about this one. Bring a coat. M.</span><span class="addr">You&rsquo;ll see<br>when you<br>get there</span></span></div></li>
   </ul>
 </section>

@@ -2,7 +2,7 @@
 # Puts the marketing page together:   tools/site.sh [--play <web build folder>] [--out build/site] [--version 1.0.0] [--online]
 #   site/                          the page itself, copied as it is
 #   press/loop.mp4                 silent loop of real play (1280x720, 6 to 10 s, under 4 MB) for the frame under the title. Without it, site/assets/loop.jpg stands still there
-#   press/shot-1..4.jpg            real captures: marsh town coast city. They become the postcards (press/places/<act>.jpg|png wins over them)
+#   press/places/<act>.jpg|png     optional: newer captures for the postcards (marsh town coast city, no HUD). Without them the ones in site/assets/places stay
 #   site/assets/hero.mp4           optional: real play behind the title (1920x1080, 10 to 20 s, under 6 MB). hero-tall.mp4 (720x1280) for phones
 #   site/assets/trailer.mp4        optional: the trailer. Posters (hero.jpg, loop.jpg, trailer.jpg) are cut from the videos
 #   docs/graphics/<nn>-on|off.*    the before and after pairs (or site/assets/graphics/<nn>-on|off.jpg)
@@ -20,7 +20,7 @@ if [ -f "$ROOT/press/loop.mp4" ]; then cp "$ROOT/press/loop.mp4" "$A/loop.mp4"; 
 if [ -f "$A/hero.mp4" ]; then still "$A/hero.mp4" "$A/hero.jpg" 0; fi
 if [ -f "$A/trailer.mp4" ] && [ ! -f "$A/trailer.jpg" ]; then still "$A/trailer.mp4" "$A/trailer.jpg" 4; fi
 card() { if [ -f "$1" ]; then magick "$1" -resize 1200x800^ -gravity center -extent 1200x800 -strip -quality 80 "$A/places/$2.webp"; fi; }
-i=0; for p in marsh town coast city; do i=$((i + 1)); card "$ROOT/press/shot-$i.jpg" $p; for e in jpg png webp; do card "$ROOT/press/places/$p.$e" $p; done; done
+for p in marsh town coast city; do for e in jpg png webp; do card "$ROOT/press/places/$p.$e" $p; done; done
 shopt -s nullglob; for f in "$ROOT"/docs/graphics/[01][0-9]*; do b=$(basename "$f"); s=; [[ "$b" =~ [-_.]on[-_.] ]] && s=on; [[ "$b" =~ [-_.]off[-_.] ]] && s=off; [ -n "$s" ] && magick "$f" -resize '1600x>' -strip -interlace Plane -quality 84 "$A/graphics/${b:0:2}-$s.jpg" & done; wait
 if [ -n "$PLAY" ]; then rsync -a --delete "$PLAY/" "$OUT/play/"; else echo "no web build yet: Play will be a dead link"; fi
 SUMS="$ROOT/dist/SHA256SUMS.txt"; REL="$OUT/.release.json"

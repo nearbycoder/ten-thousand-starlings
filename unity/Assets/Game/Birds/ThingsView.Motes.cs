@@ -56,7 +56,7 @@ namespace Starlings
         /// The path just made, as one body stroke and two loose hairs beside it: a ribbon of light, not a banner.
         void Strands(in Gesture g, in Color c, float gone)
         {
-            int a = (int)(g.seed * 7.9f); paint.Pull(a, c.FxA(.62f), .12f + gone * .6f); paint.Pull((a + 3) & 7, c.FxA(.8f), .05f + gone * .6f, 0, 1, .22f, 1.5f); paint.Pull((a + 5) & 7, c.FxA(.6f), .1f + gone * .6f, 0, 1, .16f, -1.9f);
+            int a = (int)(g.seed * 7.9f); var l = Color.Lerp(c, Sunlit, .45f).FxK(.85f); l.a = c.a; paint.Pull(a, l.FxA(.34f), .28f + gone * .6f, 0, 1, .7f); paint.Pull((a + 3) & 7, l.FxA(.36f), .2f + gone * .6f, 0, 1, .13f, 1.4f);
         }
 
         void TickGestures(float dt)
