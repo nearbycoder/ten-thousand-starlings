@@ -35,6 +35,8 @@ for x in (52.5,61.5,70.5,79.5,88.5): add("starlight",x,6.0,4.1,9.0,sway=.3,shado
 add("quay",-12,0,3.0,16,repeat=8); add("quay",151,0,3.0,16,repeat=5)
 add("lockgate",20.0,0,3.2,14.0); add("footbridge",38,0,2.4,24.0)
 add("viaduct",121.5,0,4.0,22.0); add("viaduct2",143.5,0,4.0,22.0)   # the arches stand at 116, 127, 138, 149
+# the line comes round behind the high street and goes away behind the houses on the other side
+for x,c in ((55.5,"viaduct2"),(77.5,"viaduct"),(99.5,"viaduct2"),(165.5,"viaduct"),(187.5,"viaduct2"),(209.5,"viaduct"),(231.5,"viaduct2"),(253.5,"viaduct")): add(c,x,0.5,17.0,22.0,tint="#e2dcec")
 add("narrowboat",6.5,-0.02,1.6,19.8,tag="boat"); add("narrowboat",64,-0.02,1.7,19.8,tag="boat",tint="#dfe6ff"); add("narrowboat",172,-0.02,1.9,19.8,tag="boat")
 # --- close to the eye
 add("railings",-7,0.35,-4.2,12,repeat=2); add("railings",100,0.35,-4.2,12); add("railings",164,0.35,-4.2,12,repeat=2)
