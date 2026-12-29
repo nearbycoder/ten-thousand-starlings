@@ -80,7 +80,7 @@ namespace Starlings
             {
                 case FlockShape.Ball: for (int i = 0; i < 3; i++) Do(Gk.Ring, c.x, c.y, r * (1 + .16f * i), w * (1 - .2f * i), L, i == 1 ? b : a, .4f, 0, 0, i * .07f, true); break;
                 case FlockShape.Ribbon: for (int i = 0; i < 4; i++) Do(Gk.Murmur, c.x, c.y, r * 1.5f, w * 1.2f, L + .3f, i % 2 == 0 ? a : b, .45f, 0, 0, i * .08f, true); break;
-                case FlockShape.Sheet: for (int i = 0; i < 6; i++) { float oy = ((i + .5f + RS() * .45f) / 6 * 2 - 1) * r * .5f, ln = r * (.35f + .5f * R01()), sh = RS() * r * .4f, tilt = RS() * r * .06f; Do(Gk.Streak, c.x + sh - ln, c.y + oy - tilt, 0, w * (.5f + .6f * R01()), L, i % 2 == 0 ? a : b, .4f, c.x + sh + ln, c.y + oy + tilt, i * .05f); } break;   // loose pulls, never ruled lines
+                case FlockShape.Sheet: for (int i = 0; i < 6; i++) { float oy = ((i + .5f + RS() * .45f) / 6 * 2 - 1) * r * .5f, ln = Mathf.Min(r * (.30f + .4f * R01()), 5f * U), sh = RS() * r * .7f, tilt = RS() * r * .06f; Do(Gk.Streak, c.x + sh - ln, c.y + oy - tilt, 0, w * (.5f + .6f * R01()), L, i % 2 == 0 ? a : b, .4f, c.x + sh + ln, c.y + oy + tilt, i * .05f); } break;   // loose pulls, never ruled lines
                 case FlockShape.Spiral: Do(Gk.Spiral, c.x, c.y, r * 1.2f, w * 1.3f, L + .4f, a, .45f, 0, 0, 0, true); Do(Gk.Spiral, c.x, c.y, r, w, L + .3f, b, .45f, 0, 0, .1f, true); break;
                 case FlockShape.Bloom: Do(Gk.Petals, c.x, c.y, r * 1.35f, w * 1.5f, L + .2f, a, .45f, 0, 0, 0, true); Do(Gk.Petals, c.x, c.y, r * .95f, w * 1.2f, L, b, .45f, 0, 0, .1f, true); break;
             }

@@ -97,7 +97,7 @@ float3 Caustics(float3 posWS, float3 nWS) {
     float m = exp(-h * 0.50) * saturate(0.75 - nWS.y * 0.9) * LAB_CAUST;
     if (m < 0.004) return 0;
     float2 p = float2(posWS.x + posWS.z * 0.6, posWS.y * 1.25 + posWS.z * 0.35);
-    return CausticNet(p) * m * (_SunCol.rgb * 0.13 + _SkyHor.rgb * 0.24 + _LampCol.rgb * _LampCol.a * 0.035);
+    return CausticNet(p) * m * (_SunCol.rgb * 0.40 + _SkyHor.rgb * 0.60 + _LampCol.rgb * _LampCol.a * 0.09);
 }
 
 // ---- Lamps ----
@@ -126,13 +126,13 @@ float3 PaintedLightEx(PaintedSurface s, float3 lamps) {
     // The glow round the low sun wraps forward and rakes the ridges of paint
     float3 G = normalize(float3(L.x * 1.6 + 0.0001, L.y * 0.6 + 0.55, -0.45));
     float rake = saturate(dot(N, G)); rake *= rake;
-    float3 c = s.albedo * (sky + _SunCol.rgb * (dif * sh * ao + rake * 0.27 * lerp(1, fl, 0.7) * ao) + lamps * lerp(1, ao, 0.5));
+    float3 c = s.albedo * (sky + _SunCol.rgb * (dif * sh * ao + rake * 0.27 * lerp(1, fl, 0.7) * lerp(0.45, 1, s.shadow) * ao) + lamps * lerp(1, ao, 0.5));
     // Light through reeds, leaves, cloth
     float back = saturate(dot(-V, L) * 0.5 + 0.5); back *= back;
     // (dark against the light: only the thin, open parts let it through, and never as bright as the sky behind)
     float thin = ao * ao * lerp(0.35, 1, saturate(1 - abs(N.z)));
-    float3 thru = (s.albedo * 0.55 + s.albedo * s.albedo * 0.5) * _SunCol.rgb * (s.trans * (0.06 + 0.46 * back * back) * thin * sh * LAB_SSS);
-    float lid = max(dot(_SkyHor.rgb, float3(0.3, 0.6, 0.1)) * 0.30, 0.02); thru *= lid / (lid + dot(thru, float3(0.3, 0.6, 0.1))); c += thru;
+    float3 thru = (s.albedo * 0.55 + s.albedo * s.albedo * 0.5) * _SunCol.rgb * (s.trans * (0.09 + 1.05 * back * back) * thin * sh * LAB_SSS);
+    float lid = max(dot(_SkyHor.rgb, float3(0.3, 0.6, 0.1)) * 0.55, 0.02); thru *= lid / (lid + dot(thru, float3(0.3, 0.6, 0.1))); c += thru;
     // Gloss
     float3 H = normalize(L + V); float a = max(rough * rough, 0.02), nh = saturate(dot(N, H));
     float dn = nh * nh * (a * a - 1) + 1; float D = a * a / (dn * dn * 3.14159);
@@ -141,7 +141,7 @@ float3 PaintedLightEx(PaintedSurface s, float3 lamps) {
     shine += _SkyHor.rgb * (1 - rough) * (1 - rough) * (0.04 + 0.6 * fre) * ao * s.spec;
     // Rim: the bright edge a backlit thing has
     float rim = pow(1 - saturate(dot(N, V)), 3) * saturate(0.45 + nl * 0.8) * LAB_RIM;
-    shine += (_SunCol.rgb * 0.42 * sh + _SkyHor.rgb * 0.28) * rim * (0.22 + s.albedo) * lerp(0.15, 1, ao) * lerp(1, 0.35, saturate(s.trans));
+    shine += (_SunCol.rgb * 0.80 * sh + _SkyHor.rgb * 0.42) * rim * (0.26 + s.albedo) * lerp(0.15, 1, ao) * lerp(1, 0.35, saturate(s.trans));
     // the two together stay a brush line of light, not a white outline. Flat ground and wet stone (N up) may still blaze
     float top = max(dot(_SkyHor.rgb, float3(0.3, 0.6, 0.1)) * 0.75, 0.05), sl = dot(shine, float3(0.3, 0.6, 0.1)); c += shine * lerp(top / (top + sl), 1, smoothstep(0.6, 0.95, N.y));
     c += _Flash.x * (s.albedo * 1.6 + 0.12) * float3(0.75, 0.82, 1.0) * saturate(0.4 + N.y * 0.4 + rim);

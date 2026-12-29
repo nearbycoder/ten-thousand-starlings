@@ -36,6 +36,7 @@ Shader "Starlings/World/Sky"
                 // fine bristle marks inside each stroke, turned with the stroke's own number so nothing tiles
                 float a = (r.b - 0.5) * 1.4; float2 bq = float2(q.x * cos(a) - q.y * sin(a), q.x * sin(a) + q.y * cos(a)) + r.b * 7;
                 float bris = PNoise(bq * float2(3.2, 26)).g - 0.5; g.y += bris * 0.045 * LAB_NORMAL * LAB_NOISE; c *= 1 + bris * 0.07 * LAB_NOISE;
+                if (LAB_NOISE < 0.5) { c = 0; for (int k = -4; k <= 4; k++) for (int m = -2; m <= 2; m++) c += SAMPLE_TEXTURE2D_LOD(_SkyCanvas, sampler_SkyCanvas, u + float2(k * 0.045, m * 0.018), 0).rgb / 45; g = 0; }     // the lab: the same colours with no hand in them
                 float2 to = _SkySun.xy - q; float dist = length(to); to /= dist + 1e-3;
                 // ridges of paint catch the low sun
                 float rel = dot(g, -to); float near = exp(-dist * 2.6);

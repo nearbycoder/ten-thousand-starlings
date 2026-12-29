@@ -145,7 +145,7 @@ Shader "Starlings/Bird"
 
                 // the bright line round a backlit bird
                 float rim = pow(1 - nv, 3.2) * saturate(0.55 + nl * 0.7) * LAB_RIM * ao;
-                c += (_SunCol.rgb * (0.30 + 0.5 * b2) + _SkyHor.rgb * 0.30 + lamps * 0.8) * rim * lerp(0.25, 1, big + lift) * (perched > 0.5 ? 0.6 : 1);
+                c += (_SunCol.rgb * (0.50 + 1.1 * b2) + _SkyHor.rgb * 0.36 + lamps * 0.8) * rim * lerp(0.25, 1, big + lift) * (perched > 0.5 ? 0.6 : 1);
                 if (perched > 0.5) c += (_AmbTop.rgb * 0.6 + _SkyHor.rgb * 0.4) * (0.030 + 0.055 * saturate(N.y * 0.6 + 0.4)) * ao;   // somebody at home, told from the twigs by the last of the sky on them
 
                 // small and far: keep them reading. Ink on a bright sky, silvered edges on a dark one

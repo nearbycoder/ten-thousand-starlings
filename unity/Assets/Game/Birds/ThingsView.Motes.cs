@@ -97,7 +97,11 @@ namespace Starlings
                             Strands(g, c, gone); break;
                         }
                     case Gk.Streak:  // one fast pull from x,y towards x2,y2
-                        { float a = Fx.Out(Mathf.Clamp01(p * 1.6f)), b = Fx.S(.2f, 1f, p); float ax = Mathf.Lerp(g.x, g.x2, b), ay = Mathf.Lerp(g.y, g.y2, b), bx = Mathf.Lerp(g.x, g.x2, a), by = Mathf.Lerp(g.y, g.y2, a); paint.Mark((ax + bx) * .5f, (ay + by) * .5f, -.4f, (bx - ax) * .5f, (by - ay) * .5f, g.w * (1 - .5f * p), (int)(g.seed * 7.9f), c, gone * .7f); break; }
+                        {   // a bowed pull that thins at both ends: a hand, not a ruler
+                            float head = Fx.Out(Mathf.Clamp01(p * 1.6f)), tail = Fx.S(.2f, 1f, p), dx = g.x2 - g.x, dy = g.y2 - g.y, len = Mathf.Sqrt(dx * dx + dy * dy); if (len < .01f) break; float bow = (g.seed - .5f) * .34f, wob = .012f + .02f * g.seed; paint.Path(); const int n = 14;
+                            for (int k = 0; k <= n; k++) { float v = k / (float)n, u = Mathf.Lerp(tail, head, v), off = Mathf.Sin(u * 3.1416f) * bow + Mathf.Sin(u * 9.4f + s0) * wob; paint.To(g.x + dx * u - dy * off, g.y + dy * u + dx * off, -.4f, g.w * (1 - .5f * p) * Fx.Hump(v * .94f + .03f)); }
+                            paint.Pull((int)(g.seed * 7.9f), c, gone * .7f); break;
+                        }
                     case Gk.Pop:
                         { float s = g.r * (Soft ? .6f : 1f) * Mathf.Sin(Mathf.Clamp01(p * 1.15f) * 3.1416f); paint.Add = Mathf.Max(g.add, .7f); paint.Pic(g.x, g.y, -.6f, s, g.seed * .5f + p * .5f * calm, FxCanvas.Star8, c); paint.Pic(g.x, g.y, -.5f, s * 1.5f, g.seed * 6, FxCanvas.Pool, c.FxA(.45f)); break; }
                     case Gk.Spiral:

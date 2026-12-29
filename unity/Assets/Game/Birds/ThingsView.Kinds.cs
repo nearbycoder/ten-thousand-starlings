@@ -117,18 +117,18 @@ namespace Starlings
         // ---- rowan and haw -------------------------------------------------------------------------------------------------
         void DrawBerries(Seen s, float dt)
         {
-            var t = s.t; float left = Mathf.Clamp01(t.Amount / Mathf.Max(.01f, t.Max)), R = Mathf.Max(.7f, t.R), a = s.fade; int full = Mathf.Clamp((int)(5 + R * 4), 6, 18), n = Mathf.CeilToInt(full * left); float sway = Mathf.Sin(T * .8f + t.Id) * .06f, sz = Mathf.Clamp(.30f * Mathf.Sqrt(U), .28f, .7f);
+            var t = s.t; float left = Mathf.Clamp01(t.Amount / Mathf.Max(.01f, t.Max)), R = Mathf.Max(.7f, t.R), a = s.fade; int full = Mathf.Clamp((int)(5 + R * 4), 6, 18), n = Mathf.CeilToInt(full * left); float sway = Mathf.Sin(T * .8f + t.Id) * .06f, sz = Mathf.Clamp(.21f * Mathf.Sqrt(U), .20f, .46f);
             paint.Lit = 1; paint.Add = 0;
             bool air = t.Variant == 1 || t.Y > 5; float foot = t.Y - R * .55f; if (!air && t.Y < 6) for (int k = 0; k < 3; k++) { paint.Path(); for (int j = 0; j <= 5; j++) { float u = j / 5f; paint.To(t.X + (k - 1) * .5f * (1 - u) * (1 - u) + Mathf.Sin(u * 3.1f + k * 2) * .14f + sway * u * .5f, Mathf.Lerp(-.1f, foot + .1f, u), .5f + k * .05f, .085f * (1.3f - .6f * u)); } paint.Pull(k * 2 + 1, Fx.Lin(.22f, .15f, .13f).FxA(a), 0, .06f, .7f); }
             for (int b = 0; b < (air ? 1 : 3); b++)
             {   // arching twigs
                 float an = 2.5f - b * .95f + Fx.H(t.Id, b) * .3f, len = R * (1.1f + .3f * Fx.H(b, t.Id)); paint.Path(); for (int k = 0; k <= 8; k++) { float u = k / 8f; paint.To(t.X + Mathf.Cos(an) * len * u + sway * u, t.Y - R * .55f + Mathf.Sin(an) * len * u - u * u * R * .35f, .4f, .06f * (1.1f - u)); } paint.Pull(b * 2, Fx.Lin(.26f, .17f, .14f).FxA(a), 0, .06f, .75f);
-                for (int k = 0; k < 7; k++) { float u = .25f + k * .11f, sd = (k & 1) == 0 ? 1 : -1, x = t.X + Mathf.Cos(an) * len * u + sway * u, y = t.Y - R * .55f + Mathf.Sin(an) * len * u - u * u * R * .35f; paint.Pic(x + sd * sz * .5f, y + sz * .25f, .3f, sz * .75f, an - 1.57f + sd * -1.0f + Mathf.Sin(T * 1.7f + k) * .1f, FxCanvas.Leaf + (k % 3), (k % 3 == 0 ? Rust : k % 3 == 1 ? Amber.FxK(.6f) : Moss).FxA(a)); }
+                for (int k = 0; k < 7; k++) { float u = .25f + k * .11f, sd = (k & 1) == 0 ? 1 : -1, x = t.X + Mathf.Cos(an) * len * u + sway * u, y = t.Y - R * .55f + Mathf.Sin(an) * len * u - u * u * R * .35f; paint.Pic(x + sd * sz * .5f, y + sz * .25f, .3f, sz * .75f, an - 1.57f + sd * -1.0f + Mathf.Sin(T * 1.7f + k) * .1f, FxCanvas.Leaf + (k % 3), (k % 3 == 0 ? Rust.FxK(.42f) : k % 3 == 1 ? Amber.FxK(.26f) : Moss.FxK(.5f)).FxA(a)); }
             }
             for (int i = 0; i < n; i++)
             {
                 float h = Fx.H(t.Id, i + 20), h2 = Fx.H(i, t.Id + 21), an = 2.5f - (i % 3) * .95f + Fx.H(t.Id, i % 3) * .3f, len = R * (1.1f + .3f * Fx.H(i % 3, t.Id)), u = .3f + .7f * h, x = t.X + Mathf.Cos(an) * len * u + sway * u, y = t.Y - R * .55f + Mathf.Sin(an) * len * u - u * u * R * .35f - sz * .8f;
-                paint.Pic(x, y, .1f - h2 * .2f, sz * (.8f + .4f * h2), Mathf.Sin(T * 1.4f + h * 20) * .12f, FxCanvas.Berries, Berry.FxK(.72f).FxA(a));
+                paint.Pic(x, y, .1f - h2 * .2f, sz * (.8f + .4f * h2), Mathf.Sin(T * 1.4f + h * 20) * .12f, FxCanvas.Berries, Berry.FxK(.20f + .16f * h2).FxA(a)); paint.Pic(x - sz * .12f, y + sz * .14f, -.12f, sz * (.42f + .2f * h2), h * 6, FxCanvas.Berries, Berry.FxK(.55f).FxA(a));
                 paint.Add = .8f; paint.Lit = 0; paint.Pic(x + sz * .3f, y + sz * .4f, -.2f, sz * .30f * (.5f + .5f * Mathf.Sin(T * 1.9f + h * 30)), .3f, FxCanvas.Glint, Cream.FxA(a * .8f)); paint.Add = 0; paint.Lit = 1;
             }
             Eaten(s, full * 3, left, R, 2, sz, 0, 0);

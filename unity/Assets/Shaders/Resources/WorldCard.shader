@@ -95,7 +95,7 @@ Shader "Starlings/World/Card"
                 float3 nw = normalize(float3(n.xy * LAB_NORMAL, -max(n.z, 0.05)));
                 float3 alb = c.rgb * _Tint.rgb * lerp(1, 0.86 + 0.28 * db.a, LAB_NOISE); rough = saturate(rough + (db.b - 0.5) * 0.22 * LAB_NOISE);
                 // the foot of everything darkens where it meets water or ground; wet stone shines
-                float foot = exp(-max(i.ws.y, 0) * 1.5); ao *= lerp(1, 1 - 0.55 * foot, LAB_AO); float wet = exp(-max(i.ws.y + (PNoise(i.ws.xy * 0.08).g - 0.5) * 0.6, 0) * 2.4); alb *= 1 - 0.35 * wet; rough = lerp(rough, 0.22, wet * 0.7);
+                float foot = exp(-max(i.ws.y, 0) * 1.5); ao *= lerp(1, 1 - 0.68 * foot, LAB_AO); float wet = exp(-max(i.ws.y + (PNoise(i.ws.xy * 0.08).g - 0.5) * 0.6, 0) * 2.4); alb *= 1 - 0.35 * wet; rough = lerp(rough, 0.22, wet * 0.7);
                 PaintedSurface s; s.albedo = alb; s.normalWS = nw; s.roughness = rough; s.ao = ao; s.trans = tr; s.posWS = i.ws + float3(0, 0, (0.5 - hgt) * _Opt.w); s.shadow = SunShadow(i.ws + _LightDir.xyz * 0.45); s.spec = 1;
                 float3 lamp = 0; [unroll] for (int k = 0; k < 4; k++) { int ix = (int)_LampIx[k]; UNITY_BRANCH if (ix >= 0) lamp += LampAt(ix, s.posWS, nw); }
                 float3 col = PaintedLightEx(s, lamp) + alb * Caustics(i.ws, nw) * lerp(1, ao, 0.6 * LAB_AO);
