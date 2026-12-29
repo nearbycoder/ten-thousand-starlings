@@ -11,6 +11,8 @@ namespace Kit.EditorTools
     /// <summary>Players from the command line. Use tools/build.sh, which picks the right copy of the project, the lock and the keys. Output goes to KIT_OUT, or build/out next to the project.</summary>
     public static class Build
     {
+        /// <summary>For the game: called before each web build (true: phone textures) and before every app build.</summary>
+        public static Action<bool> BeforeWeb; public static Action BeforeApp;
         static string Out => Environment.GetEnvironmentVariable("KIT_OUT") is string s && s.Length > 0 ? s : Path.GetFullPath(KitConfig.Root + "/../build/out");
         static bool Quick => Array.IndexOf(Environment.GetCommandLineArgs(), "-quick") >= 0;
 
@@ -18,6 +20,7 @@ namespace Kit.EditorTools
         {
             // Version and name always come from kit.json, also when nobody ran Setup since the last change.
             PlayerSettings.productName = c.product; PlayerSettings.bundleVersion = c.version; PlayerSettings.Android.bundleVersionCode = c.Code;
+            if (t != BuildTarget.WebGL) BeforeApp?.Invoke();
             string full = Path.Combine(Out, path); Directory.CreateDirectory(Path.GetDirectoryName(full)); var scenes = c.SceneList(); if (scenes.Length == 0) { Debug.LogError("BUILD no scenes: put one in Assets/Scenes"); EditorApplication.Exit(4); return false; }
             var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = scenes, target = t, targetGroup = BuildPipeline.GetBuildTargetGroup(t), locationPathName = full, options = o });
             foreach (var m in r.steps.SelectMany(s => s.messages).Where(m => m.type == LogType.Error || m.type == LogType.Exception).Select(m => m.content).Distinct().Take(12)) Debug.Log("BUILD error: " + m.Split('\n')[0]);
@@ -56,8 +59,8 @@ namespace Kit.EditorTools
         {
             var c = KitConfig.Load(); PlayerSettings.WebGL.template = "PROJECT:Kit"; Fresh("web"); Fresh("web-phone");
             CodeOptimization(Quick ? "BuildTimes" : "RuntimeSpeedLTO"); PlayerSettings.SetIl2CppCodeGeneration(NamedBuildTarget.WebGL, Quick ? Il2CppCodeGeneration.OptimizeSize : Il2CppCodeGeneration.OptimizeSpeed);
-            if (!Quick) { Textures(true); if (!Go(c, BuildTarget.WebGL, "web-phone", BuildOptions.None)) return; }
-            Textures(false); if (!Go(c, BuildTarget.WebGL, "web", BuildOptions.None)) return; WebPack.Run(c, Out + "/web", Quick ? null : Out + "/web-phone");
+            if (!Quick) { Textures(true); BeforeWeb?.Invoke(true); if (!Go(c, BuildTarget.WebGL, "web-phone", BuildOptions.None)) return; }
+            Textures(false); BeforeWeb?.Invoke(false); if (!Go(c, BuildTarget.WebGL, "web", BuildOptions.None)) return; WebPack.Run(c, Out + "/web", Quick ? null : Out + "/web-phone");
         }
         // By name, because the class lives in the web module and this file must also compile on a machine without it.
         static void CodeOptimization(string v)

@@ -1,7 +1,7 @@
 # name L gainDb [fx]   (made by audio/fx_all.py)
-chatter_few 22.000 -5.5 fx
-chatter_host 20.000 -15.0 fx
-chatter_many 20.000 -16.7 fx
+chatter_few 18.000 -8.1 fx
+chatter_host 16.000 -15.0 fx
+chatter_many 16.000 -15.9 fx
 city 32.000 -17.8
 coast 34.000 -7.9
 crossing 36.000 -12.1
