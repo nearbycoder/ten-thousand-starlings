@@ -51,7 +51,7 @@ namespace Starlings
         Rect _saWas;
         void Build()
         {
-            Ui.Scale = _builtText = Mathf.Clamp(D.O.TextScale, .85f, 1.5f); Ui.Strong = D.O.HighContrastCues; string f = _focus != null ? _focus.Key : null; _focus = null; _root.Clear(); _leaving.Clear();
+            _builtText = Mathf.Clamp(D.O.TextScale, .85f, 1.5f); Ui.Scale = Mathf.Min(1.6f, _builtText * (Mathf.Min(W, H) < 480 ? 1.2f : 1)); Ui.Strong = D.O.HighContrastCues; string f = _focus != null ? _focus.Key : null; _focus = null; _root.Clear(); _leaving.Clear();
             _safe = Ui.Box().At(_area.x, _area.y, _area.width, _area.height); _play = Ui.Box().Fill(); _pop = Ui.Box().Fill(); _cap = Ui.Box().Fill(); _stage = Ui.Box().Fill(); _veil = Ui.Box().Fill(); _veil.style.backgroundColor = Ui.Plum; _veil.Fade(0); _menu = Ui.Box().Fill();
             _root.With(_pop, _safe, _veil, _menu); _safe.With(_play, _stage, _cap); BuildEvening(); BuildCaptions(); BuildPops();
             string scene = _scene?.Id; _scene = null; if (scene != null) { SetScene(scene); if (_scene != null) { _scene.A = 1; _scene.E.Fade(1); } }

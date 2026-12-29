@@ -98,7 +98,7 @@ namespace Starlings
             float cx = f.CenterX, cy = f.CenterY; if (float.IsNaN(cx) || float.IsNaN(cy)) { cx = 0; cy = 5; }
             float whole = (Mathf.Max(cy, 0) + sy) / 0.82f; view = Mathf.Max(view, Mathf.Min(whole, view * 1.42f)); view = Mathf.Clamp(view, 9f, tall ? 78f : 62f);
 
-            float width = view * Aspect; float speed = Mathf.Clamp01(f.MeanSpeed / Mathf.Max(4f, f.Tuning.MaxSpeed));
+            G.Narrow = Mathf.Clamp01(view * Aspect / Mathf.Max(1f, G.ViewHint * 16f / 9f)); float width = view * Aspect; float speed = Mathf.Clamp01(f.MeanSpeed / Mathf.Max(4f, f.Tuning.MaxSpeed));
             Vector2 want = new Vector2(f.HeadingX * width * 0.15f, f.HeadingY * view * 0.05f) * speed;
             if (D.Lead.Active) want += Vector2.ClampMagnitude(new Vector2(D.Lead.X - cx, D.Lead.Y - cy), view * 0.6f) * 0.16f;
             float dt = Time.deltaTime; _look = _snap ? Vector2.zero : Vector2.SmoothDamp(_look, want, ref _lookV, 0.75f, Mathf.Infinity, Mathf.Max(dt, 1e-4f));
