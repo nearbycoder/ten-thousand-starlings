@@ -37,7 +37,7 @@ pub fn make_bird(kind: u32) -> Bird {
 priv fn starling_shape(kind: u32) -> Bird {
     let s = Bird { kind, tor: [0.150, 0.116, 0.0300, 0.083, 0.0345, 0.006, 0.0555, -0.075, 0.0530, -0.158, 0.0285, -0.212, 1.06, 0.013], tfork: 0.04, tround: 0.16, fair: 0.75, te0: -0.122, wz: 0.074, wx: 0.170, hz: 0.050, tz: -0.052, cz: -0.100, wy: 0.014 }
     if kind == 1u32 { // waxwing: plump, soft, crested
-        return Bird { tor: [0.142, 0.108, 0.0340, 0.076, 0.0390, 0.000, 0.0590, -0.080, 0.0570, -0.165, 0.0300, -0.240, 1.02, 0.014], bill_len: 0.030, bill_w: 0.0105, bill_h: 0.0110, bill_drop: 0.003, eye_z: 0.120, eye_y: 0.021, eye_r: 0.0072, tz0: -0.170, tlen: 0.150, thw: 0.050, crest: 0.058, wz: 0.078, lean: 58.0, head_lean: 4.0, puff: 1.22, ..s }
+        return Bird { tor: [0.142, 0.108, 0.0340, 0.076, 0.0390, 0.000, 0.0590, -0.080, 0.0570, -0.165, 0.0300, -0.240, 1.02, 0.014], bill_len: 0.030, bill_w: 0.0105, bill_h: 0.0110, bill_drop: 0.003, eye_z: 0.120, eye_y: 0.021, eye_r: 0.0072, tz0: -0.170, tlen: 0.150, thw: 0.050, crest: 0.082, wz: 0.078, lean: 58.0, head_lean: 4.0, puff: 1.22, ..s }
     }
     if kind == 2u32 { // swift: a scythe with a small cigar in the middle
         return Bird { tor: [0.110, 0.082, 0.0260, 0.058, 0.0290, 0.004, 0.0420, -0.050, 0.0390, -0.110, 0.0220, -0.165, 0.92, 0.008], bill_len: 0.013, bill_w: 0.0100, bill_h: 0.0060, bill_drop: 0.002, eye_z: 0.090, eye_y: 0.011, eye_r: 0.0066, sx: 0.022, le0: 0.036, te0: -0.052, wx: 0.090, wz: 0.066, hx: 0.170, hz: 0.071, tz: -0.112, jx: 0.120, jz: -0.040, cx: 0.300, cz: -0.004, np: 10u32, ns: 7u32, sharp: 0.62, fw: 1.22, thick: 0.0110, arch: 0.016, tz0: -0.118, tlen: 0.098, thw: 0.036, tfork: 0.42, tn: 5u32, tround: 0.55, leg: 0.012, lean: 74.0, head_lean: 30.0, ..s }

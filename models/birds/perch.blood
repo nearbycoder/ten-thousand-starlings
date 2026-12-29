@@ -29,7 +29,8 @@ priv fn skin(p: Bird, s: [Sp], t: f32, a: f32, sg: f32, off: f32) -> bloodshot.V
     q.c.add(q.u.mul(r.y * 0.6 + (h + off) * cs(g))).add(v(0.0, 0.0, sg * (r.w * k + off) * sn(g)))
 }
 
-pub fn perched(p: Bird, rows: u64, ring: u64) -> bloodshot.Mesh3D {
+pub fn perched(p: Bird, rows0: u64, ring: u64) -> bloodshot.Mesh3D {
+    let rows = if p.kind == 9u32 { rows0 + 12 } else { rows0 }   // the goose's neck has two bends to turn
     let o = bloodshot.Mesh3D {}; let s = spine(p); let bx = p.box2(); let half = ring / 2
     let m = bloodshot.Mesh3D {}; let w = (half + 1) * 2
     for r in 0..rows + 1 { let t = r.to_f32() / rows.to_f32(); let l = p.lz(p.st(t).z)
