@@ -8,3 +8,6 @@ P=(); for d in "$SA"/*.dll; do case "$(basename "$d")" in Starlings.*|Kit.*|*Edi
 src(){ find "$R/unity/Assets/$1" -name '*.cs' -not -path '*/Editor/*' ; }
 "$DN" exec "$CSC" "${base[@]}" -out:"$T/Starlings.Core.dll" $(src Core) | sed "s#$R/##" || exit 1; [ -f "$T/Starlings.Core.dll" ] || exit 1; echo "core ok"; [ "$W" = core ] && exit 0
 "$DN" exec "$CSC" "${base[@]}" "${E[@]}" "${P[@]}" -r:"$T/Starlings.Core.dll" -define:UNITY_7000_0_OR_NEWER,UNITY_2022_1_OR_NEWER,UNITY_6000_0_OR_NEWER,ENABLE_INPUT_SYSTEM${DEFS:+,$DEFS} -out:"$T/Starlings.Game.dll" $(src Game) $(find "$R/unity/Assets/Kit" -name '*.cs' -not -path '*/Editor/*' 2>/dev/null) | sed "s#$R/##"; [ -f "$T/Starlings.Game.dll" ] || exit 1; echo "game ok"
+
+ED2=(); for d in "$ED"/Managed/UnityEngine/*.dll; do ED2+=("-r:$d"); done; PE=(); for d in "$SA"/*.dll; do case "$(basename "$d")" in Starlings.*|Kit.*) ;; *) PE+=("-r:$d");; esac; done
+"$DN" exec "$CSC" "${base[@]}" "${ED2[@]}" "${PE[@]}" -r:"$T/Starlings.Core.dll" -r:"$T/Starlings.Game.dll" -define:UNITY_EDITOR,UNITY_7000_0_OR_NEWER,UNITY_2022_1_OR_NEWER,UNITY_6000_0_OR_NEWER,ENABLE_INPUT_SYSTEM -out:"$T/Starlings.Editor.dll" $(find "$R/unity/Assets/Editor" "$R/unity/Assets/Kit/Editor" -name '*.cs') | sed "s#$R/##"; [ -f "$T/Starlings.Editor.dll" ] && echo "editor ok"

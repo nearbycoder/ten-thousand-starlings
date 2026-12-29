@@ -135,7 +135,7 @@ namespace Starlings.EditorTools
     public sealed class TextureRules : AssetPostprocessor
     {
         static readonly bool Draft = Environment.GetEnvironmentVariable("TTS_DRAFT") == "1";    // the capture copies: no slow compression
-        public override uint GetVersion() => 5;
+        public override uint GetVersion() => 6;
         void OnPreprocessTexture()
         {
             string p = assetPath; if (!p.StartsWith("Assets/Resources/", StringComparison.Ordinal) && !p.StartsWith(ActPacks.Home + "/", StringComparison.Ordinal)) return; bool card = p.Contains("/Cards/") || p.StartsWith(ActPacks.Home), bird = p.Contains("/Birds/"); if (!card && !bird) return;
@@ -147,8 +147,8 @@ namespace Starlings.EditorTools
             ti.maxTextureSize = 2048; ti.textureCompression = Draft ? TextureImporterCompression.Uncompressed : TextureImporterCompression.CompressedHQ;
             if (Draft) return; bool nrm = n.EndsWith("_nrm") || n.EndsWith("_normal"); bool ext = n.EndsWith("_ext");
             // Desktop BC7. Web: crunched DXT for computers, ASTC for phones (the build sets the subtarget and imports again). Relief and extras need fewer pixels than colour: the picture lives in the colour.
-            int small = card ? nrm ? 512 : ext ? 256 : 1024 : col ? 512 : 256; bool phone = EditorUserBuildSettings.webGLBuildSubtarget == WebGLTextureSubtarget.ASTC;
-            ti.SetPlatformTextureSettings(new TextureImporterPlatformSettings { name = "Standalone", overridden = true, maxTextureSize = nrm || ext ? 1024 : 2048, format = ext ? TextureImporterFormat.DXT1 : TextureImporterFormat.BC7, compressionQuality = 50 });
+            int small = card ? nrm ? 512 : ext ? 256 : 1024 : col ? 512 : 256; bool phone = EditorUserBuildSettings.webGLBuildSubtarget == WebGLTextureSubtarget.ASTC; if (p.Contains("/tree/oak") && !ext) small *= 2;    // same limits as tools/fit.py, which makes the final size
+            ti.SetPlatformTextureSettings(new TextureImporterPlatformSettings { name = "Standalone", overridden = true, maxTextureSize = 2048, format = ext ? TextureImporterFormat.DXT1 : TextureImporterFormat.BC7, compressionQuality = 50 });
             ti.SetPlatformTextureSettings(phone ? new TextureImporterPlatformSettings { name = "WebGL", overridden = true, maxTextureSize = small, format = p.Contains("/tree/") || bird && col ? TextureImporterFormat.ASTC_6x6 : TextureImporterFormat.ASTC_8x8, compressionQuality = 50 }
                 : new TextureImporterPlatformSettings { name = "WebGL", overridden = true, maxTextureSize = small, format = ext ? TextureImporterFormat.DXT1Crunched : TextureImporterFormat.DXT5Crunched, crunchedCompression = true, compressionQuality = col ? 60 : 50 });
             ti.SetPlatformTextureSettings(new TextureImporterPlatformSettings { name = "Android", overridden = true, maxTextureSize = small, format = col ? TextureImporterFormat.ASTC_5x5 : ext ? TextureImporterFormat.ASTC_8x8 : TextureImporterFormat.ASTC_6x6, compressionQuality = 50 });
