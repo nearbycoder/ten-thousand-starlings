@@ -21,3 +21,8 @@
 - These two are in the web build only; the four downloads of v1.0.0 were not built again for them.
 - Measured again on the finished build: the same blind path still ends at 3 birds in 30 seconds on 360x800, as before. The change is right in the rules, but no gain is shown for the first half minute.
 - The page keeps the previous build's act files next to the new ones, so that somebody in the middle of a game does not meet a missing file.
+
+## 29 Dec, v1.0.1
+- A new version number, so that the files under v1.0.0 stay what they are. Android versionCode 10001, same key as 1.0.0 (certificate SHA-256 begins 94db98f3).
+- Same rules and pictures as the last web build, plus one fix: the page after time away. With a real mid-game save, a phone held sideways showed neither of the two choices and an upright one cut the second. On phones the time away is now the heading, the question is left out and the choices are flat, so both are in sight.
+- The web build is made again as well, because that page is game code.

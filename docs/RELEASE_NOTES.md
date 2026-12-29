@@ -7,7 +7,7 @@ Play in the browser: https://nearbycoder.github.io/ten-thousand-starlings/play/
 - **Linux** (x86-64): unpack and run `TenThousandStarlings.x86_64`.
 - **Android** (ARM64): install the APK. Your phone asks you to allow installs from the browser or file app you used.
 
-**In this build (29 December, afternoon):** larger and stronger small text, above all on phones. The evening's count fits its page. Empty nests glow, so you can find your first perch. More happens in the first minute on a phone. No cloud cuts through the oak any more, and the sky no longer smears above the horizon. Lamps and windows glow, wet mud shines. The browser version is a smaller download.
+**New in 1.0.1:** the opening fades in plainly instead of leaving a grey brush stroke across the picture. On narrow screens, birds far outside the view no longer hold back new ones. After time away, a phone shows both ways back into the game without scrolling. No price stands in the text at the tree on small phones any more. Your save from 1.0.0 carries on: on Android, install over the old version; on a computer, start the new one.
 
 The apps are not signed with paid certificates, which is why each system asks once. `SHA256SUMS.txt` lists the checksums.
 
