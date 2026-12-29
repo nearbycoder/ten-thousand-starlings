@@ -27,7 +27,7 @@ for x,z,f in ((4.6,8.5,False),(33.0,9.4,True),(69.8,9.2,False),(110.4,9.8,True),
 ST=(48,57,66,75,84,93)                     # the six lamps of the high street; the rules use the same numbers
 for x in ST: add("lamp",x,Q,4.0,1.667,tag="lamp")
 for x in (11.0,26.0,106.0,161.0,174.0): add("lamp",x,Q,6.8,1.5,tag="lamp")
-add("phonebox",87.6,Q,8.2,1.5); add("phonebox",24.0,Q,9.4,1.5)
+add("phonebox",85.95,Q,8.2,1.5); add("phonebox",24.0,Q,9.4,1.5)
 add("bench",53.2,Q,3.9,3.4,tag="maud")
 add("poles",-9,Q,17,18,repeat=3); add("poles",158,Q,17,18,repeat=3)
 for x,z in ((57,4.1),(75,4.1),(84,4.12)): add("starlight",x,7.1,z,18.0,sway=.3,shadow=False)     # one swag from lamp to lamp; the last two lie over each other between 75 and 84
@@ -60,7 +60,7 @@ for x,r in ((47.3,4.6),(53.5,4.6),(60.0,4.6),(66.2,4.6),(88.2,4.4),(94.0,4.4),(1
 for x in (73.2,75.8,78.4,81.6): lamp(x,Q+1.9,11.0,3.6,1,"pub")
 for x,y in ((31.8,8.1),(38.0,8.7),(44.2,8.1)): lamp(x,y,2.2,3.6,1,"bridge")
 for x in (121.5,143.5): lamp(x,5.5,3.4,4.2,1,"viaduct")
-lamp(13.6,4.7,2.6,3.2,1,"lock"); lamp(87.6,Q+1.4,7.8,2.6,.8,"phone"); lamp(24.0,Q+1.4,9.0,2.6,.8,"phone"); lamp(172,14.5,39,7,1,"clock")
+lamp(13.6,4.7,2.6,3.2,1,"lock"); lamp(85.95,Q+1.4,7.8,2.6,.8,"phone"); lamp(24.0,Q+1.4,9.0,2.6,.8,"phone"); lamp(172,14.5,39,7,1,"clock")
 LETTERED={"town/"+n for n in ("viaduct2","narrowboat2","narrowboat","pub","mill","terrace","terrace2","phonebox")}
 for l in L: assert not (l["card"] in LETTERED and (l["flip"] or l["repeat"]>1)), "backwards lettering: "+l["card"]
 assert len(P)<=48, "the game keeps 48 lamps"

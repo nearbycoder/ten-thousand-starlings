@@ -20,7 +20,7 @@ priv fn card_phone(mut k: Kit) {
     let red = v(0.50, 0.024, 0.018)
     k.ink(0.06, 0.06, 0.062); k.bb(PAINT, -0.50, 0.0, -0.5, 0.50, 0.10, 0.50, 0.02)
     // lit cream boards, darker where the sides turn towards us
-    k.white(); k.pic(LIT, -0.36, 0.32, 0.36, 2.02, 0.36, 1.7, 0.7, 16.0, 6.0, false)
+    k.white(); k.pic(LIT, -0.36, 0.32, 0.36, 2.02, 0.36, 0.8, 10.8, 32.0, 16.0, false); k.el(BULB, 0.0, 1.985, 0.38, 0.085, 0.022, 0.02)
     k.ink(0.30, 0.17, 0.085); k.bx(FLAT, -0.36, 0.32, 0.360, -0.300, 2.02, 0.362); k.bx(FLAT, 0.300, 0.32, 0.360, 0.36, 2.02, 0.362); k.ink(0.24, 0.14, 0.075); k.bx(FLAT, -0.36, 0.32, 0.360, 0.36, 0.50, 0.3625)
     // the notice nobody reads, the black board, the coin box, a dial, the handset on its hook, two directories
     k.ink(0.70, 0.65, 0.50); k.bx(FLAT, -0.22, 1.74, 0.36, 0.20, 1.95, 0.364); k.ink(0.40, 0.05, 0.035); k.bx(FLAT, -0.19, 1.905, 0.36, 0.13, 1.928, 0.365); k.ink(0.16, 0.13, 0.11); for i in 0..5 { k.bx(FLAT, -0.19, 1.875 - 0.026 * i.to_f32(), 0.36, 0.16 - 0.09 * rnd(i + 31), 1.882 - 0.026 * i.to_f32(), 0.365) }
