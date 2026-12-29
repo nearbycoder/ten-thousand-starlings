@@ -62,7 +62,7 @@ Shader "Starlings/Bird"
         o.ws = float4(w, perched > 0.5 ? px * 2.3 : px);
         o.id = float4(b.kind, b.seed, perched > 0.5 ? 0 : b.shade, perched);
         float behind = BehindLuma(b.pos), dens = perched > 0.5 ? 0 : FlockDensity(b.pos.xy);
-        o.lit = float4(saturate(behind * 2.6), saturate(dens), max(smoothstep(0.038, 0.022, behind * (0.82 + 0.36 * b.seed)), smoothstep(0.17, 0.07, behind) * saturate(_SunCol.a)), abs(i.p.x) * 2);
+        o.lit = float4(saturate(behind * 2.6), saturate(dens), max(smoothstep(0.038, 0.022, behind * (0.82 + 0.36 * b.seed)), smoothstep(0.17, 0.07, behind) * saturate(max(_SunCol.a, _LampCol.a * 0.9))), abs(i.p.x) * 2);
         o.uv = i.uv; o.col = i.col.rgb; o.cs = TransformWorldToHClip(w);
         return o;
     }
@@ -152,7 +152,8 @@ Shader "Starlings/Bird"
                 float small = 1 - big;
                 c *= lerp(1, 0.42, ink * small * 0.9);
                 float edge = 1 - smoothstep(0.05, 0.55, dens);
-                float3 glow = (_SkyHor.rgb * 0.55 + _AmbTop.rgb * 0.5 + _SunCol.rgb * 0.05 + _LampCol.rgb * 0.008 + night * float3(0.15, 0.17, 0.22));      // after sunset the moon finds them: silver on dark, never lost
+                float3 glow = (_SkyHor.rgb * 0.55 + _AmbTop.rgb * 0.5 + _SunCol.rgb * 0.05 + _LampCol.rgb * 0.008 + night * float3(0.15, 0.17, 0.22)
+                    + _LampCol.rgb * _LampCol.a * (1 - 0.6 * night) * (0.012 + 0.050 * exp(-max(ws.y, 0) * 0.09)));   // street lamps light them from below      // after sunset the moon finds them: silver on dark, never lost
                 c += glow * lift * (0.22 + 0.34 * saturate(N.y * 0.7 + 0.3) + 0.40 * pow(1 - nv, 2)) * lerp(2.3, 0.55, big) * lerp(1, 0.62, saturate(dens));
                 c += _SkyHor.rgb * ink * small * edge * 0.045;                                          // the thin edge of the flock lets a little sky in
                 c *= inside * shut;

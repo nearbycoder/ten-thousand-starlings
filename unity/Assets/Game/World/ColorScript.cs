@@ -64,14 +64,14 @@ namespace Starlings
         static Light0[] Town()
         {
             var a = new Light0 { T = 0, Hor = C("ffb070", 1.25f), Mid = C("c98aa0", 0.74f), Zen = C("5a6796", 0.46f), Glow = C("ff9c50", 1.4f), Sun = C("ffa35c", 2.6f), CloudLit = C("ffb890", 1.25f), CloudDark = C("7a6f9c", 0.62f),
-                AmbTop = C("8a92bc", 0.52f), AmbBot = C("8a5e58", 0.36f), Fog = C("c08a94", 0.50f), Water = C("20283c", 0.42f), Lamp = C("ffa040", 3.0f), SunEl = 5.0f, SunAz = -10, SunSize = 0.030f,
+                AmbTop = C("8a92bc", 0.70f), AmbBot = C("9a6656", 0.52f), Fog = C("c08a94", 0.50f), Water = C("20283c", 0.42f), Lamp = C("ffa040", 3.0f), SunEl = 5.0f, SunAz = -10, SunSize = 0.030f,
                 FogDens = 0.0080f, FogFall = 0.050f, FogStart = 8, FogMax = 0.90f, Cover = 0.55f, Lamps = 0.32f, Exposure = 1.08f, Swell = 0.0f, Foam = 0.04f, Rain = 0, Shaft = 0.9f, Wind = 0.25f, Mist = 0.40f, Sat = 1.06f };
             var b = a; b.T = 0.34f; b.Hor = C("f58060", 1.05f); b.Mid = C("93639a", 0.52f); b.Zen = C("3a4478", 0.33f); b.Glow = C("ff6c40", 1.3f); b.Sun = C("ff8450", 2.2f); b.CloudLit = C("f98a78", 1.05f); b.CloudDark = C("5a4f8a", 0.52f);
-            b.AmbTop = C("717cb4", 0.44f); b.AmbBot = C("6e4a5c", 0.32f); b.Fog = C("90678c", 0.36f); b.SunEl = 2.4f; b.SunAz = -12; b.Lamps = 0.8f; b.Exposure = 1.18f; b.Mist = 0.5f;
+            b.AmbTop = C("7480b8", 0.70f); b.AmbBot = C("8a5a5c", 0.54f); b.Fog = C("90678c", 0.36f); b.SunEl = 2.4f; b.SunAz = -12; b.Lamps = 0.8f; b.Exposure = 1.18f; b.Mist = 0.5f;
             var c = b; c.T = 0.66f; c.Hor = C("9a5c8c", 0.60f); c.Mid = C("4c4384", 0.33f); c.Zen = C("1e2656", 0.24f); c.Glow = C("d0608a", 0.55f); c.Sun = C("d887a8", 0.8f); c.CloudLit = C("a8709c", 0.55f); c.CloudDark = C("38386e", 0.36f);
-            c.AmbTop = C("5c68a8", 0.38f); c.AmbBot = C("463c5c", 0.27f); c.Fog = C("544a7c", 0.26f); c.Water = C("10162a", 0.32f); c.SunEl = -1.6f; c.Stars = 0.25f; c.Lamps = 1f; c.Rain = 0.35f; c.Exposure = 1.32f; c.Shaft = 0.35f;
+            c.AmbTop = C("606cb0", 0.60f); c.AmbBot = C("5a4866", 0.44f); c.Fog = C("544a7c", 0.26f); c.Water = C("10162a", 0.32f); c.SunEl = -1.6f; c.Stars = 0.25f; c.Lamps = 1f; c.Rain = 0.35f; c.Exposure = 1.32f; c.Shaft = 0.35f;
             var d = c; d.T = 1f; d.Hor = C("5a5590", 0.42f); d.Mid = C("2e3270", 0.25f); d.Zen = C("121a40", 0.19f); d.Glow = C("8c86c8", 0.35f); d.Sun = C("aab4ee", 0.85f); d.CloudLit = C("7c78b4", 0.36f); d.CloudDark = C("191c3c", 0.20f);
-            d.AmbTop = C("5562a8", 0.35f); d.AmbBot = C("352f50", 0.25f); d.Fog = C("3c3b6c", 0.21f); d.Water = C("0b1022", 0.28f); d.SunEl = 10; d.SunAz = 12; d.SunSize = 0.022f; d.Moon = 1; d.Stars = 0.6f; d.Rain = 0.15f; d.Exposure = 1.42f;
+            d.AmbTop = C("5866b0", 0.54f); d.AmbBot = C("443a5e", 0.38f); d.Fog = C("3c3b6c", 0.21f); d.Water = C("0b1022", 0.28f); d.SunEl = 10; d.SunAz = 12; d.SunSize = 0.022f; d.Moon = 1; d.Stars = 0.6f; d.Rain = 0.15f; d.Exposure = 1.42f;
             return new[] { a, b, c, d };
         }
         // The Front. A pale gold break under a blue storm, teal sea, white chalk.
