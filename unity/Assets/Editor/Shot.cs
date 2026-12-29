@@ -118,6 +118,13 @@ namespace Starlings.EditorTools
             d.Script = Path_(d, a.Get("lead", "still"), a.Flag("gather"));
             float t = Mathf.Max(0.07f, a.Float("t", 4f)); int steps = Mathf.CeilToInt(t * 30f); Time.captureDeltaTime = 1f / 30f;
             for (int i = 0; i < steps; i++) { if (i == 2 && a.Has("cam")) d.Rig.Snap(); yield return 0; if (d.Hud && i == 1) Target(d, w, h, hud); }
+            if (a.Has("video"))     // video=8 fps=30: a film next to the picture, every frame drawn in full however long it takes
+            {
+                int fps = Mathf.Clamp(a.Int("fps", 30), 10, 60), n = Mathf.CeilToInt(a.Float("video", 4f) * fps); string mp4 = Path.ChangeExtension(png, ".mp4"); Directory.CreateDirectory(Path.GetDirectoryName(mp4)); Texture2D fr = null; Time.captureDeltaTime = 1f / fps;
+                var ff = Process.Start(new ProcessStartInfo("/opt/homebrew/bin/ffmpeg", $"-y -loglevel error -f rawvideo -pix_fmt rgba -s {w}x{h} -r {fps} -i - -vf vflip -c:v libx264 -preset fast -crf 14 -pix_fmt yuv420p \"{mp4}\"") { UseShellExecute = false, RedirectStandardInput = true });
+                for (int i = 0; i < n; i++) { yield return 0; if (!a.Flag("curtain")) d.Curtain.Clear(); fr = Grab(d, w, h, hud, fr); var raw = fr.GetRawTextureData(); ff.StandardInput.BaseStream.Write(raw, 0, raw.Length); }
+                ff.StandardInput.Close(); ff.WaitForExit(); _log.AppendLine($"{mp4}  {n} frames"); Time.captureDeltaTime = 1f / 30f;
+            }
             Texture2D pic = null, sheet = null; int cols = Mathf.CeilToInt(Mathf.Sqrt(frames)); if (frames == 12) cols = 4; int rows = (frames + cols - 1) / cols;
             for (int f = 0; f < frames; f++)
             {

@@ -11,6 +11,7 @@
 #   x=60 y=8     put the flock here                       cam=60,8,20  hold the camera: focus x, focus y, view height
 #   lead=still|circle|sweep|figure8|flick|gather|none|X,Y the hand that leads       gather=1 hold it tight
 #   frames=12 every=0.1   a contact sheet for motion (640x360 cells unless size= is given)
+#   video=8 fps=30       also a film (<name>.mp4) of that many seconds after t
 #   crop=0.4,0.3,0.2,0.2  keep only this part (left, bottom, width, height, 0..1)
 #   hud=1        with the HUD       quality=low|medium|high|ultra       text=1.3 text size    calm=1 reduced motion
 #   lab=6:0,4:0  switch techniques off (0 Noise 1 NormalMap 2 Roughness 3 AO 4 SoftShadows 5 Subsurface 6 PlanarReflection 7 Caustics 8 FresnelRim 9 VolumetricFog 10 Bloom 11 ACES), lab=none
