@@ -27,11 +27,10 @@ CARDS = {
 def options(kw):
     d = dict(stroke=1., detail=1., relief=1., ragged=1.1, jitter=1., angle=None, gain=1., sat=1.06, seed=1); d.update({k: v for k, v in kw.items() if k in d}); return argparse.Namespace(**d)
 def trace(d, w, h):
-    """Both passes under the same soft sky: 0 is the paint, 1 the same shapes coloured (light given off, light let through, 1)."""
-    for m in (0, 1):
-        env = dict(os.environ, TTS_WILD=f'{d}/{m}.bin', BLOODSHOT_AOV='diffuse' if m else 'diffuse,normal,depth,roughness', BLOODSHOT_AOV_DIR=f'{d}/{"am"[m]}')
-        r = subprocess.run(HEAVY + [f'{BS}/target/marshwild', '--size', f'{w}x{h}', '--scale', '1', '--still', f'{d}/{m}.png', '--at', 'f0'], cwd=BS, env=env, capture_output=True, text=True)
-        if r.returncode: sys.exit(r.stdout[-800:] + r.stderr[-1500:])
+    """Both passes under the same soft sky: 0 is the paint, 1 the same shapes coloured (light given off, light let through, 1). One visit to the queue for the two."""
+    sh = ' && '.join(f'TTS_WILD="$D/{m}.bin" BLOODSHOT_AOV={"diffuse" if m else "diffuse,normal,depth,roughness"} BLOODSHOT_AOV_DIR="$D/{"am"[m]}" ./target/marshwild --size {w}x{h} --scale 1 --still "$D/{m}.png" --at f0' for m in (0, 1))
+    r = subprocess.run(HEAVY + ['bash', '-c', sh], cwd=BS, env=dict(os.environ, D=d), capture_output=True, text=True)
+    if r.returncode: sys.exit(r.stdout[-800:] + r.stderr[-1500:])
 def cover(S, W, H, k=5):
     """How much of every finished pixel the shapes fill, from their own outlines: thinner than a ray can say."""
     x0, y0, x1, y1 = S.b; im = np.zeros((H * k, W * k), np.uint8); sx, sy = W * k / (x1 - x0), H * k / (y1 - y0)

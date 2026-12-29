@@ -74,7 +74,7 @@ weather() {
     lockgate) w="--soot .45 --damp 1.2 --moss .8 --salt .1";;
     *) return;;
   esac
-  "$py" "$here/weather.py" "$o/paint" "$x0,$y0,$x1,$y1" $w
+  "$py" "$here/weather.py" "$o/paint" " $x0,$y0,$x1,$y1" $w
 }
 finish() {
   frame "$1"; weather "$1"; cd "$root" || exit 1; s=$size; [ -n "${QUICK:-}" ] && s=$((size/2))

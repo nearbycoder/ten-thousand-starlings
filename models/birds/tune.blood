@@ -60,6 +60,7 @@ pub fn tune_bird(mut p: bloodshot.FilmParams, move b0: Bird) -> Bird fails { blo
     b.feet = num(mut p, "feet", b.feet)?
     b.shut = num(mut p, "shut", b.shut)?
     b.bunch = num(mut p, "bunch", b.bunch)?
+    b.neck_up = num(mut p, "neck_up", b.neck_up)?
     b.tipc = num(mut p, "tipc", b.tipc)?
     b.fair = num(mut p, "fair", b.fair)?
     b.lean = num(mut p, "lean", b.lean)?
