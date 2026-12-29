@@ -8,10 +8,11 @@ namespace Starlings
     /// It steps down soon when frames are late, up only after a long calm stretch, and never up again to a tier that has already failed today.
     public sealed class QualityGovernor
     {
-        readonly Director D; float _slow, _fast, _wait = 6f; int _ceiling = 3; float _avg = 0.016f; float _scale = 1f;
+        readonly Director D; float _slow, _fast, _wait = 6f; int _ceiling = 3; float _avg = 0.016f; int _crawl; float _scale = 1f;
         public QualityGovernor(Director d) { D = d; }
         static readonly int[] Caps = { 1200, 3000, 6000, 10000 };
-        public int Cap(Quality q) => Caps[(int)q];
+        public int Cap(Quality q) => Mathf.Clamp(D.Args.Int("cap", Test), 1, Caps[(int)q]);
+        public int Test = 10000;                      // the autopilot in a hurry draws fewer birds; the rules count them all the same
         public bool Automatic => D.O.QualityChoice < 0 && !D.Args.Has("quality") && !D.Args.Has("shot");
         public float FrameMs => _avg * 1000f;
 
@@ -35,7 +36,7 @@ namespace Starlings
         public void Apply(Quality q)
         {
             int i = (int)q; if (QualitySettings.GetQualityLevel() != i && QualitySettings.names.Length > i) QualitySettings.SetQualityLevel(i, true);
-            if (D.G != null) D.G.VisibleCap = Caps[i];
+            if (D.G != null) D.G.VisibleCap = Cap(q);
             bool phone = Application.isMobilePlatform; int fps = D.Args.Int("fps", 0);
             if (!Application.isBatchMode) { QualitySettings.vSyncCount = fps > 0 || phone ? 0 : 1; Application.targetFrameRate = fps > 0 ? fps : phone ? 60 : -1; }
             _scale = 1f; Scale(); _slow = _fast = 0; _wait = 4f;
@@ -51,7 +52,9 @@ namespace Starlings
         public void Tick(float real)
         {
             if (Screen.width != _w || Screen.height != _h) { _w = Screen.width; _h = Screen.height; Scale(); }
-            if (D.Hidden || !D.Focused || real <= 0 || real > 0.5f || D.Speed != 1f || Application.isBatchMode) return;
+            if (D.Hidden || !D.Focused || real <= 0 || D.Speed != 1f || Application.isBatchMode) return;
+            // One long frame is a hiccup (a tab coming back, a level going up). Five in a row is a machine on its knees, and that is when stepping down matters most.
+            if (real > 0.5f) { if (++_crawl < 5) return; real = 0.5f; _avg = Mathf.Max(_avg, 0.1f); } else _crawl = 0;
             _avg = Mathf.Lerp(_avg, real, 0.04f); if (_wait > 0) { _wait -= real; return; } if (!Automatic || D.Curtain.Holding) return;
             bool phone = Application.isMobilePlatform || WebPage.Mobile; float late = phone ? 1f / 28f : 1f / 47f, easy = phone ? 1f / 50f : 1f / 57f;
             if (_avg > late) { _slow += real; _fast = 0; } else if (_avg < easy) { _fast += real; _slow = Mathf.Max(0, _slow - real * 2); } else { _slow = Mathf.Max(0, _slow - real); _fast = 0; }

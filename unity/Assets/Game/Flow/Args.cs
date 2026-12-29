@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Starlings
 {
     /// Parameters from the address bar (?act=city&flock=8000), the command line (act=city flock=8000) or a capture line.
-    /// act flock dusk phase seed shot autoplay speed quality mute nohud nosave lab=6:0
+    /// act flock dusk phase seed shot autoplay speed quality mute nohud nosave limit cap lab=6:0
     public sealed class Args
     {
         readonly Dictionary<string, string> _d = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -16,7 +16,7 @@ namespace Starlings
             foreach (var w in Line.Split(new[] { ' ', '&', '\t', '\n' }, StringSplitOptions.RemoveEmptyEntries))
             { int i = w.IndexOf('='); if (i < 0) _d[w] = "1"; else _d[w.Substring(0, i)] = Uri.UnescapeDataString(w.Substring(i + 1)); }
         }
-        static readonly HashSet<string> Known = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "act", "flock", "dusk", "phase", "seed", "shot", "autoplay", "speed", "quality", "mute", "nohud", "hud", "nosave", "lab", "fps", "calm", "text" };
+        static readonly HashSet<string> Known = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "act", "flock", "dusk", "phase", "seed", "shot", "autoplay", "speed", "quality", "mute", "nohud", "hud", "nosave", "lab", "fps", "calm", "text", "limit", "cap" };
         public static Args FromEnvironment()
         {
             string line = "";

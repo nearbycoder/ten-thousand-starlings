@@ -53,9 +53,13 @@ Shader "Starlings/World/Card"
                 float2 m = uv * _Size.xy; float s = _Size.w * 31; tr = 0;
                 if (_Opt.z < 1.5)
                 {
-                    float x = m.x + s * 40; float top = 0.42 + 0.34 * (PNoiseLod(float2(x * 0.0016, s), 0).r - 0.4) + 0.10 * (PNoiseLod(float2(x * 0.0045, s + 0.3), 0).g - 0.4) + 0.05 * PNoiseLod(float2(x * 0.03, s + 0.6), 0).g; top *= saturate(min(uv.x, 1 - uv.x) * 5) * 0.6 + 0.4;
-                    float a = saturate((top - uv.y) * _Size.y * 5); float4 d = PDabs(m * 0.05); n.xy = (d.rg - 0.5) * 1.3 + float2(0, 0.35 * exp(-(top - uv.y) * 6));
-                    return float4(lerp(float3(0.10, 0.13, 0.13), float3(0.24, 0.22, 0.16), d.a) * (0.8 + 0.5 * uv.y), a);
+                    // low wooded rises: one long slow line, the round heads of trees along it, both ends let down to nothing
+                    float x = m.x + s * 40, H = min(_Size.y, _Size.x * 0.10), end = smoothstep(0, 0.22, uv.x) * smoothstep(1, 0.78, uv.x);
+                    float slow = PNoiseLod(float2(x * 0.0011, s), 3).r, wood = PNoiseLod(float2(x * 0.0022, s + 0.3), 3).g;
+                    float k = 0.5 + 0.004 * _Size.x, u = x / k, cell = floor(u), r0 = PHash(float2(cell, s)), f = frac(u) - 0.5; float crown = sqrt(saturate(1 - f * f * 3.4)) * (0.55 + 0.45 * r0) * smoothstep(0.30, 0.52, wood);
+                    float top = (H * (0.08 + 0.34 * slow) + crown * k * 0.42) * end;
+                    float a = saturate((top - m.y) * 3 / max(k * 0.25, 0.3)) * step(0.02, end); float4 d = PDabs(float2(m.x, m.y * 1.6) * 0.035); n.xy = (d.rg - 0.5) * 0.7 + float2(f * 0.5 * crown, 0.25 * exp(-(top - m.y)));
+                    return float4(lerp(float3(0.075, 0.095, 0.090), float3(0.15, 0.145, 0.105), d.a) * (0.85 + 0.35 * saturate(m.y / max(top, 0.1))), a);
                 }
                 float a2 = 0, sh = 0;
                 [unroll] for (int k = 0; k < 3; k++)
@@ -63,7 +67,7 @@ Shader "Starlings/World/Card"
                     float w = 0.16 + k * 0.07; float x = m.x / w + s + k * 17.3; float id = floor(x), h = PHash(float2(id, k + s)); float lean = (h - 0.5) * 1.1; float fx = frac(x + lean * uv.y * uv.y * 2) - 0.5; float H = 0.45 + 0.55 * h; float t = uv.y / H;
                     float th = 0.20 * (1 - t * 0.75) + 0.30 * smoothstep(0.80, 0.86, t) * smoothstep(1.0, 0.93, t); float c = step(abs(fx), th) * step(t, 1); if (c > a2) { a2 = c; sh = h; }
                 }
-                tr = 0.7; n.xy = float2((sh - 0.5) * 1.2, 0.2); return float4(lerp(float3(0.20, 0.15, 0.07), float3(0.46, 0.35, 0.17), sh) * (0.35 + 0.8 * uv.y), a2);
+                tr = 0.5 * smoothstep(0.35, 0.95, uv.y); n.xy = float2((sh - 0.5) * 1.2, 0.2); return float4(lerp(float3(0.075, 0.055, 0.032), float3(0.17, 0.12, 0.062), sh) * (0.35 + 0.8 * uv.y), a2);
             }
             float4 frag(V i) : SV_Target
             {
@@ -76,6 +80,9 @@ Shader "Starlings/World/Card"
                     {
                         float4 m = SAMPLE_TEXTURE2D_BIAS(_Nrm, sampler_Nrm, i.uv, lod); float3 e = SAMPLE_TEXTURE2D_BIAS(_Ext, sampler_Ext, i.uv, lod).rgb;
                         n.xy = (m.rg * 2 - 1); if (_Size.z < 0) n.x = -n.x; n.z = sqrt(saturate(1 - dot(n.xy, n.xy))) + 0.05; rough = m.b; ao = m.a; em = e.r * step(_Anim.x, 0.15); tr = e.g; hgt = e.b;
+                        // reeds and leaves: dark warm stems, light only towards the tips. A bleached picture is brought back to straw
+                        float leaf = step(0.3, _Anim.x) * smoothstep(0.25, 0.6, tr), low = min(c.r, min(c.g, c.b)); float up = smoothstep(0.15, 0.95, i.uv.y);
+                        c.rgb = lerp(c.rgb, float3(0.200, 0.135, 0.070) * (0.35 + 0.95 * hgt) * lerp(0.6, 1.25, frac(low * 7.3)), leaf * smoothstep(0.30, 0.62, low)); c.rgb *= lerp(1, 0.40 + 0.60 * up, leaf); tr *= lerp(1, 0.15 + 0.85 * up * up, leaf);
                     }
                 }
                 #if defined(SHADER_API_GLES3) || 1

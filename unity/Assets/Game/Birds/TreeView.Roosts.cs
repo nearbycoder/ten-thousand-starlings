@@ -200,7 +200,7 @@ namespace Starlings
             {
                 float sway = (Mathf.Sin(time * 1.1f + sd) * 7f + Mathf.Sin(time * 2.7f + sd * 3) * 2.5f) * wind;
                 if (open) { float nh = Mathf.Clamp(h * 0.62f, 0.38f, 0.8f); DrawSmall(nest, new Vector3(c.x, c.y - nh * 0.16f, c.z + 0.02f), nh, sway * 0.25f, s, Mathf.Lerp(0.72f, 1.25f, Mathf.Max(r, foc ? 1 : 0)), false); if (nest == null) Mark(CellRing, c.x, c.y + 0.1f, 0.5f, 0.3f, sway * 0.02f, new Color(0.30f, 0.20f, 0.11f), 0.9f * s, 0); }
-                else { DrawSmall(feather, new Vector3(c.x, c.y + 0.04f, c.z), foc ? 1.05f : 0.95f, sway, s * 0.92f, foc ? 1.3f : 0.9f, true); if (feather == null) Mark(CellLeaf, c.x, c.y - 0.4f, 0.12f, 0.5f, sway * 0.02f, new Color(0.2f, 0.18f, 0.18f), 0.8f * s, 0); }
+                else { DrawSmall(feather, new Vector3(c.x, c.y + 0.04f, c.z), foc ? 0.95f : 0.66f, sway, s * (foc ? 0.95f : 0.62f), foc ? 1.25f : 0.72f, true); if (feather == null) Mark(CellLeaf, c.x, c.y - 0.4f, 0.12f, 0.5f, sway * 0.02f, new Color(0.2f, 0.18f, 0.18f), 0.8f * s, 0); }
             }
             if (r > 0.02f)
             {

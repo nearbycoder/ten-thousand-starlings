@@ -31,9 +31,14 @@ namespace Starlings
                 var f = Resources.Load<Font>("Fonts/" + files[i]); if (f == null) { Debug.LogWarning("UI font missing: " + files[i]); continue; }
                 FontAsset a = null; try { a = FontAsset.CreateFontAsset(f, 80, 12, GlyphRenderMode.SDFAA, 1024, 1024, AtlasPopulationMode.Dynamic, true); } catch (Exception e) { Debug.LogException(e); }
                 if (a == null) { fonts[i] = FontDefinition.FromFont(f); continue; }
-                a.hideFlags = HideFlags.DontSave; a.name = files[i]; keep.Add(a); if (i == 0) serif = a; else if (serif != null) a.fallbackFontAssetTable = new List<FontAsset> { serif };
+                a.hideFlags = HideFlags.DontSave; a.name = files[i]; keep.Add(a); if (i == (int)Face.Hand) Comma(a); if (i == 0) serif = a; else if (serif != null) a.fallbackFontAssetTable = new List<FontAsset> { serif };
                 fonts[i] = FontDefinition.FromSDFFont(a);
             }
+        }
+        /// Her comma stands far away from the figures in the font file: 8 ,006. Pull it in on both sides.
+        static void Comma(FontAsset a)
+        {
+            try { if (!a.TryAddCharacters(",") || !a.characterLookupTable.TryGetValue(',', out var c) || c.glyph == null) return; var m = c.glyph.metrics; float em = a.faceInfo.pointSize; c.glyph.metrics = new UnityEngine.TextCore.GlyphMetrics(m.width, m.height, m.horizontalBearingX - em * .11f, m.horizontalBearingY, m.horizontalAdvance - em * .17f); } catch (Exception e) { Debug.LogException(e); }
         }
         public static FontDefinition Font(Face f) => fonts[(int)f];
 
@@ -45,6 +50,8 @@ namespace Starlings
         /// Words laid straight on the painting, with a soft painted shadow so they can be read on any sky.
         public static Label Over(string s, float size, Color c, Face face = Face.Text, TextAnchor at = TextAnchor.UpperLeft, bool wrap = true) => T(s, size, c, face, at, wrap).Soft();
         public static Label Soft(this Label l, float a = .82f) { float s = l.style.fontSize.value.value; l.style.textShadow = new TextShadow { offset = new Vector2(0, Mathf.Max(1, s * .045f)), blurRadius = Mathf.Clamp(s * .22f, 3, 14), color = Plum.A(Strong ? 1 : a) }; return l; }
+        /// The handwriting is one thin line. On the painting it is written with a fuller pen.
+        public static Label Full(this Label l) { l.style.unityFontStyleAndWeight = FontStyle.Bold; return l; }
         /// Shrinks a line that would not fit in its parent. Never grows it.
         public static Label Fit(this Label l, float room = 0)
         {

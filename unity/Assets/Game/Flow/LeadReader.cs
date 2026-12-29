@@ -30,7 +30,7 @@ namespace Starlings
             {
                 if (kb.aKey.isPressed || kb.leftArrowKey.isPressed) keys.x -= 1; if (kb.dKey.isPressed || kb.rightArrowKey.isPressed) keys.x += 1;
                 if (kb.sKey.isPressed || kb.downArrowKey.isPressed) keys.y -= 1; if (kb.wKey.isPressed || kb.upArrowKey.isPressed) keys.y += 1;
-                space = kb.spaceKey.isPressed; if (keys != Vector2.zero) Use(LeadDevice.Keys); if (kb.anyKey.wasPressedThisFrame) AnyPress = true;
+                space = kb.spaceKey.isPressed; if (keys != Vector2.zero || space && !_seen) Use(LeadDevice.Keys); if (kb.anyKey.wasPressedThisFrame) AnyPress = true;
             }
             Vector2 stick = Vector2.zero; bool grip = false;
             if (pad != null)

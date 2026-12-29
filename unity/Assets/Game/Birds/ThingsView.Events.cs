@@ -16,11 +16,11 @@ namespace Starlings
                 case EventKind.BirdsJoined:
                     {   // a chirp you can see, a curl of light up into the flock
                         int n = Mathf.Clamp((int)e.Value, 1, 40); if (T - joinAt < .05f && n < 3) { Scatter(x, y, 3, 3, .10f * U, .7f, FxCanvas.Spark, Cream.FxK(1.3f), Mo.Pull | Mo.Along, .55f, 0); break; } joinAt = T; float k = 1 + Mathf.Log(n, 2) * .22f;
-                        Do(Gk.ChirpRing, x, y, 1.7f * U * k, .13f * U, .85f, Cream.FxK(1.15f), .35f); int curls = Mathf.Min(1 + n / 4, 5); for (int i = 0; i < curls; i++) Do(Gk.Curl, x + RS() * .5f, y + RS() * .5f, 1.8f * U * k, .12f * U, 1.05f + R01() * .3f, (i & 1) == 0 ? Gold.FxK(1.35f) : Cream.FxK(1.2f), .5f, 0, 0, i * .07f);
+                        Do(Gk.ChirpRing, x, y, 1.5f * U * k, .055f * U, .85f, Cream.FxA(.65f), .35f); int curls = Mathf.Min(1 + n / 4, 5); for (int i = 0; i < curls; i++) Do(Gk.Curl, x + RS() * .5f, y + RS() * .5f, 1.8f * U * k, .12f * U, 1.05f + R01() * .3f, (i & 1) == 0 ? Gold.FxK(1.35f) : Cream.FxK(1.2f), .5f, 0, 0, i * .07f);
                         Scatter(x, y, 6 + n / 2, 3.4f * U, .11f * U, .9f, FxCanvas.Spark, Cream.FxK(1.5f), Mo.Pull | Mo.Along, .6f, 0); if (n > 2) Scatter(x, y, 2 + n / 8, 1.6f * U, .20f * U, 2.6f, FxCanvas.Feather, Slate, Mo.Flutter | Mo.Fall, 0, .9f); break;
                     }
                 case EventKind.Fed:
-                    { if (T - fedAt < .07f) break; fedAt = T; var k = (ThingKind)e.A; if (k == ThingKind.Seeds) Scatter(x, y, 3, 2, .16f * Mathf.Sqrt(U), 1.2f, FxCanvas.Down, Cream, Mo.Pull | Mo.Upright, .3f, .6f); else if (k == ThingKind.Berries) Scatter(x, y, 3, 2.6f, .10f * U, .7f, FxCanvas.Berry, Fx.Lin(.84f, .16f, .10f).FxK(1.4f), Mo.Pull, .05f, .9f); else Scatter(x, y, 4, 2.6f, .09f * U, .6f, FxCanvas.Spark, Gold.FxK(2f), Mo.Pull | Mo.Along, .7f, 0); break; }
+                    { if (T - fedAt < .07f) break; fedAt = T; var k = (ThingKind)e.A; if (k == ThingKind.Seeds) Scatter(x, y, 1, 2, .13f * Mathf.Sqrt(U), 1.2f, FxCanvas.Down, Cream.FxK(.85f), Mo.Pull | Mo.Upright, .15f, .7f); else if (k == ThingKind.Berries) Scatter(x, y, 3, 2.6f, .10f * U, .7f, FxCanvas.Berry, Fx.Lin(.84f, .16f, .10f).FxK(1.4f), Mo.Pull, .05f, .9f); else Scatter(x, y, 2, 2.2f, .055f * U, .6f, FxCanvas.Spark, Gold.FxK(2f), Mo.Pull | Mo.Along, .7f, 0); break; }
                 case EventKind.Murmur:
                     {
                         float m = Mathf.Clamp((float)e.Value, .5f, 60), k = Mathf.Sqrt(m); int n = Mathf.Clamp(1 + (int)(k * .8f), 1, Calm ? 2 : 6); float r = Mathf.Max(sp * 1.15f, 3f * U); for (int i = 0; i < n; i++) Do(Gk.Murmur, c.x + RS() * r * .2f, c.y + RS() * r * .3f, r * (.8f + .3f * R01()), (.07f + .02f * Mathf.Min(k, 5)) * U, 1.7f + R01() * .5f, i % 3 == 0 ? Gold.FxK(1.4f) : i % 3 == 1 ? Silver.FxK(1.25f) : Violet.FxK(1.5f), .5f, 0, 0, i * .11f, true);
@@ -39,7 +39,7 @@ namespace Starlings
                 case EventKind.FalconLeaves: Do(Gk.Ring, x, y, 1.6f * U, .08f * U, .9f, Cream, .3f); break;
                 case EventKind.Threaded:
                     {
-                        var t = FindThing(e.A); float hw = t != null ? Mathf.Max(.6f, t.R) : 2, hh = t != null ? Mathf.Max(.6f, t.R2) : 2, tx = t != null ? t.X : x, ty = t != null ? t.Y : y; float dir = f.HeadingX < 0 ? -1 : 1; Do(Gk.Edge, tx, ty, hw, .07f * U, .9f, Gold.FxK(2f), .7f, hh); Do(Gk.Ring, tx, ty, Mathf.Max(hw, hh) * 1.5f, .16f * U, 1f, Gold.FxK(1.4f), .45f, 0, 0, .05f);
+                        var t = FindThing(e.A); float hw = t != null ? Mathf.Max(.6f, t.R) : 2, hh = t != null ? Mathf.Max(.6f, t.R2) : 2, tx = t != null ? t.X : x, ty = t != null ? t.Y : y; float dir = f.HeadingX < 0 ? -1 : 1; Do(Gk.Edge, tx, ty, hw, .07f * U, .9f, Gold.FxK(2f), .7f, hh); Do(Gk.Ring, tx, ty, Mathf.Max(hw, hh) * 1.5f, .07f * U, 1f, Gold.FxK(1.2f).FxA(.7f), .45f, 0, 0, .05f);
                         for (int i = 0; i < 12; i++) { float oy = RS() * hh * .8f, d = (3 + 6 * R01()) * U * (.5f + v); Do(Gk.Streak, tx - dir * hw * .5f, ty + oy * .5f, 0, (.05f + .06f * R01()) * U, .7f + .3f * R01(), (i & 1) == 0 ? Gold.FxK(1.5f) : Cream.FxK(1.2f), .5f, tx + dir * d, ty + oy * 1.6f + RS() * U, i * .02f); }
                         Scatter(tx, ty, (int)(10 + 22 * v), 7 * U, .12f * U, 1, FxCanvas.Spark, Gold.FxK(2f), Mo.Along, .75f, 0); D.Rig.Shake(.08f * v); break;
                     }

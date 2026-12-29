@@ -16,6 +16,13 @@ namespace Starlings
             Silver = Fx.Lin(.84f, .91f, 1f), Violet = Fx.Lin(.62f, .56f, .86f), Ink = Fx.Lin(.10f, .09f, .15f), Rim = Fx.Lin(1f, .84f, .62f), Moss = Fx.Lin(.42f, .46f, .24f), Rust = Fx.Lin(.72f, .34f, .16f), Berry = Fx.Lin(.84f, .16f, .10f), Reed = Fx.Lin(.46f, .38f, .22f), Slate = Fx.Lin(.30f, .34f, .46f);
 
         sealed class Seen { public readonly Thing t = new Thing(); public bool sat; public float fade, near, last, call, pop; public int mark; public readonly float[] tx = new float[28], ty = new float[28]; public int tn; public float tt, fx = 1, fy; public FalconState st; public float last2, stT, roll, aimX, aimY, px, py, vx, vy; }
+        Color Sunlit = Fx.Lin(1f, .86f, .62f); float sunSide = 1;   // the colour the low light has just now, never brighter than paint
+        void ReadLight()
+        {
+            var c = Shader.GetGlobalVector(SunColId); float m = Mathf.Max(c.x, Mathf.Max(c.y, c.z)), sx = Shader.GetGlobalVector(SunDirId).x; sunSide = Mathf.Clamp(sx * 3f, -1, 1);
+            if (m > .02f) Sunlit = Color.Lerp(new Color(c.x / m, c.y / m, c.z / m, 1), Cream, .25f);
+        }
+        static readonly int SunColId = Shader.PropertyToID("_SunCol"), SunDirId = Shader.PropertyToID("_SunDir");
         readonly Dictionary<int, Seen> byId = new Dictionary<int, Seen>(128); readonly List<Seen> seen = new List<Seen>(128); readonly Stack<Seen> spare = new Stack<Seen>(128); int mark;
         readonly List<Thing> demo = new List<Thing>(); bool showDemo;
 
@@ -34,7 +41,7 @@ namespace Starlings
         {
             if (paint == null) return; T += dt; Calm = D.O.ReducedMotion; Soft = D.O.NoFlashes || D.O.ReducedMotion; U = Mathf.Pow(Mathf.Clamp(D.Rig.ViewHeight / 11f, .8f, 6f), .62f); TickStretch();
             float hw = D.Rig.ViewWidth * .5f + 3, hh = D.Rig.ViewHeight * .5f + 3; x0 = D.Rig.Focus.x - hw; x1 = D.Rig.Focus.x + hw; y0 = D.Rig.Focus.y - hh; y1 = D.Rig.Focus.y + hh;
-            paint.Begin(); mark++; slotN = 0;
+            paint.Begin(); mark++; slotN = 0; ReadLight();
             bool out_ = G.Phase == Phase.Evening || G.Phase == Phase.Settling || G.Phase == Phase.Ending || G.Phase == Phase.Title || G.Phase == Phase.Migration;
             bool want = D.Args.Has("fxdemo"); if (want != showDemo) { showDemo = want; demoReady = false; demo.Clear(); } if (showDemo) TickDemo(dt);
             if (out_) { Note(G.Things); if (showDemo) Note(demo); }
@@ -104,7 +111,7 @@ namespace Starlings
             float s = Mathf.Clamp(strength, .05f, 4f), x = pos.x, y = pos.y; int n = (int)((Calm ? 7 : 16) * s * (q == Quality.Low ? .5f : 1f)) + 2;
             switch (kind)
             {
-                case BurstKind.Join: Do(Gk.ChirpRing, x, y, 1.5f * U * s, .13f * U, .75f, Cream, .35f); Scatter(x, y, n, 3.2f * U, .10f * U, .8f, FxCanvas.Spark, Cream, Mo.Pull | Mo.Along, .55f, 0); break;
+                case BurstKind.Join: Do(Gk.ChirpRing, x, y, 1.3f * U * s, .055f * U, .75f, Cream.FxA(.6f), .35f); Scatter(x, y, n, 3.2f * U, .10f * U, .8f, FxCanvas.Spark, Cream, Mo.Pull | Mo.Along, .55f, 0); break;
                 case BurstKind.Feed: Scatter(x, y, n, 2.2f * U, .07f * U, .55f, FxCanvas.Spark, Gold.FxK(1.5f), Mo.Pull | Mo.Along, .7f, 0); break;
                 case BurstKind.Down: Scatter(x, y, n, 1.6f * U, .20f * U, 2.4f, FxCanvas.Down, Cream, Mo.Flutter | Mo.Upright, .15f, .8f); break;
                 case BurstKind.Gold: Scatter(x, y, n, 5f * U, .13f * U, .9f, FxCanvas.Spark, Gold.FxK(1.8f), Mo.Along, .75f, 0); break;
@@ -112,7 +119,7 @@ namespace Starlings
                 case BurstKind.Ink: Scatter(x, y, n, 4f * U, .22f * U, .9f, FxCanvas.Dab, Ink, Mo.Along, 0, .4f); break;
                 case BurstKind.Leaves: Scatter(x, y, n, 4f * U, .16f * U, 2.6f, FxCanvas.Leaf, Rust, Mo.Flutter | Mo.Fall, 0, 1f); break;
                 case BurstKind.Sparks: Scatter(x, y, n, 7f * U, .11f * U, .6f, FxCanvas.Spark, Amber.FxK(2.2f), Mo.Along | Mo.Fall, .85f, 0); break;
-                case BurstKind.Ring: Do(Gk.Ring, x, y, 2.4f * U * s, .16f * U, .8f, Cream, .35f); break;
+                case BurstKind.Ring: Do(Gk.Ring, x, y, 2.4f * U * s, .07f * U, .8f, Cream.FxA(.7f), .35f); break;
                 case BurstKind.Feathers: Scatter(x, y, Mathf.Max(1, n / 5), 2.2f * U, .28f * U, 3.4f, FxCanvas.Feather, Slate, Mo.Flutter | Mo.Fall, 0, .9f); break;
                 case BurstKind.Glow: Do(Gk.Pop, x, y, 1.6f * U * s, 0, .6f, Gold.FxK(1.4f), .8f); break;
                 case BurstKind.Spray: Scatter(x, y, n, 4.5f * U, .12f * U, .9f, FxCanvas.Splat, Silver, Mo.Fall, .3f, .7f); break;

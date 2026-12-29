@@ -51,6 +51,20 @@
     <svg viewBox="0 0 90 60" width="90" height="60"><path d="M4 46C22 52 52 44 76 12M76 12c-5 2-11 3-17 2M76 12c-1 6 0 12 3 17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></p>
 </section>
 
+<!-- One looping picture place. tools/site.sh copies press/loop.mp4 to assets/loop.mp4 when it exists; until then assets/loop.jpg stands still in the same frame.
+     INTEGRATOR: replace these with captures of the released build.
+       site/assets/hero.jpg    1920x1080, stands in when the live painting at the top cannot run (now: a still of that painting, not the game)
+       site/assets/loop.jpg    1920x1080, the still for the loop (site.sh cuts a new one from press/loop.mp4)
+       press/shot-1..4.jpg     1920x1080: marsh, town, coast, city. site.sh makes the four postcards from them
+       press/card.jpg, docs/cover.jpg, site/assets/share.jpg    key art (now: stills of the live painting) -->
+<section class="real" id="game" data-q=".07" data-x=".4">
+  <div class="words wide">
+    <h2>One hand, one flock.</h2>
+    <p>You lead starlings through the last light of an evening, and every stray who joins you makes the number bigger. When it gets dark they all go home to a bare winter tree, and each branch you fill brings a new kind of bird.</p>
+  </div>
+  <figure class="frame"><video id="loop" muted loop playsinline preload="none" poster="assets/loop.jpg" width="1280" height="720" aria-label="The game: a flock of starlings follows one hand over the marsh at dusk."></video></figure>
+</section>
+
 <section class="since" id="maud" data-q=".13" data-x=".9">
   <div class="words">
     <h2>Maud has been counting since 1971.</h2>
@@ -85,7 +99,19 @@
     <li><canvas data-sketch="circle" role="img" aria-label="A pencil circle, and the flock turns and opens like a flower."></canvas><h3>Draw a circle</h3><p>and they bloom. Good for finding warm air and going up with it.</p></li>
     <li><canvas data-sketch="hold" role="img" aria-label="A pencil dot, held, and the flock closes into a tight dark ball."></canvas><h3>Hold</h3><p>and they gather into a ball. Good for falcons.</p></li>
   </ul>
-  <p class="small slip">Mouse, finger, keyboard or gamepad. Nobody has to click fast.</p>
+  <div class="keys" id="controls">
+    <table>
+      <caption>Whatever you have to hand</caption>
+      <thead><tr><th scope="col">With</th><th scope="col">Lead them</th><th scope="col">Gather them in</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Mouse</th><td>Move it</td><td>Hold a button</td></tr>
+        <tr><th scope="row">Touch</th><td>Drag a finger</td><td>Rest it, or add a second</td></tr>
+        <tr><th scope="row">Gamepad</th><td>Left stick</td><td>A, or the right trigger</td></tr>
+        <tr><th scope="row">Keys</th><td>WASD or arrows</td><td>Space</td></tr>
+      </tbody>
+    </table>
+    <p class="slip">Nobody has to click fast.</p>
+  </div>
 </section>
 
 <section class="trailer" id="trailer" data-q=".42" data-x="3.95" hidden>
@@ -145,10 +171,12 @@
     <p class="mine" hidden><a class="play" id="mine" href="#"><span>Download</span></a><span class="under" id="mine-say"></span></p>
   </div>
   <ul class="files" id="files">
-    <li><a data-os="windows" href="https://github.com/nearbycoder/ten-thousand-starlings/releases/latest"><b>Windows</b><span>zip</span><i>10 or 11, 64-bit</i></a></li>
-    <li><a data-os="mac" href="https://github.com/nearbycoder/ten-thousand-starlings/releases/latest"><b>Mac</b><span>zip</span><i>Apple silicon</i></a></li>
-    <li><a data-os="linux" href="https://github.com/nearbycoder/ten-thousand-starlings/releases/latest"><b>Linux</b><span>zip</span><i>64-bit, any recent desktop</i></a></li>
-    <li><a data-os="android" href="https://github.com/nearbycoder/ten-thousand-starlings/releases/latest"><b>Android</b><span>apk</span><i>64-bit phones and tablets</i></a></li>
+    <!-- Filled from downloads.json: by tools/site.sh in the page, and by main.js when it opens. No address until the file exists. -->
+    <li><a data-os="windows"><b>Windows</b><span>zip</span><i>10 or 11, 64-bit</i><small>Coming with v1.0.0</small></a></li>
+    <li><a data-os="mac"><b>Mac</b><span>zip</span><i>Apple silicon</i><small>Coming with v1.0.0</small></a></li>
+    <li><a data-os="linux"><b>Linux</b><span>zip</span><i>64-bit, any recent desktop</i><small>Coming with v1.0.0</small></a></li>
+    <li><a data-os="android"><b>Android</b><span>apk</span><i>64-bit phones and tablets</i><small>Coming with v1.0.0</small></a></li>
+    <li><a data-os="sums"><b>Checksums</b><span>txt</span><i>SHA-256 of the other four</i><small>Coming with v1.0.0</small></a></li>
   </ul>
   <div class="opening ink">
     <h3>Your computer will be suspicious.</h3>
@@ -165,7 +193,7 @@
       <li>It saves on your device and nowhere else. No account, no adverts, nothing to buy, nobody watching. You can copy your save out as text.</li>
       <li>It takes a few hours and then it ends, properly. You can carry on after that if you like.</li>
     </ul>
-    <p class="small"><a href="https://github.com/nearbycoder/ten-thousand-starlings/releases">All releases and checksums</a></p>
+    <p class="small"><a href="https://github.com/nearbycoder/ten-thousand-starlings/releases">All releases</a></p>
   </div>
 </section>
 

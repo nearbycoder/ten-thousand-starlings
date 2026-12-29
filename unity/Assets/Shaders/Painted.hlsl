@@ -129,16 +129,21 @@ float3 PaintedLightEx(PaintedSurface s, float3 lamps) {
     float3 c = s.albedo * (sky + _SunCol.rgb * (dif * sh * ao + rake * 0.20 * lerp(1, fl, 0.7) * ao) + lamps * lerp(1, ao, 0.5));
     // Light through reeds, leaves, cloth
     float back = saturate(dot(-V, L) * 0.5 + 0.5); back *= back;
-    c += (s.albedo * 0.75 + s.albedo * s.albedo * 1.2) * _SunCol.rgb * (s.trans * (0.16 + 0.50 * back * back) * sh * LAB_SSS);
+    // (dark against the light: only the thin, open parts let it through, and never as bright as the sky behind)
+    float thin = ao * ao * lerp(0.35, 1, saturate(1 - abs(N.z)));
+    float3 thru = (s.albedo * 0.55 + s.albedo * s.albedo * 0.5) * _SunCol.rgb * (s.trans * (0.05 + 0.24 * back * back) * thin * sh * LAB_SSS);
+    float lid = max(dot(_SkyHor.rgb, float3(0.3, 0.6, 0.1)) * 0.30, 0.02); thru *= lid / (lid + dot(thru, float3(0.3, 0.6, 0.1))); c += thru;
     // Gloss
     float3 H = normalize(L + V); float a = max(rough * rough, 0.02), nh = saturate(dot(N, H));
     float dn = nh * nh * (a * a - 1) + 1; float D = a * a / (dn * dn * 3.14159);
     float fre = pow(1 - saturate(dot(N, V)), 4);
-    c += _SunCol.rgb * min(D, 12) * (0.04 + 0.5 * fre) * saturate(nl) * sh * s.spec;
-    c += _SkyHor.rgb * (1 - rough) * (1 - rough) * (0.04 + 0.6 * fre) * ao * s.spec;
+    float3 shine = _SunCol.rgb * min(D, 12) * (0.04 + 0.5 * fre) * saturate(nl) * sh * s.spec * ao;
+    shine += _SkyHor.rgb * (1 - rough) * (1 - rough) * (0.04 + 0.6 * fre) * ao * s.spec;
     // Rim: the bright edge a backlit thing has
     float rim = pow(1 - saturate(dot(N, V)), 3) * saturate(0.45 + nl * 0.8) * LAB_RIM;
-    c += (_SunCol.rgb * 0.42 * sh + _SkyHor.rgb * 0.28) * rim * (0.22 + s.albedo) * lerp(0.4, 1, ao);
+    shine += (_SunCol.rgb * 0.42 * sh + _SkyHor.rgb * 0.28) * rim * (0.22 + s.albedo) * lerp(0.15, 1, ao) * lerp(1, 0.35, s.trans);
+    // the two together stay a brush line of light, not a white outline. Flat ground and wet stone (N up) may still blaze
+    float top = max(dot(_SkyHor.rgb, float3(0.3, 0.6, 0.1)) * 0.75, 0.05), sl = dot(shine, float3(0.3, 0.6, 0.1)); c += shine * lerp(top / (top + sl), 1, smoothstep(0.6, 0.95, N.y));
     c += _Flash.x * (s.albedo * 1.6 + 0.12) * float3(0.75, 0.82, 1.0) * saturate(0.4 + N.y * 0.4 + rim);
     return c;
 }

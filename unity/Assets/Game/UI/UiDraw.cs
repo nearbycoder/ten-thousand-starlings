@@ -77,13 +77,13 @@ namespace Starlings
     /// The soft painted shadow behind words: a smudge with no edge, thicker in the middle, a little uneven like a glaze.
     public sealed class Smudge : VisualElement
     {
-        const int NX = 18, NY = 9; float a; readonly int seed; readonly Color c; static readonly ushort[] idx = Make();
+        const int NX = 26, NY = 11; float a; readonly int seed; readonly Color c; static readonly ushort[] idx = Make();
         public Smudge(float alpha = .5f, int seed = 1, Color? tint = null) { a = alpha; this.seed = seed; c = tint ?? Ui.Plum; pickingMode = PickingMode.Ignore; generateVisualContent += Paint; }
         static ushort[] Make() { var t = new ushort[(NX - 1) * (NY - 1) * 6]; int k = 0; for (int y = 0; y < NY - 1; y++) for (int x = 0; x < NX - 1; x++) { ushort i = (ushort)(y * NX + x); t[k++] = i; t[k++] = (ushort)(i + 1); t[k++] = (ushort)(i + NX); t[k++] = (ushort)(i + 1); t[k++] = (ushort)(i + NX + 1); t[k++] = (ushort)(i + NX); } return t; }
         void Paint(MeshGenerationContext m)
         {
-            var r = contentRect; if (!(r.width > 1) || !(r.height > 1)) return; float al = Mathf.Min(.94f, a * (Ui.Strong ? 1.5f : 1)); var d = m.Allocate(NX * NY, idx.Length);
-            for (int y = 0; y < NY; y++) for (int x = 0; x < NX; x++) { float u = (float)x / (NX - 1) * 2 - 1, v = (float)y / (NY - 1) * 2 - 1; float ex = 1 - Ui.Ease((Mathf.Abs(u) - .45f) / .55f), ey = 1 - Ui.Ease((Mathf.Abs(v) - .12f) / .88f); float n = .86f + .14f * Draw.N(x * .8f + y * 3.1f, seed); var q = c; q.a = al * ex * ey * n; d.SetNextVertex(new Vertex { position = new Vector3((u * .5f + .5f) * r.width, (v * .5f + .5f) * r.height, Vertex.nearZ), tint = q }); }
+            var r = contentRect; if (!(r.width > 1) || !(r.height > 1)) return; float al = Mathf.Min(.94f, a * (Ui.Strong ? 1.5f : 1)); var d = m.Allocate(NX * NY, idx.Length); float px = Mathf.Clamp(1 - 1.4f * r.height / r.width, .30f, .74f);   // the edge is as soft as the patch is high, so long lines stay readable to their ends
+            for (int y = 0; y < NY; y++) for (int x = 0; x < NX; x++) { float u = (float)x / (NX - 1) * 2 - 1, v = (float)y / (NY - 1) * 2 - 1; float ex = 1 - Ui.Ease((Mathf.Abs(u) - px) / (1 - px)), ey = 1 - Ui.Ease((Mathf.Abs(v) - .22f) / .78f); float n = .86f + .14f * Draw.N(x * .8f + y * 3.1f, seed); var q = c; q.a = al * ex * ey * n; d.SetNextVertex(new Vertex { position = new Vector3((u * .5f + .5f) * r.width, (v * .5f + .5f) * r.height, Vertex.nearZ), tint = q }); }
             d.SetAllIndices(idx);
         }
     }

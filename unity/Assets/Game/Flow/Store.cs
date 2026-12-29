@@ -10,9 +10,10 @@ namespace Starlings
     /// so a power cut or a closed tab can only ever cost the last ten seconds. In the browser the same text also goes to localStorage, which is written at once.
     public sealed class Store
     {
-        const string Magic = "TTS1"; readonly string _dir; readonly bool _off; long _seq; string _last = ""; float _backupAt;
+        const string Magic = "TTS1"; readonly string _dir; bool _off; long _seq; string _last = ""; float _backupAt;
         public bool Exists { get; private set; }            // a game was found when we started: the title can say "Continue"
         public string Note { get; private set; } = "";      // something to tell the player ("an older save was used")
+        public bool Off { get => _off; set => _off = value; }   // a staged picture must never write over a real game
         public Store(bool off) { _off = off; _dir = Application.persistentDataPath; if (!off) try { Directory.CreateDirectory(_dir); } catch { } }
         string P(int i) => Path.Combine(_dir, i == 0 ? "flock-a.sav" : i == 1 ? "flock-b.sav" : "flock-backup.sav");
         static string Key(int i) => "ten-thousand-starlings." + (i == 0 ? "a" : i == 1 ? "b" : "backup");
@@ -45,18 +46,31 @@ namespace Starlings
         /// The newest save that is whole and that the rules accept. Never throws.
         public void LoadGame(Game g)
         {
-            if (_off) return; var c = new System.Collections.Generic.List<(long seq, long unix, string body, bool backup)>(); bool any = false;
-            for (int i = 0; i < 3; i++) foreach (var t in new[] { Read(i), WebPage.Get(Key(i)) })
-            { if (!string.IsNullOrEmpty(t)) any = true; if (Open(t, out var s, out var u, out var b)) { c.Add((s, u, b, i == 2)); _seq = Math.Max(_seq, s); } }
+            if (_off) return; var c = new System.Collections.Generic.List<(long seq, long unix, string body, bool backup)>(); bool any = false, torn = false; var scraps = new System.Collections.Generic.List<string>();
+            for (int i = 0; i < 3; i++)
+            {
+                bool some = false, whole = false;
+                foreach (var t in new[] { Read(i), WebPage.Get(Key(i)) })
+                { if (string.IsNullOrEmpty(t)) continue; any = some = true; if (Open(t, out var s, out var u, out var b)) { whole = true; c.Add((s, u, b, i == 2)); _seq = Math.Max(_seq, s); } else scraps.Add(t); }
+                if (some && !whole && i < 2) torn = true;
+            }
             c.Sort((x, y) => x.seq != y.seq ? y.seq.CompareTo(x.seq) : x.backup.CompareTo(y.backup));
             for (int k = 0; k < c.Count; k++)
             {
                 bool ok; try { ok = g.Load(c[k].body); } catch (Exception e) { Debug.LogException(e); ok = false; }
-                if (!ok) continue; Exists = true; if (k > 0) Note = "The newest page was damaged. We used the one before it.";
+                if (!ok) continue; Exists = true; if (k > 0 || torn) Note = "The newest page was damaged. We used the one before it.";
                 Write(2, Wrap(c[k].seq, c[k].unix, c[k].body)); _backupAt = Time.realtimeSinceStartup;
                 double away = DateTimeOffset.UtcNow.ToUnixTimeSeconds() - c[k].unix; if (away > 60 && away < 3.2e8) try { g.CreditAway(away); } catch (Exception e) { Debug.LogException(e); }
                 return;
             }
+            // Nothing whole is left. The rules can mend a page with torn lines, so the best scrap is still worth more than an empty notebook.
+            string best = null; double most = 0;
+            foreach (var t in scraps)
+            {
+                int at = t.IndexOf("TTS ", StringComparison.Ordinal); if (at < 0) at = Math.Max(0, t.IndexOf('\n') + 1); string body = t.Substring(at);
+                try { var s = SaveText.Read(body, out _); if (s != null && s.PlaySeconds + s.Evenings * 60 + s.FlockEver > most) { most = s.PlaySeconds + s.Evenings * 60 + s.FlockEver; best = body; } } catch { }
+            }
+            if (best != null) try { if (g.Load(best)) { Exists = true; Note = "The notebook was damaged. We mended what we could read."; return; } } catch (Exception e) { Debug.LogException(e); }
             if (any && !Exists) Note = "The notebook could not be read, so this is a fresh page.";
         }
         public void Wipe() { if (_off) return; _last = ""; for (int i = 0; i < 3; i++) { try { if (File.Exists(P(i))) File.Delete(P(i)); } catch { } WebPage.Put(Key(i), ""); } Exists = false; WebPage.Flush(); }
@@ -71,6 +85,6 @@ namespace Starlings
             o.TextScale = Mathf.Clamp(o.TextScale, 0.85f, 1.5f); o.Shake = Mathf.Clamp(o.Shake, 0, 1.5f); o.QualityChoice = Mathf.Clamp(o.QualityChoice, -1, 3);
             o.Master = Mathf.Clamp01(o.Master); o.Music = Mathf.Clamp01(o.Music); o.Sfx = Mathf.Clamp01(o.Sfx); o.Ambience = Mathf.Clamp01(o.Ambience);
         }
-        public static int AutoQuality { get => PlayerPrefs.GetInt("ten-thousand-starlings.auto", -1); set { PlayerPrefs.SetInt("ten-thousand-starlings.auto", value); } }
+        public static int AutoQuality { get => PlayerPrefs.GetInt("ten-thousand-starlings.auto", -1); set { if (AutoQuality == value) return; PlayerPrefs.SetInt("ten-thousand-starlings.auto", value); PlayerPrefs.Save(); } }
     }
 }

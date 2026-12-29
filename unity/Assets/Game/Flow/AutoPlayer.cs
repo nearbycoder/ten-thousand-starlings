@@ -10,12 +10,12 @@ namespace Starlings
     public sealed class AutoPlayer : MonoBehaviour
     {
         public bool Done { get; private set; } public bool Ok { get; private set; } public string Line { get; private set; } = "";
-        Director D; Game G => D.G; float _t, _phaseT, _think, _say, _buy, _limit, _stay; double _lastFlock; Phase _phase; Vector2 _aim, _hand; bool _gather, _circle; float _ang, _rad, _sweep; Thing _goal; int _dir = 1; int _bestAct; float _real; bool _started; int _joined, _perfect, _bought;
+        Director D; Game G => D.G; float _t, _phaseT, _think, _say, _buy, _limit, _stay; double _lastFlock; Phase _phase; Vector2 _aim, _hand; bool _gather, _circle; float _ang, _rad, _sweep; Thing _goal; int _dir = 1; int _bestAct; float _real, _held; int _begun; int _joined, _perfect, _bought;
         static string N(double v) => v.ToString("0.#", CultureInfo.InvariantCulture);
 
         void Start()
         {
-            D = Director.I; if (!D.Args.Has("speed")) D.Speed = 8f; _limit = D.Args.Float("limit", 5 * 3600f); _phase = G.Phase; _hand = new Vector2(G.Flock.CenterX, G.Flock.CenterY); _real = Time.realtimeSinceStartup; Say("starts at speed " + N(D.Speed));
+            D = Director.I; if (!D.Args.Has("speed")) D.Speed = 8f; if (D.Speed > 4f) { D.Governor.Test = 2500; G.VisibleCap = D.Governor.Cap(D.Q); } _limit = D.Args.Float("limit", 5 * 3600f); _phase = G.Phase; _hand = new Vector2(G.Flock.CenterX, G.Flock.CenterY); _real = Time.realtimeSinceStartup; Say("starts at speed " + N(D.Speed));
         }
         void Say(string s) { Line = s; Debug.Log("AUTOPILOT " + Clock(_t) + " real " + N(Time.realtimeSinceStartup - _real) + "s | " + G.S.Act + " " + G.Phase + " flock " + N(G.S.Flock) + " seed " + N(G.S.Seed) + " murmur " + N(G.S.Murmur) + " north " + N(G.S.North) + " errors " + D.Errors + " | " + s); }
         static string Clock(float t) => ((int)(t / 60)).ToString("00") + ":" + ((int)t % 60).ToString("00");
@@ -34,12 +34,12 @@ namespace Starlings
 
         public LeadInput Think(float dt)
         {
-            if (D == null || Done) return default;
+            if (D == null || Done) return default; if (D.Paused) { _held += Time.unscaledDeltaTime; if (_held > 4f) { _held = 0; Say("a menu was open: closed"); D.Paused = false; } } else _held = 0;
             _t += dt * (D.Speed > 1 ? 1 : D.Speed); if (_phase != G.Phase) { _phase = G.Phase; _phaseT = 0; _goal = null; Say("phase " + _phase); } _phaseT += dt; _say += dt; if (_say > 60) { _say = 0; Say(G.GoalLine); }
             if (_t > _limit) { Finish(false, "ran out of time"); return default; }
             switch (G.Phase)
             {
-                case Phase.Title: if (_phaseT > 1.5f && !_started) { _started = true; D.Begin(); } return Idle();
+                case Phase.Title: if (_phaseT > 1.5f) { _phaseT = -8f; if (_begun++ > 20) Finish(false, "the title does not let go"); else D.Begin(); } return Idle();
                 case Phase.Evening: return Evening(dt);
                 case Phase.Roost: Roost(dt); return default;
                 case Phase.Ending: return Draw(dt);

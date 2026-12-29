@@ -50,7 +50,7 @@ namespace Starlings
         public readonly Dictionary<string, float> Cost = new Dictionary<string, float>();
 
         const float MaxFrame = 0.1f, MaxStep = 1f / 25f;
-        Phase _phase; ActId _act; bool _booted; float _autosave; int _frame;
+        Phase _phase; ActId _act; bool _booted; float _autosave, _told; int _frame;
         readonly List<GameEvent> _events = new List<GameEvent>(64);
         readonly Stopwatch _sw = new Stopwatch();
         readonly Dictionary<Type, int> _moduleErrors = new Dictionary<Type, int>();
@@ -76,7 +76,8 @@ namespace Starlings
             Time.maximumDeltaTime = MaxFrame;
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
 
-            Saves = new Store(Args.Has("shot") || Args.Has("autoplay") || Args.Flag("nosave"));
+            // A link that jumps to a state (?act=city) is a look around: it must never write over the player's own notebook.
+            Saves = new Store(Args.Has("shot") || Args.Flag("autoplay") || Args.Flag("nosave") || Args.HasState);
             Saves.LoadOptions(O); ApplyLabArgs();
             ulong seed = Args.ULong("seed", (ulong)DateTime.UtcNow.Ticks | 1UL);
             G = new Game(seed);
@@ -89,7 +90,7 @@ namespace Starlings
             Tree = Add<TreeView>("Tree"); Hud = Add<HudView>("Hud"); Sound = Add<AudioView>("Sound");
             Curtain = new GameObject("Curtain").AddComponent<Curtain>(); Curtain.transform.SetParent(transform, false); Curtain.Init(this);
 
-            if (!Args.Has("shot") && !Args.Has("autoplay") && !Args.HasState) Saves.LoadGame(G);
+            Saves.LoadGame(G);                                    // does nothing when saves are off
             Governor.Apply(Q);
             foreach (var m in Modules) Guard(m, "Init", () => m.Init(this));
             foreach (var m in Modules) Guard(m, "OnQuality", () => m.OnQuality(Q));
@@ -99,7 +100,7 @@ namespace Starlings
             foreach (var m in Modules) Guard(m, "OnPhase", () => m.OnPhase(_phase, _phase));
             Rig.Snap(); _booted = true;
             if (Args.HasState) ApplyState(Args);
-            if (Args.Has("autoplay")) Pilot = gameObject.AddComponent<AutoPlayer>();
+            if (Args.Flag("autoplay")) Pilot = gameObject.AddComponent<AutoPlayer>();
             if (!Args.Has("shot")) { Curtain.CoverPlain(); Curtain.Reveal(1.6f, 0.15f); }
             WebPage.Watch(gameObject.name); WebPage.Status(this);
         }
@@ -150,7 +151,7 @@ namespace Starlings
             Governor.Tick(Time.unscaledDeltaTime);
 
             _autosave += Time.unscaledDeltaTime; if (_autosave > 10f) { _autosave = 0; SaveNow(); }
-            if ((_frame & 15) == 0) WebPage.Status(this);
+            if ((_frame & 15) == 0 || Time.realtimeSinceStartup - _told > 0.5f) { _told = Time.realtimeSinceStartup; WebPage.Status(this); }
         }
 
         void Meter(string name) { float ms = (float)_sw.Elapsed.TotalMilliseconds; Cost[name] = Cost.TryGetValue(name, out var o) ? Mathf.Lerp(o, ms, 0.1f) : ms; }
@@ -181,9 +182,12 @@ namespace Starlings
         }
         void PassPhase()
         {
-            var from = _phase; _phase = G.Phase;
+            var from = _phase; _phase = G.Phase; if (_phase == Phase.Title) EmptySky();
             foreach (var m in Modules) try { m.OnPhase(from, _phase); } catch (Exception e) { Oops(m, e); }
         }
+
+        /// The title has the tree, the sky and the flock, nothing to gather: what an evening left behind goes at once instead of fading over the name.
+        void EmptySky() { G.Things.Clear(); if (Stuff) Guard(Stuff, "OnActChanged", () => Stuff.OnActChanged(_act)); }
 
         // ---------------------------------------------------------------- things the HUD and the tree may ask for
         /// Start the evening in this act (from the title or the tree).
@@ -193,7 +197,7 @@ namespace Starlings
         /// Forget everything and start again. Options stay.
         public void NewGame()
         {
-            Curtain.Freeze(); Saves.Wipe(); G = new Game((ulong)DateTime.UtcNow.Ticks | 1UL); G.VisibleCap = Governor.Cap(Q); _act = G.S.Act; _phase = G.Phase;
+            Curtain.Freeze(); Saves.Wipe(); G = new Game((ulong)DateTime.UtcNow.Ticks | 1UL); G.VisibleCap = Governor.Cap(Q); _act = G.S.Act; _phase = G.Phase; _leftAt = 0; Input.Forget(); EmptySky();
             foreach (var m in Modules) { Guard(m, "OnActChanged", () => m.OnActChanged(_act)); Guard(m, "OnPhase", () => m.OnPhase(_phase, _phase)); }
             Paused = false; Rig.Snap(); Curtain.Reveal(1.8f, 0.1f);
         }
@@ -201,10 +205,11 @@ namespace Starlings
         public bool ImportSave(string text)
         {
             var test = new Game(1); bool ok; try { ok = test.Load(text); } catch { ok = false; } if (!ok) return false;
-            Curtain.Freeze(); G.Load(text); G.VisibleCap = Governor.Cap(Q); Watch(); SaveNow(); Curtain.Reveal(1.6f, 0.1f); return true;
+            Curtain.Freeze(); G.Load(text); G.VisibleCap = Governor.Cap(Q); Input.Forget(); EmptySky(); Watch(); Rig.Snap(); Saves.SaveGame(G); Curtain.Reveal(1.6f, 0.1f); return true;
         }
         public string ExportSave() => G.Save();
-        public void SaveNow() { if (_booted) Saves.SaveGame(G); }
+        /// Nothing is written before the first evening: a page that was only looked at is not a game to continue, and a notebook we could not read stays as it was until the player really starts again.
+        public void SaveNow() { if (_booted && !(G.Phase == Phase.Title && !Saves.Exists && G.S.PlaySeconds <= 0)) Saves.SaveGame(G); }
         public void Quit() { SaveNow(); Saves.SaveOptions(O);
 #if UNITY_EDITOR
             UnityEditor.EditorApplication.isPlaying = false;
@@ -246,11 +251,11 @@ namespace Starlings
         /// The capture tool: a fresh state for one picture. Everything a previous picture changed is put back.
         public void Restage(Args a)
         {
-            Args = a; Capturing = !a.Flag("hud"); for (int i = 0; i < 12; i++) O.Lab[i] = true; ApplyLabArgs();
+            Saves.Off = true; Args = a; Capturing = !a.Flag("hud"); for (int i = 0; i < 12; i++) O.Lab[i] = true; ApplyLabArgs();
             Speed = Mathf.Max(0.01f, a.Float("speed", 1)); Script = null; ScriptTime = 0; Paused = false; Curtain.Clear();
             G = new Game(a.ULong("seed", 7)); var q = a.Enum("quality", Quality.High); if (q != Q) SetQuality(q); else G.VisibleCap = Governor.Cap(q);
             O.TextScale = a.Float("text", 1f); O.ReducedMotion = a.Flag("calm"); O.Touch();
-            ApplyState(a);
+            EmptySky(); ApplyState(a);
         }
 
         // ---------------------------------------------------------------- the page, the phone, the window

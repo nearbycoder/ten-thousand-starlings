@@ -41,7 +41,7 @@ function wander(t) {
   if (c > 15 && c < 15.5) { const s = Math.sin((c - 15) / .5 * Math.PI); x += s * W * .16; y -= s * H * .1; }
   return [x, y];
 }
-let paintAt = 0, last = 0, slow = 0, frames = 0, age = 0;
+let paintAt = -1e4, last = 0, slow = 0, frames = 0, age = 0;
 function frame(ms) {
   requestAnimationFrame(frame); const real = Math.min(.25, (ms - last) / 1000 || .016), dt = Math.min(.05, real); last = ms; if (document.hidden || sky.lost) return; T += dt; age += real;
   // a tired machine gets fewer birds, not a slideshow
@@ -137,7 +137,7 @@ async function files() {
   const d = await get('downloads.json'), ua = navigator.userAgent, plat = navigator.userAgentData?.platform ?? navigator.platform ?? '', touchMac = /Mac/.test(plat) && navigator.maxTouchPoints > 1;
   const os = /Android/i.test(ua) ? 'android' : /iPhone|iPad|iPod/.test(ua) || touchMac ? 'ios' : /Win/i.test(plat + ua) ? 'windows' : /Mac/i.test(plat) ? 'mac' : /Linux|X11|CrOS/i.test(plat + ua) ? 'linux' : '', names = { windows: 'Windows', mac: 'Mac', linux: 'Linux', android: 'Android' };
   const mb = b => b >= 1e6 ? (b / 1e6).toFixed(b < 1e7 ? 1 : 0) + ' MB' : Math.round(b / 1e3) + ' KB';
-  for (const a of $$('.files a')) { const f = d?.files?.[a.dataset.os]; if (f?.url) a.href = f.url; if (f?.bytes) $('span', a).textContent = `${/apk$/.test(f.url) ? 'apk' : 'zip'}, ${mb(f.bytes)}`; if (a.dataset.os === os) a.classList.add('yours'); }
+  for (const a of $$('.files a')) { const f = d?.files?.[a.dataset.os]; if (f?.url && f.bytes) { const s = $('small', a); a.href = f.url; $('span', a).textContent = `${f.url.split('.').pop()}, ${mb(f.bytes)}`; s.textContent = f.sha256 ? `SHA-256 ${f.sha256}` : ''; s.classList.toggle('sum', !!f.sha256); } if (a.dataset.os === os) a.classList.add('yours'); }
   const f = d?.files?.[os]; if (f?.url && f.bytes) { $('.mine').hidden = false; $('#mine').href = f.url; $('#mine span').textContent = `Download for ${names[os]}`; $('#mine-say').textContent = `Version ${d.version}, ${mb(f.bytes)}. Free.`; } else if (os === 'ios') { $('.mine').hidden = false; $('#mine').href = 'play/'; $('#mine span').textContent = 'Play it here'; $('#mine-say').textContent = 'There is no iPhone or iPad app. The browser version works, with a finger.'; }
   const how = $(`details[data-for="${os}"]`); if (how) how.open = true; measure();
 }
@@ -163,6 +163,7 @@ $$('canvas[data-sketch]').forEach(sketch); tree($('#tree-cv')); files();
 get('assets/media.json').then(m => {
   if (!m) return; const save = navigator.connection?.saveData;
   if (m.trailer) { $('#trailer').hidden = false; const v = $('#trailer-video'); v.poster = 'assets/trailer.jpg'; v.src = 'assets/trailer.mp4'; new IntersectionObserver(([e]) => { if (e.isIntersecting && v.preload === 'none' && !save) v.preload = 'metadata'; if (!e.isIntersecting && !v.paused) v.pause(); }, { rootMargin: '200px' }).observe(v); }
+  if (m.loop) { const v = $('#loop'); v.src = 'assets/loop.mp4'; if (still || save) v.controls = true; else new IntersectionObserver(([e]) => { if (e.isIntersecting) v.play().catch(() => { v.controls = true; }); else v.pause(); }, { rootMargin: '100px' }).observe(v); }
   if (m.graphics?.length) lab(m.graphics); measure(); read(); dirty = true;
   if (m.hero && m.heroDark && !save && !still) root.classList.add('dusk');
   if (m.hero && !still && !save) { const v = $('#hero-video'), tall = m.heroTall && innerHeight > innerWidth * 1.2, start = () => { v.src = tall ? 'assets/hero-tall.mp4' : 'assets/hero.mp4'; v.preload = 'auto'; v.addEventListener('playing', () => { hero = true; dirty = true; }, { once: true }); const play = () => scrollY < innerHeight * 1.1 && !document.hidden ? v.play().catch(() => { }) : v.pause(); play(); addEventListener('scroll', play, { passive: true }); document.addEventListener('visibilitychange', play); }; if (document.readyState === 'complete') start(); else addEventListener('load', start, { once: true }); }

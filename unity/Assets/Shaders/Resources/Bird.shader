@@ -51,6 +51,8 @@ Shader "Starlings/Bird"
             float far = saturate((22 - px) / 14);                      // far birds are drawn a little fatter so they never thin to dust
             if (part < 0.5 || (part > 2.5 && part < 3.5)) p.xy *= 1 + far * 0.55;
             else if (part < 1.5) p.z = p.z * (1 + far * 0.20) - far * 0.004;
+            // a wing is one soft curved surface to the light, not a row of facets
+            if (part > 0.5 && part < 2.5) { float sd = n.y < 0 ? -1 : 1; n = normalize(lerp(n, float3(i.p.x * 0.5, sd, (i.p.z + 0.02) * 2.4), lerp(0.80, 0.55, smoothstep(60, 260, px)))); }
             BirdFrame(b, smoothstep(0.05, 0.75, b.shade), R, U, F);
             Flap(b, k1, k2, part, p, n);
             span *= 1 + 0.10 * b.shade;
@@ -86,7 +88,7 @@ Shader "Starlings/Bird"
             {
                 int kind = (int)(i.id.x + 0.5); float seed = i.id.y, shade = i.id.z, perched = i.id.w, px = i.ws.w, part = i.obj.w;
                 float3 ws = i.ws.xyz, Vw = normalize(_WorldSpaceCameraPos - ws), N = normalize(i.n);
-                if (_BirdHasNrm > 0.5 && LAB_NORMAL > 0.5) N = Bump(N, ws, i.uv);
+                if (_BirdHasNrm > 0.5 && LAB_NORMAL > 0.5) { float3 bn = Bump(N, ws, i.uv); N = normalize(lerp(N, bn, lerp(0.15, 0.8, smoothstep(50, 240, px)))); }
                 float facing = dot(N, Vw);
                 bool sheet = part > 0.5 && part < 2.5; float top = perched > 0.5 ? smoothstep(-0.12, 0.10, i.obj.y * 0.5 - i.obj.z - 0.32) : sheet ? (facing > 0 ? 1 : 0) : smoothstep(-0.014, 0.012, i.obj.y);
                 if (facing < 0) { N = -N; facing = -facing; }
@@ -123,6 +125,13 @@ Shader "Starlings/Bird"
                 float3 H = normalize(G + Vw); float hl = pow(saturate(dot(N, H)), lerp(26, 9, rough));
                 float graze = 0.16 + 0.84 * pow(1 - nv, 1.6);
                 c += m.sheen * (env * graze * 0.40 + (_SunCol.rgb * 0.30 + env * 0.25 + lamps * 0.6) * hl) * ao * (0.35 + 0.65 * big) * (0.55 + 0.45 * (1 - rough));
+
+                // bronze and violet: a wing or a back that rolls into the low sun shows its oil for a moment
+                if (kind == K_STARLING || kind == K_JACKDAW || kind == K_ROSE)
+                {
+                    float turn = saturate(dot(N, G)); float flash = smoothstep(0.42, 0.95, turn); float3 oil = lerp(float3(0.92, 0.46, 0.13), float3(0.52, 0.16, 0.72), smoothstep(0.30, 0.80, frac(seed * 3.7) * 0.45 + (1 - nv) * 0.75 + (part < 0.5 ? 0.15 : 0)));
+                    float show = perched > 0.5 ? 0.35 : 1; c += oil * (_SunCol.rgb * (0.006 + 0.060 * flash) + sky * 0.030) * ao * show * lerp(0.35, 1, smoothstep(12, 60, px));
+                }
 
                 // light through the feathers, strongest where the sun stands behind the wing
                 float thin = m.trans * lerp(0.55, 1, saturate(i.lit.w)) * LAB_SSS;
