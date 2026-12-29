@@ -22,18 +22,19 @@ namespace Starlings.Core
         Straggler,     // lone birds or small groups (Amount = birds). Pass near: they join.
         Midges,        // a cloud of midges (food). The flock sweeps it up.
         Seeds,         // drifting thistledown or a seed head (food)
-        Berries,       // rowan and hawthorn berries (food, rich)
+        Berries,       // rowan and hawthorn berries (food, rich). Variant 0 a bush, 1 the waxwings' trail (one berry sprig hanging in the air)
         Thermal,       // column of warm air: circle in it (Spiral) to charge it, then the flock is lifted
-        Falcon,        // the dance partner
+        Falcon,        // the dance partner. State = FalconState, Charge = wind-up 0..1, VX,VY = the line he will take. Variant 1 = flying with you
         Arch,          // a gap to thread as a Ribbon (viaduct arch, pier leg, bridge span, gantry)
         Lamp,          // a lit window block or street lamp the flock can out-shine (Amount = light left 0..1)
         Gust,          // a band of wind that can be ridden
         Storm,         // the storm front (Act 3), turned by a Sheet
-        Rival,         // another flock that joins if you match its shape
+        Rival,         // another flock that joins if you match its shape. Variant = the FlockShape they fly, Charge 0..1 = how nearly they have joined
         Bell,          // church bell, ship's bell, foghorn: rings when the flock passes through it
         Ship,          // Act 5: ships whose lights are rest stops
         Star,          // Act 5 and ending: guiding stars
-        Glimmer        // rare one-off (the white starling, a rose starling, a kite, a lost balloon)
+        Glimmer,       // rare one-off. Variant 0 the white starling, 1 a rose starling, 2 a kite, 3 a lost balloon
+        Train          // Act 2: the last train, crossing the viaduct from left to right. X,Y = the engine, R = half length
     }
 
     public sealed class Thing
@@ -53,6 +54,7 @@ namespace Starlings.Core
         public int State;            // Falcon: see FalconState. Others: 0 idle, 1 active, 2 spent
         public BirdKind Bird;        // Straggler, Rival: which bird
         public bool Alive = true;
+        public float T0, T1;         // private to the rules
     }
 
     public enum FalconState { Away = 0, Circling = 1, Windup = 2, Stoop = 3, Pass = 4, Climb = 5, Leaving = 6 }

@@ -16,3 +16,4 @@ unity/*.sln
 *.keystore
 *.jks
 __pycache__/
+*.csproj

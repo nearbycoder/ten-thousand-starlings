@@ -12,7 +12,8 @@
 // ---- Globals, set every frame by WorldView ----
 float4 _SunDir;       // xyz towards the sun or moon (it stands BEHIND the picture, +z), w = disc size
 float4 _SunCol;       // rgb light colour times strength, a = 0 sun .. 1 moon
-float4 _AmbTop, _AmbBot, _SkyHor, _SkyZen, _FogCol, _LampCol, _WaterTint;
+float4 _AmbTop, _AmbBot, _SkyHor, _SkyZen, _FogCol, _WaterTint;
+float4 _LampCol;      // rgb lamp light, a = how many lamps are lit 0..1
 float4 _FogParams;    // density, height falloff, start z, max
 float _Exposure, _Dusk, _PaintTime;
 float4 _Lab0, _Lab1, _Lab2;
@@ -33,10 +34,13 @@ float4 _Wind;         // x strength, y gust phase, z flock wind strength
 #define LAB_BLOOM  _Lab2.z
 #define LAB_ACES   _Lab2.w
 
-#define MAX_LAMPS 24
-float4 _LampPos[MAX_LAMPS];   // xyz, radius.  Nearest lamps to the view first
+#define MAX_LAMPS 48
+float4 _LampPos[MAX_LAMPS];   // xyz, radius. The act's lamps in fixed order (cards know which ones are near them)
 float4 _LampRgb[MAX_LAMPS];   // rgb, already dimmed and flickering
 float _LampCount;
+float4 _NearPos[4];           // the four lamps nearest the flock: what birds and small things should use
+float4 _NearRgb[4];
+float4 _LightDir;             // towards the light that casts shadows: like _SunDir but never too low
 
 TEXTURE2D(_PaintNoise); SAMPLER(sampler_PaintNoise);   // tiling. R soft clouds, G finer clouds, B grain, A caustic net
 TEXTURE2D(_PaintDabs);  SAMPLER(sampler_PaintDabs);    // tiling horizontal brush dabs. RG tilt -1..1 (0.5 centred), B ridge height, A random per dab
@@ -70,8 +74,8 @@ float FlockShadow(float3 p) {
 // ---- Sun shadow (URP main light) ----
 float SunShadow(float3 posWS) {
 #if defined(_MAIN_LIGHT_SHADOWS) || defined(_MAIN_LIGHT_SHADOWS_CASCADE)
-    float4 sc = TransformWorldToShadowCoord(posWS);
-    float s = MainLightRealtimeShadow(sc);
+    float4 sc = TransformWorldToShadowCoord(posWS, false);
+    float s = SampleMainLightRealtimeShadow(sc, false);
     s = lerp(s, 1, GetMainLightShadowFade(posWS));
     return lerp(1, s, LAB_SHADOW);
 #else
@@ -97,18 +101,17 @@ float3 Caustics(float3 posWS, float3 nWS) {
 }
 
 // ---- Lamps ----
-float3 LampLight(float3 posWS, float3 nWS, int from, int count) {
-    float3 sum = 0;
-    int last = min(from + count, (int)_LampCount);
-    [loop] for (int i = from; i < last; i++) {
-        float3 d = _LampPos[i].xyz - posWS; float r2 = dot(d, d); float R = _LampPos[i].w;
-        float f = saturate(1 - r2 / (R * R * 4));
-        f = f * f / (1 + r2 * 6 / (R * R));
-        float nl = saturate(dot(nWS, d * rsqrt(r2 + 1e-4)) * 0.6 + 0.4);
-        sum += _LampRgb[i].rgb * (f * nl);
-    }
-    return sum;
+float3 LampOne(float4 lamp, float3 rgb, float3 posWS, float3 nWS) {
+    float3 d = lamp.xyz - posWS; float r2 = dot(d, d); float R = max(lamp.w, 0.01);
+    float f = saturate(1 - r2 / (R * R * 4)); f = f * f / (1 + r2 * 6 / (R * R));
+    return rgb * (f * saturate(dot(nWS, d * rsqrt(r2 + 1e-4)) * 0.6 + 0.4));
 }
+float3 LampAt(int i, float3 posWS, float3 nWS) { return LampOne(_LampPos[i], _LampRgb[i].rgb, posWS, nWS); }
+/// Light from the four lamps nearest the flock.
+float3 LampNear(float3 posWS, float3 nWS) {
+    return LampOne(_NearPos[0], _NearRgb[0].rgb, posWS, nWS) + LampOne(_NearPos[1], _NearRgb[1].rgb, posWS, nWS) + LampOne(_NearPos[2], _NearRgb[2].rgb, posWS, nWS) + LampOne(_NearPos[3], _NearRgb[3].rgb, posWS, nWS);
+}
+float3 LampLight(float3 posWS, float3 nWS, int from, int count) { return LampNear(posWS, nWS); }   // older name, same thing
 
 // ---- The light on paint ----
 struct PaintedSurface { float3 albedo; float3 normalWS; float roughness; float ao; float trans; float3 posWS; float shadow; float spec; };
@@ -139,7 +142,7 @@ float3 PaintedLightEx(PaintedSurface s, float3 lamps) {
     c += _Flash.x * (s.albedo * 1.6 + 0.12) * float3(0.75, 0.82, 1.0) * saturate(0.4 + N.y * 0.4 + rim);
     return c;
 }
-float3 PaintedLight(PaintedSurface s) { return PaintedLightEx(s, LampLight(s.posWS, s.normalWS, 0, 6)); }
+float3 PaintedLight(PaintedSurface s) { return PaintedLightEx(s, LampNear(s.posWS, s.normalWS)); }
 /// The short way. shadow comes from SunShadow when the keywords are there.
 float3 PaintedLight(float3 albedo, float3 nWS, float roughness, float ao, float trans, float3 posWS) {
     PaintedSurface s; s.albedo = albedo; s.normalWS = nWS; s.roughness = roughness; s.ao = ao; s.trans = trans; s.posWS = posWS; s.shadow = SunShadow(posWS); s.spec = 1;

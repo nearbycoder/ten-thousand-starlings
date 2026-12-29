@@ -1,0 +1,209 @@
+/// The painter: every texel of a bird's atlas asks which feather it lies on, then what that feather looks like.
+namespace bloodshot.birds
+
+@inline priv fn hx(c: u32) -> bloodshot.V3 { bloodshot.V3.srgb(((c >> 16) & 255u32).to_u8(), ((c >> 8) & 255u32).to_u8(), (c & 255u32).to_u8()) }
+@inline priv fn mixc(a: bloodshot.V3, b: bloodshot.V3, t: f32) -> bloodshot.V3 { a.lerp(b, c01(t)) }
+
+@derive(Copy)
+pub struct Pal {
+    pub crown: u32 = 0x2A2036u32, pub nape: u32 = 0x2C2440u32, pub mantle: u32 = 0x24382Fu32, pub rump: u32 = 0x2A3A3Au32
+    pub chin: u32 = 0x332A3Eu32, pub throat: u32 = 0x35274Au32, pub breast: u32 = 0x23403Eu32, pub belly: u32 = 0x2C2A38u32, pub vent: u32 = 0x37322Eu32
+    pub lesser: u32 = 0x263A34u32, pub cov: u32 = 0x2E3230u32, pub sec: u32 = 0x33302Eu32, pub pri: u32 = 0x2B2927u32, pub edge: u32 = 0xB08A58u32, pub edgek: f32 = 0.85, pub ctip: u32 = 0xC79A63u32, pub ctipk: f32 = 0.8
+    pub ucov: u32 = 0x5A5148u32, pub ufl: u32 = 0x5C554Eu32
+    pub tail: u32 = 0x2C2B2Cu32, pub tedge: u32 = 0xA9845Au32, pub utail: u32 = 0x575049u32
+    pub spot: u32 = 0xE9D9B8u32, pub sh: f32 = 0.55, pub sb: f32 = 1.0, pub sl: f32 = 0.72, pub under: f32 = 0.5
+    pub gloss: f32 = 1.0, pub g1: u32 = 0x5A2E86u32, pub g2: u32 = 0x1F7A5Au32, pub g3: u32 = 0x2E5A8Au32
+    pub bill: u32 = 0x3A3531u32, pub bill2: u32 = 0x6A5B48u32, pub leg: u32 = 0x9A5E46u32, pub iris: u32 = 0x3A2616u32, pub crest: u32 = 0x2A2036u32
+    pub vary: f32 = 1.0
+}
+@derive(Copy)
+pub struct Look { pub c: bloodshot.V3, pub h: f32 = 0.5, pub r: f32 = 0.6, pub ao: f32 = 1.0, pub tr: f32 = 0.05, pub gl: f32 = 0.0 }
+@derive(Copy)
+priv struct Sc { t: f32, s: f32, e: f32, row: f32, col: f32, id: f32 }
+
+/// Overlapping rounded feathers. p counts rows towards the tail, c counts columns; rows beyond `last` do not exist.
+priv fn scale(p: f32, c: f32, last: f32, point: f32) -> Sc {
+    let r = fl(p)
+    for k in 0..3 {
+        let j = r - 2.0 + k.to_f32(); if j > last { break }
+        let off = if fl(j * 0.5) * 2.0 == j { 0.0f32 } else { 0.5f32 }
+        let kc = fl(c - off + 0.5); let wob = (hs(j, kc, 1.0) - 0.5) * 0.24
+        let s = (c - off - kc + wob * 0.5) / 0.68; let len = 2.35 + 0.4 * (hs(j, kc, 2.0) - 0.5); let t = (p - j) / len
+        if t >= 1.0 || t < 0.0 { continue }
+        let q = c01((t - 0.42) / 0.58); let hw = rt(1.0 - pw(q, 1.0 + 1.1 / point)) + 0.0001
+        if ab(s) <= hw { return Sc { t, s, e: hw - ab(s), row: j, col: kc, id: hs(j, kc, 7.0) } }
+    }
+    Sc { t: 0.3, s: 0.0, e: 1.0, row: r, col: fl(c), id: 0.5 }
+}
+
+pub struct Paint {
+    pub b: Bird
+    pub wing: Vec<Fe> = [], pub tail: Vec<Fe> = [], pub bx: Box2
+    pub pal: Pal
+    pub tt: Vec<f32> = []
+    pub n: u32 = 1024u32
+    pub mode: u32 = 0u32
+}
+pub fn painter(b: Bird, pal: Pal, n: u32, mode: u32) -> Paint {
+    let tt: Vec<f32> = []; let m = b.body.len(); let z0 = b.body[0].z; let z1 = b.body[m - 1].z
+    for i in 0..257 { tt.push(b.lz_t(lp(z0, z1, i.to_f32() / 256.0))) }
+    Paint { wing: b.wing(), tail: b.tail(), bx: b.box2(), pal, tt, n, mode, b }
+}
+
+impl bloodshot.PixelKernel<bloodshot.Rgba2D> for Paint {
+    fn eval(k: Paint, x: u32, y: u32) -> bloodshot.Rgba2D {
+        let n = k.n.to_f32(); let q = k.look((x.to_f32() + 0.5) / n, 1.0 - (y.to_f32() + 0.5) / n)
+        if k.mode == 0u32 { bloodshot.Rgba2D { r: q.c.x, g: q.c.y, b: q.c.z, a: q.h } } else { bloodshot.Rgba2D { r: q.r, g: q.ao, b: q.tr, a: q.gl } }
+    }
+}
+@inline priv fn inside(r: [f32; 4], u: f32, w: f32, pad: f32) -> bool { u >= r[0] - pad && u <= r[2] + pad && w >= r[1] - pad && w <= r[3] + pad }
+@inline priv fn fx(r: [f32; 4], u: f32) -> f32 { c01((u - r[0]) / (r[2] - r[0])) }
+@inline priv fn fy(r: [f32; 4], w: f32) -> f32 { c01((w - r[1]) / (r[3] - r[1])) }
+
+
+pub fn Paint.look(k: Paint, u: f32, w: f32) -> Look {
+    let pad = 0.0036f32
+    if inside(R_BD, u, w, pad + 0.001) { return k.skin_look(1.0 - fy(R_BD, w), c01((fx(R_BD, u) - 0.01) / 0.98)) }
+    if inside(R_WT, u, w, pad) { return k.wing_look(fx(R_WT, u) * k.bx.x1, lp(k.bx.z0, k.bx.z1, fy(R_WT, w)), false) }
+    if inside(R_WB, u, w, pad) { return k.wing_look(fx(R_WB, u) * k.bx.x1, lp(k.bx.z0, k.bx.z1, fy(R_WB, w)), true) }
+    if inside(R_TT, u, w, pad) { return k.tail_look(fy(R_TT, w) * (k.bx.tw + 0.004) - 0.004, lp(k.bx.t1, k.bx.t0, fx(R_TT, u)), false) }
+    if inside(R_TB, u, w, pad) { return k.tail_look(fy(R_TB, w) * (k.bx.tw + 0.004) - 0.004, lp(k.bx.t1, k.bx.t0, fx(R_TB, u)), true) }
+    if inside(R_FW, u, w, pad) { return k.shut_look(fx(R_FW, u), 1.0 - fy(R_FW, w)) }
+    k.small_look(fx(R_SM, u), fy(R_SM, w))
+}
+
+priv fn Paint.top(k: Paint, t: f32) -> bloodshot.V3 { let p = k.pal; mixc(mixc(mixc(hx(p.crown), hx(p.nape), ramp(0.18, 0.28, t)), hx(p.mantle), ramp(0.30, 0.42, t)), hx(p.rump), ramp(0.72, 0.84, t)) }
+priv fn Paint.low(k: Paint, t: f32) -> bloodshot.V3 { let p = k.pal; mixc(mixc(mixc(mixc(hx(p.chin), hx(p.throat), ramp(0.08, 0.17, t)), hx(p.breast), ramp(0.27, 0.40, t)), hx(p.belly), ramp(0.50, 0.63, t)), hx(p.vent), ramp(0.74, 0.88, t)) }
+
+priv fn Paint.skin_look(k: Paint, l: f32, a: f32) -> Look {
+    let p = k.pal; let b = k.b; let f = l * 256.0; let i = mn(fl(f), 255.0).to_u64(); let t = lp(k.tt[i], k.tt[i + 1], f - i.to_f32())
+    let wob = fbm(l * 9.0, a * 5.0, 3.0) - 0.5
+    let small = ramp(0.05, 0.42, t)
+    let sc = scale(pw(l, 0.80) * 46.0 + wob * 0.9, a * lp(13.0, 9.0, small) + wob * 0.5, 99.0, 1.15)
+    let nz = sc.id - 0.5
+    let mid = p.under + 0.10 * wob + 0.03 * nz; let kd = ramp(mid - 0.05, mid + 0.05, a)
+    let c = mixc(k.top(t), k.low(t), kd)
+    // oil on the feathers: broad zones that slide between violet, green and blue
+    let zone = fbm(l * 5.0 + 2.0, a * 3.0, 8.0) + 0.35 * nz
+    let gcol = mixc(mixc(hx(p.g1), hx(p.g2), ramp(0.24, 0.44, t + 0.20 * (zone - 0.5))), hx(p.g3), ramp(0.62, 0.80, t + 0.22 * (zone - 0.5)))
+    let gl = p.gloss * (0.55 + 0.45 * ramp(0.1, 0.8, sc.t)) * (1.0 - 0.35 * ramp(0.6, 0.95, t) * kd)
+    c = mixc(c, gcol, 0.42 * gl * (0.55 + 0.9 * ab(nz)))
+    c = c.mul(1.0 + p.vary * (0.34 * nz + 0.35 * wob))
+    // pale chevrons at the tips
+    let amount = if t < 0.30 { lp(p.sh, p.sb, ramp(0.18, 0.34, t) * kd) } else { lp(p.sl, p.sb, kd) }
+    let head = 1.0 - ramp(0.16, 0.34, t)
+    let want = ramp(1.05 - amount, 1.12 - amount, 0.14 + 0.86 * sc.id + 0.05)
+    let vee = ramp(0.50, 0.60, sc.t + 0.10 * ab(sc.s)) * (1.0 - ramp(0.16, 0.30 + 0.08 * head, sc.e)) * (1.0 - 0.75 * ramp(0.10, 0.02, sc.t - 0.42))
+    let size = lp(0.95, 0.72, head)
+    let spot = c01(vee * want * size)
+    c = mixc(c, mixc(hx(p.spot), hx(p.edge), (1.0 - kd) * 0.55 + 0.2 * sc.id), spot)
+    let barb = sn((sc.s * 16.0 + sc.t * 26.0 * (if sc.s > 0.0 { 1.0 } else { -1.0 })) * 1.4)
+    let dome = 0.42 + 0.34 * (1.0 - sc.s * sc.s) * (0.35 + 0.65 * sc.t) + 0.14 * sc.t - 0.35 * ramp(0.12, 0.0, sc.e)
+    let h = lp(0.55, 1.0, small) * dome + 0.035 * barb
+    let ao = lp(0.62, 1.0, ramp(0.0, 0.34, sc.t)) * lp(1.0, 0.80, ramp(0.20, 0.0, ab(a - 0.42)) * ramp(0.38, 0.46, t) * ramp(0.70, 0.60, t))
+    let q = Look { c: c.mul(1.0 + 0.10 * barb), h, r: lp(0.66, 0.36, gl) + 0.20 * spot + 0.05 * nz, ao, tr: 0.04, gl: gl * (1.0 - spot) }
+    k.marks(q, t, l, a, sc, kd, wob)
+}
+
+/// Order in which vanes cover each other: from above the inner feather lies on the outer one, from below the other way round.
+priv fn Paint.hit(k: Paint, fs: Vec<Fe>, x: f32, z: f32, rev: bool) -> (i64, bloodshot.V3, f32, f32) {
+    let n = fs.len(); let best = -1i64; let bl = v(0.5, 0.0, 9.0); let near = 9.0f32; let ni = 0i64; let nl = bl; let prev = 9.0f32; let more = 0.0f32
+    for j in 0..n {
+        let i = if rev { n - 1 - j } else { j }; let q = fs[i].local(x, z)
+        if q.z <= 0.0 { if best < 0i64 { best = i.to_i64(); bl = q; prev = near } else { more += 1.0 } } else if best < 0i64 && q.z < near { near = q.z; ni = i.to_i64(); nl = q }
+    }
+    if best < 0i64 { return (ni, v(c01(nl.x), mn(mx(nl.y, -1.0), 1.0), nl.z), 9.0, 0.0) }
+    (best, bl, prev, more)
+}
+
+priv fn Paint.wing_look(k: Paint, x: f32, z: f32, under: bool) -> Look {
+    let p = k.pal; let b = k.b; let le = b.le(x); let cv = b.cov(x); let q = (le - z) / mx(le - cv, 0.002); let hand = b.hx + 0.016
+    if x < hand && q < 1.7 {
+        let rows = 6.0f32; let wob = vn(x * 40.0, z * 60.0, 4.0) - 0.5
+        let sc = scale(q * rows + 0.35 * wob, x * lp(66.0, 46.0, ramp(0.35, 0.8, q)) + q * 0.9, rows - 1.0, 0.9)
+        let reach = q * rows <= rows || sc.t < 0.995 && sc.row >= rows - 3.0 && q * rows < sc.row + 2.35 && sc.e < 0.999
+        if reach && (q <= 1.0 || sc.e < 0.999) { return k.covert(sc, q, x, under) }
+    }
+    let (i, l, prev, more) = k.hit(k.wing, x, z, under); let f = k.wing[i.to_u64()]
+    let r = k.flight(f, l.x, l.y, under)
+    r.ao = r.ao * lp(0.58, 1.0, ramp(0.0, 0.55, prev)) * (if x < hand { lp(0.65, 1.0, ramp(1.0, 1.45, q)) } else { 1.0 })
+    r.tr = r.tr * (if more > 0.5 { 0.62 } else { 1.0 }) * (if more > 1.5 { 0.7 } else { 1.0 })
+    r
+}
+priv fn Paint.covert(k: Paint, sc: Sc, q: f32, x: f32, under: bool) -> Look {
+    let p = k.pal; let b = k.b; let nz = sc.id - 0.5; let great = ramp(2.5, 3.5, sc.row)
+    let c = if under { mixc(hx(p.ucov), hx(p.ufl), 0.45 * great) } else { mixc(hx(p.lesser), hx(p.cov), great) }
+    let gl = if under { 0.10 * p.gloss } else { p.gloss * 0.85 }
+    if !under { c = mixc(c, mixc(hx(p.g2), hx(p.g1), ramp(0.35, 0.75, vn(x * 16.0, q * 3.0, 2.0))), 0.34 * gl * (0.6 + 0.8 * ab(nz))) }
+    c = c.mul(1.0 + 0.30 * nz * p.vary)
+    let rim = 1.0 - ramp(0.04, 0.20 + 0.05 * great, sc.e); rim = rim * ramp(0.40, 0.62, sc.t)
+    c = mixc(c, hx(if under { p.spot } else { p.ctip }), rim * p.ctipk * (if under { 0.45 } else { 1.0 }))
+    let rach = 1.0 - ramp(0.03, 0.09, ab(sc.s)); let barb = sn((ab(sc.s) * 14.0 - sc.t * 34.0) * 1.3)
+    c = c.mul(1.0 + 0.07 * barb - 0.22 * rach)
+    let h = 0.40 + 0.40 * (1.0 - sc.s * sc.s) * (0.4 + 0.6 * sc.t) + 0.18 * sc.t + 0.10 * rach - 0.30 * ramp(0.10, 0.0, sc.e) + 0.04 * barb
+    let r = Look { c, h, r: lp(0.70, 0.40, gl) + 0.12 * rim, ao: lp(0.58, 1.0, ramp(0.0, 0.42, sc.t)), tr: lp(0.05, 0.22, great) * (1.0 - 0.6 * rach), gl: gl * (1.0 - rim) }
+    k.covert_marks(r, sc, q, x, under)
+}
+priv fn Paint.flight(k: Paint, f: Fe, t: f32, s: f32, under: bool) -> Look {
+    let p = k.pal; let i = f.i / f.n; let w = f.wf(t); let edge_d = (1.0 - ab(s)) * w; let tipd = 1.0 - t
+    let nz = hs(f.i, f.g.to_f32(), 5.0) - 0.5
+    let c = if f.g == 2u32 { hx(if under { p.utail } else { p.tail }) } else if under { hx(p.ufl) } else { mixc(hx(p.sec), hx(p.pri), if f.g == 1u32 { ramp(0.0, 0.3, i) } else { 0.0 }) }
+    c = c.mul(1.0 + 0.16 * nz * p.vary)
+    // the inner vane is paler, the tip darker
+    c = c.mul(1.0 + (if s < 0.0 { 0.16 } else { -0.05 }) - 0.16 * ramp(0.6, 1.0, t))
+    let gl = if under { 0.08 } else { p.gloss * 0.55 * (if s > -0.15 { 1.0 } else { 0.5 }) }
+    if !under { c = mixc(c, mixc(hx(p.g2), hx(p.g1), 0.5 + 0.5 * sn(t * 5.0 + f.i)), 0.20 * gl) }
+    let rim = (if s > 0.0 { 1.0 - ramp(0.10, 0.34, edge_d) } else { 0.55 * (1.0 - ramp(0.03, 0.12, edge_d)) }) * ramp(0.05, 0.20, t); rim = mx(rim, 0.75 * ramp(0.965, 0.99, t))
+    let ek = p.edgek * (if under { 0.35 } else if f.g == 1u32 { 0.78 } else { 1.0 })
+    c = mixc(c, hx(if f.g == 2u32 { p.tedge } else { p.edge }), rim * ek)
+    let rach = 1.0 - ramp(0.03, 0.085 - 0.03 * t, ab(s) * mx(w, 0.3)); c = mixc(c, if under { hx(p.spot).mul(0.8) } else { c.mul(0.42) }, rach * 0.72)
+    let barb = sn((ab(s) * 15.0 - t * 92.0) * 1.25); let barb2 = sn((ab(s) * 7.0 - t * 40.0) * 1.1 + 6.0 * vn(t * 9.0, f.i * 3.1, 2.0))
+    c = c.mul(1.0 + 0.055 * barb + 0.05 * barb2)
+    let h = 0.52 + (if under { -0.20 } else { 0.20 }) * s + 0.24 * rach + 0.05 * barb + 0.03 * barb2 - 0.18 * ramp(0.05, 0.0, edge_d)
+    let r = Look { c, h, r: lp(0.62, 0.42, gl) + 0.10 * rim, ao: 1.0, tr: (0.62 + 0.18 * (if s < 0.0 { 1.0 } else { 0.0 })) * (1.0 - 0.72 * rach) * (0.88 + 0.12 * barb), gl: gl * (1.0 - rim) }
+    k.flight_marks(r, f, t, s, under)
+}
+priv fn Paint.tail_look(k: Paint, x: f32, z: f32, under: bool) -> Look {
+    let (i, l, prev, more) = k.hit(k.tail, ab(x), z, under); let f = k.tail[i.to_u64()]; let r = k.flight(f, l.x, l.y, under)
+    r.ao = r.ao * lp(0.60, 1.0, ramp(0.0, 0.5, prev)) * lp(0.6, 1.0, ramp(k.b.tz0 + 0.01, k.b.tz0 - 0.035, z)); r.tr = r.tr * (if more > 0.5 { 0.55 } else { 0.9 }); r
+}
+/// The folded wing: coverts, then tertials over secondaries over primaries.
+priv fn Paint.shut_look(k: Paint, q: f32, e: f32) -> Look {
+    let p = k.pal; let wob = vn(q * 14.0, e * 6.0, 4.0) - 0.5
+    if q < 0.62 {
+        let bow = q - 0.10 * (1.0 - (2.0 * e - 1.0) * (2.0 * e - 1.0)) + 0.05
+        let sc = scale(bow * 15.0 + 0.4 * wob, e * lp(8.0, 5.5, ramp(0.1, 0.4, q)) + 0.3 * wob, 5.0, 0.9)
+        if bow * 15.0 < 6.0 || sc.e < 0.999 && sc.row <= 5.0 && bow * 15.0 < sc.row + 2.3 { return k.covert(Sc { row: sc.row * 0.85, ..sc }, 0.5 + 0.1 * sc.row, 0.10 + 0.1 * e, false) }
+    }
+    // nested long feathers, their edges sweeping down to the tip
+    let n = 9.0f32; let sw = (e + 0.62 * (q - 0.36) * (1.0 - 0.5 * e)) * n * 0.82; let i = fl(sw); let fr = sw - i
+    let end = 0.62 + 0.045 * i; let pri = q > end + 0.02 * wob
+    let g = if pri { 1u32 } else { 0u32 }; let idx = if pri { mn(i, 8.0) } else { 8.0 - mn(i, 8.0) }
+    let f = Fe { bx: 0.0, bz: 0.0, tx: 0.0, tz: -0.3, c: 0.0, wo: 0.02, wi: 0.02, sh: 0.2, g, i: idx, n: 9.0 }
+    let t = if pri { lp(0.55, 0.99, c01((q - 0.6) / 0.4)) } else { lp(0.35, 1.0, c01((q - 0.34) / (end - 0.34))) }
+    let r = k.flight(f, t, lp(-0.15, 0.995, fr), false); r.ao = r.ao * lp(0.55, 1.0, ramp(0.0, 0.35, fr)); r.h = 0.35 + 0.5 * fr + 0.1 * (r.h - 0.5); r.tr = r.tr * 0.25
+    if !pri && t > 0.96 { r.c = mixc(r.c, hx(p.edge), 0.7 * p.edgek) }
+    r
+}
+priv fn Paint.small_look(k: Paint, u: f32, w: f32) -> Look {
+    let p = k.pal; let cx = if u >= 0.5 { 1u32 } else { 0u32 }; let cy = if w >= 0.5 { 0u32 } else { 2u32 }; let cell = cx + cy
+    let a = c01(((u - (if cx == 1u32 { 0.5 } else { 0.0 })) - 0.02) / 0.46); let b = c01(((w - (if cy == 0u32 { 0.5 } else { 0.0 })) - 0.02) / 0.46); let nz = fbm(a * 7.0, b * 5.0, 2.0) - 0.5
+    if cell == 0u32 {
+        let c = mixc(hx(p.bill2), hx(p.bill), ramp(0.05, 0.55, a + 0.25 * nz)); let gape = 1.0 - ramp(0.02, 0.06, ab(b - 0.42 - 0.03 * a)); c = c.mul(1.0 + 0.5 * nz).lerp(hx(0x0C0A09u32), 0.8 * gape)
+        let no = 1.0 - ramp(0.05, 0.09, rt((a - 0.17) * (a - 0.17) + (b - 0.70) * (b - 0.70) * 0.8)); c = c.lerp(hx(0x0C0A09u32), 0.7 * no)
+        if k.b.kind == 13u32 { c = mixc(c, hx(0xE2B32Cu32), 0.95 * ramp(0.24, 0.17, a) * (1.0 - no)) }
+        if k.b.kind == 8u32 { c = mixc(c, hx(0xC23A22u32), ramp(0.14, 0.08, rt((a - 0.78) * (a - 0.78) + (b - 0.2) * (b - 0.2)))) }
+        return Look { c, h: 0.5 - 0.3 * gape - 0.3 * no + 0.2 * nz, r: 0.34 + 0.2 * nz, ao: 1.0 - 0.4 * gape, tr: 0.12 }
+    }
+    if cell == 1u32 { let sc = sn(b * 70.0); let c = hx(p.leg).mul(1.0 + 0.14 * sc + 0.4 * nz); if b > 0.93 { c = mixc(c, hx(0x15110Fu32), ramp(0.93, 0.96, b)) }; if b < 0.16 { c = mixc(hx(p.belly), c, ramp(0.05, 0.16, b)) }; return Look { c, h: 0.5 + 0.2 * sc, r: 0.52, tr: 0.10 } }
+    if cell == 2u32 {
+        let pupil = if k.b.kind == 10u32 || k.b.kind == 13u32 { 0.36 } else { 0.50 }
+        let c = mixc(hx(p.iris), hx(0x050404u32), ramp(pupil - 0.05, pupil + 0.04, b)); let rim = ramp(0.20, 0.10, b)
+        c = mixc(c, if k.b.kind == 13u32 { hx(0xE8BE3Au32) } else { hx(0x0E0B0Au32) }, rim); let da = mn(ab(a - 0.16), 1.0 - ab(a - 0.16)); let glint = ramp(0.16, 0.09, rt(da * da * 5.0 + (b - 0.62) * (b - 0.62)))
+        return Look { c: c.lerp(v(0.95, 0.93, 0.88), 0.92 * glint), h: 0.5, r: 0.08 + 0.4 * rim, tr: 0.0 }
+    }
+    let s = ab(b * 2.0 - 1.0); let barb = sn((s * 9.0 - a * 40.0) * 1.2); let rach = 1.0 - ramp(0.04, 0.12, s)
+    let c = hx(p.crest).mul(1.0 + 0.10 * barb - 0.3 * rach + 0.3 * nz); if k.b.kind == 11u32 { c = mixc(c, hx(p.g1), 0.3) }
+    Look { c, h: 0.5 + 0.2 * rach + 0.06 * barb, r: 0.5, tr: 0.35, gl: 0.6 * p.gloss }
+}
+

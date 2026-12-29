@@ -1,0 +1,86 @@
+/// Measurements and plumage for each kind. Numbers follow BirdKind: 0 starling ... 12 white starling, 13 falcon, 14 falcon in the stoop.
+namespace bloodshot.birds
+
+/// Twelve stations from a handful of anatomical numbers. All in wingspans.
+priv fn torso(front: f32, hz: f32, hr: f32, nz: f32, nr: f32, cz: f32, cr: f32, bz: f32, br: f32, rz: f32, rr: f32, end: f32, deep: f32, hy: f32) -> Vec<St> {
+    let o: Vec<St> = []
+    let p = |z: f32, y: f32, w: f32, hu: f32, hd: f32| St { z, y, w, hu, hd }
+    o.push(p(front, hy - 0.10 * hr, hr * 0.36, hr * 0.33, hr * 0.31))
+    o.push(p(lp(front, hz, 0.36), hy, hr * 0.70, hr * 0.66, hr * 0.60))
+    o.push(p(hz, hy, hr, hr * 0.99, hr * 0.92))
+    o.push(p(nz, lp(hy, 0.0, 0.30), nr, nr * 1.0, nr * 1.0))
+    o.push(p(lp(nz, cz, 0.42), lp(hy, 0.0, 0.66), lp(nr, cr, 0.52), lp(nr, cr * 0.80, 0.55), lp(nr, cr * deep, 0.56)))
+    o.push(p(lp(nz, cz, 0.80), 0.001, cr * 0.965, cr * 0.80, cr * deep * 0.97))
+    o.push(p(lp(cz, bz, 0.35), -0.002, cr, cr * 0.80, cr * deep))
+    o.push(p(bz, -0.002, br, br * 0.80, br * deep))
+    o.push(p(lp(bz, rz, 0.48), 0.0, lp(br, rr, 0.44), lp(br * 0.8, rr * 0.9, 0.45), lp(br * deep, rr, 0.48)))
+    o.push(p(rz, 0.002, rr, rr * 0.86, rr * 0.94))
+    o.push(p(lp(rz, end, 0.55), 0.004, rr * 0.62, rr * 0.48, rr * 0.52))
+    o.push(p(end, 0.005, rr * 0.34, rr * 0.20, rr * 0.20))
+    o
+}
+
+pub fn make_bird(kind: u32) -> Bird {
+    if kind == 13u32 || kind == 14u32 {
+        let f = Bird { kind: 13u32, body: torso(0.158, 0.124, 0.0375, 0.086, 0.0400, 0.030, 0.0600, -0.050, 0.0555, -0.165, 0.0300, -0.245, 1.05, 0.010)
+            bill_len: 0.026, bill_w: 0.0125, bill_h: 0.0135, bill_hook: 0.85, bill_drop: 0.0035, eye_z: 0.136, eye_y: 0.0165, eye_r: 0.0078
+            le0: 0.050, te0: -0.120, wx: 0.168, wz: 0.104, hx: 0.282, hz: 0.078, tz: -0.108, jx: 0.236, jz: -0.076, cx: 0.345, cz: -0.074
+            np: 10u32, ns: 10u32, sharp: 0.50, fw: 1.02, arch: 0.014, thick: 0.0165, tz0: -0.185, tlen: 0.185, thw: 0.044, tround: 0.26, feet: 1.0, lean: 62.0, head_lean: 6.0, leg: 0.050, puff: 1.10 }
+        if kind == 13u32 { return f }
+        // the stoop: wrists at the cheeks, hands folded back along the tail
+        return Bird { wx: 0.098, wz: 0.092, hx: 0.122, hz: 0.030, tx: 0.112, tz: -0.262, jx: 0.082, jz: -0.150, cx: 0.104, cz: -0.196, te0: -0.150, arch: 0.004, thick: 0.017, wy: 0.012, thw: 0.024, fw: 0.98, body: f.body.clone(), ..f }
+    }
+    starling_shape(kind)
+}
+priv fn starling_shape(kind: u32) -> Bird {
+    Bird { kind, body: torso(0.150, 0.116, 0.0300, 0.083, 0.0345, 0.006, 0.0555, -0.075, 0.0530, -0.158, 0.0290, -0.232, 1.0, 0.012), hackle: 1.0 }
+}
+
+pub fn make_pal(kind: u32) -> Pal {
+    if kind == 13u32 || kind == 14u32 {
+        return Pal { crown: 0x23272Fu32, nape: 0x2B313Bu32, mantle: 0x4A5563u32, rump: 0x667486u32, chin: 0xEDE4D2u32, throat: 0xEFE6D5u32, breast: 0xE9DAC2u32, belly: 0xDFD3C0u32, vent: 0xD9CFBEu32
+            lesser: 0x46505Eu32, cov: 0x505C6Bu32, sec: 0x4A5462u32, pri: 0x333A45u32, edge: 0x8E9AA6u32, edgek: 0.55, ctip: 0x94A2B0u32, ctipk: 0.45, ucov: 0xD8CCB8u32, ufl: 0xB7AC9Du32
+            tail: 0x5A6573u32, tedge: 0xC9C2B4u32, utail: 0xC2B8A8u32, spot: 0x93A0AEu32, sh: 0.0, sb: 0.0, sl: 0.35, under: 0.50, gloss: 0.0
+            bill: 0x2B2D33u32, bill2: 0x7C8894u32, leg: 0xE0A92Eu32, iris: 0x2A1A10u32, vary: 0.45 }
+    }
+    Pal {}
+}
+
+
+/// Marks drawn over the body feathers.
+priv fn Paint.marks(k: Paint, q0: Look, t: f32, l: f32, a: f32, sc: Sc, kd: f32, wob: f32) -> Look {
+    let q = q0; let kind = k.b.kind; let ink = hx(0x14110Fu32)
+    // a dark smudge from bill to eye
+    if kind == 0u32 || kind == 12u32 { let lore = ramp(0.10, 0.02, ab(a - 0.40)) * ramp(0.16, 0.09, t); q.c = mixc(q.c, q.c.mul(0.5), lore) }
+    if kind == 13u32 {
+        let hood = hx(0x23272Fu32).mul(1.0 + 0.4 * (sc.id - 0.5))
+        // hood down to below the eye, then the moustache wedge
+        let line = lp(0.50, 0.34, ramp(0.10, 0.30, t)) + 0.02 * wob
+        let stache = ramp(0.055, 0.030, ab(t - 0.168 - 0.02 * (a - 0.5))* (1.0 + 2.2 * ramp(0.5, 0.80, a))) * ramp(0.80, 0.74, a) * ramp(0.38, 0.42, a)
+        let cap = ramp(line + 0.02, line - 0.02, a) * ramp(0.42, 0.30, t)
+        q.c = mixc(q.c, hood, mx(cap, stache))
+        // breast: tear drops, belly: bars
+        let low = kd * ramp(0.30, 0.40, t); let drop = ramp(0.30, 0.16, ab(sc.s)) * ramp(0.48, 0.60, sc.t) * ramp(0.02, 0.12, sc.e) * ramp(0.56, 0.44, t) * ramp(0.25, 0.4, sc.id)
+        let phase = sn((l * 108.0 + 0.8 * sn(a * 40.0) + 1.6 * wob)); let bar = ramp(0.28, 0.62, phase) * ramp(0.44, 0.56, t)
+        q.c = mixc(q.c, hx(0x2A2C31u32), 0.90 * low * mx(drop, bar))
+        q.r = 0.58; q.tr = 0.05
+    }
+    q
+}
+priv fn Paint.covert_marks(k: Paint, r0: Look, sc: Sc, q: f32, x: f32, under: bool) -> Look {
+    let r = r0; let kind = k.b.kind
+    if kind == 13u32 {
+        if under { let bar = ramp(0.2, 0.6, sn(sc.t * 17.0 + 1.0)); r.c = mixc(r.c, hx(0x34363Bu32), 0.80 * bar) } else { let bar = ramp(0.3, 0.8, sn(sc.t * 13.0)); r.c = mixc(r.c, r.c.mul(0.62), bar) }
+    }
+    r
+}
+priv fn Paint.flight_marks(k: Paint, r0: Look, f: Fe, t: f32, s: f32, under: bool) -> Look {
+    let r = r0; let kind = k.b.kind
+    if kind == 13u32 {
+        let bar = ramp(0.05, 0.45, sn(t * (if f.g == 2u32 { 50.0 } else { 58.0 }) + 0.9 * ab(s))) * (if s < 0.0 || f.g == 2u32 { 1.0 } else { 0.35 }) * ramp(1.0, 0.90, t)
+        r.c = mixc(r.c, hx(if under { 0x3A3B40u32 } else { 0x23272Eu32 }), bar * (if under { 0.80 } else { 0.45 }))
+        if f.g == 2u32 { r.c = mixc(r.c, hx(0x24272Du32), ramp(0.84, 0.88, t) * 0.8); r.c = mixc(r.c, hx(0xE6DDCDu32), ramp(0.965, 0.98, t)) } else if under { r.c = mixc(r.c, hx(0x4A4A4Du32), 0.7 * ramp(0.82, 1.0, t)) }
+    }
+    r
+}
+

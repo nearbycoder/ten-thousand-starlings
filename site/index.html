@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ten Thousand Starlings</title>
+<meta name="description" content="You are one starling at dusk. By the end, there are ten thousand of you. A calm, painted game about leading a flock. Free, in your browser or on your own machine.">
+<meta name="theme-color" content="#55708c">
+<link rel="canonical" href="https://nearbycoder.github.io/ten-thousand-starlings/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ten Thousand Starlings">
+<meta property="og:title" content="Ten Thousand Starlings">
+<meta property="og:description" content="You are one starling at dusk. By the end, there are ten thousand of you. Play it free in your browser.">
+<meta property="og:url" content="https://nearbycoder.github.io/ten-thousand-starlings/">
+<meta property="og:image" content="https://nearbycoder.github.io/ten-thousand-starlings/assets/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A great flock of starlings folding over a marsh at sunset, painted in thick oils.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/icon-64.png" sizes="64x64" type="image/png">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="preload" href="fonts/goudy.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/spectral.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="main.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the words</a>
+<div class="stage" aria-hidden="true"><video id="hero-video" muted loop playsinline preload="none" tabindex="-1"></video><canvas id="sky"></canvas></div>
+
+<header class="bar">
+  <a class="bar-name" href="#top">Ten Thousand Starlings</a>
+  <nav aria-label="Page">
+    <a href="#how">How it plays</a>
+    <a href="#places">Places</a>
+    <a href="#download">Download</a>
+  </nav>
+  <a class="bar-play" href="play/">Play</a>
+</header>
+
+<main id="main">
+<section class="hero ink" id="top" data-q="0" data-x="0">
+  <div class="hero-words">
+    <h1>Ten Thousand <span>Starlings</span></h1>
+    <p class="lede">You are one starling at dusk.<br>By the end, there are ten thousand of you.</p>
+    <p class="hero-go"><a class="play" href="play/"><span>Play it now</span></a><span class="under">Free, in your browser.<br>No account, no adverts.</span></p>
+  </div>
+  <p class="maud hint" aria-hidden="true"><span class="for-mouse">Move your hand about.<br>They&rsquo;ll follow.</span><span class="for-touch">Put a finger on the sky.<br>They&rsquo;ll follow.</span>
+    <svg viewBox="0 0 90 60" width="90" height="60"><path d="M4 46C22 52 52 44 76 12M76 12c-5 2-11 3-17 2M76 12c-1 6 0 12 3 17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></p>
+</section>
+
+<section class="since" id="maud" data-q=".13" data-x=".9">
+  <div class="words">
+    <h2>Maud has been counting since 1971.</h2>
+    <p>Same pier, same flask, every autumn. Maud Petrie sits at the end of the boards and writes down how many starlings come in to roost. For a long time now it has been a smaller number than the year before.</p>
+    <p>Tonight it is just you. One bird. She writes it down anyway, because that is the job.</p>
+    <p>The number on your screen is her count, in her notebook, in her hand. See if you can make her turn the page.</p>
+  </div>
+  <figure class="book">
+    <table>
+      <caption>Starlings, off the pier</caption>
+      <thead class="vh"><tr><th scope="col">Year</th><th scope="col">Birds</th><th scope="col">Notes</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">1971</th><td>10,000</td><td>about. They would not keep still.</td></tr>
+        <tr><th scope="row">1983</th><td>6,400</td><td>Cold. Good tea though.</td></tr>
+        <tr><th scope="row">1996</th><td>2,150</td><td>They have put in a car park.</td></tr>
+        <tr><th scope="row">2008</th><td>310</td><td>Home early.</td></tr>
+        <tr><th scope="row">2019</th><td>12</td><td>Counted twice.</td></tr>
+        <tr class="now"><th scope="row">Tonight</th><td>1</td><td>Hello, you.</td></tr>
+      </tbody>
+    </table>
+  </figure>
+</section>
+
+<section class="how" id="how" data-q=".27" data-x="2.25">
+  <div class="words wide">
+    <h2>There is one control. It is wherever your hand is.</h2>
+    <p>You are not steering birds. You are having a thought, and they are thinking it too, a moment later. Try these. They are live.</p>
+  </div>
+  <ul class="sketches">
+    <li><canvas data-sketch="slow" role="img" aria-label="A small flock drifts after a slow pencil line and spreads into a loose pool."></canvas><h3>Go slowly</h3><p>and they pool, wide and loose. Good for sweeping up midges.</p></li>
+    <li><canvas data-sketch="flick" role="img" aria-label="A quick pencil stroke, and the flock whips after it in a long ribbon."></canvas><h3>Flick</h3><p>and they whip into a ribbon. Good for threading the arches of a viaduct.</p></li>
+    <li><canvas data-sketch="circle" role="img" aria-label="A pencil circle, and the flock turns and opens like a flower."></canvas><h3>Draw a circle</h3><p>and they bloom. Good for finding warm air and going up with it.</p></li>
+    <li><canvas data-sketch="hold" role="img" aria-label="A pencil dot, held, and the flock closes into a tight dark ball."></canvas><h3>Hold</h3><p>and they gather into a ball. Good for falcons.</p></li>
+  </ul>
+  <p class="small">Mouse, finger, keyboard or gamepad. Nobody has to click fast.</p>
+</section>
+
+<section class="trailer" id="trailer" data-q=".42" data-x="3.95" hidden>
+  <div class="words wide"><h2>The trailer</h2><p class="maud">No narrator. You&rsquo;re welcome.</p></div>
+  <figure class="frame"><video id="trailer-video" controls playsinline preload="none" poster="assets/trailer.jpg" aria-label="Trailer for Ten Thousand Starlings. Real play, with the game's own music and no speech."></video></figure>
+</section>
+
+<section class="places" id="places" data-q=".56" data-x="5.45">
+  <div class="words wide">
+    <h2>Five places to be a flock.</h2>
+    <p>Maud goes along too. She sends cards. Turn them over.</p>
+  </div>
+  <ul class="cards">
+    <li><button class="card" aria-pressed="false"><span class="front"><img src="assets/places/marsh.webp" width="1200" height="800" loading="lazy" alt="A marsh at low water, the sun going down behind a windmill and a flock over the reeds."><span class="cap">The Marsh</span></span><span class="back"><span class="note">Mud, mostly. Very good mud. The end of the pier is the place to stand. M.</span><span class="addr">Low water,<br>late October</span></span></button></li>
+    <li><button class="card" aria-pressed="false"><span class="front"><img src="assets/places/town.webp" width="1200" height="800" loading="lazy" alt="Rooftops and a church at dusk with the first lamps lit, and starlings turning above."><span class="cap">Closing Time</span></span><span class="back"><span class="note">Had my supper on the bench outside the chip shop. They went round the church twice. M.</span><span class="addr">The town, as<br>the shops shut</span></span></button></li>
+    <li><button class="card" aria-pressed="false"><span class="front"><img src="assets/places/coast.webp" width="1200" height="800" loading="lazy" alt="Chalk cliffs under a violet storm light, the flock stretched out along the edge."><span class="cap">The Front</span></span><span class="back"><span class="note">Weather coming in. I have the yellow coat on, so they can find me. M.</span><span class="addr">The coast, and<br>what is coming in</span></span></button></li>
+    <li><button class="card" aria-pressed="false"><span class="front"><img src="assets/places/city.webp" width="1200" height="800" loading="lazy" alt="A city at night with its windows lit in a black river, and a huge flock across the moon."><span class="cap">Ten Thousand Windows</span></span><span class="back"><span class="note">The hotel let me up on the roof. All those windows and nobody looked up. Their loss. M.</span><span class="addr">The city,<br>quite late</span></span></button></li>
+    <li><div class="card secret"><span class="back"><span class="note">Not telling you about this one. Bring a coat. M.</span><span class="addr">You&rsquo;ll see<br>when you<br>get there</span></span></div></li>
+  </ul>
+</section>
+
+<section class="tree" id="tree" data-q=".68" data-x="6.6">
+  <figure class="sheet"><canvas id="tree-cv" role="img" aria-label="Maud's ink drawing of a bare winter tree. Its branches slowly fill with small birds."></canvas><figcaption class="maud">Shoo them. They come back.</figcaption></figure>
+  <div class="words">
+    <h2>Then everybody goes home to the tree.</h2>
+    <p>It stands at the landward end of the pier, bare as a coat stand. Each branch you fill brings a different kind of bird, and each kind flies its own way. Waxwings. Swifts. An owl who does not join in.</p>
+    <p>You choose who leads the next evening. You can change your mind for nothing, as often as you like.</p>
+    <p>Your best flights keep flying without you, exactly as you flew them. You will look up and see yourself going over.</p>
+  </div>
+</section>
+
+<section class="falcon" id="falcon" data-q=".8" data-x="7.4">
+  <div class="words">
+    <h2>There is a falcon.<br>He always misses.</h2>
+    <p>He is mostly here for the exercise. Let him come close and a black wave runs through the whole flock, and that is worth more than anything else you can do up there.</p>
+    <p>Nobody is ever lost. You cannot run out of birds, or time, or chances. There is no way to do this wrong.</p>
+    <p><button class="again" type="button" id="stoop" hidden>Send him through again</button></p>
+  </div>
+</section>
+
+<section class="look" id="look" data-q=".84" data-x="7.8" hidden>
+  <div class="words wide">
+    <h2>Painted, then lit.</h2>
+    <p>Every reed, roof and lamp began as a solid model in <a href="https://github.com/anomalyco/bloodshot">bloodshot</a>, was painted, and is lit again live by whatever sun is left. Pick one ingredient and slide it away.</p>
+  </div>
+  <div class="lab">
+    <figure class="ba" id="ba"><img class="ba-off" alt=""><div class="ba-clip"><img class="ba-on" alt=""></div><span class="ba-tag l">with</span><span class="ba-tag r">without</span><span class="ba-line" aria-hidden="true"></span>
+      <input type="range" min="0" max="100" value="55" step="1" aria-label="How much of the picture has it switched on"></figure>
+    <div class="ba-side"><div class="ba-list" role="group" aria-label="Techniques"></div><p class="ba-say" aria-live="polite"></p></div>
+  </div>
+</section>
+
+<section class="get" id="download" data-q=".9" data-x="8">
+  <div class="words wide">
+    <h2>Take it home.</h2>
+    <p>It plays in the browser. It is a little nicer on your own machine: more birds, no tabs.</p>
+    <p class="mine" hidden><a class="play" id="mine" href="#"><span>Download</span></a><span class="under" id="mine-say"></span></p>
+  </div>
+  <ul class="files" id="files">
+    <li><a data-os="windows" href="https://github.com/nearbycoder/ten-thousand-starlings/releases/latest"><b>Windows</b><span>zip</span><i>10 or 11, 64-bit</i></a></li>
+    <li><a data-os="mac" href="https://github.com/nearbycoder/ten-thousand-starlings/releases/latest"><b>Mac</b><span>zip</span><i>Apple silicon</i></a></li>
+    <li><a data-os="linux" href="https://github.com/nearbycoder/ten-thousand-starlings/releases/latest"><b>Linux</b><span>zip</span><i>64-bit, any recent desktop</i></a></li>
+    <li><a data-os="android" href="https://github.com/nearbycoder/ten-thousand-starlings/releases/latest"><b>Android</b><span>apk</span><i>64-bit phones and tablets</i></a></li>
+  </ul>
+  <div class="opening">
+    <h3>Your computer will be suspicious.</h3>
+    <p>These are not signed with a paid certificate, so every system asks if you are sure. This is how to be sure.</p>
+    <details data-for="windows"><summary>Opening it on Windows</summary><p>Unzip the whole folder first, then open the game. If a blue box says Windows protected your PC, choose <b>More info</b>, then <b>Run anyway</b>.</p></details>
+    <details data-for="mac"><summary>Opening it on a Mac</summary><p>Unzip it and open it once. macOS will refuse. Go to <b>System Settings</b>, then <b>Privacy &amp; Security</b>, scroll down to where it names the game, and choose <b>Open Anyway</b>. It asks only the first time. It will not run on Intel Macs, but the browser version will.</p></details>
+    <details data-for="linux"><summary>Opening it on Linux</summary><p>Unzip it and run the file that ends in <code>.x86_64</code>. If nothing happens, your file manager has dropped the permission: <code>chmod +x</code> it and try again.</p></details>
+    <details data-for="android"><summary>Opening it on Android</summary><p>Open the APK. Android will ask you to let your browser install apps, then ask again. You can take that permission back afterwards. Updates are by hand: install the new one over the old one and your flock stays.</p></details>
+    <h3>What it wants from you</h3>
+    <ul class="plain">
+      <li>In a browser: anything recent with WebGL 2. Chrome, Edge, Firefox and Safari all have it.</li>
+      <li>Ten thousand birds need a computer. A phone draws fewer of them, and the count stays the count.</li>
+      <li>If it stutters, Settings has a quality switch, and it picks one for you to begin with.</li>
+      <li>It saves on your device and nowhere else. No account, no adverts, nothing to buy, nobody watching. You can copy your save out as text.</li>
+      <li>It takes a few hours and then it ends, properly. You can carry on after that if you like.</li>
+    </ul>
+    <p class="small"><a href="https://github.com/nearbycoder/ten-thousand-starlings/releases">All releases and checksums</a></p>
+  </div>
+</section>
+
+<section class="dawn ink" id="end" data-q="1" data-x="8.2">
+  <div class="words wide">
+    <p class="maud big" id="total">10,000</p>
+    <h2>That is everyone.</h2>
+    <p>Your turn. You start with one.</p>
+    <p><a class="play" href="play/"><span>Play it now</span></a></p>
+  </div>
+</section>
+</main>
+
+<footer class="foot ink">
+  <div class="wire" aria-hidden="true"></div>
+  <div class="foot-in">
+    <p><b>Ten Thousand Starlings</b> is a game by <a href="https://github.com/nearbycoder">nearbycoder</a>. The code, models and sound were made with Claude and <a href="https://github.com/anomalyco/bloodshot">bloodshot</a>, in Unity. The lettering is Sorts Mill Goudy by Barry Schwartz, Spectral by Production Type, and Maud&rsquo;s hand is La Belle Aurore by Kimberly Geswein.</p>
+    <ul>
+      <li><a href="https://nearbycoder.github.io/numbers-go-up/">All eight games</a></li>
+      <li><a href="https://github.com/nearbycoder/ten-thousand-starlings">The source</a></li>
+      <li><a href="https://github.com/nearbycoder/ten-thousand-starlings/blob/main/CREDITS.md">Full credits</a></li>
+    </ul>
+    <p class="maud">No starlings were hurried. M.</p>
+  </div>
+</footer>
+
+<aside class="count" id="count" aria-hidden="true"><span class="count-say">On this page</span><output id="n">1</output></aside>
+<noscript><style>.count,.mine{display:none}</style></noscript>
+</body>
+</html>

@@ -117,15 +117,15 @@ priv fn scaffold() -> Skeleton {
     s
 }
 
+priv fn ell(p: bloodshot.V3, c: bloodshot.V3, r: bloodshot.V3) -> f32 {
+    let d = p.sub(c)
+    let a = d.x / r.x
+    let b = d.y / r.y
+    let e = d.z / r.z
+    a * a + b * b + e * e
+}
 /// The crown is a sail that has been cut by the wind: low on the left, high and long on the right.
 priv fn in_crown(p: bloodshot.V3) -> bool {
-    fn ell(p: bloodshot.V3, c: bloodshot.V3, r: bloodshot.V3) -> f32 {
-        let d = p.sub(c)
-        let a = d.x / r.x
-        let b = d.y / r.y
-        let e = d.z / r.z
-        a * a + b * b + e * e
-    }
     let lump = 0.82 + 0.42 * noise(p.x * 0.55 + 3.0, p.y * 0.55, p.z * 0.5)
     let a = ell(p, v(3.2, 9.6, 0.0), v(5.4, 4.9, 3.7))
     let b = ell(p, v(-2.2, 6.9, 0.5), v(2.9, 2.9, 2.3))
@@ -262,27 +262,34 @@ priv fn bark_limb(mut w: Wood, path: [bloodshot.BranchKnot3D], flare: bloodshot.
     }
 }
 
-priv fn oak(dump: bool) -> Wood needs { std.sys.Stdio } {
+priv fn skeleton() -> (bloodshot.BotanicalTree, u64) {
     let (buds, seeds) = grow()
     let shape = bloodshot.BotanicalTree.from_buds(buds.view_of(), bloodshot.PipeModelOptions {
         exponent: 1.93, min_twig_radius: 0.0108, max_trunk_radius: 1.05
         flare_height: 0.0, flare_gain: 0.0, buttress_lobes: 5, buttress_depth: 0.0, collar_gain: 0.0
     }, bloodshot.BarkMeshOptions { max_sides: 3, min_sides: 3, subdivisions: 1 }, bloodshot.PhyllotaxisOptions { max_leaves: 0 })
+    (shape, seeds)
+}
+
+/// Print the skeleton: index, parent, x, y, z, radius, branch, order.
+priv fn dump() needs { std.sys.Stdio } {
+    let (shape, seeds) = skeleton()
+    std.sys.Stdio.eprintln("NODES ${shape.nodes.len()} seeds $seeds")
+    for i in 0..shape.nodes.len() {
+        let q = shape.nodes[i]
+        let par = match q.parent { .Some(z) => z.to_u64(), .None => i }
+        std.sys.Stdio.eprintln("N $i $par ${q.position.x} ${q.position.y} ${q.position.z} ${q.pipe_radius} ${q.branch_id} ${q.order}")
+    }
+}
+
+priv fn oak() -> Wood {
+    let (shape, _seeds) = skeleton()
     let n = shape.nodes.len()
     let chains: Vec<Vec<u32>> = []
-    let of: Vec<u32> = []
     for i in 0..n {
         let b = shape.nodes[i].branch_id.to_u64()
         while chains.len() <= b { chains.push([]) }
         chains[b].push(i.to_u32())
-    }
-    if dump {
-        std.sys.Stdio.eprintln("NODES $n seeds $seeds")
-        for i in 0..n {
-            let q = shape.nodes[i]
-            let par = match q.parent { .Some(z) => z.to_u64(), .None => i }
-            std.sys.Stdio.eprintln("N $i $par ${q.position.x} ${q.position.y} ${q.position.z} ${q.pipe_radius} ${q.branch_id} ${q.order}")
-        }
     }
     let w = Wood {}
     for c in 0..chains.len() {
@@ -339,4 +346,600 @@ priv fn oak(dump: bool) -> Wood needs { std.sys.Stdio } {
         bark_limb(mut w, roots[i].view_of(), bloodshot.RootFlare3D { height: 0.0, spread: 0.0 }, [], 900 + i, 72, 0.09)
     }
     w
+}
+
+// ---------------------------------------------------------------- small helpers for the props
+priv fn paint_from(mut w: Wood, base: u64, a: bloodshot.V3, b: bloodshot.V3, f: f32) {
+    for id in base..w.mesh.positions.len() {
+        let p = w.mesh.positions[id]
+        let g = fbm(p, f)
+        w.paint.push(bloodshot.Paint3D { tint: vmix(a, b, ss(0.28, 0.72, g)), source: p })
+    }
+}
+priv fn put(mut w: Wood, m: bloodshot.Mesh3D, xf: bloodshot.Transform3D, a: bloodshot.V3, b: bloodshot.V3, f: f32) {
+    let base = w.mesh.positions.len()
+    w.mesh.push_mesh(m, xf)
+    paint_from(mut w, base, a, b, f)
+}
+priv fn tube(mut w: Wood, a: bloodshot.V3, b: bloodshot.V3, r: f32, c0: bloodshot.V3, c1: bloodshot.V3) {
+    let base = w.mesh.positions.len()
+    w.mesh.push_tube(a, b, bloodshot.TubeOptions { r0: r, r1: r, segments: 14 })
+    paint_from(mut w, base, c0, c1, 6.0)
+}
+/// A bent iron or wire: a chain of tubes with round elbows.
+priv fn wire(mut w: Wood, pts: [bloodshot.V3], r: f32, c0: bloodshot.V3, c1: bloodshot.V3) {
+    for i in 1..pts.len {
+        tube(mut w, pts[i - 1], pts[i], r, c0, c1)
+        put(mut w, bloodshot.Mesh3D.icosphere(r, 2u32), bloodshot.Transform3D.at(pts[i]), c0, c1, 6.0)
+    }
+}
+/// Three strands laid round one another, from a down to b.
+priv fn rope(mut w: Wood, a: bloodshot.V3, b: bloodshot.V3, r: f32, turns: f32) {
+    let len = b.sub(a).length()
+    let d = b.sub(a).unit()
+    let e = v(1.0, 0.0, 0.0)
+    let f = d.cross(e).unit()
+    let n = (len / 0.035).to_u64() + 2
+    for s in 0..3 {
+        let path: Vec<bloodshot.BranchKnot3D> = []
+        for i in 0..=n {
+            let t = i.to_f32() / n.to_f32()
+            let g = std.f32.TAU * (t * turns * len + s.to_f32() / 3.0)
+            let c = vmix(a, b, t).add(e.mul(std.f32.cos(g) * r * 0.56)).add(f.mul(std.f32.sin(g) * r * 0.56))
+            path.push(bloodshot.BranchKnot3D { center: c, radius: r * 0.60 })
+        }
+        for i in 1..path.len() {
+            let base = w.mesh.positions.len()
+            w.mesh.shoot(path[i - 1].center, path[i].center, r * 0.6, r * 0.6, 0.5, 8)
+            paint_from(mut w, base, v(0.30, 0.225, 0.13), v(0.50, 0.40, 0.25), 11.0)
+        }
+    }
+}
+/// A plank with a worn top, open grain and rounded edges. Long axis x.
+priv fn plank(mut w: Wood, c: bloodshot.V3, size: bloodshot.V3, tilt: f32, dark: bloodshot.V3, light: bloodshot.V3, key: u64) {
+    let nx = std.num.max<u64>(8, (size.x / 0.03).to_u64())
+    let ring = 28u64
+    let base = w.mesh.positions.len()
+    let kk = key.to_f32() * 3.7
+    for i in 0..=nx {
+        let x = (i.to_f32() / nx.to_f32() - 0.5) * size.x
+        let end = 1.0 - 0.10 * std.f32.exp(-18.0 * (0.5 * size.x - std.f32.abs(x)))
+        for q in 0..ring {
+            let a = std.f32.TAU * (q.to_f32() + 0.5) / ring.to_f32()
+            // rounded rectangle, superellipse
+            let ca = std.f32.cos(a)
+            let sa = std.f32.sin(a)
+            let m = std.f32.pow(std.f32.pow(std.f32.abs(ca), 6.0) + std.f32.pow(std.f32.abs(sa), 6.0), -1.0 / 6.0)
+            let gy = ca * m
+            let gz = sa * m
+            let grain = std.f32.abs(noise(x * 1.1 + kk, gy * 9.0 * size.y * 6.0, gz * size.z * 22.0) - 0.5) * 2.0
+            let d = 0.010 * (ss(0.0, 0.25, grain) - 1.0) + 0.006 * (noise(x * 3.0, kk, gz * 2.0) - 0.5)
+            let y = gy * (size.y * 0.5 + d) * end
+            let z = gz * (size.z * 0.5 + d) * end
+            let py = y * std.f32.cos(tilt) - z * std.f32.sin(tilt)
+            let pz = y * std.f32.sin(tilt) + z * std.f32.cos(tilt)
+            w.mesh.vertex(v(c.x + x, c.y + py, c.z + pz), v(0.0, gy, gz).unit(), x, a)
+            let t = 0.55 * fbm(v(x * 0.6 + kk, y * 8.0, z * 8.0), 2.2) + 0.45 * ss(0.0, 0.35, grain)
+            w.paint.push(bloodshot.Paint3D { tint: vmix(dark, light, t), source: v(x, y, z) })
+        }
+        if i > 0 {
+            for q in 0..ring {
+                let a = base + (i - 1) * ring + q
+                let b = base + (i - 1) * ring + (q + 1) % ring
+                w.mesh.triangle(a, a + ring, b)
+                w.mesh.triangle(a + ring, b + ring, b)
+            }
+        }
+    }
+    for e in 0..2 {
+        let row = if e == 0 { base } else { base + nx * ring }
+        let cc = v(0.0, 0.0, 0.0)
+        for q in 0..ring { cc = cc.add(w.mesh.positions[row + q]) }
+        cc = cc.mul(1.0 / ring.to_f32())
+        let nrm = v(if e == 0 { -1.0 } else { 1.0 }, 0.0, 0.0)
+        let id = w.mesh.positions.len()
+        w.mesh.vertex(cc, nrm, 0.0, 0.0)
+        w.paint.push(bloodshot.Paint3D { tint: dark, source: cc })
+        for q in 0..ring {
+            w.mesh.vertex(w.mesh.positions[row + q], nrm, 0.0, 0.0)
+            w.paint.push(bloodshot.Paint3D { tint: vmix(dark, light, hash(q + key)), source: cc })
+        }
+        for q in 0..ring {
+            if e == 0 { w.mesh.triangle(id, id + 1 + q, id + 1 + (q + 1) % ring) }
+            else { w.mesh.triangle(id, id + 1 + (q + 1) % ring, id + 1 + q) }
+        }
+    }
+}
+priv fn slab(mut w: Wood, c: bloodshot.V3, size: bloodshot.V3, r: f32, xf: bloodshot.Transform3D, a: bloodshot.V3, b: bloodshot.V3, f: f32) {
+    let base = w.mesh.positions.len()
+    w.mesh.push_beveled_box(size, r, 3, xf.compose(bloodshot.Transform3D.at(c)))
+    paint_from(mut w, base, a, b, f)
+}
+priv fn sw(x: f32, y: f32) -> bloodshot.Profile3D { bloodshot.profile3d(x, y) }
+
+// ---------------------------------------------------------------- the enamel number, nailed up by somebody's father
+priv fn enamel(mut w: Wood, xf: bloodshot.Transform3D) {
+    let blue0 = v(0.010, 0.028, 0.105)
+    let blue1 = v(0.022, 0.060, 0.190)
+    let white = v(0.74, 0.72, 0.64)
+    let rust = v(0.23, 0.085, 0.025)
+    slab(mut w, v(0.0, 0.0, 0.0), v(0.74, 0.54, 0.035), 0.016, xf, blue0, blue1, 2.0)
+    // white line
+    let hx = 0.325f32
+    let hy = 0.225f32
+    slab(mut w, v(0.0, hy, 0.019), v(hx * 2.0, 0.018, 0.008), 0.003, xf, white, white, 3.0)
+    slab(mut w, v(0.0, -hy, 0.019), v(hx * 2.0, 0.018, 0.008), 0.003, xf, white, white, 3.0)
+    slab(mut w, v(hx, 0.0, 0.019), v(0.018, hy * 2.0, 0.008), 0.003, xf, white, white, 3.0)
+    slab(mut w, v(-hx, 0.0, 0.019), v(0.018, hy * 2.0, 0.008), 0.003, xf, white, white, 3.0)
+    // 7
+    let q = v(-0.12, 0.0, 0.022)
+    slab(mut w, q.add(v(0.0, 0.125, 0.0)), v(0.20, 0.052, 0.012), 0.004, xf, white, white, 3.0)
+    let lean = xf.compose(bloodshot.Transform3D.at(q.add(v(0.025, -0.02, 0.0))).rotated_about(v(0.0, 0.0, 1.0), -0.38))
+    slab(mut w, v(0.0, 0.0, 0.0), v(0.056, 0.29, 0.012), 0.004, lean, white, white, 3.0)
+    // 1
+    let o = v(0.13, 0.0, 0.022)
+    slab(mut w, o.add(v(0.01, 0.0, 0.0)), v(0.058, 0.30, 0.012), 0.004, xf, white, white, 3.0)
+    let nose = xf.compose(bloodshot.Transform3D.at(o.add(v(-0.032, 0.112, 0.0))).rotated_about(v(0.0, 0.0, 1.0), -0.75))
+    slab(mut w, v(0.0, 0.0, 0.0), v(0.045, 0.105, 0.012), 0.004, nose, white, white, 3.0)
+    slab(mut w, o.add(v(0.01, -0.137, 0.0)), v(0.15, 0.036, 0.012), 0.004, xf, white, white, 3.0)
+    // Two nails, and what sixty winters did around them.
+    for e in 0..2 {
+        let x = if e == 0 { -0.285f32 } else { 0.285f32 }
+        let at = v(x, if e == 0 { 0.185 } else { 0.18 }, 0.018)
+        put(mut w, bloodshot.Mesh3D.cylinder(0.055, 0.006, 20, true), xf.compose(bloodshot.Transform3D.at(at).pitch(1.5708)), rust, v(0.34, 0.15, 0.05), 12.0)
+        put(mut w, bloodshot.Mesh3D.icosphere(0.026, 2u32), xf.compose(bloodshot.Transform3D.at(at.add(v(0.0, 0.0, 0.006)))), v(0.08, 0.045, 0.03), v(0.16, 0.08, 0.05), 9.0)
+        slab(mut w, at.add(v(0.004, -0.10, -0.001)), v(0.022, 0.15, 0.006), 0.002, xf, rust, blue1, 14.0)
+    }
+}
+
+// ---------------------------------------------------------------- props
+priv fn swing_mesh() -> Wood {
+    let w = Wood {}
+    rope(mut w, v(-0.46, 4.05, 0.0), v(-0.42, 0.18, 0.0), 0.040, 2.6)
+    rope(mut w, v(0.46, 4.05, 0.0), v(0.42, 0.14, 0.0), 0.040, 2.6)
+    plank(mut w, v(0.0, 0.16, 0.0), v(1.10, 0.085, 0.34), 0.04, v(0.15, 0.105, 0.07), v(0.42, 0.33, 0.23), 3)
+    for e in 0..2 {
+        let x = if e == 0 { -0.42f32 } else { 0.42f32 }
+        for j in 0..3 {
+            put(mut w, bloodshot.mesh_torus(0.062, 0.036, 22, 12), bloodshot.Transform3D.at(v(x, 0.245 + 0.05 * j.to_f32(), 0.0)).yaw(0.4 * j.to_f32()), v(0.28, 0.20, 0.12), v(0.50, 0.39, 0.24), 12.0)
+        }
+        put(mut w, bloodshot.Mesh3D.icosphere(0.085, 3u32), bloodshot.Transform3D.at(v(x, 0.06, 0.0)), v(0.28, 0.20, 0.12), v(0.48, 0.37, 0.23), 14.0)
+        // frayed ends
+        for j in 0..14 {
+            let id = e * 40 + j
+            let base = w.mesh.positions.len()
+            w.mesh.shoot(v(x + 0.03 * sh(id), 0.02, 0.03 * sh(id + 90)), v(x + 0.09 * sh(id + 7), -0.17 - 0.07 * hash(id + 5), 0.07 * sh(id + 3)), 0.009, 0.004, 0.5, 5)
+            paint_from(mut w, base, v(0.34, 0.26, 0.15), v(0.52, 0.42, 0.27), 9.0)
+        }
+        // where it goes over the limb
+        for j in 0..4 {
+            put(mut w, bloodshot.mesh_torus(0.19, 0.040, 30, 12), bloodshot.Transform3D.at(v(x * 1.09 + 0.075 * (j.to_f32() - 1.5), 4.16, 0.0)).rotated_about(v(0.0, 0.0, 1.0), 1.5708 + 0.05 * sh(j + 3)), v(0.28, 0.20, 0.12), v(0.50, 0.39, 0.24), 12.0)
+        }
+    }
+    w
+}
+
+priv fn bench_mesh() -> Wood {
+    let w = Wood {}
+    let d = v(0.085, 0.070, 0.052)
+    let l = v(0.36, 0.315, 0.245)
+    let iron0 = v(0.020, 0.034, 0.030)
+    let iron1 = v(0.060, 0.085, 0.070)
+    for i in 0..4 { plank(mut w, v(0.0, 0.86 + 0.004 * sh(i + 4), 0.44 - 0.20 * i.to_f32()), v(3.05, 0.075, 0.165), 0.03, d, l, i + 10) }
+    for i in 0..4 { plank(mut w, v(0.012 * sh(i + 9), 1.12 + 0.205 * i.to_f32(), -0.30 - 0.055 * i.to_f32()), v(3.05, 0.165, 0.070), -0.22, d, l, i + 20) }
+    // Cast iron ends, with a scroll
+    for e in 0..2 {
+        let x = if e == 0 { -1.30f32 } else { 1.30f32 }
+        let back: Vec<bloodshot.V3> = []
+        for i in 0..=20 { let t = i.to_f32() / 20.0
+            back.push(v(x, 0.02 + 1.90 * t, -0.42 + 0.16 * std.f32.sin(t * 3.1) - 0.20 * t)) }
+        wire(mut w, back.view_of(), 0.045, iron0, iron1)
+        let front: Vec<bloodshot.V3> = []
+        for i in 0..=20 { let t = i.to_f32() / 20.0
+            front.push(v(x, 0.02 + 1.26 * t, 0.62 - 0.16 * std.f32.sin(t * 3.1) + 0.06 * t)) }
+        wire(mut w, front.view_of(), 0.045, iron0, iron1)
+        let arm: Vec<bloodshot.V3> = []
+        for i in 0..=22 { let t = i.to_f32() / 22.0
+            arm.push(v(x, 1.28 + 0.10 * std.f32.sin(t * 3.14), 0.70 - 1.18 * t)) }
+        wire(mut w, arm.view_of(), 0.055, iron0, iron1)
+        for i in 0..2 {
+            let curl: Vec<bloodshot.V3> = []
+            for j in 0..=34 { let t = j.to_f32() / 34.0
+                let a = t * 9.4
+                let r = 0.20 * (1.0 - t * 0.86)
+                let s = if e == 0 { 1.0f32 } else { -1.0f32 }
+                curl.push(v(x + s * (0.24 - r * std.f32.cos(a)), 0.52 + 0.1 * i.to_f32() + (if i == 0 { -1.0 } else { 1.0 }) * r * std.f32.sin(a), 0.52)) }
+            wire(mut w, curl.view_of(), 0.024, iron0, iron1)
+        }
+        slab(mut w, v(x, 0.03, 0.10), v(0.17, 0.06, 1.24), 0.02, bloodshot.Transform3D {}, iron0, iron1, 4.0)
+        tube(mut w, v(x, 0.80, 0.56), v(x, 0.80, -0.40), 0.045, iron0, iron1)
+        for i in 0..4 {
+            put(mut w, bloodshot.Mesh3D.icosphere(0.030, 2u32), bloodshot.Transform3D.at(v(x, 1.12 + 0.205 * i.to_f32(), -0.25 - 0.055 * i.to_f32())), v(0.10, 0.06, 0.03), v(0.24, 0.14, 0.07), 8.0)
+        }
+    }
+    // Brass plate, polished by one sleeve
+    slab(mut w, v(0.0, 1.53, -0.365), v(0.46, 0.105, 0.02), 0.008, bloodshot.Transform3D {}, v(0.42, 0.27, 0.075), v(0.66, 0.47, 0.17), 5.0)
+    for i in 0..3 { slab(mut w, v(0.0, 1.557 - 0.027 * i.to_f32(), -0.353), v(0.33 - 0.06 * i.to_f32(), 0.008, 0.004), 0.001, bloodshot.Transform3D {}, v(0.10, 0.06, 0.02), v(0.16, 0.09, 0.03), 5.0) }
+    // A folded blanket over the arm end, mustard and grey
+    for i in 0..5 {
+        let y = 0.94 + 0.052 * i.to_f32()
+        let c = if i % 2 == 0 { v(0.42, 0.24, 0.045) } else { v(0.30, 0.17, 0.035) }
+        slab(mut w, v(0.86 + 0.02 * sh(i + 60), y, 0.12), v(0.64 - 0.012 * i.to_f32(), 0.056, 0.56), 0.024, bloodshot.Transform3D {}, c, c.mul(1.35), 5.0)
+        slab(mut w, v(0.72 + 0.02 * sh(i + 60), y, 0.402), v(0.07, 0.040, 0.012), 0.004, bloodshot.Transform3D {}, v(0.30, 0.31, 0.31), v(0.46, 0.46, 0.44), 5.0)
+    }
+    // The flask
+    let at = bloodshot.Transform3D.at(v(-0.92, 0.90, 0.10))
+    put(mut w, bloodshot.Mesh3D.lathe([sw(0.0, 0.0), sw(0.10, 0.0), sw(0.115, 0.012), sw(0.118, 0.05), sw(0.118, 0.40), sw(0.108, 0.44), sw(0.078, 0.47), sw(0.078, 0.485), sw(0.0, 0.485)], 40), at, v(0.045, 0.13, 0.085), v(0.075, 0.20, 0.13), 5.0)
+    put(mut w, bloodshot.Mesh3D.lathe([sw(0.084, 0.475), sw(0.09, 0.48), sw(0.088, 0.60), sw(0.07, 0.615), sw(0.0, 0.62)], 40), at, v(0.50, 0.46, 0.38), v(0.62, 0.58, 0.48), 5.0)
+    put(mut w, bloodshot.Mesh3D.lathe([sw(0.1185, 0.06), sw(0.122, 0.065), sw(0.122, 0.085), sw(0.1185, 0.09)], 40), at, v(0.45, 0.42, 0.36), v(0.55, 0.5, 0.42), 5.0)
+    w
+}
+
+/// Everything of the lantern except the light in it.
+priv fn lantern_mesh() -> Wood {
+    let w = Wood {}
+    let a = v(0.040, 0.028, 0.022)
+    let b = v(0.165, 0.055, 0.030)
+    let o = bloodshot.Transform3D {}
+    put(mut w, bloodshot.Mesh3D.lathe([sw(0.0, 0.0), sw(0.30, 0.0), sw(0.33, 0.02), sw(0.335, 0.055), sw(0.31, 0.10), sw(0.29, 0.19), sw(0.24, 0.235), sw(0.16, 0.25), sw(0.155, 0.30), sw(0.215, 0.315), sw(0.22, 0.335), sw(0.0, 0.34)], 64), o, a, b, 4.0)
+    put(mut w, bloodshot.Mesh3D.lathe([sw(0.0, 0.865), sw(0.20, 0.87), sw(0.215, 0.885), sw(0.205, 0.915), sw(0.15, 0.94), sw(0.145, 1.02), sw(0.20, 1.035), sw(0.205, 1.055), sw(0.15, 1.10), sw(0.085, 1.13), sw(0.08, 1.165), sw(0.0, 1.175)], 64), o, a, b, 4.0)
+    for e in 0..2 {
+        let s = if e == 0 { -1.0f32 } else { 1.0f32 }
+        let arm: Vec<bloodshot.V3> = []
+        for i in 0..=24 { let t = i.to_f32() / 24.0
+            arm.push(v(s * (0.27 + 0.10 * std.f32.sin(t * 3.14159)), 0.12 + 0.88 * t, 0.0)) }
+        wire(mut w, arm.view_of(), 0.026, a, b)
+        tube(mut w, v(s * 0.27, 1.0, 0.0), v(s * 0.10, 1.08, 0.0), 0.026, a, b)
+    }
+    for i in 0..3 {
+        let y = 0.44 + 0.15 * i.to_f32()
+        put(mut w, bloodshot.mesh_torus(0.222 + (if i == 1 { 0.022 } else { 0.0 }), 0.009, 60, 8), bloodshot.Transform3D.at(v(0.0, y, 0.0)), v(0.10, 0.08, 0.06), v(0.26, 0.20, 0.13), 6.0)
+    }
+    for i in 0..4 {
+        let q = 0.785 + 1.5708 * i.to_f32()
+        let rib: Vec<bloodshot.V3> = []
+        for j in 0..=12 { let t = j.to_f32() / 12.0
+            let r = 0.20 + 0.050 * std.f32.sin(t * 3.14159)
+            rib.push(v(r * std.f32.cos(q), 0.33 + 0.55 * t, r * std.f32.sin(q))) }
+        wire(mut w, rib.view_of(), 0.009, v(0.10, 0.08, 0.06), v(0.26, 0.20, 0.13))
+    }
+    let bail: Vec<bloodshot.V3> = []
+    for i in 0..=28 { let t = i.to_f32() / 28.0 * 3.14159
+        bail.push(v(-0.33 * std.f32.cos(t), 0.98 + 0.52 * std.f32.sin(t), 0.02 - 0.03 * std.f32.sin(t))) }
+    wire(mut w, bail.view_of(), 0.013, v(0.09, 0.07, 0.055), v(0.24, 0.17, 0.11))
+    tube(mut w, v(0.30, 0.20, 0.10), v(0.42, 0.20, 0.14), 0.020, a, b)
+    put(mut w, bloodshot.Mesh3D.icosphere(0.040, 2u32), bloodshot.Transform3D.at(v(0.43, 0.20, 0.145)), a, b, 6.0)
+    w
+}
+priv fn globe_mesh() -> bloodshot.Mesh3D {
+    bloodshot.Mesh3D.lathe([sw(0.14, 0.335), sw(0.19, 0.40), sw(0.222, 0.50), sw(0.228, 0.60), sw(0.205, 0.71), sw(0.165, 0.80), sw(0.145, 0.875)], 64)
+}
+
+/// The notebook lies open against a root: ruled pages, a column of numbers going down, a pencil on a string.
+priv fn notebook_mesh() -> Wood {
+    let w = Wood {}
+    let tilt = bloodshot.Transform3D.at(v(0.0, 0.48, 0.0)).pitch(1.5708 - 0.42).yaw(0.0)
+    let paper0 = v(0.60, 0.54, 0.41)
+    let paper1 = v(0.76, 0.71, 0.58)
+    let ink = v(0.030, 0.040, 0.105)
+    slab(mut w, v(0.0, -0.035, 0.0), v(1.44, 0.035, 1.02), 0.012, tilt, v(0.070, 0.022, 0.018), v(0.150, 0.045, 0.030), 5.0)
+    for e in 0..2 {
+        let s = if e == 0 { -1.0f32 } else { 1.0f32 }
+        // The page block swells near the spine.
+        let nx = 40u64
+        let nz = 24u64
+        let base = w.mesh.positions.len()
+        for i in 0..=nx {
+            let t = i.to_f32() / nx.to_f32()
+            let h = 0.012 + 0.085 * std.f32.exp(-9.0 * (t - 0.10) * (t - 0.10) * 3.0) * ss(0.0, 0.10, t)
+            for j in 0..=nz {
+                let z = (j.to_f32() / nz.to_f32() - 0.5) * 0.94
+                let lift = h + (if e == 1 { 0.05 * t * t * t * (z + 0.5) } else { 0.0 })
+                w.mesh.vertex(tilt.point(v(s * t * 0.68, lift, z)), tilt.vector(v(-s * 0.2 * (0.5 - t), 1.0, 0.0)).unit(), t, z)
+                w.paint.push(bloodshot.Paint3D { tint: vmix(paper0, paper1, 0.35 + 0.65 * ss(0.0, 0.25, t) * fbm(v(t * 3.0, z * 3.0, s), 2.0) * 1.5), source: v(t, z, s) })
+            }
+        }
+        for i in 0..nx { for j in 0..nz {
+            let a = base + i * (nz + 1) + j
+            let b = a + nz + 1
+            if e == 1 { w.mesh.triangle(a, a + 1, b)
+                w.mesh.triangle(b, a + 1, b + 1) }
+            else { w.mesh.triangle(a, b, a + 1)
+                w.mesh.triangle(b, b + 1, a + 1) }
+        } }
+        slab(mut w, v(s * 0.345, 0.0, 0.0), v(0.68, 0.030, 0.95), 0.008, tilt, paper0, paper1, 9.0)
+        // Ruled lines and her writing: dates on one side, counts on the other. The strokes get shorter.
+        for r in 0..11 {
+            let z = -0.36 + 0.072 * r.to_f32()
+            let y = 0.046f32
+            slab(mut w, v(s * 0.38, y + 0.003, z + 0.024), v(0.50, 0.004, 0.0045), 0.001, tilt, v(0.22, 0.34, 0.42), v(0.30, 0.42, 0.50), 5.0)
+            if e == 1 && r == 10 { continue }
+            let x = 0.16f32
+            let id = e * 100 + r * 9
+            let words = if e == 0 { 3u64 } else { 2u64 }
+            for q in 0..words {
+                let marks = 2 + (hash(id + q) * 4.0).to_u64()
+                for m in 0..marks {
+                    let ln = 0.024 + 0.016 * hash(id * 3 + q * 7 + m)
+                    let g = tilt.compose(bloodshot.Transform3D.at(v(s * 0.38 - 0.25 + x, y + 0.008, z)).yaw(0.35 * sh(id * 5 + q * 11 + m)))
+                    slab(mut w, v(0.0, 0.0, 0.0), v(0.0085, 0.005, ln), 0.001, g, ink, ink, 5.0)
+                    if m % 2 == 0 { slab(mut w, v(0.009, 0.0, -ln * 0.4), v(0.018, 0.005, 0.0075), 0.001, g, ink, ink, 5.0) }
+                    x += 0.021
+                }
+                x += 0.028
+            }
+        }
+    }
+    // Tonight: 1
+    let g = tilt.compose(bloodshot.Transform3D.at(v(0.36, 0.075, 0.355)))
+    slab(mut w, v(0.0, 0.0, 0.0), v(0.014, 0.006, 0.075), 0.002, g, ink, ink, 5.0)
+    // Ribbon
+    slab(mut w, v(0.015, 0.02, 0.53), v(0.045, 0.008, 0.16), 0.003, tilt, v(0.36, 0.025, 0.03), v(0.52, 0.05, 0.045), 5.0)
+    // Pencil
+    let p0 = tilt.point(v(0.14, 0.13, 0.30))
+    let p1 = tilt.point(v(0.62, 0.12, -0.22))
+    tube(mut w, p0, p1, 0.022, v(0.55, 0.30, 0.025), v(0.68, 0.41, 0.05))
+    let dir = p0.sub(p1).unit()
+    let base = w.mesh.positions.len()
+    w.mesh.shoot(p0, p0.add(dir.mul(0.065)), 0.022, 0.004, 0.5, 14)
+    paint_from(mut w, base, v(0.50, 0.35, 0.20), v(0.62, 0.45, 0.28), 5.0)
+    tube(mut w, p1, p1.sub(dir.mul(0.05)), 0.024, v(0.45, 0.44, 0.42), v(0.6, 0.6, 0.58))
+    w
+}
+
+/// The hummock the oak stands on: turf, last year's leaves, stones, and the dead grass Maud never lets them cut.
+priv fn bank_height(x: f32, z: f32) -> f32 {
+    let r = std.f32.sqrt(x * x * 0.030 + z * z * 0.10)
+    let dome = 0.62 * std.f32.exp(-r * r * 1.15)
+    let edge = ss(9.6, 6.2, std.f32.abs(x + 0.15))
+    (dome + 0.22 * edge - 0.24 + 0.16 * (fbm(v(x, 0.0, z), 0.8) - 0.5)) * 1.0 + 0.02 * noise(x * 6.0, 2.0, z * 6.0)
+}
+priv fn bank_mesh() -> Wood {
+    let w = Wood {}
+    let nx = 420u64
+    let nz = 90u64
+    for i in 0..=nx { for j in 0..=nz {
+        let x = -10.0 + 20.0 * i.to_f32() / nx.to_f32()
+        let z = -2.4 + 6.2 * j.to_f32() / nz.to_f32()
+        // the front edge rolls down to the mud
+        let roll = ss(2.6, 3.8, z)
+        let y = bank_height(x, z) - 0.95 * roll * roll
+        let p = v(x, y, z)
+        let e = 0.03f32
+        let n = v(bank_height(x - e, z) - bank_height(x + e, z), 2.0 * e, bank_height(x, z - e) - bank_height(x, z + e) + 1.9 * roll * 2.0 * e * 0.8).unit()
+        w.mesh.vertex(p, n, x, z)
+        let turf = vmix(v(0.060, 0.062, 0.022), v(0.165, 0.150, 0.055), fbm(p, 1.7))
+        let soil = vmix(v(0.050, 0.034, 0.024), v(0.115, 0.082, 0.056), fbm(p, 4.0))
+        w.paint.push(bloodshot.Paint3D { tint: vmix(turf, soil, ss(0.42, 0.62, fbm(v(x, 9.0, z), 0.9) + 0.35 * roll)), source: p })
+    } }
+    for i in 0..nx { for j in 0..nz {
+        let a = i * (nz + 1) + j
+        let b = a + nz + 1
+        w.mesh.triangle(a, a + 1, b)
+        w.mesh.triangle(b, a + 1, b + 1)
+    } }
+    // Blades: long and dead at the ends, short under the crown, all combed to the right.
+    for i in 0..15000 {
+        let id = i * 13 + 7
+        let x = -9.6 + 19.2 * hash(id)
+        let z = -1.6 + 5.0 * hash(id + 1)
+        let roll = ss(2.6, 3.8, z)
+        let y = bank_height(x, z) - 0.95 * roll * roll - 0.03
+        let worn = 1.0 - 0.75 * std.f32.exp(-(x - 3.6) * (x - 3.6) * 0.5) * ss(-0.5, 0.6, z)
+        let clump = ss(0.34, 0.72, fbm(v(x, 40.0, z), 1.3))
+        let h = (0.12 + 0.62 * clump * (0.35 + 0.65 * ss(1.5, 7.0, std.f32.abs(x))) * (0.5 + 0.5 * hash(id + 2))) * worn
+        let bend = h * (0.30 + 0.55 * hash(id + 3))
+        let dead = ss(0.30, 0.70, fbm(v(x, 70.0, z), 0.9) + 0.25 * sh(id + 4))
+        let root = vmix(v(0.050, 0.060, 0.018), v(0.150, 0.115, 0.050), dead)
+        let tip = vmix(v(0.170, 0.190, 0.055), v(0.520, 0.400, 0.190), dead)
+        let wd = 0.010 + 0.011 * hash(id + 5)
+        let zz = sh(id + 6) * h * 0.25
+        let base = w.mesh.positions.len()
+        for s in 0..5 {
+            let t = s.to_f32() / 4.0
+            let q = v(x + bend * t * t, y + h * (t - 0.18 * t * t), z + zz * t)
+            let r = wd * (1.0 - t * 0.92)
+            let nn = v(0.25 * sh(id + 8), 0.45, 0.85).unit()
+            w.mesh.vertex(q.sub(v(r, 0.0, 0.0)), nn, 0.0, t)
+            w.mesh.vertex(q.add(v(r, 0.0, 0.0)), nn, 1.0, t)
+            let c = vmix(root, tip, t)
+            w.paint.push(bloodshot.Paint3D { tint: c, source: q })
+            w.paint.push(bloodshot.Paint3D { tint: c, source: q })
+            if s > 0 {
+                let a = base + (s - 1) * 2
+                w.mesh.triangle(a, a + 1, a + 2)
+                w.mesh.triangle(a + 1, a + 3, a + 2)
+            }
+        }
+    }
+    // Fallen leaves, bronze and rust
+    for i in 0..1500 {
+        let id = i * 17 + 90001
+        let x = 1.6 + 7.4 * sh(id) * (0.35 + 0.65 * hash(id + 1))
+        let z = -1.0 + 4.2 * hash(id + 2)
+        let roll = ss(2.6, 3.8, z)
+        let y = bank_height(x, z) - 0.95 * roll * roll + 0.02 + 0.05 * hash(id + 9)
+        let base = w.mesh.positions.len()
+        w.mesh.leaf_ovate(v(x, y, z), v(sh(id + 3), 0.45 * sh(id + 4) + 0.15, sh(id + 5)), 0.13 + 0.10 * hash(id + 6), id, 0.5)
+        let c = vmix(v(0.24, 0.085, 0.022), v(0.50, 0.27, 0.075), hash(id + 7))
+        for q in base..w.mesh.positions.len() { w.paint.push(bloodshot.Paint3D { tint: c.mul(0.8 + 0.4 * hash(q)), source: w.mesh.positions[q] }) }
+    }
+    // Stones
+    for i in 0..34 {
+        let id = i * 29 + 5555
+        let x = -8.6 + 17.4 * hash(id)
+        let z = 1.8 + 1.6 * hash(id + 1)
+        let roll = ss(2.6, 3.8, z)
+        let y = bank_height(x, z) - 0.95 * roll * roll
+        let r = 0.07 + 0.19 * hash(id + 2) * hash(id + 3)
+        put(mut w, bloodshot.Mesh3D.icosphere(1.0, 3u32), bloodshot.Transform3D.at(v(x, y, z)).yaw(hash(id + 4) * 6.0).scaled(r * 1.4, r * 0.75, r), v(0.13, 0.125, 0.115), v(0.33, 0.32, 0.29), 5.0)
+    }
+    w
+}
+
+/// An empty nest, swaying: what a roost looks like before anybody has moved in.
+priv fn nest_mesh() -> Wood {
+    let w = Wood {}
+    for i in 0..900 {
+        let id = i * 11 + 333
+        let t = hash(id)
+        let a0 = std.f32.TAU * hash(id + 1)
+        let y = 0.04 + 0.36 * std.f32.sqrt(t)
+        let r = 0.20 + 0.30 * std.f32.sqrt(t) + 0.05 * sh(id + 2)
+        let sweep = 0.7 + 1.1 * hash(id + 3)
+        let c0 = vmix(v(0.13, 0.082, 0.045), v(0.46, 0.33, 0.17), hash(id + 4))
+        let base = w.mesh.positions.len()
+        let last = v(0.0, 0.0, 0.0)
+        for s in 0..7 {
+            let u = s.to_f32() / 6.0
+            let q = a0 + sweep * u
+            let rr = r * (1.0 + 0.16 * (u - 0.5) * (u - 0.5) * 4.0) + 0.012 * sh(id + 20 + s)
+            let p = v(rr * std.f32.cos(q), y + 0.05 * sh(id + 5) * (u - 0.5) + 0.010 * sh(id + 40 + s), rr * std.f32.sin(q))
+            if s > 0 { w.mesh.shoot(last, p, 0.0085, 0.0085 * (1.0 - 0.3 * u), 0.5, 5) }
+            last = p
+        }
+        for q in base..w.mesh.positions.len() { w.paint.push(bloodshot.Paint3D { tint: c0, source: w.mesh.positions[q] }) }
+    }
+    for i in 0..46 {
+        let id = i * 7 + 9999
+        let a = std.f32.TAU * hash(id)
+        let base = w.mesh.positions.len()
+        w.mesh.shoot(v(0.45 * std.f32.cos(a), 0.10 + 0.26 * hash(id + 1), 0.45 * std.f32.sin(a)), v(0.72 * std.f32.cos(a + 0.3), 0.06 + 0.5 * hash(id + 2), 0.72 * std.f32.sin(a + 0.3)), 0.008, 0.004, 0.5, 5)
+        paint_from(mut w, base, v(0.20, 0.13, 0.07), v(0.42, 0.30, 0.16), 5.0)
+    }
+    w
+}
+
+/// One feather on a thread.
+priv fn feather_mesh() -> Wood {
+    let w = Wood {}
+    let base = w.mesh.positions.len()
+    let last = v(0.0, 0.0, 0.0)
+    for s in 0..24 {
+        let t = s.to_f32() / 23.0
+        let p = v(0.10 * std.f32.sin(t * 1.9), 1.0 - t * 1.0, 0.0)
+        if s > 0 { w.mesh.shoot(last, p, 0.014 * (1.1 - t), 0.014 * (1.07 - t), 0.5, 8) }
+        last = p
+    }
+    paint_from(mut w, base, v(0.50, 0.44, 0.35), v(0.70, 0.64, 0.52), 3.0)
+    for e in 0..2 { for i in 0..150 {
+        let s = if e == 0 { -1.0f32 } else { 1.0f32 }
+        let t = 0.16 + 0.83 * i.to_f32() / 149.0
+        let id = e * 1000 + i
+        let split = if hash(id / 9 + 77) < 0.14 { 0.72f32 } else { 1.0f32 }
+        let len = (if e == 0 { 0.135 } else { 0.215 }) * std.f32.pow(ui.clamp01(std.f32.sin(3.14159 * std.f32.pow(t, 0.75))), 0.45) * split
+        let root = v(0.10 * std.f32.sin(t * 1.9), 1.0 - t, 0.0)
+        let mid = root.add(v(s * len * 0.55, -0.045 - 0.05 * t, 0.012))
+        let end = root.add(v(s * len, -0.15 - 0.07 * t, 0.022))
+        let c = vmix(v(0.022, 0.026, 0.040), v(0.060, 0.082, 0.094), hash(id + 3))
+        let tipc = if t > 0.62 { v(0.60, 0.47, 0.29) } else { vmix(c, v(0.20, 0.13, 0.08), 0.5) }
+        let b = w.mesh.positions.len()
+        w.mesh.shoot(root, mid, 0.0055, 0.0055, 0.5, 4)
+        w.mesh.shoot(mid, end, 0.0055, 0.0022, 0.5, 4)
+        for q in b..w.mesh.positions.len() {
+            let far = q >= b + 12
+            w.paint.push(bloodshot.Paint3D { tint: if far { tipc } else { c }, source: w.mesh.positions[q] })
+        }
+    } }
+    tube(mut w, v(0.0, 1.0, 0.0), v(-0.02, 1.60, 0.0), 0.0045, v(0.45, 0.4, 0.33), v(0.6, 0.55, 0.45))
+    w
+}
+
+// ---------------------------------------------------------------- stage
+@derive(Copy)
+priv struct Frame { priv cx: f32, priv cy: f32, priv h: f32 }
+priv fn frame_of(part: u64) -> Frame {
+    if part == 0 { Frame { cx: 3.1, cy: 7.75, h: 17.4 } }
+    else if part == 1 { Frame { cx: 0.0, cy: 2.05, h: 5.0 } }
+    else if part == 2 { Frame { cx: 0.0, cy: 1.0, h: 2.3 } }
+    else if part == 3 { Frame { cx: 0.0, cy: 0.76, h: 1.75 } }
+    else if part == 4 { Frame { cx: 0.0, cy: 0.42, h: 1.5 } }
+    else if part == 5 { Frame { cx: 0.0, cy: 0.2, h: 3.4 } }
+    else if part == 6 { Frame { cx: 0.0, cy: 0.22, h: 1.1 } }
+    else { Frame { cx: 0.0, cy: 0.75, h: 2.0 } }
+}
+
+@derive(Copy)
+priv struct Settings { priv part: u64, priv dir: f32, priv spp: u32 }
+priv fn controls(mut p: bloodshot.FilmParams) -> Settings fails { bloodshot.Error } {
+    let part = p.float(bloodshot.FloatParam { name: "part", domain: .Look, initial: 0.0, min: 0.0, max: 20.0, help: "Which card" })?
+    let dir = p.float(bloodshot.FloatParam { name: "sun", domain: .Look, initial: 0.0, min: 0.0, max: 8.0, help: "A key light, for looking at the form only" })?
+    let spp = p.float(bloodshot.FloatParam { name: "spp", domain: .Look, initial: 48.0, min: 1.0, max: 512.0, help: "Samples" })?
+    Settings { part: (part + 0.5).to_u64(), dir: dir.to_f32(), spp: (spp + 0.5).to_u32() }
+}
+
+@derive(Copy)
+pub struct Roost {
+    priv s: Settings
+    priv body: bloodshot.MeshId
+    priv glow: bloodshot.MeshId
+    priv sign: bloodshot.MeshId
+    priv card: bloodshot.MeshId
+}
+
+impl bloodshot.Painter for Roost {
+    fn draw(r: Roost, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut view: ui.View<bloodshot.PreviewMsg>) {
+        view.stack("card", ui.Box { w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut _v =>
+            let f = frame_of(r.s.part)
+            let far = 420.0f32
+            let cam = bloodshot.Camera3D {
+                eye: v(f.cx, f.cy, far), target: v(f.cx, f.cy, 0.0)
+                fov_y_deg: 2.0 * std.f32.atan2(f.h * 0.5, far) * 180.0 / std.f32.PI, focus_distance: far
+            }
+            stage.scene3d.begin(cam, bloodshot.Trace3D {
+                spp: r.s.spp, bounces: 4u32, sample_key: .Some(191u64), denoise_passes: 2u32, coverage_filter: 0.62
+                environment: v(0.42, 0.42, 0.44), zenith: v(0.62, 0.64, 0.68), dome_power: 0.8, exposure: 1.0
+            })
+            let o = bloodshot.Transform3D {}
+            let bark = bloodshot.Material3D {
+                albedo: v(1.0, 1.0, 1.0), roughness: if r.s.part == 0 { 0.86 } else if r.s.part == 3 { 0.44 } else { 0.72 }
+                diffuse_transmission: if r.s.part == 7 { 0.45 } else { 0.0 }
+                weather: bloodshot.Weathering { micro_bump: if r.s.part == 0 { 0.35 } else { 0.10 }, roughness_breakup: 0.25, scale: if r.s.part == 0 { 7.0 } else { 12.0 } }
+            }
+            stage.scene3d.instance(r.body, o, bark)
+            if r.s.part == 0 {
+                stage.scene3d.instance(r.sign, o, bloodshot.Material3D { albedo: v(1.0, 1.0, 1.0), roughness: 0.24, clearcoat: 0.6, coat_roughness: 0.12 })
+            }
+            if r.s.part == 3 {
+                stage.scene3d.instance(r.glow, o, bloodshot.Material3D { albedo: v(0.92, 0.70, 0.40), roughness: 0.16 })
+            }
+            if r.s.dir > 0.0 { stage.scene3d.directional(r.card, v(0.55, -0.45, -0.55), 1.2, v(3.4, 2.6, 1.7).mul(r.s.dir)) }
+        }
+    }
+}
+
+priv fn film(s: Settings) -> bloodshot.Scene<Roost> fails { bloodshot.Error } {
+    let g = bloodshot.Geometry3D {}
+    let w = if s.part == 0 { oak() }
+        else if s.part == 1 { swing_mesh() }
+        else if s.part == 2 { bench_mesh() }
+        else if s.part == 3 { lantern_mesh() }
+        else if s.part == 4 { notebook_mesh() }
+        else if s.part == 5 { bank_mesh() }
+        else if s.part == 6 { nest_mesh() }
+        else { feather_mesh() }
+    let sign = Wood {}
+    if s.part == 0 { enamel(mut sign, bloodshot.Transform3D.at(v(0.70, 2.62, 1.06)).yaw(-0.10).rotated_about(v(0.0, 0.0, 1.0), -0.07)) }
+    let glow = globe_mesh()
+    let body = g.painted_mesh(move w.mesh, w.paint.view_of())?
+    let signId = if s.part == 0 { g.painted_mesh(move sign.mesh, sign.paint.view_of())? } else { body }
+    let rig = Roost { s, body, sign: signId, glow: g.add(move glow), card: g.add(bloodshot.Mesh3D.panel()) }
+    let seq = bloodshot.Seq.new()
+    let _ = seq.beat("Card")
+    seq.seek(bloodshot.ms(100))
+    bloodshot.Scene<Roost> {
+        title: "Roost", duration_ns: bloodshot.ms(100), rig: move rig, geometry: move g
+        spec: bloodshot.CanvasSpec { deep: true, ..bloodshot.CanvasSpec.hd1080p60() }, tl: seq.compile_timeline()?, audio: []
+    }
+}
+priv fn bind(mut p: bloodshot.FilmParams) -> Result<Settings, bloodshot.Error> { try { .Ok(controls(mut p)?) } catch { e => .Err(e) } }
+priv fn build(s: Settings) -> Result<bloodshot.Scene<Roost>, bloodshot.Error> { try { .Ok(film(s)?) } catch { e => .Err(e) } }
+
+pub fn main() -> u8 {
+    provide { bloodshot.FilmHost } {
+        let args = std.os.args()
+        if args.len() > 1 && args[1] == "dump" { dump()
+            return 0u8 }
+        bloodshot.run_parametric_cli(args, bind, build)
+    }
 }

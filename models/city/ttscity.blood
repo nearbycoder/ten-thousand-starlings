@@ -1,0 +1,271 @@
+/// Ten Thousand Windows. One film that builds any card of the city act from a sheet.
+/// The sheet (written by models/city/build.py) is a stream of little-endian f32 words:
+/// opcode, argument count, arguments. Every solid, tube, casting and painted texture is made
+/// here; the sheet only says where the masons put them. Frame 0 is the card under an even
+/// night sky with every window dark. Frame 1 is the same card in the dark, lit only by its own
+/// windows and lamps, so the light that spills on sills and balconies is traced, not painted.
+namespace bloodshot.ttscity
+
+priv fn v(x: f32, y: f32, z: f32) -> bloodshot.V3 { bloodshot.v3(x, y, z) }
+
+priv struct Part {
+    mesh: bloodshot.MeshId
+    mat: u64
+}
+
+priv struct Finish {
+    albedo: bloodshot.V3 = bloodshot.V3 { x: 0.5, y: 0.5, z: 0.5 }
+    rough: f32 = 0.7
+    metal: f32 = 0.0
+    emit: bloodshot.V3 = bloodshot.V3 { x: 0.0, y: 0.0, z: 0.0 }
+    tex: u64 = 0u64
+    bump: f32 = 1.0
+    trans: f32 = 0.0
+}
+
+pub struct City {
+    priv parts: Vec<Part>
+    priv finishes: Vec<Finish>
+    priv maps: Vec<bloodshot.Map3D>
+    priv slopes: Vec<bloodshot.Map3D>
+    priv cx: f32
+    priv cy: f32
+    priv h: f32
+    priv spp: u32
+}
+
+impl bloodshot.Painter for City {
+    fn draw(r: City, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+        v.stack("card", ui.Box { w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut _v =>
+            let lit = sample.t_ns > bloodshot.ms(8)
+            let dist = 26.0 * r.h
+            let fov = 2.0 * std.f32.atan2(0.5 * r.h, dist) * 180.0 / std.f32.PI
+            let cam = bloodshot.Camera3D {
+                eye: bloodshot.v3(r.cx, r.cy, dist), target: bloodshot.v3(r.cx, r.cy, 0.0)
+                fov_y_deg: fov, focus_distance: dist
+            }
+            let black = bloodshot.v3(0.0, 0.0, 0.0)
+            stage.scene3d.begin_shutter(cam, cam, bloodshot.Trace3D {
+                spp: r.spp, bounces: 5u32, denoise_passes: if lit { 3u32 } else { 2u32 }
+                environment: if lit { black } else { bloodshot.v3(0.62, 0.64, 0.68) }
+                zenith: if lit { black } else { bloodshot.v3(0.75, 0.80, 0.88) }
+                exposure: 1.0, firefly_limit: 6.0
+            })
+            for p in r.parts {
+                let f = r.finishes[p.mat]
+                let e = if lit { f.emit } else { black }
+                let m = bloodshot.Material3D { albedo: f.albedo, roughness: f.rough, metallic: f.metal, emission: e, diffuse_transmission: f.trans }
+                if f.tex > 0u64 {
+                    if f.tex == 1u64 {
+                        m.emissive_map = r.maps[1]
+                        m.albedo_map = r.maps[1]
+                    } else {
+                        m.albedo_map = r.maps[f.tex]
+                        m.normal_map = r.slopes[f.tex]
+                        m.normal_strength = f.bump
+                    }
+                }
+                stage.scene3d.instance(p.mesh, bloodshot.Transform3D {}, m)
+            }
+            stage.set_cinema_grade(bloodshot.gpu.CinemaGrade.studio_neutral())
+        }
+    }
+}
+
+priv fn hash(a: i64, b: i64, s: i64) -> f32 {
+    let q = (a.to_f32() * 127.1 + b.to_f32() * 311.7 + s.to_f32() * 74.7)
+    let s1 = std.f32.sin(q) * 43758.547
+    s1 - std.f32.floor(s1)
+}
+
+/// Light in a room seen through a window: a pool from the ceiling lamp, darker corners, a floor.
+priv fn paint_room(mut g: bloodshot.Geometry3D) -> bloodshot.Map3D fails { bloodshot.Error } {
+    let c = bloodshot.Color2D.fill(128u32, 128u32, bloodshot.Rgba2D {})
+    for y in 0..128 {
+        for x in 0..128 {
+            let u = (x.to_f32() + 0.5) / 128.0
+            let t = (y.to_f32() + 0.5) / 128.0
+            let dx = (u - 0.5) * 1.5
+            let dy = (t - 0.18) * 1.15
+            let pool = std.f32.exp(-2.6 * (dx * dx + dy * dy))
+            let k = 0.34 + 0.66 * pool
+            c.set(x.to_u32(), y.to_u32(), bloodshot.Rgba2D { r: k, g: k * (0.80 + 0.20 * pool), b: k * (0.62 + 0.38 * pool), a: 1.0 })
+        }
+    }
+    c.upload_srgb(mut g)?
+}
+
+/// Coursed masonry. `cols` by `rows` units per tile, running bond.
+priv fn paint_courses(mut g: bloodshot.Geometry3D, cols: i64, rows: i64, joint: f32, vary: f32, seed: i64,
+                      mut maps: Vec<bloodshot.Map3D>, mut slopes: Vec<bloodshot.Map3D>) fails { bloodshot.Error } {
+    let n = 512u32
+    let grain = bloodshot.fbm_tile(n, n, 24u32, 5u32, seed.to_u32())
+    let stain = bloodshot.fbm_tile(n, n, 3u32, 5u32, (seed + 7).to_u32())
+    let c = bloodshot.Color2D.fill(n, n, bloodshot.Rgba2D {})
+    let hgt = bloodshot.Field2D.zeros(n, n)
+    for y in 0..512 {
+        for x in 0..512 {
+            let fy = (y.to_f32() + 0.5) / 512.0 * rows.to_f32()
+            let row = std.f32.floor(fy)
+            let shift = if std.f32.floor(row * 0.5) * 2.0 == row { 0.0f32 } else { 0.5f32 }
+            let fx = (x.to_f32() + 0.5) / 512.0 * cols.to_f32() + shift
+            let col = std.f32.floor(fx)
+            let cw = if col >= cols.to_f32() { col - cols.to_f32() } else { col }
+            let ex = std.f32.min(fx - col, 1.0 - (fx - col)) * (rows.to_f32() / cols.to_f32())
+            let ey = std.f32.min(fy - row, 1.0 - (fy - row))
+            let e = std.f32.min(ex, ey)
+            let face = ui.clamp01((e - joint * 0.5) / (joint * 0.6))
+            let a = hash(cw.to_i64(), row.to_i64(), seed)
+            let b = hash(row.to_i64(), cw.to_i64(), seed + 3)
+            let gr = grain.get(x.to_u32(), y.to_u32())
+            let st = stain.get(x.to_u32(), y.to_u32())
+            let k = (1.0 - vary + vary * a) * (0.80 + 0.40 * gr) * (0.78 + 0.44 * st)
+            let mortar = 0.62 + 0.2 * gr
+            let val = ui.clamp01(mortar * (1.0 - face) * 0.8 + k * face)
+            let hue = (b - 0.5) * vary * 0.35
+            c.set(x.to_u32(), y.to_u32(), bloodshot.Rgba2D { r: ui.clamp01(val * (1.0 + hue)), g: val, b: ui.clamp01(val * (1.0 - hue)), a: 1.0 })
+            hgt.set(x.to_u32(), y.to_u32(), face * (0.75 + 0.18 * a) + 0.16 * gr)
+        }
+    }
+    maps.push(c.upload_linear(mut g)?)
+    slopes.push(hgt.to_normal(3.4, bloodshot.Wrap2D.Repeat).upload_normal16(mut g)?)
+}
+
+/// Weathered plain surfaces. `streak` stretches the stain downwards; `ribs` presses corrugations in.
+priv fn paint_stain(mut g: bloodshot.Geometry3D, freq: u32, contrast: f32, streak: f32, ribs: f32, relief: f32, seed: u32,
+                    mut maps: Vec<bloodshot.Map3D>, mut slopes: Vec<bloodshot.Map3D>) fails { bloodshot.Error } {
+    let n = 512u32
+    let big = bloodshot.fbm_tile(n, n, freq, 6u32, seed)
+    let fine = bloodshot.fbm_tile(n, n, 40u32, 4u32, seed + 11u32)
+    let run = bloodshot.fbm_tile(n, n, 18u32, 3u32, seed + 23u32)
+    let c = bloodshot.Color2D.fill(n, n, bloodshot.Rgba2D {})
+    let hgt = bloodshot.Field2D.zeros(n, n)
+    for y in 0..512 {
+        for x in 0..512 {
+            let xu = x.to_u32()
+            let b = big.get(xu, y.to_u32())
+            let f = fine.get(xu, y.to_u32())
+            let s = run.get(xu, (y / 14).to_u32())
+            let k = 0.80 + contrast * ((b - 0.5) * 1.5 + (f - 0.5) * 0.7) + streak * (s - 0.55)
+            let rib = 0.5 + 0.5 * std.f32.cos((x.to_f32() + 0.5) / 512.0 * ribs * std.f32.TAU)
+            let kk = ui.clamp01(k * (if ribs > 0.0 { 0.78 + 0.22 * rib } else { 1.0 }))
+            c.set(xu, y.to_u32(), bloodshot.Rgba2D { r: kk, g: ui.clamp01(kk * (0.97 + 0.05 * f)), b: ui.clamp01(kk * (0.94 + 0.10 * b)), a: 1.0 })
+            hgt.set(xu, y.to_u32(), relief * (0.7 * f + 0.6 * b) + (if ribs > 0.0 { rib * 1.4 } else { 0.0 }))
+        }
+    }
+    maps.push(c.upload_linear(mut g)?)
+    slopes.push(hgt.to_normal(3.0, bloodshot.Wrap2D.Repeat).upload_normal16(mut g)?)
+}
+
+priv fn build(bytes: [u8]) -> bloodshot.Scene<City> fails { bloodshot.Error } {
+    let g = bloodshot.Geometry3D {}
+    let n = bytes.len / 4
+    let w = Vec.with_capacity<f32>(n)
+    for i in 0..n { w.push(std.f32.from_bits(std.bytes.load_u32_le(bytes, i * 4))) }
+    let finishes: Vec<Finish> = []
+    let meshes: Vec<bloodshot.Mesh3D> = []
+    let cx = 0.0f32
+    let cy = 5.0f32
+    let h = 10.0f32
+    let spp = 48u32
+    let i = 0u64
+    while i + 1 < n {
+        let op = w[i].to_i64()
+        let cnt = w[i + 1].to_u64()
+        let a = i + 2
+        i = a + cnt
+        let m = if cnt > 0 { w[a].to_u64() } else { 0u64 }
+        match op {
+            1 => {
+                cx = w[a]
+                cy = w[a + 1]
+                h = w[a + 2]
+                spp = w[a + 3].to_u32()
+            }
+            2 => {
+                finishes.push(Finish {
+                    albedo: v(w[a], w[a + 1], w[a + 2]), rough: w[a + 3], metal: w[a + 4]
+                    emit: v(w[a + 5], w[a + 6], w[a + 7]), tex: w[a + 8].to_u64(), bump: w[a + 9], trans: w[a + 10]
+                })
+                meshes.push(bloodshot.Mesh3D {})
+            }
+            3 => meshes[m].push_box_world_uv(v(w[a + 1], w[a + 2], w[a + 3]), v(w[a + 4], w[a + 5], w[a + 6]), w[a + 7])
+            4 => meshes[m].push_beveled_aabb(v(w[a + 1], w[a + 2], w[a + 3]), v(w[a + 4], w[a + 5], w[a + 6]), w[a + 7], 2)
+            5 => meshes[m].push_tube(v(w[a + 1], w[a + 2], w[a + 3]), v(w[a + 4], w[a + 5], w[a + 6]),
+                bloodshot.TubeOptions { r0: w[a + 7], r1: w[a + 8], segments: w[a + 9].to_u64(), cap: true })
+            6 => meshes[m].push_quad([v(w[a + 1], w[a + 2], w[a + 3]), v(w[a + 4], w[a + 5], w[a + 6]), v(w[a + 7], w[a + 8], w[a + 9]), v(w[a + 10], w[a + 11], w[a + 12])],
+                bloodshot.UV3D { u: w[a + 13], v: w[a + 14] }, bloodshot.UV3D { u: w[a + 15], v: w[a + 16] })
+            7 => meshes[m].push_strut(v(w[a + 1], w[a + 2], w[a + 3]), v(w[a + 4], w[a + 5], w[a + 6]), w[a + 7], w[a + 8])
+            8 => meshes[m].push_cable(v(w[a + 1], w[a + 2], w[a + 3]), v(w[a + 4], w[a + 5], w[a + 6]),
+                bloodshot.CableOptions { sag: w[a + 7], radius: w[a + 8], steps: w[a + 9].to_u64(), segments: 7 })
+            9 => {
+                // Extruded outline: mat, z, depth, bevel, count, then x y pairs.
+                let k = w[a + 4].to_u64()
+                let ring: Vec<bloodshot.Point2> = []
+                for q in 0..k { ring.push(bloodshot.pt2(w[a + 5 + 2 * q], w[a + 6 + 2 * q])) }
+                let part = bloodshot.Mesh3D.extrude_polygon(ring.view_of(), [], bloodshot.ExtrudeOptions {
+                    depth: w[a + 2], bevel: w[a + 3], bevel_segments: 2u32, uv_scale: 0.25
+                })
+                meshes[m].push_mesh(part, bloodshot.Transform3D.at(v(0.0, 0.0, w[a + 1])))
+            }
+            10 => meshes[m].push_mesh(bloodshot.Mesh3D.sphere(w[a + 4], w[a + 5].to_u64()),
+                bloodshot.Transform3D.at(v(w[a + 1], w[a + 2], w[a + 3])).scaled(w[a + 6], w[a + 7], w[a + 8]))
+            11 => {
+                // Turned shape: mat, x, y, z, segments, count, then radius height pairs.
+                let k = w[a + 5].to_u64()
+                let path: Vec<bloodshot.Profile3D> = []
+                for q in 0..k { path.push(bloodshot.profile3d(w[a + 6 + 2 * q], w[a + 7 + 2 * q])) }
+                let part = bloodshot.Mesh3D.lathe_profile(path.view_of(), bloodshot.LatheOptions { segments: w[a + 4].to_u32(), crease_deg: 32.0 })
+                meshes[m].push_mesh(part, bloodshot.Transform3D.at(v(w[a + 1], w[a + 2], w[a + 3])))
+            }
+            12 => {
+                // Free rotated box: mat, centre, size, yaw, pitch.
+                let xf = bloodshot.Transform3D.at(v(w[a + 1], w[a + 2], w[a + 3])).yaw(w[a + 7]).pitch(w[a + 8])
+                meshes[m].push_beveled_box(v(w[a + 4], w[a + 5], w[a + 6]), w[a + 9], 2, xf)
+            }
+            13 => meshes[m].push_mesh(bloodshot.Mesh3D.icosphere(w[a + 4], w[a + 5].to_u32()),
+                bloodshot.Transform3D.at(v(w[a + 1], w[a + 2], w[a + 3])).yaw(w[a + 9]).pitch(w[a + 10]).scaled(w[a + 6], w[a + 7], w[a + 8]))
+            _ => {}
+        }
+    }
+    let maps: Vec<bloodshot.Map3D> = [bloodshot.Map3D {}]
+    let slopes: Vec<bloodshot.Map3D> = [bloodshot.Map3D {}]
+    maps.push(paint_room(mut g)?)
+    slopes.push(bloodshot.Map3D {})
+    paint_courses(mut g, 8, 24, 0.13, 0.42, 5, mut maps, mut slopes)?      // 2 brick
+    paint_courses(mut g, 4, 8, 0.045, 0.20, 9, mut maps, mut slopes)?      // 3 ashlar
+    paint_stain(mut g, 4u32, 0.42, 0.34, 0.0, 0.5, 31u32, mut maps, mut slopes)? // 4 concrete, streaked
+    paint_stain(mut g, 6u32, 0.50, 0.10, 0.0, 1.2, 47u32, mut maps, mut slopes)? // 5 rough roofing, stone
+    paint_stain(mut g, 5u32, 0.40, 0.40, 16.0, 0.4, 53u32, mut maps, mut slopes)? // 6 corrugated, planks
+    paint_stain(mut g, 8u32, 0.55, 0.45, 0.0, 0.3, 61u32, mut maps, mut slopes)? // 7 painted steel, rust
+    let parts: Vec<Part> = []
+    for k in 0..meshes.len() {
+        let mesh = meshes[k].clone()
+        if mesh.indices.len() == 0 { continue }
+        parts.push(Part { mesh: g.add(move mesh), mat: k })
+    }
+    let seq = bloodshot.Seq.new()
+    let _ = seq.beat("Night")
+    seq.seek(bloodshot.ms(200))
+    bloodshot.Scene<City> {
+        title: "Ten Thousand Windows", duration_ns: bloodshot.ms(200)
+        rig: City { parts, finishes, maps, slopes, cx, cy, h, spp }
+        geometry: move g, spec: bloodshot.CanvasSpec.hd1080p60(), tl: seq.compile_timeline()?, audio: []
+    }
+}
+
+pub fn main() -> u8 {
+    provide { bloodshot.FilmHost } {
+        let path = std.sys.Env.var("TTS_SHEET") ?? ""
+        try {
+            let raw = std.sys.Fs.read(path)?
+            let scene = build(raw.view_of())?
+            bloodshot.run_cli(scene)
+        } catch {
+            _ => {
+                std.sys.Stdio.eprintln("ttscity: cannot build sheet '$path'")
+                1u8
+            }
+        }
+    }
+}

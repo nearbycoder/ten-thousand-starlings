@@ -173,7 +173,21 @@ priv fn Hull.at(h: Hull, u: f32, t: f32, side: f32) -> bloodshot.V3 {
     v(x, y, side * w * tumble)
 }
 /// Skin of the hull between two height fractions, both sides.
-priv fn Kit.hull(mut k: Kit, m: u64, h: Hull, t0: f32, t1: f32, grow: f32) {
+priv fn Hull.tof(h: Hull, u: f32, a: f32) -> f32 { if a > 50.0 { a - 100.0 } else { (a - h.low) / (h.sheer(u) - h.low) } }
+priv fn Hull.pt(h: Hull, u: f32, a: f32) -> bloodshot.V3 { h.at(u, h.tof(u, a), 1.0) }
+priv fn Hull.u_of(h: Hull, x: f32, a: f32) -> f32 {
+    let lo = 0.0f32; let hi = 1.0f32
+    for _i in 0..18 { let m = 0.5 * (lo + hi); if h.pt(m, a).x < x { lo = m } else { hi = m } }
+    0.5 * (lo + hi)
+}
+priv fn Hull.z_at(h: Hull, x: f32, a: f32) -> f32 { h.pt(h.u_of(x, a), a).z }
+/// A strake or painted line along the hull. Heights above 100 are fractions of the sheer.
+priv fn Kit.strake(mut k: Kit, m: u64, h: Hull, a: f32, u0: f32, u1: f32, r: f32) {
+    let ks = Vec.with_capacity<bloodshot.Sweep3D>(64)
+    for i in 0..61 { ks.push(bloodshot.section3d(h.pt(mixf(u0, u1, i.to_f32() / 60.0), a), r, r)) }
+    k.meshes[m].sweep(ks.view_of(), v(0.0, 1.0, 0.0), 8, 2)
+}
+priv fn Kit.hull(mut k: Kit, m: u64, h: Hull, a0: f32, a1: f32, grow: f32) {
     let nx = 120u64
     let nt = 14u64
     let me = bloodshot.Mesh3D {}
@@ -184,7 +198,7 @@ priv fn Kit.hull(mut k: Kit, m: u64, h: Hull, t0: f32, t1: f32, grow: f32) {
             let q = i.to_f32() / nx.to_f32()
             let u = q
             for j in 0..nt + 1 {
-                let t = mixf(t0, t1, j.to_f32() / nt.to_f32())
+                let t = mixf(h.tof(u, a0), h.tof(u, a1), j.to_f32() / nt.to_f32())
                 let p = h.at(u, t, side)
                 let du = h.at(std.num.min<f32>(1.0, u + 0.004), t, side).sub(h.at(std.num.max<f32>(0.0, u - 0.004), t, side))
                 let dt = h.at(u, t + 0.01, side).sub(h.at(u, t - 0.01, side))
@@ -235,4 +249,64 @@ priv fn Kit.sheer_rail(mut k: Kit, m: u64, h: Hull, u0: f32, u1: f32, posts: u64
 priv fn Kit.lamp(mut k: Kit, m: u64, x: f32, y: f32, z: f32, r: f32) {
     k.sp(m, x, y, z, r)
     k.tb(IRON, v(x, y + r * 0.7, z), v(x, y + r * 1.5, z), r * 1.5, r * 0.4)
+}
+
+/// Bulbs on a sagging wire.
+priv fn Kit.festoon(mut k: Kit, a: bloodshot.V3, b: bloodshot.V3, sag: f32, step: f32, r: f32) {
+    k.cb(IRON, a, b, sag, 0.022)
+    let n = std.f32.round(b.sub(a).length() / step).to_u64()
+    for i in 1..n {
+        let t = i.to_f32() / n.to_f32()
+        let p = a.lerp(b, t).sub(v(0.0, sag * 4.0 * t * (1.0 - t) + r * 1.1, 0.0))
+        k.sp(LAMP, p.x, p.y, p.z, r)
+    }
+}
+priv fn hsh(i: u64, j: u64) -> f32 { NZ.hash2(i.to_i32(), j.to_i32()) }
+priv fn litpick(i: u64, j: u64, dark: f32) -> u64 {
+    let r = hsh(i, j)
+    if r < dark { GLASS } else if r < dark + 0.22 { LITDIM } else { LIT }
+}
+/// Lifeboat hung from two davits.
+priv fn Kit.lifeboat(mut k: Kit, x: f32, y: f32, z: f32, len: f32) {
+    let h = Hull { xs: x - len * 0.46, xb: x + len * 0.46, low: y, beam: 0.95, deck: y + 1.05, bow_up: 0.32, stern_up: 0.32, rake: 0.35, counter: 0.3, fine: 1.4, sfull: 0.9 }
+    let me = bloodshot.Mesh3D {}
+    let ks = Vec.with_capacity<bloodshot.Sweep3D>(12)
+    for i in 0..9 {
+        let t = i.to_f32() / 8.0
+        let e = powf(c01(4.0 * t * (1.0 - t)), 0.55)
+        ks.push(bloodshot.section3d(v(x - len * 0.5 + len * t, y + 0.72 + 0.28 * powf(2.0 * t - 1.0, 2.0), z), 0.10 + 0.62 * e, 0.12 + 0.85 * e))
+    }
+    me.sweep(ks.view_of(), v(0.0, 1.0, 0.0), 20, 5)
+    k.meshes[WHITE].push_mesh(me, bloodshot.Transform3D {})
+    let _ = h
+    // canvas cover and grab line
+    let ck = Vec.with_capacity<bloodshot.Sweep3D>(12)
+    for i in 0..9 {
+        let t = i.to_f32() / 8.0
+        let e = powf(c01(4.0 * t * (1.0 - t)), 0.5)
+        ck.push(bloodshot.section3d(v(x - len * 0.46 + len * 0.92 * t, y + 1.16 + 0.2 * powf(2.0 * t - 1.0, 2.0), z), 0.06 + 0.40 * e, 0.10 + 0.80 * e))
+    }
+    k.meshes[RED].sweep(ck.view_of(), v(0.0, 1.0, 0.0), 18, 5)
+    for i in 0..6 {
+        let t0 = 0.12 + 0.76 * i.to_f32() / 6.0
+        let t1 = 0.12 + 0.76 * (i.to_f32() + 1.0) / 6.0
+        k.cb(ROPE, v(x - len * 0.5 + len * t0, y + 0.86, z + 0.80), v(x - len * 0.5 + len * t1, y + 0.86, z + 0.80), 0.16, 0.025)
+    }
+    for s in 0..2 {
+        let dx = if s == 0 { -0.32 * len } else { 0.32 * len }
+        k.meshes[CREAM].sweep([
+            bloodshot.section3d(v(x + dx, y - 0.7, z - 1.0), 0.11, 0.11), bloodshot.section3d(v(x + dx, y + 1.5, z - 0.95), 0.11, 0.11)
+            bloodshot.section3d(v(x + dx, y + 2.45, z - 0.5), 0.09, 0.09), bloodshot.section3d(v(x + dx, y + 2.55, z + 0.05), 0.07, 0.07)
+        ], v(1.0, 0.0, 0.0), 8, 6)
+        k.ln(ROPE, v(x + dx, y + 2.5, z + 0.05), v(x + dx, y + 1.1, z + 0.05), 0.03)
+        k.bb(IRON, x + dx - 0.09, y + 1.75, z - 0.05, x + dx + 0.09, y + 2.05, z + 0.15, 0.03)
+    }
+}
+/// Cowl ventilator with a red mouth.
+priv fn Kit.cowl(mut k: Kit, x: f32, y: f32, z: f32, r: f32, h: f32, dir: f32) {
+    k.meshes[CREAM].sweep([
+        bloodshot.section3d(v(x, y, z), r, r), bloodshot.section3d(v(x, y + h * 0.62, z), r, r)
+        bloodshot.section3d(v(x + dir * r * 0.4, y + h * 0.88, z), r * 1.15, r * 1.15), bloodshot.section3d(v(x + dir * r * 1.7, y + h, z + 0.05), r * 1.75, r * 1.75)
+    ], v(0.0, 0.0, 1.0), 16, 6)
+    k.tb(RED, v(x + dir * r * 1.6, y + h, z + 0.05), v(x + dir * r * 1.78, y + h + 0.02, z + 0.05), r * 1.55, r * 1.6)
 }
