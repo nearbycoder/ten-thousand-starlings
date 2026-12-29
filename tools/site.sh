@@ -4,7 +4,7 @@
 #   press/loop.mp4                 silent loop of real play (1280x720, 6 to 10 s, under 4 MB) for the frame under the title. Without it, site/assets/loop.jpg stands still there
 #   press/places/<act>.jpg|png     optional: newer captures for the postcards (marsh town coast city, no HUD). Without them the ones in site/assets/places stay
 #   site/assets/hero.mp4           optional: real play behind the title (1920x1080, 10 to 20 s, under 6 MB). hero-tall.mp4 (720x1280) for phones
-#   site/assets/trailer.mp4        optional: the trailer. Posters (hero.jpg, loop.jpg, trailer.jpg) are cut from the videos
+#   press/trailer.mp4              optional: the trailer. Posters (hero.jpg, loop.jpg, trailer.jpg) are cut from the videos
 #   docs/graphics/<nn>-on|off.*    the before and after pairs (or site/assets/graphics/<nn>-on|off.jpg)
 #   dist/*.zip|apk, SHA256SUMS.txt true sizes and SHA-256 for downloads.json. --online reads them from the GitHub release instead. Run it after the release is published: the page links to those files
 # The page shows a video, a slider or a download only if the file for it exists, so it is never broken, only shorter. Until then the downloads say "Coming with v1.0.0".
@@ -17,6 +17,7 @@ while [ $# -gt 0 ]; do case "$1" in --play) PLAY="$2"; shift;; --out) OUT="$2"; 
 mkdir -p "$OUT"; rsync -a --delete --exclude '_*' --exclude /play "$ROOT/site/" "$OUT/"; A="$OUT/assets"; mkdir -p "$A/graphics" "$A/places"
 still() { ffmpeg -nostdin -loglevel error -y -ss "$3" -i "$1" -frames:v 1 -q:v 3 "$2"; }
 if [ -f "$ROOT/press/loop.mp4" ]; then cp "$ROOT/press/loop.mp4" "$A/loop.mp4"; still "$A/loop.mp4" "$A/loop.jpg" 0; fi
+[ -f "$ROOT/press/trailer.mp4" ] && cp "$ROOT/press/trailer.mp4" "$A/trailer.mp4"
 if [ -f "$A/hero.mp4" ]; then still "$A/hero.mp4" "$A/hero.jpg" 0; fi
 if [ -f "$A/trailer.mp4" ] && [ ! -f "$A/trailer.jpg" ]; then still "$A/trailer.mp4" "$A/trailer.jpg" 4; fi
 card() { if [ -f "$1" ]; then magick "$1" -resize 1200x800^ -gravity center -extent 1200x800 -strip -quality 80 "$A/places/$2.webp"; fi; }

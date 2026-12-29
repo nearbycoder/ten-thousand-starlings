@@ -18,7 +18,7 @@ namespace Starlings
         {
             public string Name = ""; public string[] Files = Array.Empty<string>(); public float L, Bpm = 72, Gain = 1, Bar = 4; public float[] StemGain = { 1, 1, 1, 1, 1 }; public List<Chord> Chords; public bool Once;
             public readonly ResourceRequest[] Req = new ResourceRequest[5]; public readonly AudioClip[] Clip = new AudioClip[5]; public readonly AudioSource[,] S = new AudioSource[5, 2];
-            public bool Loading, Ready, Started, Next, Leaving; public double T0; public int Side; public float Fade, In = 3, Out = 3; public readonly float[] Level = new float[5];
+            public bool Loading, Asked, Ready, Started, Next, Leaving; public double T0; public int Side; public float Fade, In = 3, Out = 3; public readonly float[] Level = new float[5];
             public bool Free => Name == "";
         }
         readonly Track[] _tracks = { new Track(), new Track(), new Track() }; Track _song; readonly float[] _want = new float[5];
@@ -51,10 +51,10 @@ namespace Starlings
             for (int k = 0; k < 5; k++)
             {
                 t.StemGain[k] = 1; t.Level[k] = k < 2 ? _want[k] : _want[k] * 0.5f; t.Clip[k] = null; t.Req[k] = null; if (k >= t.Files.Length) continue; string file = act ? name + "_" + Stems[k] : name;
-                if (act && _cues.TryGetValue(file, out var own)) { t.StemGain[k] = own.Gain; if (cue == null) cue = own; } t.Req[k] = Resources.LoadAsync<AudioClip>("Audio/music/" + file);
+                if (act && _cues.TryGetValue(file, out var own)) { t.StemGain[k] = own.Gain; if (cue == null) cue = own; }
             }
             if (cue != null) { t.L = cue.L; t.Bpm = cue.Bpm; t.Bar = cue.Bar; if (_cues.TryGetValue(name, out var whole)) t.Gain = whole.Gain; }
-            _chords.TryGetValue(name, out t.Chords); t.Loading = true; t.Ready = t.Started = t.Next = t.Leaving = false; t.Fade = 0; t.In = fadeIn; t.Side = 0; _song = t;
+            _chords.TryGetValue(name, out t.Chords); t.Loading = true; t.Asked = false; t.Ready = t.Started = t.Next = t.Leaving = false; t.Fade = 0; t.In = fadeIn; t.Side = 0; _song = t;
         }
         static readonly string[] One = { "" };
 
@@ -70,6 +70,11 @@ namespace Starlings
 
         void Load(Track t)
         {
+            if (!t.Asked)
+            {
+                int a = Array.IndexOf(Acts, t.Name); if (a >= 0 && !Art.Ready((ActId)a) && !Art.Failed((ActId)a)) return;      // its pack is on the way
+                t.Asked = true; for (int k = 0; k < t.Files.Length; k++) t.Req[k] = Art.Song(a >= 0 ? t.Name + "_" + Stems[k] : t.Name);
+            }
             bool all = true, any = false; float shortest = 1e9f;
             for (int k = 0; k < t.Files.Length; k++)
             {

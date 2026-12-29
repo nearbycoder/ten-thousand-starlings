@@ -18,6 +18,14 @@ namespace Starlings
 #endif
             return Resources.Load<T>(path);
         }
+        /// A stem of the music. On the web page those of a later act are in its pack: ask when Ready(act).
+        public static ResourceRequest Song(string file)
+        {
+#if UNITY_WEBGL
+            int e = file.IndexOf('_'); var p = e < 0 ? null : Find(file.Substring(0, e)); if (p != null) return p.Bundle ? p.Bundle.LoadAssetAsync<AudioClip>(file) : null;
+#endif
+            return Resources.LoadAsync<AudioClip>("Audio/music/" + file);
+        }
         /// Height over width of a card. Builds carry pictures squeezed to powers of two (tools/fit.py) and their true sizes in cards.txt; in the editor the picture itself knows.
         public static float Aspect(string card, Texture2D t)
         {

@@ -163,7 +163,7 @@ namespace Starlings
             foreach (var p in _pops) { if (p.T < (kind == 1 ? .75f : 1.0f) && p.Kind == kind && (p.X - e.X) * (p.X - e.X) + (p.Y - e.Y) * (p.Y - e.Y) < D.Rig.ViewHeight * D.Rig.ViewHeight * .16f) { p.V += e.Value; p.T = Mathf.Min(p.T, .16f); p.X = Mathf.Lerp(p.X, e.X, .3f); p.Y = Mathf.Lerp(p.Y, e.Y, .3f); Word(p); return; } if (free == null || p.T > free.T) free = p; }
             free.Kind = kind; free.V = e.Value; free.T = 0; free.X = e.X; free.Y = e.Y + D.Rig.ViewHeight * .03f; free.L.style.color = PopColour(kind); free.I.Again(); Word(free); free.E.See(true);
         }
-        static void Word(Pop p) { if (p.V < .95) { if (p.Was != "+") { p.Was = p.L.text = "+"; } return; } string s = "+" + Ui.Num(p.V + .0001); if (s != p.Was) { p.Was = s; p.L.text = s; } }
+        static void Word(Pop p) { if (p.V < .95) { if (p.Was != "+") { p.Was = p.L.text = "+"; } return; } string s = "+" + Ui.Num(System.Math.Max(1, p.V + .0001)); if (s != p.Was) { p.Was = s; p.L.text = s; } }
         void TickPops(float dt, float real)
         {
             bool calm = D.O.ReducedMotion; foreach (var p in _pops) { if (p.T >= 99) continue; p.T += Mathf.Max(dt, D.Paused ? 0 : 0); float life = 1.7f; if (p.T > life) { p.T = 99; p.E.See(false); continue; } var s = ToPanel(new Vector2(p.X, p.Y)); float w = p.E.layout.width, h = p.E.layout.height; if (float.IsNaN(w)) w = 40; float up = calm ? 0 : Ui.Out(p.T / life) * 44; p.E.Shift(Mathf.Clamp(s.x - w * .5f, 6, W - w - 6), Mathf.Clamp(s.y - h - 10 - up, 6, H - 40)); p.E.Fade(Mathf.Clamp01(p.T / .1f) * Mathf.Clamp01((life - p.T) / .5f)); p.E.Zoom(calm ? 1 : 1 + .3f * (1 - Ui.Out(p.T / .22f))); }
