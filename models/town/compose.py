@@ -33,7 +33,7 @@ add("poles",-9,Q,17,18,repeat=3); add("poles",158,Q,17,18,repeat=3)
 for x,z in ((57,4.1),(75,4.1),(84,4.12)): add("starlight",x,7.1,z,18.0,sway=.3,shadow=False)     # one swag from lamp to lamp; the last two lie over each other between 75 and 84
 # --- canal furniture and the viaduct
 add("quay",-76,0,3.0,16,repeat=12,gap=-.03); add("quay",163.5,0,3.0,16,repeat=5,gap=-.03); add("quay",118.5,0,5.15,16,repeat=3,gap=-.03,tint="#d4d0de")     # the last is the far side of the basin, under the arches
-add("lockgate",20.0,0,3.2,14.0); add("footbridge",38,0,2.4,24.0)
+add("lockgate",20.0,0,2.6,14.0); add("footbridge",38,0,2.4,24.0)
 add("viaduct",121.5,0,4.0,22.04); add("viaduct2",143.5,0,4.0,22.04)   # the arches stand at 116, 127, 138, 149
 # the line comes round behind the high street and goes away behind the houses on the other side
 # (each stretch runs on behind the next, so no camera finds a slit of sky between them; viaduct2 has bills pasted on it and never repeats)
@@ -42,7 +42,7 @@ add("viaduct",-75,0.5,47.0,22.0,repeat=7,gap=-.08,tint="#d8d2e6")
 for x,z,y in ((109.6,3.7,0),(155.4,3.7,0),(44.2,16.7,.5),(121.6,16.8,.5),(143.4,16.8,.5),(68.0,46.8,.5)): add("tower",x,y,z,4.6)     # the pier towers that end each stretch, with their signals
 add("narrowboat",6.5,-0.02,1.6,19.8,tag="boat"); add("narrowboat2",70,-0.02,1.7,19.8,tag="boat"); add("narrowboat",172,-0.02,1.9,19.8,tag="boat")
 # --- close to the eye
-add("railings",-20.5,2.0,-4.2,12,repeat=2,gap=-.02); add("railings",190,2.0,-4.2,12,repeat=2,gap=-.02)     # the near bank at both ends of the act, clear of the boats; a lamp closes each run
+add("railings",-56.5,2.0,-4.2,12,repeat=5,gap=-.02); add("railings",190,2.0,-4.2,12,repeat=5,gap=-.02)     # the near bank at both ends of the act, clear of the boats; a lamp closes each run
 add("lamp",-2.4,.8,-4.3,1.6); add("lamp",183.9,.8,-4.3,1.6)
 add("tree",-9.5,.8,-3.7,11.2,sway=.4,shadow=False); add("tree",191.0,.8,-3.7,11.2,sway=.4,shadow=False,flip=True)     # bare planes on it, to look between
 # --- smoke: the picture's foot leaves the pot 12 % in from its left side (smoke.py); only smoke has the tag, for the game lets it drift

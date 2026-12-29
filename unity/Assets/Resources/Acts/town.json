@@ -741,7 +741,7 @@
    "card": "town/lockgate",
    "x": 20.0,
    "y": -0.8,
-   "z": 3.2,
+   "z": 2.6,
    "w": 14.0,
    "flip": false,
    "sway": 0,
@@ -1107,7 +1107,7 @@
   },
   {
    "card": "town/railings",
-   "x": -20.5,
+   "x": -56.5,
    "y": -1.2,
    "z": -4.2,
    "w": 12.0,
@@ -1116,7 +1116,7 @@
    "shadow": true,
    "glow": 1,
    "tint": "#ffffff",
-   "repeat": 2,
+   "repeat": 5,
    "gap": -0.02,
    "jitter": 0,
    "tag": ""
@@ -1132,7 +1132,7 @@
    "shadow": true,
    "glow": 1,
    "tint": "#ffffff",
-   "repeat": 2,
+   "repeat": 5,
    "gap": -0.02,
    "jitter": 0,
    "tag": ""
