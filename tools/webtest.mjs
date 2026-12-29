@@ -6,6 +6,7 @@
 //   node tools/webtest.mjs https://nearbycoder.github.io/ten-thousand-starlings/play/ shots/live --game --touch --sizes 360x800,844x390
 // Options
 //   --sizes WxH,...   default 1440x900. Sizes under 900 wide (or --touch) are a phone: touch, 2x pixels, a phone's name
+//   --mouse           a mouse and no phone, also on a small size (to compare the two hands on one picture)
 //   --sub name        serve the folder below /name/, as Pages does (default ten-thousand-starlings)     --path play/   open this page of it
 //   --full            a picture of every screenful, top to bottom (out-1440-01.png ...)     --game   wait for window.__starlings (up to --timeout 90)
 //   --ready "<js>"    wait until this is true     --motion   ask for reduced motion     --nojs   no JavaScript     --nogl   no WebGL     --dsf 1   pixel ratio
@@ -38,7 +39,7 @@ if (has('nogl')) await C.early('HTMLCanvasElement.prototype.getContext=(g=>funct
 if (has('motion')) await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
 let gpu = null;
 for (let [W, H] of sizes) {
-  const phone = has('touch') || Math.min(W, H) < 700 && Math.max(W, H) < 1000, tag = `${out}-${W}`, dsf = +opt('dsf', phone ? 2 : 1); errors = []; logs = []; bytes = 0;
+  const phone = !has('mouse') && (has('touch') || Math.min(W, H) < 700 && Math.max(W, H) < 1000), tag = `${out}-${W}`, dsf = +opt('dsf', phone ? 2 : 1); errors = []; logs = []; bytes = 0;
   const size = (w, h) => { W = w; H = h; return send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: dsf, mobile: phone }); };
   await size(W, H); await send('Emulation.setTouchEmulationEnabled', { enabled: phone, maxTouchPoints: phone ? 5 : 1 }); await send('Network.setUserAgentOverride', { userAgent: phone ? PHONE_UA : '', platform: phone ? 'Android' : '' });
   const t0 = Date.now(); await send('Page.navigate', { url }); let ok = has('nojs'); if (ok) await sleep(1500);

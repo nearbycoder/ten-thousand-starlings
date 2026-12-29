@@ -14,3 +14,8 @@
 - **Web sound** (14:41): Unity 7 refuses per-platform sound settings for the Web without a word, so a Web import changes the ordinary settings. 83 kbit/s instead of about 145, twice what our files hold.
 - **One grain picture** (14:41): the render pipeline ships ten film grain textures and the game uses one. A web build points all ten places at it.
 - **An act's pack leaves ten seconds late** (14:36), because its music is still fading. At sixteen times speed that was five errors on the way from the town to the coast.
+
+## 29 Dec, last web build: the coordinator's two notes
+- **Dark spiky shape across the pier one second after the title.** It was the opening curtain's last brush stroke. A lone stroke over the first picture looks like a fault, so bare canvas now fades; the strokes stay for the change of acts, where one picture is painted over another.
+- **Fewer birds on a phone.** Measured with the same path on 360x800, once with a finger and once with a mouse. Most of the gap was the test itself: touch events reach the page about three times slower, so the scripted finger was slower. Part of it was real, for finger and mouse alike: birds up to four phone widths away counted as "enough near" and held back new ones. The count now follows the width that is really seen, and on a narrow view birds notice the flock from up to a quarter farther away.
+- These two are in the web build only; the four downloads of v1.0.0 were not built again for them.

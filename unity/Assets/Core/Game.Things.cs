@@ -55,7 +55,8 @@ namespace Starlings.Core
 
         void SpawnTick(float dt)
         {
-            float w = HalfW, reach = w * 1.6f; int a = (int)S.Act; bool first = S.Evenings <= 1, idle = !handOn;
+            float w = HalfW, reach = w * 1.6f * Clamp(Narrow, 0.42f, 1); int a = (int)S.Act;   // on a phone, birds far outside the picture must not hold back new ones
+            bool first = S.Evenings <= 1, idle = !handOn;
             if (!opened)
             {
                 opened = true; bool full = Flag("short") == 0;   // after an evening cut short, nobody new has had time to turn up and wait
@@ -120,7 +121,7 @@ namespace Starlings.Core
 
         void StragglerTick(Thing t, float dt, float cx, float cy)
         {
-            float dx = cx - t.X, dy = cy - t.Y, d = Sqrt(dx * dx + dy * dy) + 0.01f, join = JoinR + FR * 0.85f + t.R * 0.4f, see = join * 1.5f + 2.5f + ViewHint * 0.05f; bool come = d < see || t.T0 > 0 || t.State == 1 && d < see * 1.8f; float sp = 3.2f + FR * 0.4f;
+            float dx = cx - t.X, dy = cy - t.Y, d = Sqrt(dx * dx + dy * dy) + 0.01f, join = JoinR + FR * 0.85f + t.R * 0.4f, see = (join * 1.5f + 2.5f + ViewHint * 0.05f) * (1.25f - 0.25f * Clamp(Narrow, 0, 1)); bool come = d < see || t.T0 > 0 || t.State == 1 && d < see * 1.8f; float sp = 3.2f + FR * 0.4f;
             if (fx.Trail && d < HalfW * 1.25f) { come = true; sp *= 0.8f; } if (bloomCallT > 0 && d < HalfW * 1.5f) { come = true; sp = vmax * 0.9f; } if (fx.DashDrag && dashT > 0 && d < see * 1.8f) { come = true; sp = vmax * 1.3f; }
             if (come) { t.State = 1; float k = Math.Min(1, dt * 3); t.VX += (dx / d * sp - t.VX) * k; t.VY += (dy / d * sp - t.VY) * k; }
             else if (t.Variant == 1) { t.State = 0; t.VX = t.VY = 0; }   // still sitting

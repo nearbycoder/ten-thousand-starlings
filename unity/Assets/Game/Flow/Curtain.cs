@@ -43,7 +43,7 @@ namespace Starlings
             if (!_on) return; dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f); if (Wait) _warm = 3;
             if (_warm > 0) _warm--; else if (_delay > 0) _delay -= dt; else _t += dt;
             float p = Mathf.Clamp01(_t / _len); if (p >= 1f) { Clear(); return; }
-            _mat.SetFloat(Prog, p); _mat.SetFloat(Asp, D.Rig.Aspect); _mat.SetFloat("_Calm", D.O.ReducedMotion ? 1 : 0);
+            _mat.SetFloat(Prog, p); _mat.SetFloat(Asp, D.Rig.Aspect); _mat.SetFloat("_Calm", D.O.ReducedMotion || _plain ? 1 : 0);   // bare canvas fades: a lone dark stroke over the first picture looks like a fault
         }
     }
 }
