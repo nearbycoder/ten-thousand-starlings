@@ -77,6 +77,8 @@ pub fn Bird.fan(b: Bird, x: f32) -> f32 { if x <= b.wx { 0.5 * c01((x - b.sx) / 
 
 // ------------------------------------------------------------------ body and small parts
 /// Rings along Z. `t0..t1` of the station curve.
+/// Where a far mesh, which has one colour for each vertex, reads the body picture: a little towards the back, clear of the region's edge.
+priv fn far_a(a: f32) -> f32 { 0.04 + 0.92 * c01(a - 0.10 * sn(PI * a)) }
 priv fn trunk(mut o: bloodshot.Mesh3D, p: Bird, rows: u64, ring: u64) {
     let m = bloodshot.Mesh3D {}; let half = ring / 2
     for r in 0..rows + 1 {
@@ -86,7 +88,7 @@ priv fn trunk(mut o: bloodshot.Mesh3D, p: Bird, rows: u64, ring: u64) {
             let a = PI * k.to_f32() / half.to_f32(); let sg = if side == 0 { 1.0 } else { -1.0 }
             let h = if cs(a) > 0.0 { s.hu } else { s.hd }
             let q = v(sg * s.w * sn(a), s.y + h * cs(a), s.z)
-            let uv = body_uv(l, k.to_f32() / half.to_f32())
+            let a1 = k.to_f32() / half.to_f32(); let uv = body_uv(l, if ring < 12 { far_a(a1) } else { a1 })
             m.vertex(q, v(sg * sn(a), cs(a), 0.0), uv.u, uv.v)
         } }
     }
@@ -248,7 +250,7 @@ pub fn middle(p: Bird) -> bloodshot.Mesh3D {
 pub fn far(p: Bird) -> bloodshot.Mesh3D {
     let o = bloodshot.Mesh3D {}; let bx = p.box2(); let m = bloodshot.Mesh3D {}; let n = p.body.len(); let zf = p.body[0].z + p.bill_len; let zb = p.body[n - 1].z
     let hd = p.at_z(p.eye_z - 0.006); let ch = p.at_z(-0.020); let rp = p.at_z(lp(-0.02, zb, 0.62))
-    for s in [hd, ch, rp] { let l = p.lz(s.z); for k in 0..5 { let a = 2.0 * PI * k.to_f32() / 4.0; let h = if cs(a) > 0.0 { s.hu } else { s.hd }; let uv = body_uv(l, if k <= 2 { k.to_f32() * 0.5 } else { (4 - k).to_f32() * 0.5 }); m.vertex(v(s.w * 1.12 * sn(a), s.y + 1.06 * h * cs(a), s.z), v(sn(a), cs(a), 0.0), uv.u, uv.v) } }
+    for s in [hd, ch, rp] { let l = p.lz(s.z); for k in 0..5 { let a = 2.0 * PI * k.to_f32() / 4.0; let h = if cs(a) > 0.0 { s.hu } else { s.hd }; let uv = body_uv(l, far_a(if k <= 2 { k.to_f32() * 0.5 } else { (4 - k).to_f32() * 0.5 })); m.vertex(v(s.w * 1.12 * sn(a), s.y + 1.06 * h * cs(a), s.z), v(sn(a), cs(a), 0.0), uv.u, uv.v) } }
     let f = m.positions.len(); let uf = body_uv(0.06, 0.4); m.vertex(v(0.0, hd.y - 0.004, zf), v(0.0, 0.0, 1.0), uf.u, uf.v); let ub = body_uv(0.97, 0.4); m.vertex(v(0.0, p.st(1.0).y, zb), v(0.0, 0.0, -1.0), ub.u, ub.v)
     for k in 0..4 { let g = 2.0 * PI * (k.to_f32() + 0.5) / 4.0; let out = v(sn(g), cs(g), 0.0); let kk = k
         tri(mut m, kk, kk + 1, f, out.add(v(0.0, 0.0, 0.3))); tri(mut m, 10 + kk, 11 + kk, f + 1, out.sub(v(0.0, 0.0, 0.3)))
