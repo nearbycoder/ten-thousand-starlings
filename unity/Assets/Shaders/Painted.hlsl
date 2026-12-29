@@ -94,10 +94,10 @@ float CausticNet(float2 p) {
 /// Light to ADD (multiply by albedo). Strong on undersides and faces near the water line.
 float3 Caustics(float3 posWS, float3 nWS) {
     float h = max(posWS.y, 0);
-    float m = exp(-h * 0.50) * saturate(0.75 - nWS.y * 0.9) * LAB_CAUST;
+    float m = exp(-h * 0.85) * saturate(0.75 - nWS.y * 0.9) * LAB_CAUST;
     if (m < 0.004) return 0;
     float2 p = float2(posWS.x + posWS.z * 0.6, posWS.y * 1.25 + posWS.z * 0.35);
-    return CausticNet(p) * m * (_SunCol.rgb * 0.40 + _SkyHor.rgb * 0.60 + _LampCol.rgb * _LampCol.a * 0.09);
+    return CausticNet(p) * m * (_SunCol.rgb * 0.22 + _SkyHor.rgb * 0.36 + _LampCol.rgb * _LampCol.a * 0.03);
 }
 
 // ---- Lamps ----
@@ -118,7 +118,7 @@ struct PaintedSurface { float3 albedo; float3 normalWS; float roughness; float a
 float3 PaintedLightEx(PaintedSurface s, float3 lamps) {
     float3 V = normalize(_WorldSpaceCameraPos - s.posWS);
     float3 L = _SunDir.xyz, N = s.normalWS;
-    float ao = lerp(1, s.ao, LAB_AO), rough = lerp(0.7, s.roughness, LAB_ROUGH);
+    float ao = lerp(1, s.ao * (0.5 + 0.5 * s.ao), LAB_AO), rough = lerp(0.7, s.roughness, LAB_ROUGH);
     float fl = FlockShadow(s.posWS), sh = s.shadow * fl;
     float3 sky = lerp(_AmbBot.rgb, _AmbTop.rgb, N.y * 0.5 + 0.5) * ao * lerp(1, fl, 0.6);
     float nl = dot(N, L);
