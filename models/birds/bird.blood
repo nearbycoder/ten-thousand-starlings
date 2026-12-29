@@ -147,7 +147,7 @@ pub fn Bird.sheet(b: Bird, x: f32, z: f32) -> f32 {
     let q = c01(x / b.tx); let l = b.le(x); let ch = mx(l - b.te(x), 0.02); let c = c01((l - z) / ch); let y = b.wy + b.arch * 4.0 * q * (1.0 - q) * (1.0 - 0.35 * q) - 0.085 * ch * c * c + 0.05 * ch * c
     if x > 0.12 || b.body.len() == 0 { return y }
     let s = b.at_z(z); let f = c01(1.0 - (x - 0.55 * s.w) / (0.55 * s.w + 0.026)); let k = 1.0 - (x / (1.32 * s.w)) * (x / (1.32 * s.w)); let r = y + b.fair * mx(s.hu - 0.010, 0.0) * f * f
-    (if k > 0.0 { mn(r, mx(s.y + s.hu * rt(k), y)) } else { r }) - 0.010 * (1.0 - ramp(b.sx, b.sx + 0.016, x))
+    (if k > 0.0 { mn(r, mx(s.y + s.hu * rt(k), y)) } else { r }) - (0.007 + 0.95 * b.thick) * (1.0 - ramp(b.sx, b.sx + 0.020, x))
 }
 /// Upper (or lower) normal of the wing sheet, tipped sideways by `tilt` along (ax, az).
 pub fn Bird.sheet_n(b: Bird, x: f32, z: f32, up: bool, ax: f32, az: f32, tilt: f32) -> bloodshot.V3 {
@@ -162,8 +162,8 @@ pub fn Bird.fold(b: Bird, q: f32, x: f32, z: f32) -> bloodshot.V3 {
     let nx = if hand { lp(0.098, 0.116, rt(u)) } else { lp(0.034, 0.098, pw(u, 0.8)) }; let nz = if hand { lp(0.058, -0.012, pw(u, 1.3)) } else { lp(0.016, 0.058, u) }
     let tilt = if hand { lp(-0.03, -0.20, u) } else { lp(0.02, -0.03, u) }; let m = rt(1.0 + tilt * tilt); let ex = tilt / m; let ez = -1.0 / m
     let ox = nx + ex * along - ez * side * 0.80; let oz = nz + ez * along + ex * side
-    let y = 0.55 * (b.sheet(x, z) - b.wy) + b.wy + 0.006 - 0.010 * (if hand { u } else { 0.0 }) - 0.010 * ramp(0.10, 0.28, along)
-    let s = b.at_z(oz); let k = 1.0 - (ox / mx(s.w, 0.004)) * (ox / mx(s.w, 0.004)); let skin = if k > 0.0 { s.y + s.hu * rt(k) + lp(-0.006, 0.0035, ramp(0.0, 0.10, q)) } else { -1.0 }
+    let y = 0.55 * (b.sheet(x, z) - b.wy) + b.wy + 0.006 - 0.010 * (if hand { u } else { 0.0 }) - 0.010 * ramp(0.10, 0.28, along) - 0.016 * (1.0 - ramp(0.0, 0.10, q))
+    let s = b.at_z(oz); let k = 1.0 - (ox / mx(s.w, 0.004)) * (ox / mx(s.w, 0.004)); let skin = if k > 0.0 { s.y + s.hu * rt(k) + lp(-0.016, 0.0035, ramp(0.0, 0.10, q)) } else { -1.0 }
     v(mx(ox, 0.012), mx(y, skin), oz)
 }
 @derive(Copy)

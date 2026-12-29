@@ -8,7 +8,7 @@ priv fn spine(p: Bird) -> Vec<Sp> {
     let o: Vec<Sp> = []; let n = 49u64; let back: Vec<Sp> = []; let c = v(0.0, 0.0, 0.0); let zc = p.neck_z() ; let zh = p.eye_z - 0.012
     for i in 0..n {
         let t = 1.0 - i.to_f32() / (n - 1).to_f32(); let s = p.st(t)
-        let k = ramp(zc - 0.045, zh, s.z); let deg = if p.neck_up > 0.0 { lp(lp(p.lean, p.neck_up, ramp(zc - 0.075, zc + 0.004, s.z)), p.head_lean, ramp(zh - 0.026, zh + 0.006, s.z)) } else { lp(p.lean, p.head_lean, k) }; let g = deg * PI / 180.0
+        let k = ramp(zc - 0.045, zh, s.z); let deg = if p.neck_up > 0.0 { lp(lp(p.lean, p.neck_up, ramp(zc - (if p.kind == 9u32 { 0.105 } else { 0.075 }), zc + (if p.kind == 9u32 { 0.030 } else { 0.004 }), s.z)), p.head_lean, ramp(zh - (if p.kind == 9u32 { 0.040 } else { 0.026 }), zh + 0.010, s.z)) } else { lp(p.lean, p.head_lean, k) }; let g = deg * PI / 180.0
         let f = v(cs(g), sn(g), 0.0); let u = v(-sn(g), cs(g), 0.0)
         if i > 0 { let q = p.st(1.0 - (i - 1).to_f32() / (n - 1).to_f32()); c = c.add(f.mul(s.z - q.z)) }
         back.push(Sp { c, f, u })

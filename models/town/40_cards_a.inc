@@ -307,3 +307,44 @@ priv fn card_viaduct(mut k: Kit, seed: u64) {
     k.ivy(if seed == 0 { 10.45 } else { 11.6 }, 0.9, 0.22, if seed == 0 { 6.4 } else { 3.4 }, 1.3, 3 + seed)
     for i in 0..16 { let x = 0.6 + 20.8 * rnd(i + 300 + sd); let y = if i % 2 == 0 { deck - 0.30 } else { deck + 1.05 }; for j in 0..9 { let a = -1.0 + 0.25 * j.to_f32(); let g = 0.7 + 0.6 * rnd(j * 3 + i); k.ink(0.125 * g, 0.125 * g, 0.045 * g); let z = if i % 2 == 0 { 0.50f32 } else { 0.25 }; k.tb(FLAT, v(x + 0.02 * j.to_f32(), y, z), v(x + 0.02 * j.to_f32() + 0.22 * sinf(a), y + 0.28 * cosf(a) * g, z + 0.04), 0.012, 0.003) } }
 }
+/// The pier tower that ends a stretch of the viaduct, with the signal the 17:52 waits for.
+priv fn card_tower(mut k: Kit) {
+    let b = v(0.82, 0.75, 0.75); let hw = 1.62f32; let deck = 15.2f32; let top = 16.7f32
+    k.c = b; k.bx(BRICK2, 0.0 - hw, -0.6, -4.0, hw, top, 0.40)
+    // two clasping buttresses, a sunk panel between them, its head turned in brick
+    for s in 0..2 { let a = if s == 0 { 0.0 - hw - 0.04 } else { hw - 0.48 }; k.bx(BRICK2, a, 1.6, -0.1, a + 0.52, deck - 0.5, 0.62) }
+    k.ink(0.56, 0.50, 0.51); k.bx(BRICK2, -1.0, 2.2, 0.0, 1.0, 7.3, 0.405)
+    let o: [f32; 2] = [9.3, 11.9]
+    k.ink(0.46, 0.40, 0.42); k.cut(BRICK2, arch(0.0, 0.62, o[0], o[1], 0.62, 24).view_of(), [], 0.408, 0.2, 0.0)
+    for r in 0..2 { let m = 26u64; let rr = 0.63 + 0.235 * r.to_f32(); for i in 0..m { let a = PI * (i.to_f32() + 0.5) / m.to_f32(); let h = rnd(i * 7 + r * 71 + 9000); let t = 0.66 + 0.42 * h; if h > 0.88 { k.ink(0.155 * t, 0.085 * t, 0.085 * t) } else { k.ink(0.40 * t, 0.165 * t, 0.105 * t) }; k.st(FLAT, v(rr * cosf(a), o[1] + rr * sinf(a), 0.40), v((rr + 0.225) * cosf(a), o[1] + (rr + 0.225) * sinf(a), 0.40), rr * PI / m.to_f32() * 0.43, 0.045 - 0.012 * r.to_f32()) } }
+    k.ink(0.92, 0.88, 0.80); k.bb(STONE, -0.86, o[0] - 0.24, 0.3, 0.86, o[0], 0.60, 0.04)
+    // quoins, long and short
+    for i in 0..30 { let y = 1.62 + 0.45 * i.to_f32(); if y < deck - 0.95 && (y < 7.3 || y > 8.2) { for s in 0..2 { let g = 0.76 + 0.32 * rnd(i * 3 + s + 9100); let l = if i % 2 == 0 { 0.62f32 } else { 0.38 }; k.ink(0.92 * g, 0.88 * g, 0.80 * g); let x = if s == 0 { 0.0 - hw - 0.06 } else { hw + 0.06 - l }; k.bb(STONE, x, y + 0.006, -0.2, x + l, y + 0.444, 0.65, 0.03) } } }
+    // foot, waist and head, in stone
+    for c in 0..4 { let y = [-0.6f32, 0.15, 0.62, 1.09][c]; let y2 = [0.14f32, 0.61, 1.08, 1.60][c]; let w = hw + 0.24 - 0.045 * c.to_f32(); let j = if c % 2 == 0 { -0.3f32 } else { 0.45 }; for s in 0..2 { let g = 0.78 + 0.30 * rnd(c * 5 + s + 9200); k.ink(0.92 * g, 0.90 * g, 0.84 * g); k.bb(STONE, (if s == 0 { 0.0 - w } else { j }) + 0.006, y, -4.1, (if s == 0 { j } else { w }) - 0.006, y2, 0.90 - 0.035 * c.to_f32(), 0.045) } }
+    k.ink(0.17, 0.20, 0.13); k.bx(FLAT, 0.0 - hw - 0.25, -0.6, -4.0, hw + 0.25, 0.16, 0.905)
+    k.ink(0.92, 0.88, 0.80); k.bb(STONE, 0.0 - hw - 0.16, 7.62, -4.1, hw + 0.16, 7.80, 0.70, 0.03); k.bb(STONE, 0.0 - hw - 0.24, 7.80, -4.1, hw + 0.24, 8.18, 0.78, 0.04)
+    for i in 0..9 { let x = -1.6 + 0.4 * i.to_f32(); k.c = b; k.bx(BRICK2, x - 0.10, deck - 1.00, 0.0, x + 0.10, deck - 0.80, 0.66); k.bx(BRICK2, x - 0.10, deck - 0.80, 0.0, x + 0.10, deck - 0.62, 0.78) }
+    k.ink(0.88, 0.84, 0.77); k.bb(STONE, 0.0 - hw - 0.28, deck - 0.62, -4.1, 0.1, deck - 0.30, 0.92, 0.05); k.bb(STONE, 0.11, deck - 0.62, -4.1, hw + 0.28, deck - 0.30, 0.92, 0.05)
+    k.c = b; k.bx(BRICK2, 0.0 - hw - 0.02, deck - 0.30, -0.6, hw + 0.02, top, 0.60); k.ink(0.58, 0.52, 0.53); k.bx(BRICK2, -1.22, deck - 0.02, 0.0, 1.22, top - 0.32, 0.604)
+    k.ink(0.90, 0.86, 0.78); k.bb(STONE, 0.0 - hw - 0.22, top - 0.02, -0.9, hw + 0.22, top + 0.20, 0.84, 0.05); k.bb(STONE, 0.0 - hw - 0.06, top + 0.20, -0.75, hw + 0.06, top + 0.36, 0.68, 0.06)
+    // a cast plate: the number of the bridge
+    k.ink(0.030, 0.032, 0.036); k.bb(IRON, -0.34, 8.44, 0.36, 0.34, 8.86, 0.47, 0.02)
+    k.ink(0.62, 0.60, 0.52); for i in 0..3 { let x = -0.20 + 0.2 * i.to_f32(); k.bx(FLAT, x - 0.022, 8.53, 0.46, x + 0.022, 8.77, 0.482); if i > 0 { k.bx(FLAT, x - 0.06, 8.75, 0.46, x + 0.03, 8.78, 0.482) } }
+    // the signal: a lattice post, a red arm at danger, two spectacles and the lamp behind them
+    let sx = 0.35f32; let sy = top + 0.36; let sh = 4.7f32
+    k.ink(0.42, 0.41, 0.38); for s in 0..2 { let d = if s == 0 { -1.0f32 } else { 1.0 }; k.st(IRON, v(sx + d * 0.17, sy - 0.05, 0.0), v(sx + d * 0.085, sy + sh, 0.0), 0.022, 0.03) }
+    for i in 0..13 { let t0 = i.to_f32() / 13.0; let t1 = (i.to_f32() + 1.0) / 13.0; let w0 = mixf(0.17, 0.085, t0); let w1 = mixf(0.17, 0.085, t1); let d = if i % 2 == 0 { -1.0f32 } else { 1.0 }; k.ln(IRON, v(sx + d * w0, sy + sh * t0, 0.02), v(sx - d * w1, sy + sh * t1, 0.02), 0.013); k.ln(IRON, v(sx - d * w0, sy + sh * t0, -0.02), v(sx + d * w1, sy + sh * t1, -0.02), 0.013) }
+    k.ink(0.10, 0.10, 0.11); k.turn(IRON, [pf(0.0, 0.42), pf(0.02, 0.36), pf(0.05, 0.22), pf(0.10, 0.10), pf(0.13, 0.0), pf(0.0, 0.0)], sx, sy + sh, 0.0, 14)
+    let ay = sy + sh - 0.55
+    k.ink(0.46, 0.045, 0.030); k.bb(PAINT, sx - 1.62, ay - 0.13, 0.08, sx - 0.10, ay + 0.13, 0.12, 0.01); k.ink(0.74, 0.70, 0.62); k.bx(PAINT, sx - 1.36, ay - 0.131, 0.075, sx - 1.18, ay + 0.131, 0.124)
+    k.ink(0.045, 0.045, 0.05); k.sp(IRON, sx - 0.02, ay, 0.12, 0.06); for i in 0..2 { let x = sx + 0.20 + 0.17 * i.to_f32(); let y = ay - 0.02 - 0.17 * i.to_f32(); k.ring(IRON, x, y, 0.12, 0.095, 0.022) }
+    k.ink(1.0, 0.10, 0.045); k.sp(BULB, sx + 0.20, ay - 0.02, 0.10, 0.078); k.ink(0.03, 0.16, 0.12); k.sp(FLAT, sx + 0.37, ay - 0.19, 0.10, 0.075)
+    k.ink(0.045, 0.045, 0.05); k.bb(IRON, sx + 0.11, ay - 0.13, -0.16, sx + 0.29, ay + 0.12, 0.0, 0.02); k.tb(IRON, v(sx + 0.2, ay + 0.12, -0.08), v(sx + 0.2, ay + 0.24, -0.08), 0.05, 0.03)
+    k.ln(IRON, v(sx + 0.26, sy + 0.1, 0.05), v(sx + 0.12, ay - 0.05, 0.05), 0.010)
+    // ladder and little stage for the lampman
+    k.ink(0.09, 0.09, 0.10); k.bx(IRON, sx - 0.35, ay - 1.12, -0.3, sx + 0.62, ay - 1.07, 0.3); k.ln(IRON, v(sx + 0.60, ay - 1.1, 0.0), v(sx + 0.60, ay - 0.35, 0.0), 0.013); k.ln(IRON, v(sx + 0.60, ay - 0.35, 0.0), v(sx + 0.05, ay - 0.35, 0.0), 0.013)
+    for s in 0..2 { let d = 0.24 * s.to_f32(); k.ln(IRON, v(sx + 0.62 + d, sy, 0.1), v(sx + 0.34 + d, ay - 1.05, 0.1), 0.014) }
+    for i in 0..11 { let t = (i.to_f32() + 0.5) / 11.0; let x = mixf(sx + 0.62, sx + 0.34, t); let y = mixf(sy, ay - 1.05, t); k.ln(IRON, v(x, y, 0.1), v(x + 0.24, y, 0.1), 0.010) }
+    k.ivy(-0.9, 1.1, 0.66, 5.2, 1.2, 14); k.buddleia(-1.2, deck - 0.30, 0.70, 0.9, 33)
+}

@@ -1,5 +1,5 @@
 """Writes Resources/Acts/town.json: where every card stands.
-Cards that carry lettering (narrowboat, pub, mill, terrace, terrace2, phonebox) are never flipped and never repeated: a repeat flips every other copy."""
+Cards that carry lettering (narrowboat, pub, mill, terrace, terrace2, phonebox, viaduct2) are never flipped and never repeated: a repeat flips every other copy."""
 import json, os, re
 here=os.path.dirname(os.path.abspath(__file__)); info=json.load(open(os.path.join(here,"info.json"))); L=[]
 FRAME={m[1]:tuple(float(q) for q in m[2].split("|")) for m in re.finditer(r"^(\w+)\|\d+\|((?:-?[\d.]+\|){3}-?[\d.]+)\|",open(os.path.join(here,"cards.sh")).read(),re.M)}
@@ -34,9 +34,12 @@ for x in (52.5,61.5,70.5,79.5,88.5): add("starlight",x,6.0,4.1,9.0,sway=.3,shado
 # --- canal furniture and the viaduct
 add("quay",-12,0,3.0,16,repeat=8); add("quay",151,0,3.0,16,repeat=5)
 add("lockgate",20.0,0,3.2,14.0); add("footbridge",38,0,2.4,24.0)
-add("viaduct",121.5,0,4.0,22.0); add("viaduct2",143.5,0,4.0,22.0)   # the arches stand at 116, 127, 138, 149
+add("viaduct",121.5,0,4.0,22.04); add("viaduct2",143.5,0,4.0,22.04)   # the arches stand at 116, 127, 138, 149
 # the line comes round behind the high street and goes away behind the houses on the other side
-for x,c in ((55.5,"viaduct2"),(77.5,"viaduct"),(99.5,"viaduct2"),(165.5,"viaduct"),(187.5,"viaduct2"),(209.5,"viaduct"),(231.5,"viaduct2"),(253.5,"viaduct")): add(c,x,0.5,17.0,22.0,tint="#e2dcec")
+# (each stretch runs on behind the next, so no camera finds a slit of sky between them; viaduct2 has bills pasted on it and never repeats)
+for x,c in ((55.5,"viaduct2"),(77.5,"viaduct"),(99.5,"viaduct2"),(110.5,"viaduct"),(154.5,"viaduct"),(176.5,"viaduct2"),(198.5,"viaduct"),(220.5,"viaduct2"),(242.5,"viaduct")): add(c,x,0.5,17.0 if x!=110.5 else 17.1,22.08,tint="#e2dcec")
+add("viaduct",-75,0.5,47.0,22.0,repeat=7,tint="#d8d2e6")
+for x,z,y in ((109.6,3.7,0),(155.4,3.7,0),(44.2,16.7,.5)): add("tower",x,y,z,4.6)     # the pier towers that end each stretch, with their signals
 add("narrowboat",6.5,-0.02,1.6,19.8,tag="boat"); add("narrowboat",64,-0.02,1.7,19.8,tag="boat",tint="#dfe6ff"); add("narrowboat",172,-0.02,1.9,19.8,tag="boat")
 # --- close to the eye
 add("railings",-7,0.35,-4.2,12,repeat=2); add("railings",100,0.35,-4.2,12); add("railings",164,0.35,-4.2,12,repeat=2)
@@ -53,7 +56,7 @@ for x in (73.2,75.8,78.4,81.6): lamp(x,Q+1.9,11.0,3.6,1,"pub")
 for x,y in ((31.8,8.1),(38.0,8.7),(44.2,8.1)): lamp(x,y,2.2,3.6,1,"bridge")
 for x in (121.5,143.5): lamp(x,5.5,3.4,4.2,1,"viaduct")
 lamp(13.6,4.7,2.6,3.2,1,"lock"); lamp(87.6,Q+1.4,7.8,2.6,.8,"phone"); lamp(24.0,Q+1.4,9.0,2.6,.8,"phone"); lamp(169.6,14.5,39,7,1,"clock")
-LETTERED={"town/"+n for n in ("narrowboat","pub","mill","terrace","terrace2","phonebox")}
+LETTERED={"town/"+n for n in ("viaduct2","narrowboat","pub","mill","terrace","terrace2","phonebox")}
 for l in L: assert not (l["card"] in LETTERED and (l["flip"] or l["repeat"]>1)), "backwards lettering: "+l["card"]
 assert len(P)<=48, "the game keeps 48 lamps"
 json.dump(dict(act="town",layers=L,grounds=G,arches=A,lamps=P),open(os.path.join(here,"../../unity/Assets/Resources/Acts/town.json"),"w"),indent=1)

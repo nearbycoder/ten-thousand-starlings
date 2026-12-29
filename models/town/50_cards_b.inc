@@ -80,7 +80,9 @@ priv fn card_boat(mut k: Kit) {
     let s = k.m[PAINT].positions.len(); k.m[PAINT].push_mesh(me, bloodshot.Transform3D {}); k.done(PAINT, s)
     // rubbing strakes and rust
     for r in 0..2 { let last = v(0.0, 0.0, 0.0); for i in 0..n + 1 { let u = i.to_f32() / n.to_f32(); let bow = c01((u - 0.80) / 0.20); let aft = c01((0.10 - u) / 0.10); let w = 1.04 * std.f32.sqrt(std.f32.max(0.002, 1.0 - bow * bow * bow)) * std.f32.sqrt(std.f32.max(0.02, 1.0 - 0.85 * aft * aft)); let p = v(mixf(-0.3, 18.2, u) + 0.5 * bow * bow * (if r == 0 { 1.0f32 } else { 0.6 }), (if r == 0 { 0.76f32 } else { 0.36 }) + 0.46 * bow * bow * (if r == 0 { 1.0f32 } else { 0.7 }) + 0.10 * aft, w + 0.02); if i > 0 { if r == 0 { k.ink(0.46, 0.055, 0.035) } else { k.ink(0.05, 0.045, 0.045) }; k.ln(PAINT, last, p, if r == 0 { 0.045 } else { 0.035 }) }; last = p } }
-    for i in 0..14 { let x = 0.8 + 15.0 * rnd(i + 70); k.ink(0.13, 0.065, 0.035); k.bx(FLAT, x, 0.0, 1.0, x + 0.10 + 0.25 * rnd(i), 0.06 + 0.24 * rnd(i + 9), 1.052) }
+    // rust weeps from the strakes and the scrapes of a hundred locks; a pale tide line where she sits
+    for i in 0..95 { let x = 0.5 + 15.6 * rnd(i + 70); let top = if i % 3 == 0 { 0.74f32 } else { 0.35 }; let l = 0.08 + 0.26 * rnd(i + 170); let g = 0.6 + 0.7 * rnd(i + 270); k.ink(0.105 * g, 0.050 * g, 0.026 * g); k.tb(FLAT, v(x, top, 1.045), v(x + 0.02 * (rnd(i + 370) - 0.5), top - l, 1.043), 0.012 + 0.014 * rnd(i + 470), 0.002) }
+    for i in 0..60 { let x = 0.5 + 15.4 * rnd(i + 570); let l = 0.15 + 0.7 * rnd(i + 670); let y = 0.08 + 0.05 * rnd(i + 770); let g = 0.6 + 0.6 * rnd(i + 870); k.ink(0.085 * g, 0.088 * g, 0.070 * g); k.tb(FLAT, v(x, y, 1.034), v(x + l, y + 0.01, 1.034), 0.008, 0.003) }
     // cabin side: red panels in green frames, cream lines
     let y0 = 0.80f32; let y1 = 1.92f32; let z = 0.86f32
     k.ink(0.040, 0.125, 0.070); k.bb(PAINT, 1.9, y0 - 0.1, -0.86, 14.2, y1, z, 0.05)
@@ -118,5 +120,5 @@ priv fn card_boat(mut k: Kit) {
     k.ink(0.050, 0.10, 0.17); k.bb(PAINT, 1.35, 0.85, -0.5, 1.95, 1.98, 0.6, 0.04); k.ink(0.03, 0.03, 0.03); k.ln(IRON, v(-0.15, 0.7, 0.0), v(-0.15, 1.42, 0.0), 0.05); k.ln(IRON, v(-0.15, 1.42, 0.0), v(0.25, 1.60, 0.0), 0.04)
     for i in 0..8 { let a = i.to_f32() / 8.0; let b = (i.to_f32() + 1.0) / 8.0; if i % 2 == 0 { k.ink(0.80, 0.72, 0.52) } else { k.ink(0.44, 0.05, 0.035) }; k.ln(PAINT, v(mixf(0.25, 0.95, a), mixf(1.60, 1.72, a), 0.0), v(mixf(0.25, 0.95, b), mixf(1.60, 1.72, b), 0.0), 0.032) }
     k.person(0.80, 0.72, 0.3, 1.66, v(0.055, 0.080, 0.135), v(0.42, 0.13, 0.05), 1.0, 1.1); k.ink(0.8, 0.75, 0.62); k.tb(FLAT, v(1.08, 1.60, 0.5), v(1.08, 1.70, 0.5), 0.04, 0.045)
-    for i in 0..4 { let x = 2.6 + 3.7 * i.to_f32(); k.ink(0.30, 0.24, 0.15); k.ln(FLAT, v(x, 0.78, 1.08), v(x, 0.36, 1.12), 0.012); k.tb(FLAT, v(x, 0.40, 1.13), v(x, 0.05, 1.13), 0.075, 0.075) }
+    for i in 0..4 { let x = 2.6 + 3.7 * i.to_f32(); k.ink(0.30, 0.24, 0.15); k.ln(FLAT, v(x, 0.78, 1.08), v(x, 0.36, 1.12), 0.012); for j in 0..7 { k.ink(0.23 - 0.02 * (j % 2).to_f32() * 3.0, 0.18 - 0.015 * (j % 2).to_f32() * 3.0, 0.115); k.tb(FLAT, v(x, 0.40 - 0.05 * j.to_f32(), 1.13), v(x, 0.355 - 0.05 * j.to_f32(), 1.13), 0.074, 0.070) } }
 }
