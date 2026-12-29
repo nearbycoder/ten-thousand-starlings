@@ -10,23 +10,23 @@ namespace Starlings.Core
         {
             new ActDef { Id = ActId.Marsh, Name = "The Marsh", Subtitle = "Low water, late October", Width = 170, Height = 46, EveningSeconds = 125,
                 Goal = "One perfect black wave", GoalHint = "Gather 120 birds. Then, when he drops, move across his line at the last moment, or ball up.", Opening = "One starling, low water, nothing on." },
-            new ActDef { Id = ActId.Town, Name = "Closing Time", Subtitle = "The town, as the shops shut", Width = 190, Height = 46, EveningSeconds = 145,
+            new ActDef { Id = ActId.Town, Name = "Closing Time", Subtitle = "The town, as the shops shut", Width = 190, Height = 46, EveningSeconds = 150,
                 Goal = "Out-shine the high street, then follow the last train", GoalHint = "600 birds. Crowd the street lamps until they give up, then thread the viaduct behind the 17:52.", Opening = "Lights, chips, chimneys, and gaps to fly through." },
-            new ActDef { Id = ActId.Coast, Name = "The Front", Subtitle = "The coast, and what is coming in", Width = 210, Height = 46, EveningSeconds = 160,
+            new ActDef { Id = ActId.Coast, Name = "The Front", Subtitle = "The coast, and what is coming in", Width = 210, Height = 46, EveningSeconds = 165,
                 Goal = "Turn the storm", GoalHint = "2,200 birds. Meet the front wide and flat, and hold it until it turns.", Opening = "Wind now. It can carry you, or it can not." },
-            new ActDef { Id = ActId.City, Name = "Ten Thousand Windows", Subtitle = "The city never looks up", Width = 230, Height = 46, EveningSeconds = 175,
+            new ActDef { Id = ActId.City, Name = "Ten Thousand Windows", Subtitle = "The city never looks up", Width = 230, Height = 46, EveningSeconds = 180,
                 Goal = "Put out the city, one district at a time", GoalHint = "Bloom and circle over the lights. A district that goes dark stays dark.", Opening = "Four hundred thousand people, all indoors." },
             new ActDef { Id = ActId.Crossing, Name = "The Crossing", Subtitle = "All night, over open sea", Width = 900, Height = 46, EveningSeconds = 200,
                 Goal = "The far shore", GoalHint = "Light the stars and the wind drops. Rest on the ships. Keep going.", Opening = "There is no tree out here. There is only on." },
         };
 
         /// How many birds each place can find for you. Past this, stragglers thin out: time to move on.
-        public static readonly float[] Capacity = { 175, 860, 3000, 7600, 10400 };
+        public static readonly float[] Capacity = { 190, 900, 3200, 8200, 10800 };
         /// Flock the wonder asks for before its set piece begins (City and Crossing use District and Star tables instead).
-        public static readonly int[] GoalFlock = { 120, 600, 2200, 2200, 6000 };
-        public static readonly int[] DistrictFlock = { 2200, 3000, 4000, 5000, 6000 };
+        public static readonly int[] GoalFlock = { 120, 600, 2200, 1000, 2000 };
+        public static readonly int[] DistrictFlock = { 1000, 2000, 3200, 4600, 6000 };
         public static readonly string[] DistrictNames = { "The Wharf", "The Market", "The Offices", "The Theatre", "The Sign" };
-        public static int StarFlock(int i) => 6000 + i * 220;
+        public static int StarFlock(int i) => 2000 + i * 500;
         public const int LandfallFlock = 9000;
 
         public static readonly HomeLeaderDef[] HomeLeaders =

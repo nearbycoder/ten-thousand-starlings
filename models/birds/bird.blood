@@ -54,20 +54,20 @@ pub struct Bird {
 @derive(Copy)
 pub struct Fe { pub bx: f32, pub bz: f32, pub tx: f32, pub tz: f32, pub c: f32, pub wo: f32, pub wi: f32, pub sh: f32, pub g: u32, pub i: f32, pub n: f32 }
 
-priv fn Fe.len(f: Fe) -> f32 { rt((f.tx - f.bx) * (f.tx - f.bx) + (f.tz - f.bz) * (f.tz - f.bz)) }
+pub fn Fe.len(f: Fe) -> f32 { rt((f.tx - f.bx) * (f.tx - f.bx) + (f.tz - f.bz) * (f.tz - f.bz)) }
 /// Half width along the vane, 1 in the middle.
-priv fn Fe.wf(f: Fe, t: f32) -> f32 {
+pub fn Fe.wf(f: Fe, t: f32) -> f32 {
     let t0 = 1.0 - f.sh; let a = 0.35 + 0.65 * ramp(-0.02, 0.30, t)
     if t <= t0 { a } else { let q = c01((t - t0) / f.sh); a * rt(1.0 - pw(q, 1.9)) }
 }
 /// Point at t along, s across (-1 inner vane edge, +1 outer edge).
-priv fn Fe.at(f: Fe, t: f32, s: f32) -> bloodshot.V3 {
+pub fn Fe.at(f: Fe, t: f32, s: f32) -> bloodshot.V3 {
     let l = mx(f.len(), 0.00001); let dx = (f.tx - f.bx) / l; let dz = (f.tz - f.bz) / l
     let lat = f.c * 4.0 * t * (1.0 - t) * l + s * (if s > 0.0 { f.wo } else { f.wi }) * f.wf(t)
     v(f.bx + dx * t * l - dz * lat, 0.0, f.bz + dz * t * l + dx * lat)
 }
 /// Inverse of `at`: x = t, y = s, z = distance in half widths outside the vane.
-priv fn Fe.local(f: Fe, x: f32, z: f32) -> bloodshot.V3 {
+pub fn Fe.local(f: Fe, x: f32, z: f32) -> bloodshot.V3 {
     let l = mx(f.len(), 0.00001); let dx = (f.tx - f.bx) / l; let dz = (f.tz - f.bz) / l
     let px = x - f.bx; let pz = z - f.bz; let t = (px * dx + pz * dz) / l
     let tc = c01(t); let lat = -px * dz + pz * dx - f.c * 4.0 * tc * (1.0 - tc) * l
@@ -112,12 +112,12 @@ pub fn Bird.tail(b: Bird) -> Vec<Fe> {
     o
 }
 
-priv fn Bird.le(b: Bird, x: f32) -> f32 {
+pub fn Bird.le(b: Bird, x: f32) -> f32 {
     if x <= b.wx { let q = c01((x - b.sx) / (b.wx - b.sx)); return lp(b.le0, b.wz, 0.45 * q + 0.55 * q * q * (3.0 - 2.0 * q)) }
     if x <= b.hx { let q = (x - b.wx) / (b.hx - b.wx); return lp(b.wz, b.hz, 0.35 * q + 0.65 * q * q) }
     let q = c01((x - b.hx) / (b.tx - b.hx)); lp(b.hz, b.tz, 0.80 * q + 0.20 * q * q)
 }
-priv fn Bird.te(b: Bird, x: f32) -> f32 {
+pub fn Bird.te(b: Bird, x: f32) -> f32 {
     if x <= b.jx { let q = c01((x - b.sx) / (b.jx - b.sx)); return lp(b.te0, b.jz, q) - 0.010 * sn(q * PI) }
     // invert the bezier in x with a few steps
     let lo = 0.0f32; let hi = 1.0f32
@@ -125,13 +125,13 @@ priv fn Bird.te(b: Bird, x: f32) -> f32 {
     bez(b.jz, b.cz, b.tz, lo)
 }
 /// Where the coverts end.
-priv fn Bird.cov(b: Bird, x: f32) -> f32 {
+pub fn Bird.cov(b: Bird, x: f32) -> f32 {
     let c = b.le(x) - b.te(x)
     if x <= b.wx { return b.le(x) - c * lp(0.56, 0.47, c01((x - b.sx) / (b.wx - b.sx))) }
     let q = c01((x - b.wx) / (b.hx + 0.012 - b.wx)); b.le(x) - mx(c * lp(0.47, 0.16, q), 0.004)
 }
 /// Height of the wing sheet.
-priv fn Bird.sheet(b: Bird, x: f32, z: f32) -> f32 {
+pub fn Bird.sheet(b: Bird, x: f32, z: f32) -> f32 {
     let q = c01(x / b.tx); let l = b.le(x); let ch = mx(l - b.te(x), 0.02); let c = c01((l - z) / ch)
     b.wy + b.arch * 4.0 * q * (1.0 - q) * (1.0 - 0.35 * q) - 0.085 * ch * c * c + 0.05 * ch * c
 }
@@ -144,7 +144,7 @@ pub fn Bird.st(b: Bird, t: f32) -> St {
 }
 priv fn cr(a: f32, b: f32, c: f32, d: f32, u: f32) -> f32 { 0.5 * (2.0 * b + (c - a) * u + (2.0 * a - 5.0 * b + 4.0 * c - d) * u * u + (3.0 * b - a - 3.0 * c + d) * u * u * u) }
 /// Texture length for a body z.
-priv fn Bird.lz(b: Bird, z: f32) -> f32 { let n = b.body.len(); (b.body[0].z - z) / (b.body[0].z - b.body[n - 1].z) }
+pub fn Bird.lz(b: Bird, z: f32) -> f32 { let n = b.body.len(); (b.body[0].z - z) / (b.body[0].z - b.body[n - 1].z) }
 
 // ------------------------------------------------------------------ the atlas
 // top-left picture, uv origin bottom-left: x0, y0, x1, y1
@@ -158,13 +158,13 @@ priv const R_SM: [f32; 4] = [0.797f32, 0.004f32, 0.996f32, 0.188f32]
 @inline priv fn rin(r: [f32; 4], a: f32, b: f32) -> bloodshot.UV3D { bloodshot.UV3D { u: lp(r[0], r[2], c01(a)), v: lp(r[1], r[3], c01(b)) } }
 @derive(Copy)
 pub struct Box2 { pub x1: f32, pub z0: f32, pub z1: f32, pub tw: f32, pub t0: f32, pub t1: f32 }
-priv fn Bird.box2(b: Bird) -> Box2 {
+pub fn Bird.box2(b: Bird) -> Box2 {
     let z1 = mx(b.wz, b.le0) + 0.012; let z0 = mn(mn(b.te0, b.jz), mn(b.tz, b.cz)) - 0.022
     let last = b.tlen * (1.0 + mx(b.tfork, 0.0)) + b.streamer
     Box2 { x1: b.tx + 0.006, z0, z1, tw: b.thw * 1.25 + 0.006, t0: b.tz0 - last - 0.006, t1: b.tz0 + 0.024 }
 }
-priv fn Box2.wing(b: Box2, x: f32, z: f32, under: bool) -> bloodshot.UV3D { rin(if under { R_WB } else { R_WT }, x / b.x1, (z - b.z0) / (b.z1 - b.z0)) }
-priv fn Box2.tail(b: Box2, x: f32, z: f32, under: bool) -> bloodshot.UV3D { rin(if under { R_TB } else { R_TT }, (b.t1 - z) / (b.t1 - b.t0), (x + 0.004) / (b.tw + 0.004)) }
+pub fn Box2.wing(b: Box2, x: f32, z: f32, under: bool) -> bloodshot.UV3D { rin(if under { R_WB } else { R_WT }, x / b.x1, (z - b.z0) / (b.z1 - b.z0)) }
+pub fn Box2.tail(b: Box2, x: f32, z: f32, under: bool) -> bloodshot.UV3D { rin(if under { R_TB } else { R_TT }, (b.t1 - z) / (b.t1 - b.t0), (x + 0.004) / (b.tw + 0.004)) }
 priv fn body_uv(l: f32, a: f32) -> bloodshot.UV3D { rin(R_BD, 0.01 + 0.98 * a, 1.0 - l) }
 /// Small parts: 0 bill, 1 leg, 2 eye, 3 crest or hackle.
 priv fn small_uv(cell: u32, a: f32, b: f32) -> bloodshot.UV3D {

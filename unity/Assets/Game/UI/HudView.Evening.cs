@@ -179,7 +179,7 @@ namespace Starlings
         void TickCaptions(float dt)
         {
             if (_actT >= 0) { if (_menus.Count == 0) _actT += dt; float a = _actT < .5f ? 0 : _actT < 1.6f ? (_actT - .5f) / 1.1f : _actT > 4.4f ? 1 - (_actT - 4.4f) / 1.2f : 1; _act.Fade(Ui.Ease(a)); _actName.style.letterSpacing = D.O.ReducedMotion ? 0 : Mathf.Lerp(-2, 2, Mathf.Clamp01(_actT / 5.6f)); if (_actT > 5.6f) { _actT = -1; _act.Fade(0); } }
-            bool roost = G.Phase == Phase.Roost || G.Phase == Phase.Credits || G.Phase == Phase.Migration; _cap.See(_menus.Count == 0); if (_menus.Count > 0) return; if (roost && _line == null) { if (_lines.Count > 0 && G.Phase == Phase.Roost) { var r = _lines.Dequeue(); _roostLine = r.s; _roostMaud = r.maud; } return; }
+            bool roost = G.Phase == Phase.Roost || G.Phase == Phase.Credits; _cap.See(_menus.Count == 0); if (_menus.Count > 0) return; if (roost && _line == null) { if (_lines.Count > 0 && G.Phase == Phase.Roost) { var r = _lines.Dequeue(); _roostLine = r.s; _roostMaud = r.maud; } return; }
             if (_line == null) { if (_lines.Count == 0 || (_actT >= 0 && _actT < 4.8f) || _hintId != null && _hintA > 0 && _hintT < 100) { if (_hintId != null && _lines.Count > 0 && _hintT > 5) _hintT = 100; return; } var n = _lines.Dequeue(); SetLine(n.s, n.maud); _lineT = 0; _lineFor = n.t; } _lineT += dt; if (roost) _lineT = Mathf.Max(_lineT, _lineFor); float k = _lineT < .5f ? _lineT / .5f : _lineT > _lineFor ? 1 - (_lineT - _lineFor) / .7f : 1; _saidBox.Fade(Ui.Ease(k)); if (_lineT > _lineFor + .7f) { _line = null; _saidBox.Fade(0); }
         }
         string _roostLine = ""; bool _roostMaud;

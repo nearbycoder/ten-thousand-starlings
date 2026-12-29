@@ -132,7 +132,7 @@ namespace Starlings.Core
         static string Num(double v) => Math.Floor(v).ToString("N0", System.Globalization.CultureInfo.InvariantCulture);
 
         // ---- south -------------------------------------------------------------------------------------------
-        public bool CanMigrate => (Phase == Phase.Roost) && S.Migrations < 3 && S.Migrations < WondersBut(4) - 1 + 0 && !S.Endless;
+        public bool CanMigrate => (Phase == Phase.Roost) && S.Migrations < 3 && S.Migrations < WondersBut(4) - 1 && !S.Endless;
         int WondersBut(int upTo) { int n = 0; for (int i = 0; i < upTo; i++) if (S.GoalsDone[i]) n++; return n; }
         public string[] MigrationLeaders => CanMigrate ? Content.LeaderOffers[Math.Min(S.Migrations, 2)] : Array.Empty<string>();
         public double NorthsIfMigrate => Math.Floor(2 + Math.Sqrt(Math.Max(0, S.Flock) / 150));

@@ -16,7 +16,7 @@ priv fn spine(p: Bird) -> Vec<Sp> {
     for i in 0..n { o.push(back[n - 1 - i]) }
     o
 }
-priv fn Bird.neck_z(b: Bird) -> f32 { b.body[3].z }
+pub fn Bird.neck_z(b: Bird) -> f32 { b.body[3].z }
 priv fn sp_at(s: [Sp], t: f32) -> Sp {
     let n = s.len; if t > 1.0 { let e = s[n - 1]; let len = 0.5 * (t - 1.0); return Sp { c: e.c.sub(e.f.mul(len)), f: e.f, u: e.u } }
     let f = c01(t) * (n - 1).to_f32(); let i = mn(fl(f), (n - 2).to_f32()).to_u64(); let k = f - i.to_f32(); let a = s[i]; let b = s[i + 1]
@@ -51,7 +51,7 @@ pub fn perched(p: Bird, rows: u64, ring: u64) -> bloodshot.Mesh3D {
     let e = sp_at(s.view_of(), 1.0); let tg = bloodshot.Mesh3D {}; let drop = 0.10; let tl = p.tlen * (1.0 + mx(p.tfork, 0.0) * 0.9) + p.streamer + (p.tz0 - p.body[p.body.len() - 1].z) * 1.0; let dir = e.f.mul(-1.0).sub(e.u.mul(drop)).unit(); let up = e.u
     for face in 0..2 { let y = if face == 0 { 0.0016 } else { -0.0016 }; let b0 = tg.positions.len()
         for i in 0..3 { let q = i.to_f32() / 2.0; for j in 0..3 { let k = j.to_f32() - 1.0; let hw = lp(0.013, p.thw * 0.42, q) * (if p.streamer > 0.0 { lp(1.0, 0.45, q) } else { 1.0 }); let c = e.c.add(e.f.mul(0.022)).add(dir.mul((tl + 0.022) * q * (if i == 2 && p.tfork > 0.0 && k == 0.0 { 1.0 - 0.6 * p.tfork } else { 1.0 }))).add(up.mul(y - 0.004 * ab(k) + (if q == 0.0 { 0.002 } else { 0.0 }))).add(v(0.0, 0.0, hw * k)); let uv = rin(if face == 0 { R_TT } else { R_TB }, lp(0.12, 0.97, q), 0.04 + 0.50 * ab(k)); tg.vertex(c, up.mul(if face == 0 { 1.0 } else { -1.0 }), uv.u, uv.v) } }
-        for i in 0..2 { for j in 0..2 { let a = b0 + (i * 3 + j).to_u64(); let out = up.mul(if face == 0 { 1.0 } else { -1.0 }); tri(mut tg, a, a + 1, a + 4, out); tri(mut tg, a, a + 4, a + 3, out) } } }
+        for i in 0..2 { for j in 0..2 { let a = b0 + i * 3 + j; let out = up.mul(if face == 0 { 1.0 } else { -1.0 }); tri(mut tg, a, a + 1, a + 4, out); tri(mut tg, a, a + 4, a + 3, out) } } }
     add(mut o, soft(tg, 60.0))
     // head furniture
     let b0 = sp_at(s.view_of(), 0.0); let bf = b0.f.sub(b0.u.mul(0.10)).unit(); let bu = b0.u.add(b0.f.mul(0.10)).unit()
@@ -74,6 +74,6 @@ pub fn perched(p: Bird, rows: u64, ring: u64) -> bloodshot.Mesh3D {
     for i in 0..o.positions.len() { let q = o.positions[i]; r.vertex(v((q.x - fx) * k, (q.y - fy) * k, q.z * k), o.normals[i], o.uvs[i].u, o.uvs[i].v) }
     r.indices = o.indices.clone(); r
 }
-priv fn Bird.wing_over(b: Bird) -> f32 { 2.0 * (if b.kind == 13u32 { 0.8 } else { 1.0 }) }
+pub fn Bird.wing_over(b: Bird) -> f32 { 2.0 * (if b.kind == 13u32 { 0.8 } else { 1.0 }) }
 /// Station parameter for a body z.
-priv fn Bird.lz_t(b: Bird, z: f32) -> f32 { let lo = 0.0f32; let hi = 1.0f32; for _k in 0..16 { let m = 0.5 * (lo + hi); if b.st(m).z > z { lo = m } else { hi = m } }; lo }
+pub fn Bird.lz_t(b: Bird, z: f32) -> f32 { let lo = 0.0f32; let hi = 1.0f32; for _k in 0..16 { let m = 0.5 * (lo + hi); if b.st(m).z > z { lo = m } else { hi = m } }; lo }

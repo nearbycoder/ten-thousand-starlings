@@ -65,18 +65,26 @@ namespace Starlings
         {
             if (_root == null) return; float real = Mathf.Clamp(Time.unscaledDeltaTime, 0, .1f); if (D.Args.Has("shot")) real = Mathf.Max(real, dt);
             Measure(false); bool show = !(Hush || (D.Capturing && !D.Args.Flag("hud"))); _root.See(show);
+            if (!ReferenceEquals(_argsWas, D.Args)) { _argsWas = D.Args; Stage(D.Args.Get("ui", "")); }
             _t += real; ReadKeys(real);
             if (_scene != null) Run(_scene, real, _menus.Count == 0 ? 1 : .0f);
             for (int i = 0; i < _menus.Count; i++) Run(_menus[i], real, i == _menus.Count - 1 ? 1 : 0);
-            for (int i = _leaving.Count - 1; i >= 0; i--) { var s = _leaving[i]; s.A -= real / .22f; s.E.Fade(Ui.Ease(s.A)); if (s.A <= 0) { s.E.RemoveFromHierarchy(); _leaving.RemoveAt(i); } }
-            float v = _menus.Count > 0 && _menus[_menus.Count - 1].Veil ? .62f : 0; if (_veilA < 0) _veilA = v; _veilA = Mathf.MoveTowards(_veilA, v, real * 3); _veil.Fade(_veilA);
+            for (int i = _leaving.Count - 1; i >= 0; i--) { var s = _leaving[i]; s.A -= real / .22f; s.E.Fade(Ui.Ease(s.A)); if (s.A <= 0 || s.E.parent == null) { s.E.RemoveFromHierarchy(); _leaving.RemoveAt(i); } }
+            float v = _menus.Count > 0 && _menus[_menus.Count - 1].Veil ? .62f * (1 - _peek) : 0; if (_menus.Count == 0) _peek = 0; if (_veilA < 0) _veilA = v; _veilA = Mathf.MoveTowards(_veilA, v, real * 3); _veil.Fade(_veilA);
             TickEvening(dt, real); TickCaptions(real); TickPops(dt, real); TickStory(real);
             if (_wantFocus != null) { var c = Find(_wantFocus); if (c != null && c.layout.width > 0) { Focus(c, true); _wantFocus = null; } }
             // Tell the flock when the pointer is on a button.
             bool over = false; if (_root.panel != null && show) { var pt = Pointer.current; if (pt != null) { var p = pt.position.ReadValue(); var hit = _root.panel.Pick(new Vector2(p.x / _scale, (_sh - p.y) / _scale)); over = hit != null && hit != _root; } }
             D.PointerOverUi = over || MenuOpen;
         }
-        float _t;
+        float _t; Args _argsWas;
+        /// For pictures and tests: ui=pause, settings, controls, lab, save, wipe, credits, away, south, lastone, or a roost id. ui=...,keys shows the focus.
+        void Stage(string what)
+        {
+            while (_menus.Count > 0) Close(); foreach (var l in _leaving) l.E.RemoveFromHierarchy(); _leaving.Clear(); _keys = what.Contains("keys"); _look = null; _cardOpen = false; _place_ = -1; if (_scene != null && G.Phase == Phase.Roost) { SetScene(""); SetScene("roost"); } ClearCaptions(); if (what == "") return;
+            switch (what.Split(',')[0]) { case "pause": OpenPause(); break; case "settings": Open("settings", SettingsPage); break; case "controls": Open("controls", ControlsPage); break; case "lab": Open("lab", LabPage); break; case "save": Open("save", SavePage); break; case "wipe": Open("wipe", WipePage); break; case "credits": Open("credits2", () => CreditsScreen(true)); break; case "away": _awaySecs = 21000; _awayText = "Your echoes flew every evening without you. 1,204 seed, 86 murmur."; Open("away", AwayPage); break; case "south": Open("south", SouthPage); break; case "lastone": AskEnding(); break; case "milestone": _mileT = 0; _milestone.text = "1,000"; _milestoneText.text = "Used the comma. I have not needed the comma since 1998."; Say("From the pier you look like handwriting.", false, 9); break; default: var u = Content.Find(what.Split(',')[0]); if (u != null) { D.Tree?.FocusOn(u); Look(u, true); } break; }
+            D.Paused = false;
+        }
         void Run(Scr s, float dt, float want) { s.Age += dt; if (s.A != want) { s.A = Mathf.MoveTowards(s.A, want, dt / (D.O.ReducedMotion ? .12f : .28f)); s.E.Fade(Ui.Ease(s.A)); } if (want > 0) s.Tick?.Invoke(dt); }
 
         // ---------------------------------------------------------------- pages
@@ -151,6 +159,7 @@ namespace Starlings
             if (tab) { _keys = true; Tab(shift ? -1 : 1); return; }
             if (v.x != 0 && v.y != 0) v.y = 0; if (v == Vector2Int.zero) { _dir = v; _hold = 0; }
             else { bool go = false; if (v != _dir) { _dir = v; _hold = .36f; go = true; } else { _hold -= dt; if (_hold <= 0) { _hold = .11f; go = true; } } if (go) { _keys = true; if (!((_menus.Count > 0 ? _menus[_menus.Count - 1] : _scene)?.Dir?.Invoke(v.x, v.y) ?? false)) Go(v.x, v.y); } }
+            if (ok && RoostEnter()) { _keys = true; return; }
             if (ok && (_scene == null || _scene.Id != "settle" || _menus.Count > 0)) { _keys = true; if (_focus == null || !_focus.Focused) { var c = _focus ?? Find(_wantFocus ?? (_menus.Count > 0 ? _menus[_menus.Count - 1].First : _scene?.First)); Focus(c); if (c == null) return; if (_scene != null && _scene.Id != "title" && _scene.Id != "roost" && _menus.Count == 0) return; } _focus.Press(); }
         }
 

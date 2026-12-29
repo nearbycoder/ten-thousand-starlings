@@ -4,10 +4,10 @@ using UnityEngine;
 using UnityEngine.Rendering;
 namespace Starlings
 {
-    // Lone birds, rival flocks and the falcon: a few instanced draws, whatever the number.
+    // Lone birds and rival flocks go to the flock view (same paint, same wings). The falcon is ours.
     public sealed partial class ThingsView
     {
-        const int FalconKind = 13, Kinds = 14, Lods = 4, BatchMax = 250;      // lods 0,1,2 flying, 3 standing
+        int slotN; const int FalconKind = 13, Kinds = 14, Lods = 4, BatchMax = 250;      // lods 0,1,2 flying, 3 standing
         sealed class Batch { public Mesh mesh; public Material mat; public Matrix4x4 fix = Matrix4x4.identity; public bool fallback; public readonly Matrix4x4[] m = new Matrix4x4[BatchMax]; public readonly Vector4[] a = new Vector4[BatchMax], b = new Vector4[BatchMax]; public int n; public MaterialPropertyBlock block; }
         readonly Batch[] batches = new Batch[Kinds * Lods]; Shader birdShader; Mesh codeBird, codeFalcon, codePerch;
         static readonly int IdA = Shader.PropertyToID("_FxA"), IdB = Shader.PropertyToID("_FxB");
@@ -16,7 +16,7 @@ namespace Starlings
             new Color(.055f,.055f,.075f), new Color(.42f,.30f,.24f), new Color(.075f,.065f,.06f), new Color(.06f,.09f,.20f), new Color(.52f,.36f,.12f), new Color(.08f,.15f,.12f), new Color(.40f,.33f,.27f),
             new Color(.07f,.07f,.09f), new Color(.72f,.74f,.78f), new Color(.30f,.26f,.22f), new Color(.58f,.44f,.28f), new Color(.72f,.34f,.36f), new Color(.92f,.91f,.88f), new Color(.17f,.19f,.24f)
         };
-        static readonly float[] KindSpan = { 1f, .98f, 1.1f, .95f, .78f, 1.5f, .95f, 1.45f, 2.1f, 2.5f, 1.9f, 1.02f, 1.05f, 2.7f };
+        static readonly float[] KindSpan = { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2.7f };   // the flock view scales its own kinds
 
         static string KindName(int k) => k == FalconKind ? "falcon" : ((BirdKind)k).ToString().ToLowerInvariant();
 
@@ -51,7 +51,8 @@ namespace Starlings
         /// One flying bird. (fx,fy) is where the beak points on the flock plane, turn leans the nose to (-) or from (+) the viewer, roll shows the back (+) or the belly (-).
         void Bird(int kind, float x, float y, float z, float fx, float fy, float turn, float roll, float span, float wing, float glide, float fold, float fade, float call)
         {
-            if (fade <= 0.01f) return; float vh = D.Rig.ViewHeight, px = span / vh; int lod = px > .11f ? 0 : px > .035f ? 1 : 2; var b = GetBatch(kind, lod);
+            if (fade <= 0.01f) return; if (kind != FalconKind) { float fl = 5f / Mathf.Sqrt(fx * fx + fy * fy + 1e-4f); D.Birds.DrawFlying(new Vector3(x, y, z), new Vector3(fx * fl, fy * fl, turn * 5f), (BirdKind)kind, span * Fx.Out(fade), wing, glide, roll, 0, ++slotN); return; }
+            float vh = D.Rig.ViewHeight, px = span / vh; int lod = px > .11f ? 0 : px > .035f ? 1 : 2; var b = GetBatch(kind, lod);
             float l = Mathf.Sqrt(fx * fx + fy * fy); if (l < 1e-4f) { fx = 1; fy = 0; } else { fx /= l; fy /= l; }
             float sg = fx < 0 ? -1 : 1; var up = new Vector3(-fy * sg, fx * sg, 0); var f = new Vector3(fx, fy, turn).normalized; up = (up - f * Vector3.Dot(up, f)).normalized; var side = Vector3.Cross(up, f);
             float c = Mathf.Cos(roll), s = Mathf.Sin(roll) * sg; var up2 = up * c + side * s; if (up2.z * roll > 0) up2 = up * c - side * s; var sd2 = Vector3.Cross(up2, f);
@@ -60,7 +61,8 @@ namespace Starlings
         /// A standing bird, feet at x,y. face 1 right, -1 left.
         void Perched(int kind, float x, float y, float z, float face, float height, float lean, float fade, float call)
         {
-            if (fade <= 0.01f) return; var b = GetBatch(kind, 3); float c = Mathf.Cos(lean) * height, s = Mathf.Sin(lean) * height; float dir = b.fallback ? face : -face;   // glTF import mirrors X
+            if (fade <= 0.01f) return; if (kind != FalconKind) { D.Birds.DrawPerched(++slotN, new Vector3(x, y, z), face, (BirdKind)kind, height * Fx.Out(fade), T + slotN * 3.7f); return; }
+            var b = GetBatch(kind, 3); float c = Mathf.Cos(lean) * height, s = Mathf.Sin(lean) * height; float dir = b.fallback ? face : -face;   // glTF import mirrors X
             Push(b, kind, new Vector3(x, y, z), new Vector3(c * dir, s, 0), new Vector3(-s * dir, c, 0), new Vector3(0, 0, height * dir), new Vector4(0, 1, 0, fade), call);
         }
         void Push(Batch b, int kind, Vector3 p, Vector3 X, Vector3 Y, Vector3 Z, Vector4 a, float call)

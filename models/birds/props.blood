@@ -1,0 +1,125 @@
+/// Small things the flock meets: 20 thistledown, 21 midge, 22 rowan sprig, 23 feather, 24 oak leaf. Longest side about 1.
+/// Pictures live in four quarters of one atlas: 0 bottom left, 1 bottom right, 2 top left, 3 top right.
+namespace bloodshot.birds
+
+priv fn quarter(c: u32, a: f32, b: f32) -> bloodshot.UV3D { bloodshot.UV3D { u: (if c == 1u32 || c == 3u32 { 0.5 } else { 0.0 }) + 0.015 + 0.47 * c01(a), v: (if c >= 2u32 { 0.5 } else { 0.0 }) + 0.015 + 0.47 * c01(b) } }
+
+/// A thin sheet along +Y: front face to +Z, back face away. `w(t)` half width, bent by curl (along) and cup (across).
+priv fn leaf(mut o: bloodshot.Mesh3D, kind: u32, rows: u64, cols: u64, len: f32, curl: f32, cup: f32, x: bloodshot.Transform3D, qf: u32, qb: u32) {
+    for face in 0..2 {
+        let m = bloodshot.Mesh3D {}; let sg = if face == 0 { 1.0 } else { -1.0 }
+        for r in 0..rows + 1 { let t = r.to_f32() / rows.to_f32()
+            for c in 0..cols + 1 { let s = c.to_f32() / cols.to_f32() * 2.0 - 1.0; let w = edge_of(kind, t, if s < 0.0 { 0.0 } else { 1.0 })
+                let sx = if kind == 23u32 { 0.06 * sn(t * 2.6) - 0.05 * t } else if kind == 24u32 { 0.03 * sn(t * 4.0) } else { 0.0 }
+                let sweep = if kind == 23u32 { 0.10 * ab(s) * w * 3.0 } else if kind == 24u32 { 0.35 * ab(s) * w * lobe_lean(t) } else { 0.0 }
+                let z = curl * (t - 0.35) * (t - 0.35) - cup * s * s * w - (if kind == 24u32 { 0.020 * sn(t * 19.0) * s * s } else { 0.0 }) + 0.010 * (1.0 - ab(s)) * (1.0 - t) + sg * 0.0022
+                m.vertex(v((s * w + sx) * len, (t + sweep) * len, z * len), v(0.0, 0.0, sg), 0.0, 0.0); let k = m.uvs.len() - 1; m.uvs[k] = quarter(if face == 0 { qf } else { qb }, t, 0.5 + 0.5 * s * (if kind == 23u32 { 1.0 } else { w / 0.34 })) } }
+        for r in 0..rows { for c in 0..cols { let a = r * (cols + 1) + c; let b = a + cols + 1; let out = v(0.0, 0.0, sg); tri(mut m, a, a + 1, b + 1, out); tri(mut m, a, b + 1, b, out) } }
+        o.push_mesh(soft(m, 60.0), x)
+    }
+}
+priv fn lobe_lean(t: f32) -> f32 { ramp(0.0, 0.3, t) * (1.0 - ramp(0.85, 1.0, t)) }
+/// Half width of a sheet at t, left or right.
+priv fn edge_of(kind: u32, t: f32, side: f32) -> f32 {
+    if kind == 23u32 { // vane: narrow leading web, wide trailing web, with a split or two
+        let body = ramp(0.10, 0.26, t) * rt(1.0 - pw(c01((t - 0.62) / 0.38), 2.1)); let split = 1.0 - 0.34 * ramp(0.014, 0.0, ab(t - (if side > 0.5 { 0.56 } else { 0.72 }))) - 0.24 * ramp(0.010, 0.0, ab(t - 0.40))
+        return mx((if side > 0.5 { 0.118 } else { 0.074 }) * body * split * (0.96 + 0.06 * sn(t * 60.0 + side)), 0.0035)
+    }
+    if kind == 24u32 { // oak: four or five round lobes, widest past the middle
+        let env = 0.045 + 0.285 * pw(sn(PI * pw(c01((t - 0.09) / 0.91), 1.25)), 0.72); let lob = 0.60 + 0.40 * (0.5 + 0.5 * cs((t - 0.70 + 0.03 * side) * 2.0 * PI * 5.0)); return if t < 0.09 { 0.010 } else { mx(env * lerp1(1.0, lob, ramp(0.10, 0.22, t)) * ramp(1.02, 0.94, t), 0.006) }
+    }
+    if kind == 21u32 { return 0.004 + 0.155 * pw(sn(PI * pw(t, 0.62)), 0.8) } // midge wing
+    0.012 + 0.16 * pw(sn(PI * pw(t, 0.80)), 0.8)                                // rowan leaflet
+}
+@inline priv fn lerp1(a: f32, b: f32, t: f32) -> f32 { a + (b - a) * t }
+
+priv fn ball(mut o: bloodshot.Mesh3D, c: bloodshot.V3, r: bloodshot.V3, axis: bloodshot.V3, rings: u64, seg: u64, q: u32) {
+    let m = bloodshot.Mesh3D {}; let x = bloodshot.Transform3D.align_y(v(0.0, 0.0, 0.0), axis)
+    for i in 0..rings + 1 { let f = PI * i.to_f32() / rings.to_f32(); for k in 0..seg + 1 { let g = 2.0 * PI * k.to_f32() / seg.to_f32(); let d = v(sn(f) * cs(g), cs(f), sn(f) * sn(g)); let uv = quarter(q, k.to_f32() / seg.to_f32(), 1.0 - i.to_f32() / rings.to_f32()); m.vertex(c.add(x.vector(v(d.x * r.x, d.y * r.y, d.z * r.z))), x.vector(v(d.x / r.x, d.y / r.y, d.z / r.z)).unit(), uv.u, uv.v) } }
+    for i in 0..rings { for k in 0..seg { let a = i * (seg + 1) + k; let b = a + seg + 1; let out = m.normals[a].add(m.normals[b + 1]); tri(mut m, a, a + 1, b + 1, out); tri(mut m, a, b + 1, b, out) } }
+    add(mut o, m)
+}
+/// Bent stem through three points.
+priv fn stem(mut o: bloodshot.Mesh3D, a: bloodshot.V3, b: bloodshot.V3, c: bloodshot.V3, r0: f32, r1: f32, n: u64, seg: u64, q: u32) {
+    let m = bloodshot.Mesh3D {}
+    for i in 0..n + 1 { let t = i.to_f32() / n.to_f32(); let p = v(bez(a.x, b.x, c.x, t), bez(a.y, b.y, c.y, t), bez(a.z, b.z, c.z, t)); let d = b.sub(a).mul(1.0 - t).add(c.sub(b).mul(t)).unit(); let x = bloodshot.Transform3D.align_y(p, d); let r = lp(r0, r1, t)
+        for k in 0..seg + 1 { let g = 2.0 * PI * k.to_f32() / seg.to_f32(); let e = v(cs(g), 0.0, sn(g)); let uv = quarter(q, t, k.to_f32() / seg.to_f32()); m.vertex(x.point(e.mul(r)), x.vector(e), uv.u, uv.v) } }
+    for i in 0..n { for k in 0..seg { let u = i * (seg + 1) + k; let w = u + seg + 1; let out = m.normals[u].add(m.normals[w + 1]); tri(mut m, u, u + 1, w + 1, out); tri(mut m, u, w + 1, w, out) } }
+    add(mut o, m)
+}
+
+pub fn prop_mesh(kind: u32) -> bloodshot.Mesh3D {
+    let o = bloodshot.Mesh3D {}; let up = v(0.0, 1.0, 0.0)
+    if kind == 20u32 { // seed below, umbrella of silk above
+        ball(mut o, v(0.0, -0.300, 0.0), v(0.021, 0.075, 0.021), up, 5, 6, 0u32); stem(mut o, v(0.0, -0.235, 0.0), v(0.004, -0.13, 0.0), v(0.0, -0.030, 0.0), 0.007, 0.0045, 2, 4, 1u32)
+        for ring in 0..3 { let n = [15u64, 12u64, 7u64][ring]; for k in 0..n {
+            let g = 2.0 * PI * (k.to_f32() + 0.33 * ring.to_f32() + 0.35 * hs(k.to_f32(), ring.to_f32(), 2.0)) / n.to_f32(); let el = [0.42f32, 0.78f32, 1.18f32][ring] + 0.16 * (hs(k.to_f32(), ring.to_f32(), 5.0) - 0.5); let len = 0.47 * (0.9 + 0.18 * hs(k.to_f32(), ring.to_f32(), 8.0))
+            let d = v(cs(g) * cs(el), sn(el), sn(g) * cs(el)); let a = v(0.0, -0.034, 0.0); let c = a.add(d.mul(len)).add(up.mul(-0.02)); let b = a.add(d.mul(len * 0.5)).add(up.mul(0.045)); stem(mut o, a, b, c, 0.0034, 0.0016, 3, 3, 2u32)
+            for j in 0..4 { let t = 0.34 + 0.17 * j.to_f32(); let p = v(bez(a.x, b.x, c.x, t), bez(a.y, b.y, c.y, t), bez(a.z, b.z, c.z, t)); let side = d.cross(up).unit(); for sg in [-1.0f32, 1.0f32] { let e = p.add(side.mul(sg * 0.060)).add(d.mul(0.055)); let i = o.positions.len(); let w = up.mul(0.0030); let uv0 = quarter(2u32, 0.4, 0.5); let nn = d.cross(side).unit(); for q in [p.add(w), p.sub(w), e, p.add(w), p.sub(w), e] { o.vertex(q, if o.positions.len() < i + 3 { nn } else { nn.mul(-1.0) }, uv0.u, uv0.v) }; tri(mut o, i, i + 1, i + 2, nn); tri(mut o, i + 3, i + 4, i + 5, nn.mul(-1.0)) } } } }
+        return o
+    }
+    if kind == 21u32 { // nose +Z
+        ball(mut o, v(0.0, 0.03, 0.13), v(0.085, 0.10, 0.080), v(0.0, 0.0, 1.0), 6, 8, 0u32); ball(mut o, v(0.0, 0.015, 0.245), v(0.045, 0.045, 0.048), v(0.0, 0.0, 1.0), 5, 7, 1u32)
+        ball(mut o, v(0.0, -0.015, -0.13), v(0.040, 0.215, 0.044), v(0.0, 0.16, 1.0).unit(), 8, 7, 0u32)
+        for sg in [-1.0f32, 1.0f32] {
+            let x = bloodshot.Transform3D { }.rotated_about(v(1.0, 0.0, 0.0), -1.5708).rotated_about(v(0.0, 1.0, 0.0), -sg * 1.15).rotated_about(v(0.0, 0.0, 1.0), sg * 0.42).moved(v(sg * 0.035, 0.085, 0.13)); leaf(mut o, 21u32, 7, 2, 0.50, 0.03, 0.02, x, 2u32, 2u32)
+            for k in 0..3 { let z = 0.19 - 0.055 * k.to_f32(); let e = k.to_f32() - 1.0; let a = v(sg * 0.03, -0.03, z); let b = v(sg * 0.24, 0.06, z - 0.10 * e); let c = v(sg * 0.27, -0.24, z - 0.20 * e); stem(mut o, a, b, c, 0.0085, 0.0040, 4, 3, 1u32) }
+            stem(mut o, v(sg * 0.012, 0.035, 0.28), v(sg * 0.05, 0.10, 0.34), v(sg * 0.085, 0.10, 0.42), 0.0055, 0.0030, 3, 3, 1u32) }
+        return o
+    }
+    if kind == 22u32 { // hangs from the origin
+        stem(mut o, v(0.0, 0.0, 0.0), v(0.02, -0.16, 0.0), v(-0.01, -0.34, 0.01), 0.017, 0.010, 4, 6, 1u32)
+        for k in 0..19 { let q = k.to_f32(); let g = q * 2.399; let r = 0.055 + 0.175 * rt((q + 0.5) / 19.0); let y = -0.56 - 0.13 * cs(r * 9.0) - 0.05 * hs(q, 1.0, 1.0); let p = v(r * cs(g), y, r * sn(g) * 0.85); let br = 0.056 + 0.010 * hs(q, 3.0, 1.0)
+            let from = v(-0.006, -0.24 - 0.10 * hs(q, 2.0, 2.0), 0.005); let top = p.add(v(0.0, br * 0.9, 0.0)); stem(mut o, from, v(lp(from.x, p.x, 0.75), lp(from.y, p.y, 0.30), lp(from.z, p.z, 0.75)), top, 0.0062, 0.0050, 3, 4, 1u32)
+            let dir = p.sub(from).unit().mul(-1.0).add(v(0.25 * (hs(q, 5.0, 1.0) - 0.5), 0.35, 0.25 * (hs(q, 6.0, 1.0) - 0.5))).unit(); ball(mut o, p, v(br, br * 0.93, br), dir, 6, 9, 0u32) }
+        for fr in 0..2 { let sg = if fr == 0 { -1.0 } else { 1.0 }; let a = v(0.0, -0.03, 0.0); let b = v(sg * 0.16, 0.06, -0.03); let c = v(sg * 0.42, -0.10, -0.06); stem(mut o, a, b, c, 0.009, 0.005, 5, 4, 1u32)
+            for k in 0..9 { let t = if k == 8 { 1.0 } else { 0.30 + 0.20 * (k / 2).to_f32() }; let p = v(bez(a.x, b.x, c.x, t), bez(a.y, b.y, c.y, t), bez(a.z, b.z, c.z, t)); let s2 = if k == 8 { 0.0 } else if k % 2 == 0 { 1.0 } else { -1.0 }; let ang = -sg * (1.05 + 0.75 * t) - s2 * 1.0; let x = bloodshot.Transform3D {}.scaled(1.0, 1.0, 1.0).rotated_about(v(1.0, 0.0, 0.0), 0.35 * (hs(k.to_f32(), fr.to_f32(), 4.0) - 0.5) - 0.15).rotated_about(v(0.0, 0.0, 1.0), ang).moved(p); leaf(mut o, 22u32, 7, 2, 0.215, -0.22, 0.25, x, 2u32, 3u32) } }
+        return o
+    }
+    if kind == 23u32 { leaf(mut o, 23u32, 44, 4, 1.0, 0.24, 0.35, bloodshot.Transform3D {}, 2u32, 0u32); stem(mut o, v(-0.004, -0.11, 0.045), v(0.0, -0.02, 0.022), v(0.018, 0.11, 0.017), 0.0085, 0.0075, 4, 6, 1u32); stem(mut o, v(0.018, 0.11, 0.017), v(0.055, 0.45, 0.004), v(0.012, 0.95, 0.088), 0.0075, 0.0018, 9, 5, 1u32); return o }
+    leaf(mut o, 24u32, 54, 6, 1.0, 0.22, 0.30, bloodshot.Transform3D {}, 2u32, 0u32); stem(mut o, v(-0.03, -0.17, 0.055), v(-0.012, -0.06, 0.034), v(0.006, 0.10, 0.018), 0.011, 0.0075, 4, 6, 1u32)
+    o
+}
+
+pub struct PropPaint { pub kind: u32, pub n: u32, pub mode: u32 }
+impl bloodshot.PixelKernel<bloodshot.Rgba2D> for PropPaint {
+    fn eval(k: PropPaint, x: u32, y: u32) -> bloodshot.Rgba2D {
+        let n = k.n.to_f32(); let u = (x.to_f32() + 0.5) / n; let w = 1.0 - (y.to_f32() + 0.5) / n
+        let c = (if u >= 0.5 { 1u32 } else { 0u32 }) + (if w >= 0.5 { 2u32 } else { 0u32 }); let a = c01(((if u >= 0.5 { u - 0.5 } else { u }) - 0.015) / 0.47); let b = c01(((if w >= 0.5 { w - 0.5 } else { w }) - 0.015) / 0.47)
+        let q = prop_look(k.kind, c, a, b)
+        if k.mode == 0u32 { bloodshot.Rgba2D { r: q.c.x, g: q.c.y, b: q.c.z, a: q.h } } else { bloodshot.Rgba2D { r: q.r, g: q.ao, b: q.tr, a: q.gl } }
+    }
+}
+priv fn prop_look(kind: u32, c: u32, a: f32, b: f32) -> Look {
+    let nz = fbm(a * 9.0, b * 9.0, 3.0) - 0.5; let s = b * 2.0 - 1.0; let as_ = ab(s)
+    if kind == 20u32 {
+        if c == 0u32 { return Look { c: hx(0x6A4A2Cu32).mul(1.0 + 0.8 * nz + 0.25 * sn(a * 50.0)), h: 0.5 + 0.3 * sn(a * 50.0), r: 0.45, tr: 0.1 } }
+        return Look { c: hx(0xF6F0E2u32).mul(0.95 + 0.1 * nz), h: 0.5, r: 0.55, tr: 0.95 }
+    }
+    if kind == 21u32 {
+        if c == 0u32 { let seg = ramp(0.55, 0.9, sn(b * 38.0)); return Look { c: hx(0x3A2C22u32).lerp(hx(0x7A5E40u32), 0.55 * seg).mul(1.0 + 0.9 * nz), h: 0.5 + 0.35 * seg, r: 0.42, tr: 0.25 } }
+        if c == 1u32 { return Look { c: hx(0x241B16u32).lerp(hx(0x5A2A1Au32), 0.5 * ramp(0.6, 0.4, as_)), h: 0.5, r: 0.35, tr: 0.15 } }
+        let vein = mx(ramp(0.05, 0.015, ab(s - 0.30 * sn(a * 2.6))), mx(ramp(0.04, 0.012, ab(s + 0.35 * a)), ramp(0.06, 0.02, 1.0 - as_))); return Look { c: hx(0xC9C6BEu32).lerp(hx(0x5A4A3Au32), 0.7 * vein), h: 0.5 + 0.3 * vein, r: 0.22, tr: 0.9 * (1.0 - 0.5 * vein), gl: 0.7 }
+    }
+    if kind == 22u32 {
+        if c == 0u32 { let star = ramp(0.10, 0.05, b + 0.035 * sn(a * 2.0 * PI * 5.0)); let base = mixc(hx(0xC8281Cu32), hx(0xEE7A2Au32), ramp(0.35, 0.95, b + 0.5 * nz)); let dot = ramp(0.62, 0.74, vn(a * 34.0, b * 22.0, 4.0)); return Look { c: mixc(mixc(base, hx(0xF6B878u32), 0.35 * dot), hx(0x2A1812u32), 0.92 * star), h: 0.5 - 0.45 * star + 0.04 * dot, r: 0.24 + 0.4 * star + 0.1 * ab(nz), ao: 1.0 - 0.5 * star, tr: 0.42 } }
+        if c == 1u32 { return Look { c: mixc(hx(0x7A3A2Cu32), hx(0x6A6A3Au32), a).mul(1.0 + 0.7 * nz), h: 0.5 + 0.3 * nz, r: 0.6, tr: 0.15 } }
+        let vein = ramp(0.05, 0.015, as_ * 0.5) ; let sv = ramp(0.75, 0.98, sn((a * 1.0 - as_ * 0.20) * 70.0)); let au = ramp(0.35, 0.75, fbm(a * 3.0, b * 4.0, 7.0) + 0.3 * as_)
+        let col = mixc(hx(0x5E7434u32), hx(0xC2562Au32), au); col = mixc(col, hx(0xE0B24Cu32), 0.35 * ramp(0.5, 0.8, fbm(a * 5.0, b * 5.0, 9.0))); if c == 3u32 { col = mixc(col, hx(0xA8AA84u32), 0.45) }
+        return Look { c: mixc(col, col.mul(1.5), 0.5 * vein + 0.25 * sv).mul(1.0 + 0.3 * nz), h: 0.5 + (if c == 3u32 { 0.35 } else { -0.35 }) * mx(vein, 0.5 * sv), r: 0.5 + 0.2 * nz, tr: 0.62 * (1.0 - 0.4 * vein) }
+    }
+    if kind == 23u32 {
+        if c == 1u32 { return Look { c: mixc(hx(0xE9DEC6u32), hx(0x3A332Eu32), ramp(0.1, 0.8, a)), h: 0.5 + 0.4 * (1.0 - as_), r: 0.35, tr: 0.3 } }
+        // starling primary: ink with an oil sheen, buff rim, down at the foot
+        let barb = sn((as_ * 26.0 - a * 210.0) * 1.0); let b2 = sn((as_ * 9.0 - a * 70.0) + 7.0 * vn(a * 16.0, s * 2.0, 2.0)); let rim = 1.0 - ramp(0.03, 0.12, 1.0 - as_); let down = ramp(0.30, 0.16, a)
+        let col = mixc(hx(0x2C2A2Cu32), mixc(hx(0x1F7A5Au32), hx(0x5A2E86u32), 0.5 + 0.5 * sn(a * 6.0 + s)), if c == 2u32 { 0.34 } else { 0.05 }); if s < 0.0 { col = col.mul(1.22) }; if c == 0u32 { col = mixc(col, hx(0x6A625Au32), 0.5) }
+        col = mixc(col, hx(0xC79A63u32), 0.85 * mx(rim, ramp(0.955, 0.985, a))); col = mixc(col, hx(0x8E8A86u32), 0.8 * down)
+        return Look { c: col.mul(1.0 + 0.10 * barb + 0.10 * b2), h: 0.5 + 0.14 * barb + 0.10 * b2, r: lp(0.42, 0.85, down), tr: 0.72, gl: if c == 2u32 { (1.0 - rim) * (1.0 - down) } else { 0.1 } }
+    }
+    // oak leaf, turned
+    if c == 1u32 { return Look { c: hx(0x8A6238u32).mul(1.0 + 0.7 * nz), h: 0.5 + 0.3 * nz, r: 0.6, tr: 0.2 } }
+    let mid = ramp(0.045, 0.012, as_); let ph = (a - as_ * 0.34) * 5.0 + 0.5 - 0.70 * 5.0; let near = ab(ph - fl(ph) - 0.5); let sv = ramp(0.10, 0.02, near) * ramp(0.02, 0.10, as_); let net = ramp(0.40, 0.5, ab(vn(a * 60.0, b * 60.0, 1.0) - 0.5) + 0.36)
+    let au = fbm(a * 3.0, b * 3.0, 11.0); let col = mixc(hx(0xB8702Cu32), hx(0x8A4420u32), ramp(0.35, 0.65, au)); col = mixc(col, hx(0xD8A444u32), 0.6 * ramp(0.52, 0.75, fbm(a * 4.0 + 3.0, b * 4.0, 4.0))); col = mixc(col, hx(0x6E7236u32), 0.55 * ramp(0.30, 0.05, as_) * ramp(0.45, 0.7, 1.0 - au)); col = mixc(col, hx(0x4A2616u32), 0.7 * ramp(0.66, 0.74, vn(a * 13.0, b * 13.0, 6.0)) + 0.4 * ramp(0.75, 1.0, as_))
+    if c == 0u32 { col = mixc(col, hx(0xC9A878u32), 0.45) }
+    let vv = mx(mid, 0.8 * sv); Look { c: mixc(col, hx(0xE2BE82u32), 0.55 * vv).mul(1.0 + 0.14 * net + 0.2 * nz), h: 0.5 + (if c == 0u32 { 0.40 } else { -0.34 }) * vv + 0.08 * net, r: 0.52 + 0.2 * nz, tr: 0.70 * (1.0 - 0.45 * vv), ao: 1.0 - 0.2 * vv }
+}

@@ -47,7 +47,7 @@ pub struct Paint {
 pub fn painter(b: Bird, pal: Pal, n: u32, mode: u32) -> Paint {
     let tt: Vec<f32> = []; let m = b.body.len(); let z0 = b.body[0].z; let z1 = b.body[m - 1].z
     for i in 0..257 { tt.push(b.lz_t(lp(z0, z1, i.to_f32() / 256.0))) }
-    Paint { wing: b.wing(), tail: b.tail(), bx: b.box2(), pal, tt, n, mode, b }
+    Paint { wing: b.wing(), tail: b.tail(), bx: b.box2(), pal, tt, n, mode, b: b.clone() }
 }
 
 impl bloodshot.PixelKernel<bloodshot.Rgba2D> for Paint {
@@ -72,10 +72,10 @@ pub fn Paint.look(k: Paint, u: f32, w: f32) -> Look {
     k.small_look(fx(R_SM, u), fy(R_SM, w))
 }
 
-priv fn Paint.top(k: Paint, t: f32) -> bloodshot.V3 { let p = k.pal; mixc(mixc(mixc(hx(p.crown), hx(p.nape), ramp(0.18, 0.28, t)), hx(p.mantle), ramp(0.30, 0.42, t)), hx(p.rump), ramp(0.72, 0.84, t)) }
-priv fn Paint.low(k: Paint, t: f32) -> bloodshot.V3 { let p = k.pal; mixc(mixc(mixc(mixc(hx(p.chin), hx(p.throat), ramp(0.08, 0.17, t)), hx(p.breast), ramp(0.27, 0.40, t)), hx(p.belly), ramp(0.50, 0.63, t)), hx(p.vent), ramp(0.74, 0.88, t)) }
+pub fn Paint.top(k: Paint, t: f32) -> bloodshot.V3 { let p = k.pal; mixc(mixc(mixc(hx(p.crown), hx(p.nape), ramp(0.18, 0.28, t)), hx(p.mantle), ramp(0.30, 0.42, t)), hx(p.rump), ramp(0.72, 0.84, t)) }
+pub fn Paint.low(k: Paint, t: f32) -> bloodshot.V3 { let p = k.pal; mixc(mixc(mixc(mixc(hx(p.chin), hx(p.throat), ramp(0.08, 0.17, t)), hx(p.breast), ramp(0.27, 0.40, t)), hx(p.belly), ramp(0.50, 0.63, t)), hx(p.vent), ramp(0.74, 0.88, t)) }
 
-priv fn Paint.skin_look(k: Paint, l: f32, a: f32) -> Look {
+pub fn Paint.skin_look(k: Paint, l: f32, a: f32) -> Look {
     let p = k.pal; let b = k.b; let f = l * 256.0; let i = mn(fl(f), 255.0).to_u64(); let t = lp(k.tt[i], k.tt[i + 1], f - i.to_f32())
     let wob = fbm(l * 9.0, a * 5.0, 3.0) - 0.5
     let small = ramp(0.05, 0.42, t)
@@ -106,7 +106,7 @@ priv fn Paint.skin_look(k: Paint, l: f32, a: f32) -> Look {
 }
 
 /// Order in which vanes cover each other: from above the inner feather lies on the outer one, from below the other way round.
-priv fn Paint.hit(k: Paint, fs: Vec<Fe>, x: f32, z: f32, rev: bool) -> (i64, bloodshot.V3, f32, f32) {
+pub fn Paint.hit(k: Paint, fs: Vec<Fe>, x: f32, z: f32, rev: bool) -> (i64, bloodshot.V3, f32, f32) {
     let n = fs.len(); let best = -1i64; let bl = v(0.5, 0.0, 9.0); let near = 9.0f32; let ni = 0i64; let nl = bl; let prev = 9.0f32; let more = 0.0f32
     for j in 0..n {
         let i = if rev { n - 1 - j } else { j }; let q = fs[i].local(x, z)
@@ -116,7 +116,7 @@ priv fn Paint.hit(k: Paint, fs: Vec<Fe>, x: f32, z: f32, rev: bool) -> (i64, blo
     (best, bl, prev, more)
 }
 
-priv fn Paint.wing_look(k: Paint, x: f32, z: f32, under: bool) -> Look {
+pub fn Paint.wing_look(k: Paint, x: f32, z: f32, under: bool) -> Look {
     let p = k.pal; let b = k.b; let le = b.le(x); let cv = b.cov(x); let q = (le - z) / mx(le - cv, 0.002); let hand = b.hx + 0.016
     if x < hand && q < 1.7 {
         let rows = 6.0f32; let wob = vn(x * 40.0, z * 60.0, 4.0) - 0.5
@@ -130,7 +130,7 @@ priv fn Paint.wing_look(k: Paint, x: f32, z: f32, under: bool) -> Look {
     r.tr = r.tr * (if more > 0.5 { 0.62 } else { 1.0 }) * (if more > 1.5 { 0.7 } else { 1.0 })
     r
 }
-priv fn Paint.covert(k: Paint, sc: Sc, q: f32, x: f32, under: bool) -> Look {
+pub fn Paint.covert(k: Paint, sc: Sc, q: f32, x: f32, under: bool) -> Look {
     let p = k.pal; let b = k.b; let nz = sc.id - 0.5; let great = ramp(2.5, 3.5, sc.row)
     let c = if under { mixc(hx(p.ucov), hx(p.ufl), 0.45 * great) } else { mixc(hx(p.lesser), hx(p.cov), great) }
     let gl = if under { 0.10 * p.gloss } else { p.gloss * 0.85 }
@@ -144,7 +144,7 @@ priv fn Paint.covert(k: Paint, sc: Sc, q: f32, x: f32, under: bool) -> Look {
     let r = Look { c, h, r: lp(0.70, 0.40, gl) + 0.12 * rim, ao: lp(0.58, 1.0, ramp(0.0, 0.42, sc.t)), tr: lp(0.05, 0.22, great) * (1.0 - 0.6 * rach), gl: gl * (1.0 - rim) }
     k.covert_marks(r, sc, q, x, under)
 }
-priv fn Paint.flight(k: Paint, f: Fe, t: f32, s: f32, under: bool) -> Look {
+pub fn Paint.flight(k: Paint, f: Fe, t: f32, s: f32, under: bool) -> Look {
     let p = k.pal; let i = f.i / f.n; let w = f.wf(t); let edge_d = (1.0 - ab(s)) * w; let tipd = 1.0 - t
     let nz = hs(f.i, f.g.to_f32(), 5.0) - 0.5
     let c = if f.g == 2u32 { hx(if under { p.utail } else { p.tail }) } else if under { hx(p.ufl) } else { mixc(hx(p.sec), hx(p.pri), if f.g == 1u32 { ramp(0.0, 0.3, i) } else { 0.0 }) }
@@ -163,12 +163,12 @@ priv fn Paint.flight(k: Paint, f: Fe, t: f32, s: f32, under: bool) -> Look {
     let r = Look { c, h, r: lp(0.62, 0.42, gl) + 0.10 * rim, ao: 1.0, tr: (0.62 + 0.18 * (if s < 0.0 { 1.0 } else { 0.0 })) * (1.0 - 0.72 * rach) * (0.88 + 0.12 * barb), gl: gl * (1.0 - rim) }
     k.flight_marks(r, f, t, s, under)
 }
-priv fn Paint.tail_look(k: Paint, x: f32, z: f32, under: bool) -> Look {
+pub fn Paint.tail_look(k: Paint, x: f32, z: f32, under: bool) -> Look {
     let (i, l, prev, more) = k.hit(k.tail, ab(x), z, under); let f = k.tail[i.to_u64()]; let r = k.flight(f, l.x, l.y, under)
     r.ao = r.ao * lp(0.60, 1.0, ramp(0.0, 0.5, prev)) * lp(0.6, 1.0, ramp(k.b.tz0 + 0.01, k.b.tz0 - 0.035, z)); r.tr = r.tr * (if more > 0.5 { 0.55 } else { 0.9 }); r
 }
 /// The folded wing: coverts, then tertials over secondaries over primaries.
-priv fn Paint.shut_look(k: Paint, q: f32, e: f32) -> Look {
+pub fn Paint.shut_look(k: Paint, q: f32, e: f32) -> Look {
     let p = k.pal; let wob = vn(q * 14.0, e * 6.0, 4.0) - 0.5
     if q < 0.62 {
         let bow = q - 0.10 * (1.0 - (2.0 * e - 1.0) * (2.0 * e - 1.0)) + 0.05
@@ -185,7 +185,7 @@ priv fn Paint.shut_look(k: Paint, q: f32, e: f32) -> Look {
     if !pri && t > 0.96 { r.c = mixc(r.c, hx(p.edge), 0.7 * p.edgek) }
     r
 }
-priv fn Paint.small_look(k: Paint, u: f32, w: f32) -> Look {
+pub fn Paint.small_look(k: Paint, u: f32, w: f32) -> Look {
     let p = k.pal; let cx = if u >= 0.5 { 1u32 } else { 0u32 }; let cy = if w >= 0.5 { 0u32 } else { 2u32 }; let cell = cx + cy
     let a = c01(((u - (if cx == 1u32 { 0.5 } else { 0.0 })) - 0.02) / 0.46); let b = c01(((w - (if cy == 0u32 { 0.5 } else { 0.0 })) - 0.02) / 0.46); let nz = fbm(a * 7.0, b * 5.0, 2.0) - 0.5
     if cell == 0u32 {

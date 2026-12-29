@@ -31,7 +31,7 @@ namespace Starlings.Core
             ax = qx = px = idleX = orbX = x; ay = qy = py = idleY = orbY = y; avx = avy = qvx = qvy = 0; idleT = 0; wasActive = false;
             axC2 = 1; axS2 = 0; axC = 1; axS = 0; hvX = hvY = 0; mS = mX = mY = qS = qX = qY = turn = 0;
             wRibbon = wSheet = wSpiral = wBall = wBloom = 0; spiralCharge = ballCharge = 0; bloomT = 99; still = 1; Shape = FlockShape.Loose; ShapeQuality = 0;
-            for (int i = 0; i < HN; i++) { hx[i] = x; hy[i] = y; hvx[i] = hvy[i] = 0; hcx[i] = 1; hcy[i] = 0; }
+            bloomKick = false; orbR = 1; spinRate = 0; for (int i = 0; i < HN; i++) { hx[i] = x; hy[i] = y; hvx[i] = hvy[i] = 0; hcx[i] = 1; hcy[i] = 0; }
         }
 
         void LeaderStep(float dt, in LeadInput lead)
@@ -56,8 +56,8 @@ namespace Starlings.Core
             if (steps > 0) { px = gx0; py = gy0; }
             // slow phases: the veil turns over faster when it is moving
             float mv = Sat(MeanSpeed / vMax), run = 1f + 1.1f * mv;
-            ph0 += dt * (0.30f + 0.55f * wBall) * run; ph1 += dt * 0.41f * run; ph2 += dt * 0.23f * run; ph3 += dt * 0.67f * run;
-            circ += dt * (Lerp(2.3f, 5.4f, size) / Math.Max(R, 1f)) * (1f - 0.55f * wRibbon) * (1f + 0.8f * wBall);
+            ph0 += dt * (0.40f + 0.55f * wBall) * run; ph1 += dt * 0.55f * run; ph2 += dt * 0.31f * run; ph3 += dt * 0.67f * run;
+            circ += dt * (Lerp(2.3f, 7.0f, size) / Math.Max(R, 1f)) * (1f - 0.55f * wRibbon) * (1f + 0.8f * wBall);
         }
 
         void LeaderTick(float gx0, float gy0, bool gather, bool active, float size)
@@ -86,7 +86,7 @@ namespace Starlings.Core
             // what it means
             float straightA = Sqrt(mX * mX + mY * mY) / (mS + 0.02f * vMax), straightQ = Sqrt(qX * qX + qY * qY) / (qS + 0.02f * vMax);
             float easier = 0.65f + Tuning.Swirl;       // 1 at the default
-            float tSpiral = active && !Draw ? Smooth(3.3f, 5.6f, Math.Abs(turn) * easier) * Smooth(0.05f, 0.16f, qS / vMax) : 0;
+            float tSpiral = active && !Draw ? Smooth(2.7f, 4.7f, Math.Abs(turn) * easier) * Smooth(0.05f, 0.16f, qS / vMax) : 0;
             float tRibbon = Smooth(0.72f, 0.95f, straightA) * Smooth(0.26f, 0.58f, mS / vMax) * (1 - tSpiral);
             float tSheet = active ? Smooth(0.17f, 0.42f, qS / vMax) * (1 - Smooth(0.42f, 0.78f, straightQ)) * (1 - Smooth(2.2f, 3.6f, Math.Abs(turn))) * (1 - wSpiral) : 0;
             float tBall = gather ? 1 : 0; float hold = 1 - 0.85f * wBall;
@@ -95,7 +95,7 @@ namespace Starlings.Core
             Ease(ref still, 1 - Smooth(0.05f, 0.3f, an), h, 0.8f, 0.2f);
             // winding up, letting go
             if (wSpiral > 0.55f) spiralCharge = Math.Min(1f, spiralCharge + h / 1.4f); else if (tSpiral < 0.25f && spiralCharge > 0.5f) { Fire(spiralCharge, 5); spiralCharge = 0; } else spiralCharge = Math.Max(0, spiralCharge - h / 1.2f);
-            if (gather) ballCharge = Math.Min(1f, ballCharge + h / 1.5f); else { if (ballCharge > 0.5f) Fire(ballCharge * 0.85f, 0); ballCharge = 0; }
+            if (gather) ballCharge = Math.Min(1f, ballCharge + h / 1.5f); else { if (ballCharge > 0.5f) Fire(ballCharge * 0.85f, 4); ballCharge = 0; }
             bloomT += h; { float up = Smooth(0, 0.55f, bloomT), dn = (float)Math.Exp(-Math.Max(0, bloomT - 0.75f) / 1.25f); wBloom = bloomT < 9 ? bloomPower * up * dn * (1 - wBall) * (1 - 0.7f * wSpiral) : 0; }
             // the wheel
             { float t = h / 0.9f, s = Math.Sign(turn); if (Math.Abs(turn) > 1.5f) spinSign = s; orbX += (qx - orbX) * t; orbY += (qy - orbY) * t; float ox = ax - orbX, oy = ay - orbY; orbR += (Sqrt(ox * ox + oy * oy) - orbR) * t;

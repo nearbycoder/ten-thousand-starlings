@@ -212,7 +212,7 @@ def load_views(a):
 
 def dep_miss(d):
     """1 where the ray hit nothing. Bloodshot writes 0, a constant, or a huge number for a miss."""
-    m = (d <= 1e-4) | (d > 6e4) | ~np.isfinite(d)
+    m = (d <= 1e-4) | (d > 5.9e4) | ~np.isfinite(d)
     c = np.stack([d[0, 0], d[0, -1]]);
     if not m.any() and abs(c[0] - c[1]) < 1e-3 and c[0] <= 1.0 + 1e-3: m = np.abs(d - c[0]) < 1e-3
     return m.astype(np.float32)

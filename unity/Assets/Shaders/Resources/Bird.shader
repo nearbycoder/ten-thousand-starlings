@@ -6,6 +6,8 @@ Shader "Starlings/Bird"
         _BirdCol("Colour", 2D) = "white" {}
         _BirdNrm("Normal", 2D) = "bump" {}
         _BirdOrm("AO roughness", 2D) = "white" {}
+        _BirdExt("Light through", 2D) = "black" {}
+        _BirdHasExt("Has light through", Float) = 0
         _BirdHasTex("Has colour", Float) = 0
         _BirdHasNrm("Has normal", Float) = 0
         _BirdHasOrm("Has orm", Float) = 0
@@ -15,7 +17,7 @@ Shader "Starlings/Bird"
     #pragma target 3.5
     #include "Assets/Shaders/BirdCommon.hlsl"
 
-    struct A { float3 p : POSITION; float3 n : NORMAL; float2 uv : TEXCOORD0; float2 s : TEXCOORD1; };
+    struct A { float3 p : POSITION; float3 n : NORMAL; float2 uv : TEXCOORD0; float2 s : TEXCOORD1; float4 col : COLOR; };
     struct V
     {
         float4 cs : SV_POSITION;
@@ -25,6 +27,7 @@ Shader "Starlings/Bird"
         nointerpolation float4 id : TEXCOORD3;         // kind, seed, shade, perched
         float4 lit : TEXCOORD4;        // ink 0..1, density 0..1, lift, smooth place along the wing
         float2 uv : TEXCOORD5;
+        float3 col : TEXCOORD6;
     };
 
     V Build(A i)
@@ -58,7 +61,7 @@ Shader "Starlings/Bird"
         o.id = float4(b.kind, b.seed, perched > 0.5 ? 0 : b.shade, perched);
         float behind = BehindLuma(b.pos), dens = perched > 0.5 ? 0 : FlockDensity(b.pos.xy);
         o.lit = float4(saturate(behind * 2.6), saturate(dens), saturate(1 - behind * 5.5), abs(i.p.x) * 2);
-        o.uv = i.uv; o.cs = TransformWorldToHClip(w);
+        o.uv = i.uv; o.col = i.col.rgb; o.cs = TransformWorldToHClip(w);
         return o;
     }
     ENDHLSL
@@ -96,9 +99,11 @@ Shader "Starlings/Bird"
                 float nv = saturate(dot(N, Vw));
                 Plumage m = Feathers(kind, seed, i.obj.xyz, part, top, nv, px, perched);
                 float ao = 1, rough = lerp(0.55, 0.42, m.gloss);
-                if (_BirdHasTex > 0.5) { float3 c = SAMPLE_TEXTURE2D(_BirdCol, sampler_BirdCol, i.uv).rgb; m.albedo = c; }
+                if (_BirdHasTex > 0.5 && part < 5.5) { float3 c = SAMPLE_TEXTURE2D(_BirdCol, sampler_BirdCol, i.uv).rgb; m.albedo = _BirdHasTex > 1.5 ? i.col : c; }
                 if (_BirdHasOrm > 0.5) { float3 r = SAMPLE_TEXTURE2D(_BirdOrm, sampler_BirdOrm, i.uv).rgb; ao *= r.r; rough = r.g; }
+                if (_BirdHasExt > 0.5) m.trans = SAMPLE_TEXTURE2D(_BirdExt, sampler_BirdCol, i.uv).g;
                 if (!sheet && perched < 0.5) ao *= lerp(0.62, 1, saturate(abs(i.obj.x) * 26));       // armpits
+                if (part > 5.5) { m.albedo = 0.004; m.sheen = 0; m.trans = 0; rough = 0.12; }
                 ao = lerp(1, ao, LAB_AO); rough = lerp(0.6, rough, LAB_ROUGH);
 
                 float ink = i.lit.x, dens = i.lit.y, lift = i.lit.z, big = smoothstep(16, 80, px), night = saturate(_SunCol.a);

@@ -1,0 +1,81 @@
+using System; using System.Collections.Generic; using System.Diagnostics; using System.Linq; using System.Text; using System.Threading.Tasks; using Starlings.Core;
+static class Bot
+{
+    const float DT = 0.1f;
+    sealed class Report { public string Name; public StringBuilder Log = new StringBuilder(); public List<string> Fails = new List<string>(); public double Hours, WorstGap; public string GapAt = ""; public bool Ended; public double End; public int Lines; }
+    static bool Bad(double v) => double.IsNaN(v) || double.IsInfinity(v);
+    static string Hm(double s) => $"{(int)(s / 3600)}:{(int)(s / 60) % 60:00}:{(int)s % 60:00}";
+
+    static Report Play(PilotSkill skill, ulong seed, double maxHours, bool verbose)
+    {
+        var r = new Report { Name = skill + "/" + seed }; var g = new Game(seed) { VisibleCap = 100 }; var p = new Pilot(skill, seed) { RoostSeconds = skill == PilotSkill.Careful ? 16 : 22 }; double t = 0, news = 0, firstJoin = -1, firstBuy = -1; var n = new Dictionary<EventKind, int>(); int evenings = 0; double lastSave = 0; string evLog = ""; double[] opened = new double[5]; int buys = 0; double f0 = 1; double affordable = -1;
+        void News(string why) { double gap = t - news; if (gap > r.WorstGap) { r.WorstGap = gap; r.GapAt = $"{Hm(t)} act {g.S.Act} flock {g.S.Flock} before {why}"; } news = t; }
+        g.StartEvening(ActId.Marsh); double peak = 1;
+        try
+        {
+            while (t < maxHours * 3600)
+            {
+                LeadInput l = default; if (g.Phase == Phase.Evening || g.Phase == Phase.Ending) l = p.Fly(g, DT);
+                if (g.Phase == Phase.Roost) { if (g.CanStartEnding && skill != PilotSkill.Idle) { g.StartEnding(); News("ending"); } else if (p.Shop(g, 0.25f)) { f0 = g.S.Flock; g.StartEvening(g.S.Act); } }
+                { float dt = g.Phase == Phase.Roost ? 0.25f : DT; g.Tick(dt, l); t += dt; }
+                if (affordable < 0 && g.S.Seed >= 5) affordable = t;
+                for (int i = 0; i < g.Events.Count; i++)
+                {
+                    var e = g.Events[i]; n.TryGetValue(e.Kind, out int c); n[e.Kind] = c + 1; if (Bad(e.Value) || Bad(e.X) || Bad(e.Y)) { r.Fails.Add("bad number in " + e); return r; }
+                    switch (e.Kind)
+                    {
+                        case EventKind.BirdsJoined: if (firstJoin < 0) firstJoin = t; if (g.S.Flock > peak * 1.12) { peak = g.S.Flock; News("growth"); } break;
+                        case EventKind.UpgradeBought: buys++; if (firstBuy < 0) firstBuy = t; News("buy " + e.Text); break; case EventKind.Milestone: case EventKind.StarLit: case EventKind.ShipRest: case EventKind.StormTurned: News(e.Kind.ToString()); break;
+                        case EventKind.GoalDone: r.Log.AppendLine($"  {Hm(t)} WONDER {(ActId)e.A} flock {g.S.Flock} evening {g.S.Evenings}"); News("wonder"); break; case EventKind.ActOpened: opened[e.A] = t; News("act"); break;
+                        case EventKind.GoalProgress: if (e.A != 2) News("progress"); break; case EventKind.MigrationDone: r.Log.AppendLine($"  {Hm(t)} MIGRATION {g.S.Migrations} led by {g.S.HomeLeader}, north {g.S.North}, flock {g.S.Flock}"); peak = g.S.Flock; News("migration"); break;
+                        case EventKind.EveningEnded: evenings++; if (verbose) r.Log.AppendLine($"  {Hm(t)} {g.S.Act,-8} {g.EveningT,4:0}s flock {f0,5} > {g.S.Flock,5}  seed +{g.EveningSeed,8:0} ({g.S.Seed,8:0})  murmur +{g.EveningMurmur,6:0.0} ({g.S.Murmur,7:0.0})  goal {g.Goal01:0.00} owned {g.S.Owned.Values.Sum()} dances {g.S.FalconDances}"); break;
+                        case EventKind.EndingLanded: r.Ended = true; r.End = t; if (g.S.Flock != 10000) r.Fails.Add("ending flock is " + g.S.Flock); break;
+                    }
+                }
+                g.Events.Clear(); if (Bad(g.S.Flock) || Bad(g.S.Seed) || Bad(g.S.Murmur) || g.S.Flock < 1 || g.S.Flock > 10000 || Bad(g.Flock.CenterX) || Bad(g.Tension) || Bad(g.Goal01)) { r.Fails.Add($"bad state at {Hm(t)}: flock {g.S.Flock} seed {g.S.Seed} x {g.Flock.CenterX}"); return r; }
+                if (g.Things.Count > 160) { r.Fails.Add("too many things: " + g.Things.Count); return r; }
+                if (t - lastSave > 1200 && g.Phase == Phase.Roost) { lastSave = t; string s = g.Save(); var h = new Game(5) { VisibleCap = 100 }; if (!h.Load(s) || h.LoadMended) r.Fails.Add("save did not load at " + Hm(t)); else if (h.Save() != s) r.Fails.Add("save round trip differs at " + Hm(t)); h = new Game(6); if (!h.Load(g.Export()) || h.Save() != s) r.Fails.Add("export round trip differs"); }
+                if (g.Phase == Phase.Credits) break;
+            }
+            if (r.Ended) { g.StartEndless(); if (g.Phase != Phase.Roost || !g.S.Endless) r.Fails.Add("endless did not open"); g.StartEvening(ActId.City); for (int i = 0; i < 1500; i++) { g.Tick(DT, p.Fly(g, DT)); g.Events.Clear(); } if (g.S.Flock != 10000) r.Fails.Add("endless flock " + g.S.Flock); }
+        }
+        catch (Exception e) { r.Fails.Add($"exception at {Hm(t)} {g.S.Act} {g.Phase}: {e}"); }
+        r.Hours = t / 3600; r.Lines = g.LinesSeen; var s2 = g.S;
+        r.Log.AppendLine($"  first join {firstJoin:0.0}s, five seeds {affordable:0}s, first buy {firstBuy:0}s, acts at {string.Join(" ", opened.Skip(1).Select(Hm))}, end {(r.Ended ? Hm(r.End) : "none")}, evenings {s2.Evenings}, buys {buys}, dances {s2.FalconDances}, threads {s2.Threads}, lamps {s2.LampsOut}, lines {r.Lines}/{Game.LinesTotal}");
+        r.Log.AppendLine($"  worst gap {r.WorstGap:0}s at {r.GapAt}"); r.Log.AppendLine("  events " + string.Join(" ", n.OrderByDescending(k => k.Value).Select(k => k.Key + ":" + k.Value)));
+        if (skill != PilotSkill.Idle)
+        {
+            if (!r.Ended) r.Fails.Add($"no ending in {maxHours} h (act {s2.Act}, flock {s2.Flock})"); if (r.WorstGap > 240) r.Fails.Add($"{r.WorstGap:0}s with nothing new, {r.GapAt}"); if (firstJoin > 5 || firstJoin < 0) r.Fails.Add("first bird took " + firstJoin); if (affordable > 60) r.Fails.Add("first roost affordable at " + affordable); if (opened[1] > 900) r.Fails.Add("first act turn at " + Hm(opened[1]));
+            double lo = skill == PilotSkill.Careful ? 2.75 : 2.75, hi = skill == PilotSkill.Careful ? 5.2 : 7; if (r.Ended && (r.End / 3600 < lo || r.End / 3600 > hi)) r.Fails.Add($"length {r.End / 3600:0.00} h, wanted {lo} to {hi}");
+        }
+        else { if (s2.Flock < 3 || s2.SeedEver < 20) r.Fails.Add($"idle player gets nothing: flock {s2.Flock} seed {s2.SeedEver}"); double b = s2.Seed; g.CreditAway(1e9); double a = g.S.Seed; g = null; if (!(a >= b)) r.Fails.Add("time away took seed"); r.Log.AppendLine($"  idle: flock {s2.Flock}, seed ever {s2.SeedEver:0}"); }
+        return r;
+    }
+
+    static List<string> Saves()
+    {
+        var f = new List<string>(); void Is(bool ok, string what) { if (!ok) f.Add("save: " + what); } var g = new Game(3) { VisibleCap = 100 }; g.DebugSet(ActId.City, 4321, 0.4f, Phase.Evening); var p = new Pilot(PilotSkill.Careful, 3); for (int i = 0; i < 900; i++) g.Tick(DT, p.Fly(g, DT)); g.EndEveningEarly(); for (int i = 0; i < 200; i++) g.Tick(DT, default); Is(g.Phase == Phase.Roost, "settled"); Is(g.S.Echoes.Count == 1, "echo recorded");
+        g.S.LastSeenUnix = 1798500000; string s = g.Save(); var h = new Game(1); Is(h.Load(s) && h.S.Flock == g.S.Flock && h.S.Echoes[0].Path.Count == g.S.Echoes[0].Path.Count && h.S.LastSeenUnix == 1798500000, "round trip"); Is(h.Save() == s, "stable text"); Is(h.Load(g.Export()), "export"); Is(h.Load("  " + g.Export().Insert(80, "\n") + "\n"), "wrapped export");
+        foreach (var junk in new[] { null, "", "hello", "TTS 2", "TTS 2\nflock=NaN\n", "{\"a\":1}", new string('A', 4000), "TTS 9999999999999\nflock=", "#", "TTS 2\n=\n==\n#" }) { var q = new Game(1); Is(!q.Load(junk) && q.S.Flock == 1 && q.Phase == Phase.Title, "junk accepted: " + junk); q.Tick(0.1f, default); }
+        var rnd = new Random(4); int kept = 0; for (int i = 0; i < 1500; i++) { var c = s.ToCharArray(); int k = 1 + rnd.Next(12); for (int j = 0; j < k; j++) c[rnd.Next(i % 2 == 0 ? Math.Min(600, c.Length) : c.Length)] = (char)rnd.Next(32, 127); string d = new string(c); if (i % 5 == 0) d = d.Substring(0, rnd.Next(d.Length)); var q = new Game(1) { VisibleCap = 20 }; if (q.Load(d)) { kept++; Is(q.LoadMended || d == s, "damage not noticed"); } var z = q.S; Is(z.Flock >= 1 && z.Flock <= 10000 && !Bad(z.Seed) && (int)z.Act < z.ActsOpen && z.Echoes.All(e => !Bad(e.Seed)), "damaged state out of range"); if (i % 25 == 0) { q.OpenRoost(); q.StartEvening(z.Act); for (int m = 0; m < 30; m++) q.Tick(DT, default); } }
+        Is(kept > 700, "mends most damage: " + kept);
+        Is(h.Load("TTS 1\nbirds=250\nfood=812.5\nbeauty=33\nacts=2\nact=1\nevenings=9\nroosts=starling.1:2,swallow.1:1,ghost.9:1\nleaders=swallow.1\ndone=10000\n#0") && h.S.Flock == 250 && h.S.Seed == 812.5 && h.S.ActsOpen == 2 && h.Level("starling.1") == 2 && h.IsLeading("swallow.1") && h.Level("ghost.9") == 0, "version 1 migrates");
+        Is(h.Load(s.Replace("TTS 2\n", "TTS 7\nfuture=yes\n")) && h.S.Flock == g.S.Flock, "a newer version still opens");
+        // money: refunds are free and full, an either/or swaps, leaders fit their slots
+        var u = new Game(2); u.DebugSet(ActId.Coast, 1000, 0.2f, Phase.Roost); u.S.Owned.Clear(); u.S.Leaders.Clear(); u.S.Seed = 1e6; u.S.Murmur = 1e5; int got = 0; for (int k = 0; k < 6; k++) foreach (var d in Content.Upgrades) if (u.Buy(d.Id)) got++; Is(got > 30, "can buy the tree: " + got); Is(u.S.Leaders.Count <= u.LeaderSlots, "slots"); foreach (var d in Content.Upgrades) u.Refund(d.Id); Is(Math.Abs(u.S.Seed - 1e6) < 1e-6 && Math.Abs(u.S.Murmur - 1e5) < 1e-6 && u.S.Owned.Count == 0, $"refunds: {u.S.Seed} {u.S.Murmur} {u.S.Owned.Count}");
+        foreach (ActId a in Enum.GetValues(typeof(ActId))) foreach (Phase ph in Enum.GetValues(typeof(Phase))) foreach (double n in new[] { 1, 40, 10000.0 }) { var q = new Game(9) { VisibleCap = 120 }; q.DebugSet(a, n, 0.5f, ph); Is(q.Phase == ph, $"DebugSet {a} {ph} gives {q.Phase}"); for (int i = 0; i < 40; i++) q.Tick(DT, default); q.DebugFalcon(); q.Tick(float.NaN, default); q.Tick(5, new LeadInput { Active = true, X = float.NaN }); }
+        Is(Content.Upgrades.Count >= 48 && Content.Upgrades.Count(d => d.ChangesVerb) >= 14, "upgrade count"); foreach (var d in Content.Upgrades) foreach (var q in d.Needs) Is(Content.Find(q) != null, d.Id + " needs " + q); foreach (var l in Content.Lines) Is(!l.Text.Contains('\u2014'), "dash in: " + l.Text);
+        // no garbage while flying
+        var al = new Game(4) { VisibleCap = 400 }; al.DebugSet(ActId.City, 5000, 0.4f, Phase.Evening); var ap = new Pilot(PilotSkill.Careful, 9); for (int i = 0; i < 400; i++) { al.Tick(0.05f, ap.Fly(al, 0.05f)); al.Events.Clear(); } long b0 = GC.GetAllocatedBytesForCurrentThread(); for (int i = 0; i < 600; i++) { var li = new LeadInput { Active = true, X = 60 + 30 * MathF.Sin(i * 0.03f), Y = 12 + 6 * MathF.Sin(i * 0.05f) }; al.Tick(0.05f, li); al.Events.Clear(); } long used = GC.GetAllocatedBytesForCurrentThread() - b0; Is(used < 40000, "Tick allocates " + used / 600 + " bytes a frame"); Console.WriteLine($"saves: {kept}/1500 damaged saves mended, {used} bytes in 600 ticks");
+        return f;
+    }
+
+    static int Main(string[] a)
+    {
+        var sw = Stopwatch.StartNew(); bool v = a.Contains("-v"); ulong seed = 1; foreach (var x in a) if (ulong.TryParse(x, out var q)) seed = q; bool quick = a.Contains("quick");
+        var jobs = new List<Task<Report>> { Task.Run(() => Play(PilotSkill.Careful, seed, 6, v)), Task.Run(() => Play(PilotSkill.Sloppy, seed + 10, 8, v)), Task.Run(() => Play(PilotSkill.Idle, seed + 20, 1, v)) }; if (a.Contains("many")) for (ulong i = 1; i < 4; i++) { ulong k = seed + i; jobs.Add(Task.Run(() => Play(PilotSkill.Careful, k, 6, false))); jobs.Add(Task.Run(() => Play(PilotSkill.Sloppy, k + 10, 8, false))); }
+        var saves = Task.Run(Saves); int bad = 0; while (jobs.Count > 0) { int k = Task.WaitAny(jobs.ToArray()); var r = jobs[k].Result; jobs.RemoveAt(k); Console.WriteLine($"== {r.Name}: {(r.Ended ? "ended at " + Hm(r.End) : "played " + Hm(r.Hours * 3600))}"); Console.Write(r.Log); foreach (var f in r.Fails) { bad++; Console.WriteLine("  FAIL " + f); } }
+        List<string> sf; try { sf = saves.Result; } catch (Exception e) { sf = new List<string> { e.ToString() }; } foreach (var f in sf.Distinct().Take(20)) { bad++; Console.WriteLine("FAIL " + f); }
+        Console.WriteLine($"{(bad == 0 ? "PASS" : bad + " FAILURES")} in {sw.Elapsed.TotalSeconds:0}s"); return bad == 0 ? 0 : 1;
+    }
+}

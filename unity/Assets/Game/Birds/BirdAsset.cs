@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Starlings
 {
     /// The one loader for sculpted birds and props: Resources/Birds/<name>.bytes made by tools/birds.py from bloodshot's GLB, plus <name>_col, _nrm, _orm, _ext textures.
-    /// Unity space: a flying bird has its nose at +Z, wings along X, up +Y, wingspan 1. A perched bird stands on y = 0, faces +X, height 1. uv1.x of the mesh is the part (0 body, 1 wing, 2 tail, 3 bill, 4 legs).
+    /// Unity space: a flying bird has its nose at +Z, wings along X, up +Y, wingspan 1. A perched bird stands on y = 0, faces +Z (the converter turns it), height 1. uv1.x of the mesh is the part (0 body, 1 wing, 2 tail, 3 bill, 4 legs).
     public sealed class BirdAsset
     {
         public Mesh Mesh; public Texture2D Col, Nrm, Orm, Ext;

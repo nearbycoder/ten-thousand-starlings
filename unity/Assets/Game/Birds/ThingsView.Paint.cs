@@ -113,8 +113,8 @@ namespace Starlings
     static class Fx
     {
         public static Color Lin(float r, float g, float b, float a = 1f, float k = 1f) { var c = new Color(r, g, b, 1f).linear; return new Color(c.r * k, c.g * k, c.b * k, a); }
-        public static Color A(this Color c, float a) { c.a *= a; return c; }
-        public static Color K(this Color c, float k) { c.r *= k; c.g *= k; c.b *= k; return c; }
+        public static Color FxA(this Color c, float a) { c.a *= a; return c; }
+        public static Color FxK(this Color c, float k) { c.r *= k; c.g *= k; c.b *= k; return c; }
         public static float H(int i) { uint x = (uint)i * 2654435761u; x ^= x >> 15; x *= 2246822519u; x ^= x >> 13; x *= 3266489917u; x ^= x >> 16; return (x & 0xFFFFFF) / 16777216f; }
         public static float H(int i, int j) => H(i * 7919 + j * 104729 + 13);
         public static float S(float a, float b, float x) { float t = Mathf.Clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); }

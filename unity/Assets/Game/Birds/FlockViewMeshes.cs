@@ -63,6 +63,8 @@ namespace Starlings
                         var m = new Material(matBird) { hideFlags = HideFlags.DontSave, name = "Bird " + name }; made.Add(m);
                         m.SetFloat("_BirdCull", (float)CullMode.Back);                      // sculpted birds are closed, drawn ones are sheets
                         if (col != null) { m.SetTexture("_BirdCol", col); m.SetFloat("_BirdHasTex", 1); }
+                        if (g.C != null) m.SetFloat("_BirdHasTex", 2);
+                        var ext = Resources.Load<Texture2D>("Birds/" + name + "_ext"); if (ext != null) { m.SetTexture("_BirdExt", ext); m.SetFloat("_BirdHasExt", 1); }
                         var nrm = Resources.Load<Texture2D>("Birds/" + name + "_nrm"); if (nrm != null) { m.SetTexture("_BirdNrm", nrm); m.SetFloat("_BirdHasNrm", 1); }
                         var orm = Resources.Load<Texture2D>("Birds/" + name + "_orm"); if (orm != null) { m.SetTexture("_BirdOrm", orm); m.SetFloat("_BirdHasOrm", 1); }
                         c.Mat = m;
@@ -86,14 +88,14 @@ namespace Starlings
         Chunk Merge(Geo g, int per, string name)
         {
             int nv = g.P.Count, ni = g.T.Count;
-            var p = new Vector3[nv * per]; var n = new Vector3[nv * per]; var u = new Vector2[nv * per]; var s = new Vector2[nv * per]; var t = new int[ni * per];
+            var p = new Vector3[nv * per]; var n = new Vector3[nv * per]; var u = new Vector2[nv * per]; var s = new Vector2[nv * per]; var t = new int[ni * per]; var c = g.C != null ? new Color[nv * per] : null;
             for (int b = 0; b < per; b++)
             {
-                for (int i = 0; i < nv; i++) { int o = b * nv + i; p[o] = g.P[i]; n[o] = g.N[i]; u[o] = g.U[i]; s[o] = new Vector2(b, g.Part[i]); }
+                for (int i = 0; i < nv; i++) { int o = b * nv + i; p[o] = g.P[i]; n[o] = g.N[i]; u[o] = g.U[i]; s[o] = new Vector2(b, g.Part[i]); if (c != null) c[o] = g.C[i]; }
                 for (int i = 0; i < ni; i++) t[b * ni + i] = b * nv + g.T[i];
             }
             var m = new Mesh { name = name, hideFlags = HideFlags.DontSave, indexFormat = nv * per > 65535 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
-            m.SetVertices(p); m.SetNormals(n); m.SetUVs(0, u); m.SetUVs(1, s); m.SetTriangles(t, 0, false);
+            m.SetVertices(p); m.SetNormals(n); m.SetUVs(0, u); m.SetUVs(1, s); if (c != null) m.SetColors(c); m.SetTriangles(t, 0, false);
             m.bounds = Everywhere; m.UploadMeshData(true); made.Add(m);
             return new Chunk { Mesh = m, PerChunk = per };
         }
@@ -117,15 +119,15 @@ namespace Starlings
         sealed class Geo
         {
             public readonly List<Vector3> P = new List<Vector3>(), N = new List<Vector3>(); public readonly List<Vector2> U = new List<Vector2>();
-            public readonly List<float> Part = new List<float>(); public readonly List<int> T = new List<int>();
+            public readonly List<float> Part = new List<float>(); public readonly List<int> T = new List<int>(); public List<Color> C;
 
             int V(float x, float y, float z, float u, float v, float part) { P.Add(new Vector3(x, y, z)); N.Add(Vector3.zero); U.Add(new Vector2(u, v)); Part.Add(part); return P.Count - 1; }
             void Tri(int a, int b, int c) { T.Add(a); T.Add(b); T.Add(c); }
 
             // Half wing outline of a starling: x out from the middle, then where the front and back edges are
             static readonly float[] Wx = { 0.030f, 0.080f, 0.130f, 0.185f, 0.235f, 0.300f, 0.370f, 0.430f, 0.475f, 0.500f };
-            static readonly float[] Wf = { 0.078f, 0.092f, 0.108f, 0.120f, 0.112f, 0.080f, 0.036f,-0.010f,-0.052f,-0.082f };
-            static readonly float[] Wb = {-0.110f,-0.124f,-0.120f,-0.113f,-0.112f,-0.116f,-0.118f,-0.116f,-0.108f,-0.090f };
+            static readonly float[] Wf = { 0.078f, 0.092f, 0.108f, 0.120f, 0.112f, 0.080f, 0.036f,-0.010f,-0.052f,-0.089f };
+            static readonly float[] Wb = {-0.110f,-0.124f,-0.120f,-0.113f,-0.112f,-0.116f,-0.118f,-0.116f,-0.106f,-0.094f };
             static float At(float[] ys, float x)
             {
                 for (int i = 1; i < Wx.Length; i++) if (x <= Wx[i]) { float t = (x - Wx[i - 1]) / (Wx[i] - Wx[i - 1]); return Mathf.Lerp(ys[i - 1], ys[i], t); }
@@ -186,8 +188,8 @@ namespace Starlings
                 for (int j = 0; j <= ny; j++)
                     for (int i = 0; i <= nx; i++)
                     {
-                        float t = j / (float)ny, s = i / (float)nx * 2 - 1, w = Mathf.Lerp(0.018f, 0.052f, Mathf.Pow(t, 0.8f));
-                        float z = Mathf.Lerp(-0.150f, -0.300f, t) + t * t * 0.012f * (1 - Mathf.Abs(s)) - t * 0.004f * s * s;
+                        float t = j / (float)ny, s = i / (float)nx * 2 - 1, w = Mathf.Lerp(0.030f, 0.050f, Mathf.Pow(t, 0.9f));
+                        float z = Mathf.Lerp(-0.130f, -0.298f, t) + t * t * 0.004f * (1 - Mathf.Abs(s));
                         V(s * w, 0.004f - 0.006f * s * s * t, z, s * 0.5f + 0.5f, t, 2);
                     }
                 for (int j = 0; j < ny; j++) for (int i = 0; i < nx; i++) { int a = start + j * (nx + 1) + i, c = a + nx + 1; Tri(a, a + 1, c); Tri(a + 1, c + 1, c); }
@@ -202,7 +204,7 @@ namespace Starlings
                 {   // about 34 triangles
                     float[] xs = { 0.03f, 0.185f, 0.34f, 0.5f };
                     g.Wing(1, xs, 1, false); g.Wing(-1, xs, 1, false);
-                    g.Tube(new[] { -0.17f, -0.05f, 0.09f, 0.185f, 0.262f }, new[] { 0f, -0.004f, -0.004f, 0.006f, 0.000f }, new[] { 0.014f, 0.046f, 0.052f, 0.036f, 0.004f }, new[] { 0.012f, 0.040f, 0.046f, 0.034f, 0.004f }, 4, i => i == 4 ? 3 : 0, false, false);
+                    g.Tube(new[] { -0.17f, -0.05f, 0.09f, 0.185f, 0.262f }, new[] { 0f, -0.004f, -0.004f, 0.006f, 0.000f }, new[] { 0.020f, 0.054f, 0.062f, 0.043f, 0.004f }, new[] { 0.018f, 0.047f, 0.054f, 0.040f, 0.004f }, 4, i => i == 4 ? 3 : 0, false, false);
                     g.Tail(1, 1);
                 }
                 else if (lod == 1)
@@ -222,8 +224,8 @@ namespace Starlings
             {
                 float[] z = { -0.185f, -0.150f, -0.100f, -0.040f, 0.030f, 0.085f, 0.130f, 0.165f, 0.195f, 0.215f, 0.228f, 0.250f, 0.278f };
                 float[] y = { 0.002f, 0.000f, -0.003f, -0.006f, -0.008f, -0.006f, -0.001f, 0.005f, 0.006f, 0.004f, 0.001f, -0.001f, -0.004f };
-                float[] rx = { 0.006f, 0.020f, 0.034f, 0.047f, 0.054f, 0.050f, 0.041f, 0.036f, 0.032f, 0.022f, 0.011f, 0.0065f, 0.0012f };
-                float[] ry = { 0.005f, 0.017f, 0.029f, 0.040f, 0.047f, 0.045f, 0.038f, 0.034f, 0.030f, 0.021f, 0.011f, 0.0060f, 0.0012f };
+                float[] rx = { 0.008f, 0.027f, 0.042f, 0.055f, 0.062f, 0.058f, 0.048f, 0.042f, 0.036f, 0.025f, 0.012f, 0.0068f, 0.0012f };
+                float[] ry = { 0.006f, 0.022f, 0.035f, 0.047f, 0.054f, 0.052f, 0.044f, 0.039f, 0.034f, 0.024f, 0.012f, 0.0062f, 0.0012f };
                 if (!fine)
                 {
                     int[] keep = { 0, 2, 4, 5, 7, 8, 10, 12 }; float[] Pick(float[] a) { var r = new float[keep.Length]; for (int i = 0; i < r.Length; i++) r[i] = a[keep[i]]; return r; }
@@ -263,15 +265,15 @@ namespace Starlings
                 for (int i = 0; i < N.Count; i++) { var n = N[i]; if ((Part[i] == 1 || Part[i] == 2) && n.y < 0) n = -n; N[i] = n.sqrMagnitude < 1e-16f ? Vector3.up : n.normalized; }
             }
 
-            /// "BRD1", vertex count, index count, then position 3f, normal 3f, uv 2f, part 1f for each vertex, then the indices as ints. Little endian.
+            /// "BRD2", vertex count, index count, then position 3f, normal 3f, uv 2f, part 1f, linear colour 3f (or -1) for each vertex, then the indices as ints. Little endian.
             public static Geo Read(byte[] d)
             {
                 try
                 {
-                    if (d == null || d.Length < 12 || d[0] != 'B' || d[1] != 'R' || d[2] != 'D' || d[3] != '1') return null;
-                    int nv = BitConverter.ToInt32(d, 4), ni = BitConverter.ToInt32(d, 8), o = 12; if (nv <= 0 || ni <= 0 || d.Length < 12 + nv * 36 + ni * 4) return null;
+                    if (d == null || d.Length < 12 || d[0] != 'B' || d[1] != 'R' || d[2] != 'D' || d[3] != '2') return null;
+                    int nv = BitConverter.ToInt32(d, 4), ni = BitConverter.ToInt32(d, 8), o = 12; if (nv <= 0 || ni <= 0 || d.Length < 12 + nv * 48 + ni * 4) return null;
                     var g = new Geo(); float F() { float v = BitConverter.ToSingle(d, o); o += 4; return v; }
-                    for (int i = 0; i < nv; i++) { g.P.Add(new Vector3(F(), F(), F())); g.N.Add(new Vector3(F(), F(), F())); g.U.Add(new Vector2(F(), F())); g.Part.Add(F()); }
+                    for (int i = 0; i < nv; i++) { g.P.Add(new Vector3(F(), F(), F())); g.N.Add(new Vector3(F(), F(), F())); g.U.Add(new Vector2(F(), F())); g.Part.Add(F()); float r = F(), gr = F(), b = F(); if (i == 0 && r >= 0) g.C = new List<Color>(nv); g.C?.Add(new Color(r, gr, b, 1)); }
                     for (int i = 0; i < ni; i++) { g.T.Add(BitConverter.ToInt32(d, o)); o += 4; }
                     return g;
                 }

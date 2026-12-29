@@ -8,6 +8,8 @@ C_FLU = [(.78, .93, 1.0), (.86, 1.0, .93), (.92, .97, 1.0)]
 C_TV = [(.25, .50, 1.0), (.36, .66, 1.0)]
 CURT = [(.90, .20, .10), (1.0, .44, .13), (.95, .62, .28), (.32, .55, .42), (.95, .36, .30), (.55, .34, .75), (1.0, .72, .42)]
 
+def fmq(s): return s.mat((.30, .20, .08), .4, .7)
+
 class Sheet:
     def __init__(s, name, px=1536, seed=1, spp=64):
         s.name, s.px, s.spp = name, px, spp
@@ -70,10 +72,15 @@ class Sheet:
     def frame(s): return s.mat((.05, .055, .065), .45, .3)
     # tenants ------------------------------------------------------------------
     def person(s, x, y, z, h, facing=0, m=None):
-        m = s.black if m is None else m; k = h / 1.0
-        s.ball(m, x + facing * .02 * k, y + .88 * k, z, .085 * k, 1, 1, 1.18, .5)
-        s.poly(m, [(x - .06 * k, y), (x + .06 * k, y), (x + .13 * k, y + .30 * k), (x + .165 * k, y + .55 * k), (x + .17 * k, y + .68 * k), (x + .10 * k, y + .755 * k), (x + .035 * k, y + .79 * k),
-                   (x - .035 * k, y + .79 * k), (x - .10 * k, y + .755 * k), (x - .17 * k, y + .68 * k), (x - .165 * k, y + .55 * k), (x - .13 * k, y + .30 * k)], z - .02, .04)
+        m = s.black if m is None else m; k = h; r = s.r; f = facing or r.choice((-1, 1)); lean = r.uniform(-.02, .05) * f; P = lambda pts: [(x + (a + lean * b) * f * k, y + b * k) for a, b in pts]
+        o = [(-.055, 0), (.0, 0), (.005, .30), (.02, .30), (.03, 0), (.085, 0), (.095, .30), (.105, .46), (.10, .60), (.125, .72), (.10, .79), (.045, .825), (.04, .87), (-.035, .87), (-.04, .825), (-.105, .79), (-.135, .70), (-.11, .58), (-.10, .46), (-.095, .30)]
+        if r.random() < .45: o = [(-.075, 0), (-.02, 0), (-.01, .06), (.02, .06), (.03, 0), (.085, 0), (.10, .10), (.135, .24), (.12, .44), (.08, .58), (.115, .70), (.095, .78), (.04, .815), (.035, .87), (-.035, .87), (-.04, .815), (-.10, .78), (-.12, .68), (-.085, .57), (-.12, .42), (-.14, .22), (-.09, .10)]   # a coat
+        q = P(o); q = q if f > 0 else q[::-1]; s.poly(m, q, z - .02, .04)
+        hx = x + (lean * .93 + .012) * f * k; s.ball(m, hx, y + .935 * k, z, .062 * k, 1, .92, 1.18, .5)
+        q = r.random()
+        if q < .25: s.ball(m, hx - .035 * f * k, y + .96 * k, z, .048 * k, 0, 1, 1, .5)                                   # hair up
+        elif q < .45: s.poly(m, [(hx - .10 * k, y + .955 * k), (hx + .10 * k, y + .955 * k), (hx + .055 * k, y + 1.03 * k), (hx - .055 * k, y + 1.03 * k)], z - .02, .04)   # a hat
+        if r.random() < .35: e = P([(.10, .74), (.22, .60), (.17, .56), (.07, .66)]); s.poly(m, e[::-1] if f > 0 else e, z - .015, .03); e = P([(.22, .60), (.19, .80), (.15, .79), (.17, .57)]); s.poly(m, e if f > 0 else e[::-1], z - .01, .03)
     def room(s, x, y, z, w, h, lit=.55, kind='home', power=1.):
         """One window: glass at z, everything behind it squeezed into 12 cm of theatre."""
         r = s.r; x1, y1 = x + w, y + h
@@ -88,10 +95,10 @@ class Sheet:
                 d = h * r.uniform(.3, 1.); n = int(d / .07); m = s.mat((.34, .33, .30), .7)
                 for i in range(n): s.box(m, x, y1 - .07 * i - .05, z + .02, x1, y1 - .07 * i, z + .045)
             return
-        t = r.random()
+        t = r.random(); uv = (r.uniform(0, .38), r.uniform(0, .30), r.uniform(.62, 1), r.uniform(.72, 1))
         if kind == 'office':
             c = r.choice(C_FLU if r.random() < .72 else W_WHT); p = power * r.uniform(.45, 1.)
-            s.quad(s.glow(c, p * .75, 1), x, y, x1, y1, z)
+            s.quad(s.glow(c, round(p * .75, 2), 1), x, y, x1, y1, z, uv)
             s.box(s.glow(c, p * 2.6), x + w * .08, y1 - h * .10, z + .01, x1 - w * .08, y1 - h * .055, z + .03)
             if r.random() < .5: s.box(s.glow(c, p * 2.), x + w * .2, y1 - h * .20, z + .01, x1 - w * .2, y1 - h * .175, z + .03)
             q = r.random()
@@ -113,11 +120,11 @@ class Sheet:
                 g = x + w * r.uniform(.4, .6); s.quad(s.glow((1, .82, .55), p * 2.4), g, y, g + .035, y1, z + .035)
             return
         if t < .28:     # a television
-            c = r.choice(C_TV); s.quad(s.glow(c, power * r.uniform(.22, .5), 1), x, y, x1, y1, z)
+            c = r.choice(C_TV); s.quad(s.glow(c, round(power * r.uniform(.22, .5), 2), 1), x, y, x1, y1, z, uv)
             if r.random() < .7: s.ball(s.black, x + w * r.uniform(.3, .7), y + h * .12, z + .05, h * .13, 1, 1, 1.1, .4)
             return
         c = r.choice(W_AMB if t < .84 else W_WHT); p = power * r.uniform(.40, 1.1)
-        s.quad(s.glow(c, p, 1), x, y, x1, y1, z)
+        s.quad(s.glow(c, round(p, 2), 1), x, y, x1, y1, z, uv)
         q = r.random()
         if q < .34:     # a table lamp
             lx = x + w * r.uniform(.25, .75); lh = h * .30; ls = min(.16, w * .2)
@@ -146,7 +153,7 @@ class Sheet:
             d = h * r.uniform(.12, .75); n = int(d / .065); m = s.glow((1, .74, .44), .1 * round(p * 5)); m2 = s.glow((.9, .55, .28), .1 * round(p * 2.5))
             for i in range(n): s.quad(m if i % 2 else m2, x, y1 - .065 * (i + 1), x1, y1 - .065 * i, z + .08)
         elif q < .74:   # a net curtain
-            s.quad(s.glow((1, .82, .6), p * .55), x, y, x1, y + h * .55, z + .08)
+            n = max(6, int(w / .07)); [s.quad(s.glow((1, .70, .42), .1 * round(p * (6, 4, 5, 3)[i % 4])), x + w * i / n, y, x + w * (i + 1) / n, y + h * .52, z + .08) for i in range(n)]; s.box(fmq(s), x, y + h * .52, z + .08, x1, y + h * .535, z + .10)
     def window(s, x, y, z, w, h, lit=.55, kind='home', fm=None, cross=(1, 1), ft=.035, sill=None, power=1.):
         s.room(x, y, z, w, h, lit, kind, power); fm = s.frame if fm is None else fm; x1, y1 = x + w, y + h; f = ft
         for a, b, c, d in ((x, y, x1, y + f), (x, y1 - f, x1, y1), (x, y, x + f, y1), (x1 - f, y, x1, y1)): s.box(fm, a, b, z + .09, c, d, z + .15)

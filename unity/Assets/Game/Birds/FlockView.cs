@@ -27,7 +27,8 @@ namespace Starlings
         /// How many birds were drawn at each level of detail last frame.
         public readonly int[] DrawnAtLod = new int[Lods];
         /// Hide the flock itself (title card, ending). Extras and echoes still draw.
-        public bool FlockVisible = true;
+        public bool HideFlock;
+        bool FlockVisible = true;
 
         Batch flock, extra;
         Material matBird, matSmear;
@@ -128,6 +129,7 @@ namespace Starlings
             Shader.SetGlobalFloat(IdMin, Mathf.Clamp(ph * 0.0072f, 4.5f, 10f));
             Shader.SetGlobalVector(IdView, new Vector4(vh, Span, zoom, D.O != null && D.O.HighContrastCues ? 1 : 0));
 
+            FlockVisible = !HideFlock; TickSheet();
             var f = D.G.Flock;
             if (FlockVisible && f != null && f.Count > 0) PackFlock(f, dt);
             else lastCount = 0;
@@ -177,7 +179,7 @@ namespace Starlings
                 }
                 else ph -= (int)ph;
                 int seed = Hash6(i);
-                ref Vector4 a = ref buf[o]; a.x = X[i]; a.y = Y[i]; a.z = Z[i]; a.w = span * g * (0.93f + seed * 0.0022f);
+                ref Vector4 a = ref buf[o]; a.x = X[i]; a.y = Y[i]; a.z = Z[i]; a.w = span * g * (0.93f + seed * 0.0022f) * (key % Lods == 3 ? 0.42f : 1f);   // sitting birds are measured feet to crown (tree agent)
                 ref Vector4 b = ref buf[o + 1]; b.x = VX[i]; b.y = VY[i]; b.z = VZ[i]; b.w = ph;
                 ref Vector4 c = ref buf[o + 2]; c.x = Bk[i]; c.y = Gl[i]; c.z = Sh[i]; c.w = k + 16 * seed;
             }

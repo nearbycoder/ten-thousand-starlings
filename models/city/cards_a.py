@@ -110,6 +110,7 @@ def warehouse():
         if top == 'gable':
             pts = [(x, h), (x1, h), (cx + .9, h + 2.0), (cx - .9, h + 2.0)] if False else [(x - .0, h), (x1, h), (x + w / 2, h + w * .30)]
             s.poly(bk, pts, z - .4, .4); s.strut(stn, (x - .15, h - .02, z - .1), (x + w / 2, h + w * .30 + .1, z - .1), .11, .3); s.strut(stn, (x1 + .15, h - .02, z - .1), (x + w / 2, h + w * .30 + .1, z - .1), .11, .3)
+            s.poly(stn, [(x + w / 2 - .55, h + w * .30 - .2), (x + w / 2 + .55, h + w * .30 - .2), (x + w / 2 + .30, h + w * .30 + .42), (x + w / 2 - .30, h + w * .30 + .42)], z - .4, .62, .04); s.ball(stn, x + w / 2, h + w * .30 + .62, z - .1, .24)
             s.ring(stn, x + w / 2, h + w * .12, z + .04, .52, .08, n=28); s.lathe(s.glow((1., .68, .32), 1.5), x + w / 2, h + w * .12, z + .01, [(0, 0), (.01, .001)], 6)
             s.ball(s.glow((1., .68, .32), 1.5), x + w / 2, h + w * .12, z + .0, .47, 2, 1, 1, .06)
             for a in (0, math.pi / 2): s.box(s.frame, x + w / 2 - (.5 if a else .025), h + w * .12 - (.025 if a else .5), z + .04, x + w / 2 + (.5 if a else .025), h + w * .12 + (.025 if a else .5), z + .09)

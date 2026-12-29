@@ -1,0 +1,1 @@
+{ "name": "Kit.Runtime", "rootNamespace": "Kit", "references": ["Starlings.Core", "Starlings.Game", "Unity.InputSystem", "Unity.InputSystem.ForUI", "Unity.RenderPipelines.Core.Runtime", "Unity.RenderPipelines.Universal.Runtime"], "autoReferenced": true }

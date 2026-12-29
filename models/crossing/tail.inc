@@ -31,7 +31,6 @@ priv fn expose(r: Rig, mut s: bloodshot.Scene3D) {
         } else {
             bloodshot.Material3D {
                 albedo: v(1.0, 1.0, 1.0), roughness: p.rough, metallic: 0.0
-                weather: bloodshot.Weathering { mottle: 0.5 * p.vary, roughness_breakup: 0.5, micro_bump: 0.12, scale: 1.6 * p.freq }
             }
         }
         s.instance(r.ids[i], bloodshot.Transform3D {}, mat)
@@ -44,7 +43,7 @@ impl bloodshot.Painter for Rig {
 }
 priv fn film(st: Settings) -> bloodshot.Scene<Rig> fails { bloodshot.Error } {
     let g = bloodshot.Geometry3D {}
-    let k = model(st.card)
+    let k = model(st.card)?
     let ids = Vec.with_capacity<bloodshot.MeshId>(NMAT)
     let used = Vec.with_capacity<bool>(NMAT)
     for i in 0..NMAT {
@@ -57,7 +56,8 @@ priv fn film(st: Settings) -> bloodshot.Scene<Rig> fails { bloodshot.Error } {
         let p = pig(i)
         let paint = Vec.with_capacity<bloodshot.Paint3D>(m.positions.len())
         for q in m.positions {
-            let n = NZ.fbm3(q.x * p.freq, q.y * p.freq, q.z * p.freq + i.to_f32() * 7.3, 4u32)
+            let band = if i == CLIFF { 5.0f32 } else { 1.0f32 }
+            let n = NZ.fbm3(q.x * p.freq, q.y * p.freq * band + 0.4 * band * NZ.fbm2(q.x * 0.05, 1.0, 2u32), q.z * p.freq + i.to_f32() * 7.3, 4u32)
             let w = NZ.fbm3(q.x * p.freq * 0.31 + 40.0, q.y * p.freq * 0.31, q.z * p.freq * 0.31, 3u32)
             let a = std.num.max<f32>(0.15, 1.0 + p.vary * (1.1 * n + 0.8 * w))
             let warm = 1.0 + 0.22 * p.vary * w

@@ -1,0 +1,423 @@
+{
+ "act": "city",
+ "layers": [
+  {
+   "card": "city/bridge",
+   "x": 44,
+   "y": -1.003,
+   "z": 2.5,
+   "w": 65.05,
+   "flip": false,
+   "sway": 0,
+   "shadow": true,
+   "glow": 1,
+   "tint": "#ffffff",
+   "repeat": 0,
+   "gap": 0,
+   "jitter": 0,
+   "tag": ""
+  },
+  {
+   "card": "city/hotel",
+   "x": 13,
+   "y": 3.0,
+   "z": 13.0,
+   "w": 22.295,
+   "flip": false,
+   "sway": 0,
+   "shadow": true,
+   "glow": 1,
+   "tint": "#ffffff",
+   "repeat": 0,
+   "gap": 0,
+   "jitter": 0,
+   "tag": ""
+  },
+  {
+   "card": "city/warehouse",
+   "x": 43.5,
+   "y": 2.985,
+   "z": 14.0,
+   "w": 33.44,
+   "flip": false,
+   "sway": 0,
+   "shadow": true,
+   "glow": 1,
+   "tint": "#ffffff",
+   "repeat": 0,
+   "gap": 0,
+   "jitter": 0,
+   "tag": ""
+  },
+  {
+   "card": "city/theatre",
+   "x": 74.5,
+   "y": 3.0,
+   "z": 14.5,
+   "w": 19.989,
+   "flip": false,
+   "sway": 0,
+   "shadow": true,
+   "glow": 1,
+   "tint": "#ffffff",
+   "repeat": 0,
+   "gap": 0,
+   "jitter": 0,
+   "tag": ""
+  },
+  {
+   "card": "city/glassa",
+   "x": 95,
+   "y": 3.0,
+   "z": 24.0,
+   "w": 14.48,
+   "flip": false,
+   "sway": 0,
+   "shadow": true,
+   "glow": 1,
+   "tint": "#ffffff",
+   "repeat": 0,
+   "gap": 0,
+   "jitter": 0,
+   "tag": ""
+  },
+  {
+   "card": "city/flats",
+   "x": 121,
+   "y": 3.0,
+   "z": 17.0,
+   "w": 27.215,
+   "flip": false,
+   "sway": 0,
+   "shadow": true,
+   "glow": 1,
+   "tint": "#ffffff",
+   "repeat": 0,
+   "gap": 0,
+   "jitter": 0,
+   "tag": ""
+  },
+  {
+   "card": "city/glassb",
+   "x": 144,
+   "y": 3.0,
+   "z": 20.0,
+   "w": 12.278,
+   "flip": false,
+   "sway": 0,
+   "shadow": true,
+   "glow": 1,
+   "tint": "#ffffff",
+   "repeat": 0,
+   "gap": 0,
+   "jitter": 0,
+   "tag": ""
+  },
+  {
+   "card": "city/deco",
+   "x": 197,
+   "y": 2.85,
+   "z": 18.0,
+   "w": 15.297,
+   "flip": false,
+   "sway": 0,
+   "shadow": true,
+   "glow": 1,
+   "tint": "#ffffff",
+   "repeat": 0,
+   "gap": 0,
+   "jitter": 0,
+   "tag": ""
+  },
+  {
+   "card": "city/warehouse",
+   "x": 223,
+   "y": 2.985,
+   "z": 14.0,
+   "w": 33.44,
+   "flip": true,
+   "sway": 0,
+   "shadow": true,
+   "glow": 1,
+   "tint": "#e8d8d4",
+   "repeat": 0,
+   "gap": 0,
+   "jitter": 0,
+   "tag": ""
+  },
+  {
+   "card": "city/flats",
+   "x": -14,
+   "y": 3.0,
+   "z": 18.0,
+   "w": 25.854,
+   "flip": true,
+   "sway": 0,
+   "shadow": true,
+   "glow": 1,
+   "tint": "#d8dcea",
+   "repeat": 0,
+   "gap": 0,
+   "jitter": 0,
+   "tag": ""
+  },
+  {
+   "card": "city/deco",
+   "x": 60,
+   "y": 2.857,
+   "z": 36.0,
+   "w": 14.532,
+   "flip": false,
+   "sway": 0,
+   "shadow": true,
+   "glow": 1,
+   "tint": "#dcdcec",
+   "repeat": 0,
+   "gap": 0,
+   "jitter": 0,
+   "tag": ""
+  },
+  {
+   "card": "city/glassb",
+   "x": 31,
+   "y": 3.0,
+   "z": 34.0,
+   "w": 12.892,
+   "flip": true,
+   "sway": 0,
+   "shadow": true,
+   "glow": 1,
+   "tint": "#e0e4f0",
+   "repeat": 0,
+   "gap": 0,
+   "jitter": 0,
+   "tag": ""
+  },
+  {
+   "card": "city/glassa",
+   "x": 214,
+   "y": 3.0,
+   "z": 34.0,
+   "w": 14.48,
+   "flip": true,
+   "sway": 0,
+   "shadow": true,
+   "glow": 1,
+   "tint": "#e4e0ea",
+   "repeat": 0,
+   "gap": 0,
+   "jitter": 0,
+   "tag": ""
+  },
+  {
+   "card": "city/flats",
+   "x": 106,
+   "y": 3.0,
+   "z": 44.0,
+   "w": 28.576,
+   "flip": true,
+   "sway": 0,
+   "shadow": true,
+   "glow": 1,
+   "tint": "#dcdce8",
+   "repeat": 0,
+   "gap": 0,
+   "jitter": 0,
+   "tag": ""
+  },
+  {
+   "card": "city/hotel",
+   "x": 233,
+   "y": 3.0,
+   "z": 32.0,
+   "w": 23.41,
+   "flip": false,
+   "sway": 0,
+   "shadow": true,
+   "glow": 1,
+   "tint": "#dcd8e4",
+   "repeat": 0,
+   "gap": 0,
+   "jitter": 0,
+   "tag": ""
+  }
+ ],
+ "grounds": [],
+ "arches": [
+  {
+   "x": 44,
+   "y": 8,
+   "hw": 9,
+   "hh": 7,
+   "tag": "bridge"
+  },
+  {
+   "x": 112,
+   "y": 13,
+   "hw": 6,
+   "hh": 8,
+   "tag": "gantry"
+  },
+  {
+   "x": 172,
+   "y": 9,
+   "hw": 9,
+   "hh": 8,
+   "tag": "bridge"
+  }
+ ],
+ "lamps": [
+  {
+   "x": 24,
+   "y": 7,
+   "z": 8,
+   "r": 7,
+   "warm": 1,
+   "tag": "d0"
+  },
+  {
+   "x": 33,
+   "y": 11,
+   "z": 10,
+   "r": 7,
+   "warm": 1,
+   "tag": "d0"
+  },
+  {
+   "x": 42,
+   "y": 6,
+   "z": 6,
+   "r": 7,
+   "warm": 1,
+   "tag": "d0"
+  },
+  {
+   "x": 51,
+   "y": 13,
+   "z": 12,
+   "r": 7,
+   "warm": 1,
+   "tag": "d0"
+  },
+  {
+   "x": 66,
+   "y": 8,
+   "z": 8,
+   "r": 7,
+   "warm": 1,
+   "tag": "d1"
+  },
+  {
+   "x": 75,
+   "y": 14,
+   "z": 12,
+   "r": 7,
+   "warm": 1,
+   "tag": "d1"
+  },
+  {
+   "x": 84,
+   "y": 7,
+   "z": 6,
+   "r": 7,
+   "warm": 1,
+   "tag": "d1"
+  },
+  {
+   "x": 93,
+   "y": 12,
+   "z": 10,
+   "r": 7,
+   "warm": 1,
+   "tag": "d1"
+  },
+  {
+   "x": 108,
+   "y": 20,
+   "z": 14,
+   "r": 8,
+   "warm": 0,
+   "tag": "d2"
+  },
+  {
+   "x": 116,
+   "y": 12,
+   "z": 10,
+   "r": 8,
+   "warm": 0,
+   "tag": "d2"
+  },
+  {
+   "x": 124,
+   "y": 26,
+   "z": 16,
+   "r": 8,
+   "warm": 0,
+   "tag": "d2"
+  },
+  {
+   "x": 132,
+   "y": 16,
+   "z": 10,
+   "r": 8,
+   "warm": 0,
+   "tag": "d2"
+  },
+  {
+   "x": 147,
+   "y": 9,
+   "z": 8,
+   "r": 8,
+   "warm": 1,
+   "tag": "d3"
+  },
+  {
+   "x": 156,
+   "y": 17,
+   "z": 12,
+   "r": 8,
+   "warm": 1,
+   "tag": "d3"
+  },
+  {
+   "x": 165,
+   "y": 10,
+   "z": 8,
+   "r": 8,
+   "warm": 1,
+   "tag": "d3"
+  },
+  {
+   "x": 174,
+   "y": 20,
+   "z": 14,
+   "r": 8,
+   "warm": 1,
+   "tag": "d3"
+  },
+  {
+   "x": 190,
+   "y": 14,
+   "z": 10,
+   "r": 8,
+   "warm": 1,
+   "tag": "d4"
+  },
+  {
+   "x": 200,
+   "y": 26,
+   "z": 12,
+   "r": 10,
+   "warm": 1,
+   "tag": "d4"
+  },
+  {
+   "x": 210,
+   "y": 15,
+   "z": 10,
+   "r": 8,
+   "warm": 1,
+   "tag": "d4"
+  }
+ ]
+}

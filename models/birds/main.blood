@@ -7,7 +7,6 @@ pub struct Setup { pub kind: u32, pub view: u32, pub px: u32, pub zoom: f32, pub
 pub struct Rig { pub s: Setup, pub ids: Vec<bloodshot.MeshId>, pub paint: Vec<bloodshot.Material3D>, pub card: bloodshot.MeshId, pub sky: bloodshot.Map3D }
 
 priv fn controls(mut p: bloodshot.FilmParams) -> Setup fails { bloodshot.Error } {
-    let f = |n: str| n
     let kind = p.float(bloodshot.FloatParam { name: "kind", domain: .Geo, initial: 0.0, min: 0.0, max: 40.0, help: "BirdKind number, 13 falcon, 14 stoop, 20+ props" })?
     let view = p.float(bloodshot.FloatParam { name: "view", domain: .Look, initial: 1.0, min: 0.0, max: 9.0, help: "0 export, 1 sheet, 2 flight close, 3 perched close, 4 lods" })?
     let px = p.float(bloodshot.FloatParam { name: "px", domain: .Look, initial: 1024.0, min: 64.0, max: 4096.0, help: "Atlas size" })?
@@ -38,10 +37,15 @@ priv fn finish_maps(mut g: bloodshot.Geometry3D, a: bloodshot.Color2D, e: bloods
 
 priv fn build(s: Setup) -> bloodshot.Scene<Rig> needs { std.tasks.Tasks } fails { bloodshot.Error } {
     let g = bloodshot.Geometry3D {}; let ids: Vec<bloodshot.MeshId> = []; let paint: Vec<bloodshot.Material3D> = []
+    if s.kind >= 20u32 {
+        let a = bloodshot.Color2D.bake_par(s.px, s.px, PropPaint { kind: s.kind, n: s.px, mode: 0u32 }); let e = bloodshot.Color2D.bake_par(s.px, s.px, PropPaint { kind: s.kind, n: s.px, mode: 1u32 })
+        let (body, extra) = finish_maps(mut g, a, e, s.px)?; paint.push(body); paint.push(extra); let m = g.add(prop_mesh(s.kind)); for _k in 0..4 { ids.push(m) }
+    } else {
     let pose = make_bird(s.kind); let flat = make_bird(if s.kind == 14u32 { 13u32 } else { s.kind })
     let (body, extra) = maps(mut g, flat, make_pal(s.kind), s.px)?
     paint.push(body); paint.push(extra)
     ids.push(g.add(hero(pose, flat))); ids.push(g.add(middle(pose))); ids.push(g.add(far(pose))); ids.push(g.add(perched(flat, 14, 12)))
+    }
     let card = g.add(bloodshot.Mesh3D.panel()); let sky = bloodshot.bake_physical_sky(512u32, 256u32, bloodshot.PhysicalSkyOptions.golden_hour()).upload_env_hdr(mut g)?
     let seq = bloodshot.Seq.new(); let _ = seq.beat("Bird"); seq.seek(bloodshot.ms(100))
     bloodshot.Scene<Rig> { title: "Birds", duration_ns: bloodshot.ms(100), rig: Rig { s, ids, paint, card, sky }, geometry: move g, spec: bloodshot.CanvasSpec.hd1080p60(), tl: seq.compile_timeline()?, audio: [] }
@@ -51,7 +55,7 @@ priv fn at(x: f32, y: f32, z: f32) -> bloodshot.Transform3D { bloodshot.Transfor
 priv fn spun(p: bloodshot.V3, yaw: f32, pitch: f32, roll: f32, k: f32) -> bloodshot.Transform3D {
     let d = PI / 180.0; bloodshot.Transform3D {}.scaled(k, k, k).rotated_about(v(0.0, 1.0, 0.0), yaw * d).rotated_about(v(1.0, 0.0, 0.0), pitch * d).rotated_about(v(0.0, 0.0, 1.0), roll * d).compose(bloodshot.Transform3D {}).moved(p)
 }
-priv fn bloodshot.Transform3D.moved(m: bloodshot.Transform3D, p: bloodshot.V3) -> bloodshot.Transform3D { let o = m; o.origin = m.origin.add(p); o }
+pub fn bloodshot.Transform3D.moved(m: bloodshot.Transform3D, p: bloodshot.V3) -> bloodshot.Transform3D { let o = m; o.origin = m.origin.add(p); o }
 
 impl bloodshot.Painter for Rig {
     fn draw(r: Rig, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut vw: ui.View<bloodshot.PreviewMsg>) {
@@ -87,6 +91,13 @@ impl bloodshot.Painter for Rig {
     }
 }
 
-priv fn bind(mut p: bloodshot.FilmParams) -> Result<Setup, bloodshot.Error> { try { .Ok(controls(mut p)?) } catch { e => .Err(e) } }
-priv fn make(s: Setup) -> Result<bloodshot.Scene<Rig>, bloodshot.Error> needs { std.tasks.Tasks } { try { .Ok(build(s)?) } catch { e => .Err(e) } }
-pub fn main() -> u8 { provide { bloodshot.FilmHost } { bloodshot.run_parametric_cli(std.os.args(), bind) { s => make(s) } } }
+priv fn run(args: Vec<str>) -> u8 needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, std.sys.Clock, ui.WindowHost, bloodshot.Host, bloodshot.TextHost, std.tasks.Tasks } {
+    let p = try { bloodshot.FilmParams.parse(args)? } catch { u => { std.sys.Stdio.eprintln("birds: ${u.message}"); return 2u8 } }
+    try {
+        p.apply_cli_overrides()?
+        let s = controls(mut p)?
+        let .Some(opts) = p.finish()? else { return 0u8 }
+        bloodshot.run_scene_cli(build(s)?, opts)
+    } catch { e => { std.sys.Stdio.eprintln("birds: ${e.detail}"); 1u8 } }
+}
+pub fn main() -> u8 { provide { bloodshot.FilmHost, std.tasks.PoolTasks } { run(std.os.args()) } }

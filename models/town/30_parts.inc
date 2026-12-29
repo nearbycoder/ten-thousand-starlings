@@ -1,3 +1,4 @@
+priv const CREAM: bloodshot.V3 = bloodshot.V3 { x: 0.74, y: 0.66, z: 0.50 }
 // ---- Building parts ----------------------------------------------------------------
 priv fn Kit.window(mut k: Kit, x: f32, y: f32, w: f32, h: f32, z: f32, room: i64, bars: u64, frame: bloodshot.V3) {
     // room < 0 is dark glass. x is the centre, y the sill.

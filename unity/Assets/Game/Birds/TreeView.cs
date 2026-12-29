@@ -90,7 +90,7 @@ namespace Starlings
             quad.vertices = new[] { new Vector3(-0.5f, 0), new Vector3(0.5f, 0), new Vector3(-0.5f, 1), new Vector3(0.5f, 1) }; quad.uv = new[] { new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 1), new Vector2(1, 1) };
             quad.triangles = new[] { 0, 2, 1, 1, 2, 3 }; quad.bounds = new Bounds(Vector3.zero, Vector3.one * 60);
             // back to front
-            AddProp("post", -13.4f, -0.3f, 2.6f, 0, false);
+            AddProp("post", -12.85f, -0.3f, 2.65f, 0, false); var far = AddProp("post", 19.5f, -0.3f, 2.65f, 0, false); if (far != null) { far.W *= 0.82f; far.H *= 0.82f; far.X0 *= 0.82f; far.Y0 *= 0.82f; }
             AddProp("oak", 0, 0, CardZ, 1, true);
             nest = AddProp("nest", 0, 0, 1.95f, 2, false, keep: false); feather = AddProp("feather", 0, 0, 1.95f, 2, false, keep: false);
             swing = AddProp("swing", 0, 0, 1.92f, 3, false);

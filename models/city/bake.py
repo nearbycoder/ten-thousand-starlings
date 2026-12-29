@@ -23,10 +23,11 @@ def render(s, scale, spp):
     print(s.name, f'{w}x{h}', f'{time.time() - t:.1f}s', len(s.w), 'parts', flush=True); json.dump(info, open(d + '/info.json', 'w')); return info
 
 def bake(name, a):
-    s = get(name); size = s.px; info = render(s, a.scale, a.spp); d = os.path.join(OUT, name)
+    s = get(name); size = s.px; d = os.path.join(OUT, name); info = json.load(open(d + '/info.json')) if a.post else render(s, a.scale, a.spp)
+    if s.opts.get('ground'): return ground(s, d)
     g = lambda t, n: T.exr(f'{d}/aov/{t}_{n}.exr')
     alb, nrm, dep, rgh, dif = g('f0', 'albedo'), g('f0', 'normal'), g('f0', 'depth')[..., 0], g('f0', 'roughness'), g('f0', 'diffuse')
-    lit = np.maximum(T.exr(d + '/st/f1.exr'), 0); alpha = 1 - T.dep_miss(dep); H, W = alpha.shape
+    lit = np.maximum(T.exr(d + '/st/f1.exr'), 0); alpha = (dep < 5.9e4).astype(np.float32); H, W = alpha.shape
     # light, softened just enough to lose the grain in the spill but not the glazing bars
     mx = lit.max(2); lit = np.where((mx < .25)[..., None], cv2.bilateralFilter(lit.astype(np.float32), 9, .05, 4), lit); mx = lit.max(2)
     hue = lit / np.maximum(mx, 1e-4)[..., None]; k = np.clip((mx - .02) / .20, 0, 1)[..., None]
@@ -41,7 +42,7 @@ def bake(name, a):
     if s.opts.get('keepx'): alpha = np.where(alpha > 0, alpha, 0)
     v = [q[y0:y1, x0:x1] for q in (alb, dif, nrm, dep, rgh, alpha, emit, tran)]; h, w = y1 - y0, x1 - x0; sc = min(size / max(h, w), 1)
     tw, th = [max(4, int(np.ceil(q * sc / 4)) * 4) for q in (w, h)]; sm = T.shrink(v[5], tw, th)
-    pm = lambda q: T.shrink(q * (v[5][..., None] if q.ndim == 3 else v[5]), tw, th) / np.maximum(sm, 1e-3)[..., None if q.ndim == 3 else ...]
+    am = v[5]; pm = lambda q: T.shrink(q * (am[..., None] if q.ndim == 3 else am), tw, th) / (np.maximum(sm, 1e-3)[..., None] if q.ndim == 3 else np.maximum(sm, 1e-3))
     v = [sm if i == 5 else pm(q) for i, q in enumerate(v)]
     o = types.SimpleNamespace(gain=s.opts.get('col', 1.), sat=1.12, angle=None, seed=len(name) * 7 + ord(name[0]), stroke=s.opts.get('stroke', .62), detail=1.7, jitter=.8, ragged=s.opts.get('ragged', .7), relief=.8)
     col, al, nr, ex = T.finish(*v, o); base = os.path.join(T.CARDS, 'city', name)
@@ -50,8 +51,13 @@ def bake(name, a):
     os.makedirs(os.path.join(HERE, 'info'), exist_ok=True); json.dump(q, open(os.path.join(HERE, 'info', name + '.json'), 'w')); print(json.dumps(q), flush=True)
     T.preview('city/' + name)
 
+def ground(s, d):
+    import glob
+    for f in glob.glob(d + '/aov/f1_*'): os.remove(f)
+    T.cmd_ground(types.SimpleNamespace(name='city/' + s.name, paint=d + '/aov', mask=None, lit=None, litmax=1, size=512, gain=1.1, sat=1., angle=None, seed=5, stroke=.7, detail=1.4, jitter=.8, ragged=0, relief=1.))
+
 if __name__ == '__main__':
-    p = argparse.ArgumentParser(); p.add_argument('names', nargs='+'); p.add_argument('--scale', type=float, default=1.4); p.add_argument('--spp', type=int, default=0); p.add_argument('--raw', action='store_true'); a = p.parse_args()
+    p = argparse.ArgumentParser(); p.add_argument('names', nargs='+'); p.add_argument('--scale', type=float, default=1.4); p.add_argument('--spp', type=int, default=0); p.add_argument('--raw', action='store_true'); p.add_argument('--post', action='store_true'); a = p.parse_args()
     for n in a.names:
         if a.raw: s = get(n); render(s, a.scale, a.spp)
         else: bake(n, a)

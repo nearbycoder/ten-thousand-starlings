@@ -58,7 +58,7 @@ Composition file `unity/Assets/Resources/Acts/<act>.json` (act is marsh, town, c
 
 GLB exported by bloodshot to `unity/Assets/Resources/Birds/`. Axes for every flying bird: nose +Z, wings spread flat along X, up +Y, wingspan exactly 1 unit, origin at the shoulder line. The shader flaps by |x| (body half width about 0.06). `<kind>_l0.glb` hero (3 to 6 thousand triangles, 1024 textures base/normal/orm), `<kind>_l1.glb` (about 300 triangles), `<kind>_l2.glb` (24 to 60 triangles), and `<kind>_perch.glb` (folded, standing on y = 0, facing +X, height 1, about 400 triangles). Kinds are the names of `BirdKind` in lower case, plus `falcon`.
 
-**Update 10:25: how bird models reach the game.** The glTF package is gone from the project. bloodshot GLBs go to `models/birds/out/<name>.glb`; `~/idle8/tts-work/py/.venv/bin/python tools/birdmesh.py models/birds/out unity/Assets/Resources/Birds [name ...]` turns them into `Resources/Birds/<name>.bytes` plus `_col`, `_nrm`, `_orm` PNGs; no .glb stays in Assets. Every view loads them with `BirdAsset.Load("starling_l0")` (`Game/Birds/BirdAsset.cs`), never as a GameObject.
+**Update 10:25: how bird models reach the game.** The glTF package is gone from the project. bloodshot GLBs go to `models/birds/out/<name>.glb`; `~/idle8/tts-work/py/.venv/bin/python tools/birdmesh.py models/birds/out unity/Assets/Resources/Birds [name ...]` turns them into `Resources/Birds/<name>.bytes` plus `_col`, `_nrm`, `_orm` PNGs; no .glb stays in Assets. Every view loads them with `BirdAsset.Load("starling_l0")` (`Game/Birds/BirdAsset.cs`), never as a GameObject. After conversion every bird faces +Z, perched ones too.
 
 ## Code
 

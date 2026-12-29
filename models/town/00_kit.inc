@@ -132,7 +132,7 @@ priv fn Kit.cut(mut k: Kit, i: u64, outer: [bloodshot.Point2], holes: [Vec<blood
 }
 priv fn Kit.turn(mut k: Kit, i: u64, prof: [bloodshot.Profile3D], x: f32, y: f32, z: f32, seg: u64) {
     let s = k.m[i].positions.len()
-    k.m[i].push_mesh(bloodshot.Mesh3D.lathe(prof, seg), bloodshot.Transform3D.at(v(x, y, z)))
+    k.m[i].push_mesh(bloodshot.Mesh3D.lathe_profile(prof, bloodshot.LatheOptions { segments: seg.to_u32(), crease_deg: 38.0 }), bloodshot.Transform3D.at(v(x, y, z)))
     k.done(i, s)
 }
 /// Ring facing the camera.

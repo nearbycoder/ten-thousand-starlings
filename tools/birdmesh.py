@@ -50,19 +50,24 @@ def main():
         if only and name not in only: continue
         out = os.path.join(dst, name + '.bytes')
         if os.path.exists(out) and os.path.getmtime(out) >= os.path.getmtime(path) and not only: continue
-        js, bn = load(path); P, N, U, T = [], [], [], []; base = 0; mats = set()
+        js, bn = load(path); P, N, U, T, C = [], [], [], [], []; base = 0; mats = set(); painted = False
         for mi, m in world(js):
             nm = np.linalg.inv(m[:3, :3]).T
             for pr in js['meshes'][mi]['primitives']:
                 at = pr['attributes']; p = acc(js, bn, at['POSITION']) @ m[:3, :3].T + m[:3, 3]; n = acc(js, bn, at['NORMAL']) @ nm.T; u = acc(js, bn, at['TEXCOORD_0']) if 'TEXCOORD_0' in at else np.zeros((len(p), 2))
                 t = acc(js, bn, pr['indices']).ravel().astype(np.int64) if 'indices' in pr else np.arange(len(p)); P.append(p); N.append(n); U.append(u); T.append(t + base); base += len(p)
+                if 'COLOR_0' in at: C.append(acc(js, bn, at['COLOR_0'])[:, :3].astype(np.float32)); painted = True
+                else: C.append(np.ones((len(p), 3), np.float32))
                 if 'material' in pr: mats.add(pr['material'])
         P = np.concatenate(P); N = np.concatenate(N); U = np.concatenate(U).astype(np.float32); T = np.concatenate(T); N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9)
         U[:, 1] = 1 - U[:, 1]                                                                    # glTF counts from the top
         part = region(U[:, 0], U[:, 1])
-        if perch: P = np.stack([-P[:, 2], P[:, 1], P[:, 0]], 1); N = np.stack([-N[:, 2], N[:, 1], N[:, 0]], 1)   # facing +X becomes facing +Z
-        v = np.concatenate([P, N, U, part[:, None]], 1).astype('<f4')
-        open(out, 'wb').write(b'BRD1' + struct.pack('<II', len(P), len(T)) + v.tobytes() + T.astype('<i4').tobytes())
+        if perch:                                                                                # whichever way along X the bill points, it becomes +Z
+            up = P[:, 1] > P[:, 1].max() * 0.7; k = 1 if P[up, 0].max() > -P[up, 0].min() else -1
+            P = np.stack([-k * P[:, 2], P[:, 1], k * P[:, 0]], 1); N = np.stack([-k * N[:, 2], N[:, 1], k * N[:, 0]], 1)
+        col = np.concatenate(C) if painted else np.full((len(P), 3), -1, np.float32)             # linear colour for each vertex, or -1: look in the texture
+        v = np.concatenate([P, N, U, part[:, None], col], 1).astype('<f4')
+        open(out, 'wb').write(b'BRD2' + struct.pack('<II', len(P), len(T)) + v.tobytes() + T.astype('<i4').tobytes())
         done = []
         if mats:
             mt = js['materials'][sorted(mats)[0]]; pb = mt.get('pbrMetallicRoughness', {})
@@ -70,6 +75,8 @@ def main():
                 if not tx: continue
                 im = js['images'][js['textures'][tx['index']]['source']]; bv = js['bufferViews'][im['bufferView']]; o = bv.get('byteOffset', 0); im = Image.open(io.BytesIO(bn[o:o + bv['byteLength']])).convert('RGB')
                 im.save(os.path.join(dst, name + key + '.png'), optimize=False); done.append(f'{key}{im.size}')
+        e = os.path.join(src, name + '_ext.png')
+        if os.path.exists(e): Image.open(e).convert('RGB').save(os.path.join(dst, name + '_ext.png')); done.append('_ext')
         lo, hi = P.min(0), P.max(0); cnt = {int(k): int(c) for k, c in zip(*np.unique(part, return_counts=True))}
         print(name, len(P), 'verts', len(T) // 3, 'tris', 'box', np.round(lo, 3), np.round(hi, 3), 'parts', cnt, *done)
 main()

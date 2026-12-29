@@ -18,6 +18,8 @@ A=(-batchmode -projectPath "$PROJ" -logFile "$L"); [ "${NOQUIT:-0}" = 1 ] || A+=
 RUN=(); if [ "${GFX:-1}" != 0 ] && [ -z "${DISPLAY:-}" ]; then command -v xvfb-run >/dev/null && { N="${XVFB_NUM:-$((200 + $$ % 700))}"; while [ -e "/tmp/.X11-unix/X$N" ]; do N=$((N + 1)); done; RUN=(xvfb-run -n "$N" -s "-screen 0 1920x1080x24"); A+=(-force-vulkan); } || { [ -S /tmp/.X11-unix/X0 ] && export DISPLAY=:0; }; fi
 [ -f "$PROJ/Temp/UnityLockfile" ] && command -v fuser >/dev/null && fuser -s "$PROJ/Temp/UnityLockfile" 2>/dev/null && { echo "another editor has $PROJ open: use a copy (cp -a --reflink=auto) and PROJ="; exit 3; }
 S=$(date +%s)
+# The desktop's process tuner marks editors as background work (nice 9), which starves them next to a compiler. Ordinary priority for this project's own editor.
+( for w in 6 12 25 60 120; do sleep $w; pgrep -f -- "-projectPath $PROJ( |\$)" | xargs -r renice -n 0 -p >/dev/null 2>&1; done ) & NICER=$!; trap 'kill $NICER 2>/dev/null' EXIT
 for TRY in 1 2 3; do
   "${RUN[@]}" "$U" "${A[@]}" "$@"; C=$?
   # 7000.0.0b2 forgets to restore the projects it generates when an assembly turns up after the first start (new package, module installed later) and calls that a compiler error.

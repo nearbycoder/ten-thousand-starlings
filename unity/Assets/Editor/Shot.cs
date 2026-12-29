@@ -17,17 +17,46 @@ namespace Starlings.EditorTools
     public static class Shot
     {
         sealed class Job { public string File, Out; public List<string> Specs = new List<string>(); public readonly StringBuilder Log = new StringBuilder(); }
-        static List<Job> _jobs; static IEnumerator<int> _run; static Stopwatch _all; static readonly Dictionary<string, int> _said = new Dictionary<string, int>(); static StringBuilder _log; static int _frame = -1; static float _idle;
+        static List<Job> _jobs; static IEnumerator<int> _run; static Stopwatch _all; static readonly Dictionary<string, int> _said = new Dictionary<string, int>(); static StringBuilder _log; static int _frame = -1;
         static RenderTexture _rt, _ui;
 
-        public static void Run()
+        // The worker (tools/shot_worker.sh) keeps one editor per project copy for as long as pictures are wanted. It leaves a file "go" with a list of jobs in the box;
+        // we take in the newest art and scripts, play, answer with "finished", and wait for the next. A file "quit" ends it.
+        static string Box => Environment.GetEnvironmentVariable("TTS_SHOT_BOX") ?? "";
+        static string Stage { get => SessionState.GetString("tts.stage", ""); set => SessionState.SetString("tts.stage", value); }
+        static double _poll, _since;
+        static string Once => Environment.GetEnvironmentVariable("TTS_SHOT_JOBS") ?? "";     // one batch and out, without a worker
+        public static void Run() { Stage = Once != "" ? "fresh" : "wait"; if (Once != "") SessionState.SetString("tts.jobs", Once); EditorSettings.enterPlayModeOptionsEnabled = true; EditorSettings.enterPlayModeOptions = EnterPlayModeOptions.DisableDomainReload | EnterPlayModeOptions.DisableSceneReload; Hook(); }
+        [InitializeOnLoadMethod] static void Again() { if (Stage != "") Hook(); }
+        static void Hook() { Director.SkipAutoBoot = true; ShaderUtil.allowAsyncCompilation = false; EditorApplication.update -= Update; EditorApplication.update += Update; Application.logMessageReceived -= Heard; Application.logMessageReceived += Heard; }
+
+        static void Update()
         {
-            _all = Stopwatch.StartNew(); ShaderUtil.allowAsyncCompilation = false; EditorSettings.enterPlayModeOptionsEnabled = true; EditorSettings.enterPlayModeOptions = EnterPlayModeOptions.DisableDomainReload | EnterPlayModeOptions.DisableSceneReload;
-            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single); RenderSettings.skybox = null; Director.SkipAutoBoot = true;
-            SessionState.SetBool("tts.shot", true); Hook(); EditorApplication.isPlaying = true;
+            if (EditorApplication.isPlaying) { if (Stage == "play" || Stage == "enter") Playing(); return; }
+            if (EditorApplication.isCompiling || EditorApplication.isUpdating || EditorApplication.isPlayingOrWillChangePlaymode) return;
+            double now = EditorApplication.timeSinceStartup;
+            switch (Stage)
+            {
+                case "wait":
+                    if (now - _poll < 0.15) return; _poll = now;
+                    if (File.Exists(Box + "/quit")) { Stage = ""; EditorApplication.Exit(0); return; }
+                    if (!File.Exists(Box + "/go")) return;
+                    SessionState.SetString("tts.jobs", File.ReadAllText(Box + "/go").Trim()); File.Delete(Box + "/go"); Stage = "fresh"; _since = now; Debug.Log("SHOT taking in changes"); AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport); return;
+                case "fresh":
+                    if (now - _since < 0.3) return;
+                    if (EditorUtility.scriptCompilationFailed) Debug.Log("SHOT scripts do not compile in the editor: the old ones are running");
+                    EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single); RenderSettings.skybox = null; Director.SkipAutoBoot = true; _run = null; _jobs = null; _log = null; _frame = -1; _shadersTold = false; Stage = "enter"; EditorApplication.isPlaying = true; return;
+                case "enter": if (now - _since > 60) { Stage = "done"; } return;
+                case "done": if (Once != "") { Stage = ""; EditorApplication.Exit(0); return; } Stage = "wait"; File.WriteAllText(Box + "/finished", "ok"); return;
+            }
         }
-        [InitializeOnLoadMethod] static void Again() { if (SessionState.GetBool("tts.shot", false)) { Director.SkipAutoBoot = true; ShaderUtil.allowAsyncCompilation = false; Hook(); } }
-        static void Hook() { EditorApplication.update -= Update; EditorApplication.update += Update; Application.logMessageReceived -= Heard; Application.logMessageReceived += Heard; }
+        static void Playing()
+        {
+            if (Stage == "enter") { Stage = "play"; _all = Stopwatch.StartNew(); _run = Work().GetEnumerator(); }
+            if (_run == null || Time.frameCount == _frame) return; _frame = Time.frameCount;
+            try { if (_run.MoveNext()) return; } catch (Exception e) { Debug.Log("SHOT broke: " + e); if (_jobs != null) foreach (var j in _jobs) if (!File.Exists(j.File + ".done")) Finish(j, "  the capture tool broke: " + e); }
+            Debug.Log("SHOT finished in " + _all.Elapsed.TotalSeconds.ToString("0.0") + " s"); _run = null; Time.captureDeltaTime = 0; Stage = "done"; _log = null; EditorApplication.isPlaying = false;
+        }
 
         static void Heard(string msg, string stack, LogType t)
         {
@@ -37,20 +66,12 @@ namespace Starlings.EditorTools
             _log.AppendLine("  " + (t == LogType.Log ? "" : t.ToString().ToUpperInvariant() + " ") + (msg.Length > 500 ? msg.Substring(0, 500) : msg) + (at == "" ? "" : "\n      at " + at));
         }
 
-        static void Update()
-        {
-            if (!EditorApplication.isPlaying) return;
-            if (_run == null) { _all ??= Stopwatch.StartNew(); _run = Work().GetEnumerator(); }
-            if (Time.frameCount == _frame) return; _frame = Time.frameCount;
-            try { if (_run.MoveNext()) return; } catch (Exception e) { Debug.Log("SHOT broke: " + e); if (_jobs != null) foreach (var j in _jobs) if (!File.Exists(j.File + ".done")) Finish(j, "  the capture tool broke: " + e); }
-            SessionState.SetBool("tts.shot", false); EditorApplication.update -= Update; Debug.Log("SHOT finished in " + _all.Elapsed.TotalSeconds.ToString("0.0") + " s"); EditorApplication.Exit(0);
-        }
         static void Finish(Job j, string extra = "") { File.WriteAllText(j.File + ".out", j.Log + extra + (extra == "" ? "" : "\n")); File.WriteAllText(j.File + ".done", "ok"); }
 
         static IEnumerable<int> Work()
         {
             _jobs = new List<Job>();
-            foreach (var f in (Environment.GetEnvironmentVariable("TTS_SHOT_JOBS") ?? "").Split(new[] { ':' }, StringSplitOptions.RemoveEmptyEntries))
+            foreach (var f in SessionState.GetString("tts.jobs", "").Split(new[] { ':', '\n' }, StringSplitOptions.RemoveEmptyEntries))
             { var l = File.ReadAllLines(f); if (l.Length == 0) continue; var j = new Job { File = f, Out = l[0].Trim() }; foreach (var s in l.Skip(1)) if (s.Trim() != "") j.Specs.Add(s.Trim()); if (j.Specs.Count == 0) j.Specs.Add("act=marsh"); _jobs.Add(j); }
             float wait = Time.realtimeSinceStartup; Time.captureDeltaTime = 1f / 30f; _log = new StringBuilder(); var boot = _log;
             Director.BootSpec = "shot=1 seed=7 nosave=1 mute=1"; new GameObject("Director").AddComponent<Director>(); yield return 0; var d = Director.I; if (d == null) throw new Exception("the Director did not start");
@@ -93,7 +114,8 @@ namespace Starlings.EditorTools
             Target(d, w, h, hud); d.Restage(a); var g = d.G;
             if (a.Has("x") || a.Has("y")) { int n = Mathf.Max(1, g.Flock.Count); float x = a.Float("x", g.Flock.CenterX), y = a.Float("y", 8); g.Flock.Reset(n, x, y); g.Flock.CenterX = x; g.Flock.CenterY = y; }
             d.Rig.Release(); if (a.Has("cam")) { var v = a.Get("cam", "20,8,20").Split(',').Select(q => float.Parse(q, c)).ToArray(); d.Rig.Hold(new Vector2(v[0], v[1]), v.Length > 2 ? v[2] : 20, 0.01f); }
-            d.Rig.Snap(); d.Script = Path_(d, a.Get("lead", "still"), a.Flag("gather"));
+            d.Rig.Snap(); if (a.Has("falcon")) g.DebugFalcon(); if (a.Has("spawn")) foreach (var k in a.Get("spawn", "").Split(',')) if (Enum.TryParse<ThingKind>(k, true, out var tk)) g.DebugSpawn(tk, d.Rig.ViewHeight * 0.3f, d.Rig.ViewHeight * 0.1f, a.Float("amount", 5));
+            d.Script = Path_(d, a.Get("lead", "still"), a.Flag("gather"));
             float t = Mathf.Max(0.07f, a.Float("t", 4f)); int steps = Mathf.CeilToInt(t * 30f); Time.captureDeltaTime = 1f / 30f;
             for (int i = 0; i < steps; i++) { if (i == 2 && a.Has("cam")) d.Rig.Snap(); yield return 0; if (d.Hud && i == 1) Target(d, w, h, hud); }
             Texture2D pic = null, sheet = null; int cols = Mathf.CeilToInt(Mathf.Sqrt(frames)); if (frames == 12) cols = 4; int rows = (frames + cols - 1) / cols;

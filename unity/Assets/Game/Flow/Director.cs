@@ -36,7 +36,7 @@ namespace Starlings
         public Store Saves { get; private set; }
         public Curtain Curtain { get; private set; }             // the painted transition
         public Args Args { get; private set; } = new Args("");
-        public Autopilot Pilot { get; private set; }
+        public AutoPlayer Pilot { get; private set; }
         public QualityGovernor Governor { get; private set; }
         public bool PointerOverUi;                               // the HUD sets this while the pointer is on a panel or button: no gathering then
         public bool Hidden { get; private set; }                 // tab hidden or app paused
@@ -99,7 +99,7 @@ namespace Starlings
             foreach (var m in Modules) Guard(m, "OnPhase", () => m.OnPhase(_phase, _phase));
             Rig.Snap(); _booted = true;
             if (Args.HasState) ApplyState(Args);
-            if (Args.Has("autoplay")) Pilot = gameObject.AddComponent<Autopilot>();
+            if (Args.Has("autoplay")) Pilot = gameObject.AddComponent<AutoPlayer>();
             if (!Args.Has("shot")) { Curtain.CoverPlain(); Curtain.Reveal(1.6f, 0.15f); }
             WebPage.Watch(gameObject.name); WebPage.Status(this);
         }

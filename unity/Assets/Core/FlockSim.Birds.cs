@@ -2,13 +2,15 @@ using System;
 namespace Starlings.Core
 {
     // Each bird: where it wants to be on the veil, and how its body gets there.
+    [Unity.IL2CPP.CompilerServices.Il2CppSetOption(Unity.IL2CPP.CompilerServices.Option.NullChecks, false), Unity.IL2CPP.CompilerServices.Il2CppSetOption(Unity.IL2CPP.CompilerServices.Option.ArrayBoundsChecks, false)]
     public sealed partial class FlockSim
     {
         const int MaxPulse = 12;
         readonly float[] wvX = new float[MaxPulse], wvY = new float[MaxPulse], wvR = new float[MaxPulse], wvS = new float[MaxPulse]; int waveN;
         readonly float[] rpX = new float[16], rpY = new float[16], rpR = new float[16], rpS = new float[16]; int repN;
         readonly float[] puX = new float[16], puY = new float[16], puRX = new float[16], puRY = new float[16], puAX = new float[16], puAY = new float[16]; int pushN;
-        float settleT, freeT;
+        float settleT, freeT = 9, lastDt; int frame;
+        readonly float[] ux = new float[Max], uy = new float[Max], uz = new float[Max], us = new float[Max];   // how each place on the veil is moving
 
         /// A black wave starts at x,y (falcon near miss). strength 0..1
         public void Startle(float x, float y, float strength)
@@ -29,23 +31,23 @@ namespace Starlings.Core
             float coh = 1f / (float)Math.Pow(Clamp(Tuning.Cohesion, 0.4f, 3f), 0.35);
             float ribbon = Math.Min(1.2f, wRibbon * Tuning.Ribbon), sheet = Math.Min(1.4f, wSheet * Tuning.Sheet), spiral = Math.Min(1f, wSpiral * (0.8f + 0.2f * Tuning.Swirl / 0.35f)), ball = Math.Min(1f, wBall), bloom = wBloom;
             float breathe = 1f + 0.06f * Sin(ph3 * 1.1f);
-            float Ra = R * coh * breathe * (1 - 0.42f * Math.Min(1, ribbon)) * (1 + 0.42f * sheet) * (1 + 0.75f * bloom), Rb = R * asp * coh / breathe * (1 - 0.45f * Math.Min(1, ribbon)) * (1 + 0.5f * sheet) * (1 + 1.1f * bloom);
+            float Ra = R * coh * breathe * 1.12f * (1 - 0.45f * Math.Min(1, ribbon)) * (1 + 0.22f * sheet), Rb = R * 1.18f * asp * coh / breathe * (1 - 0.50f * Math.Min(1, ribbon)) * (1 + 0.95f * sheet);
             float depth = Math.Max(0.5f, Tuning.Depth) * Sat(0.35f + R / 9f);
-            float lagT = Tuning.Lag * (0.62f + 0.085f * R) * (1 + 0.95f * ribbon) * (1 - 0.75f * ball) * (1 - 0.5f * spiral);
-            float thick = 0.10f + 0.25f * few + 0.05f * sheet;
+            float lagT = Tuning.Lag * (0.62f + 0.085f * R) * (1 + 0.95f * ribbon) * (1 - 0.40f * Math.Min(1, sheet)) * (1 - 0.75f * ball) * (1 - 0.5f * spiral);
+            float thick = Lerp(0.13f, 0.085f, size) + 0.22f * few + 0.03f * sheet;
             // heading in the frame of the body axis
             float ha = hvX * axC + hvY * axS, hb = -hvX * axS + hvY * axC;
-            float tear = 0.50f * ha, twist = Lerp(1.25f, 2.1f, size) * (1 - 0.75f * sheet) * (1 - 0.7f * bloom) * (1 - few), tilt0 = 0.75f * Sin(ph0) + 0.35f * Sin(ph0 * 0.37f + 1f), sBend = (0.22f + 0.12f * sheet) * (1 - few);
-            tilt0 *= (1 - 0.55f * sheet) * (1 - 0.6f * bloom) * (1 - 0.8f * few);
-            float fold1 = (0.17f + 0.05f * sheet) * (1 - few) * (1 - 0.5f * bloom), fold2 = 0.055f * (1 - few), hole = 0.45f * bloom;
+            float tear = 0.50f * ha, twist = Lerp(1.25f, 2.0f, size) * (1 - 0.6f * sheet) * (1 + 0.55f * ribbon) * (1 - few), tilt0 = 0.75f * Sin(ph0) + 0.35f * Sin(ph0 * 0.37f + 1f), sBend = (0.24f + 0.05f * sheet + 0.25f * ribbon) * (1 - few);
+            tilt0 *= (1 - 0.5f * sheet) * (1 - 0.8f * few);
+            float fold1 = (0.235f + 0.05f * sheet) * (1 - few), fold2 = 0.06f * (1 - few);
             // idle loops for a handful of birds: round and round in depth, seen from the side
-            float loop = few * still * (1 - ball * 0.6f), loopR = Lerp(1.25f, 0.8f, Sat(n / 40f)), loopT = time * 2.35f;
+            float loop = few * still * (1 - ball * 0.6f), loopR = Lerp(1.0f, 0.8f, Sat(n / 40f)), loopT = time * 2.35f;
             float spacing = R * Sqrt(3.14159f * asp / Math.Max(n, 1)), wob = Math.Min(0.5f, spacing * 0.5f) * (0.6f + 0.6f * few);
             // ball
-            float ballR = R * Lerp(0.52f, 0.36f, size) / (float)Math.Pow(Clamp(Tuning.Ball, 0.5f, 3f), 0.3), rollC = Sin(ph0 * 2.3f + 1.5707963f), rollS = Sin(ph0 * 2.3f), roll2C = Sin(ph1 * 1.7f + 1.5707963f), roll2S = Sin(ph1 * 1.7f), ballZ = Math.Min(ballR, depth * 1.3f);
+            float ballR = R * (Lerp(0.60f, 0.50f, size) + 0.2f * few) / (float)Math.Pow(Clamp(Tuning.Ball, 0.5f, 3f), 0.3), rollC = Sin(ph0 * 2.3f + 1.5707963f), rollS = Sin(ph0 * 2.3f), roll2C = Sin(ph1 * 1.7f + 1.5707963f), roll2S = Sin(ph1 * 1.7f), ballZ = Math.Min(ballR, depth * 1.3f);
             // wheel
+            float fuzzy = Lerp(0.95f, 0.86f, Sat(n / 8000f)), armW = Lerp(0.72f, 1f, Sat(n / 6000f)), armB = n < 400 ? 0.74f : 0.6f;
             float whOut = Math.Max(orbR * 1.05f, R * 1.02f), whIn = Math.Min(orbR * 0.35f, R * 0.2f), wind = 5.6f + 1.8f * size, cxw = Lerp(orbX, ax, 0.12f), cyw = Lerp(orbY, ay, 0.12f);
-            float bend = Math.Min(1f, Draw ? 0.8f : 1f);
             // body
             float wIn = Lerp(7.2f, 4.6f, Sqrt(size)) * (1 + 0.35f * ball), wOut = wIn * Lerp(0.8f, 0.58f, size), zIn = 0.85f, zOut = 0.5f;
             float vLim = vMax * 1.75f + 4f, aLim = aMax * 3.2f, ff = 0.86f, idt = 1f / dt;
@@ -53,16 +55,20 @@ namespace Starlings.Core
             float edge = 1.0f + 0.22f * R, floor0 = by0 + 0.05f;
             float gustA = (0.9f + 0.10f * R) * (1 - 0.5f * few), g1 = time * 0.9f, g2 = time * 0.71f + 2f, gk = 5.2f / Math.Max(R, 2.5f);
             // the wave fronts
-            float ws = Math.Max(4f, Tuning.WaveSpeed), band = Math.Max(0.9f, Math.Min(3.2f, 0.16f * R + 0.5f));
+            float ws = Math.Max(4f, Tuning.WaveSpeed), band = Math.Max(0.9f, Math.Min(4.6f, 0.19f * R + 0.5f));
             for (int k = 0; k < waveN; k++) { wvR[k] += ws * dt; wvX[k] += MeanVX * dt; wvY[k] += MeanVY * dt; if (wvR[k] > R * 5 + 12) { waveN--; wvX[k] = wvX[waveN]; wvY[k] = wvY[waveN]; wvR[k] = wvR[waveN]; wvS[k] = wvS[waveN]; k--; } }
             // landing
             bool settling = Settle > 0.001f; float landScale = Lerp(0.25f, 1f, Sat((float)Math.Log10(Math.Max(1, n)) / 3.4f)), landTime = Math.Max(0.5f, SettleSeconds) * landScale;
-            if (settling) { settleT += dt; freeT = 0; } else { settleT = 0; freeT += dt; }
-            int perches = PerchX != null && PerchY != null ? Math.Min(PerchX.Length, PerchY.Length) : 0; int landed = 0;
+            if (settling) { if (settleT <= 0) PlanLanding(n); settleT += dt; freeT = 0; } else { settleT = 0; freeT += dt; }
+            int landed = 0; float[] PerchX = this.PerchX, PerchY = this.PerchY, PerchZ = this.PerchZ; if (PerchX == null || PerchY == null || PerchX.Length == 0 || PerchY.Length == 0) { PerchX = anyX; PerchY = anyY; PerchZ = null; } int perches = Math.Min(PerchX.Length, PerchY.Length);
             // drawing
-            float inkMax = Math.Max(6f, Math.Min((PN - 8) * PD, Math.Min(n / 34f, 230f))), inkL = strokeN * PD; bool draw = Draw && strokeN > 1;
-            bool kick = bloomKick; bloomKick = false; bool direct = n <= 260;
+            float inkMax = Math.Max(6f, Math.Min((PN - 8) * PD, Math.Min(n / 34f, 200f))), inkW = DrawWidth * (0.8f + 0.055f * R), inkL = strokeN * PD; bool draw = Draw && strokeN > 1;
+            bool kick = bloomKick; bloomKick = false; if (kick) BloomFrom(n);
+            float bw = bloomT < 6 ? Smooth(0.10f, 0.50f, bloom) : 0, bR = R * (1.02f + 0.36f * bloom), bA = bloomPetals == 5 ? spinSign * 1.1f * (1 - (float)Math.Exp(-bloomT * 1.1f)) : 0.25f * bloomT, bRC = Sin(bA + 1.5707963f), bRS = Sin(bA);
+            bool direct = n <= 260;
             float fx0 = FieldX0, fy0 = FieldY0, fsx = FieldCols / FieldW, fsy = FieldRows / FieldH;
+
+            bool lite = n > 1000 && dt < 0.03f && !settling && !Draw && freeT > 3f; frame++; float fdt = lite && lastDt > 0 ? 1f / (dt + lastDt) : idt; lastDt = lite ? dt : 0;
 
             for (int i = 0; i < n; i++)
             {
@@ -73,20 +79,24 @@ namespace Starlings.Core
                     st[i] = 0; loose[i] = 0.9f; tx[i] = float.NaN; VY[i] = 5f + 4f * h2[i]; VX[i] = (h0[i] - 0.5f) * 8f; Glide[i] = 0;
                 }
                 float x = X[i], y = Y[i], z = Z[i], vx = VX[i], vy = VY[i], vz = VZ[i], r0 = h0[i], r1 = h1[i], r2 = h2[i], g = gx[i];
-                float rr = rx[i] / n, rho = rr < 1 ? (float)Math.Sqrt(rr) : 1f;
-                float TX, TY, TZ, wn, zt; float lo = loose[i];
+                float rho = rhoA[i], rr = rho * rho;
+                float TX, TY, TZ, wn, zt, uvx, uvy, uvz; float lo = loose[i];
+                if (lite && ((i ^ frame) & 1) != 0 && !float.IsNaN(tx[i]))
+                {   // every other bird, every other step: carry on as before
+                    uvx = ux[i]; uvy = uy[i]; uvz = uz[i]; TX = tx[i] + uvx * dt; TY = ty[i] + uvy * dt; TZ = tz[i] + uvz * dt; float s = us[i]; wn = wIn + (wOut - wIn) * s; zt = zIn + (zOut - zIn) * s; goto body;
+                }
+                {
 
                 // --- its place on the veil ---
-                float th = i * 2.3999632f + circ * (1.3f - 0.55f * rho); int ti = (int)(th * SK) & (SN - 1);
+                float th = ang[i] + circ * (1.3f - 0.55f * rho); int ti = (int)(th * SK) & (SN - 1);
                 float ca = rho * sinT[(ti + SN / 4) & (SN - 1)], cb = rho * sinT[ti];
-                float s = 0.5f - 0.5f * (ca * ha + cb * hb) + 0.22f * (rr - 0.5f) + 0.05f * g; if (s < 0) s = 0; float D = lagT * s;
+                float s = 0.5f - 0.5f * (ca * ha + cb * hb) + 0.20f * (rr - 0.4f) + 0.05f * g; if (s < 0) s = 0; else if (s > 1.35f) s = 1.35f; float D = lagT * s;
                 float fi = (D + hAcc) * 60f; int k0 = (int)fi; if (k0 > HN - 3) k0 = HN - 3; float fr = fi - k0; int i0 = (hHead - k0) & (HN - 1), i1 = (i0 - 1) & (HN - 1);
                 float bx = hx[i0] + (hx[i1] - hx[i0]) * fr, by = hy[i0] + (hy[i1] - hy[i0]) * fr, cx = hcx[i0], cy = hcy[i0];
-                if (bloom > 0.01f) { float k = 1 + hole * (1 - rho) / (rho + 0.25f); ca *= k; cb *= k; if (bloomPetals > 0) { float pt = 1 + 0.42f * bloom * Sin(bloomPetals * (i * 2.3999632f) + ph1); ca *= pt; cb *= pt; } }
-                float a = ca + fold1 * Sin(3.3f * ca + 1.7f * cb - ph1 * 1.3f) + fold2 * Sin(8.1f * ca - 3.3f * cb + ph3 * 1.4f);
+                float inner = 1 - 0.8f * rr; if (inner < 0) inner = 0; float a = ca * (1 + 0.24f * ca * ca) + inner * (fold1 * Sin(3.3f * ca + 1.7f * cb - ph1 * 1.3f) + fold2 * Sin(8.1f * ca - 3.3f * cb + ph3 * 1.4f));
                 float phi = tilt0 + twist * (a + 0.25f * cb) + 0.6f * ph2; int pi = (int)(phi * SK + 409600f) & (SN - 1); float cph = sinT[(pi + SN / 4) & (SN - 1)], sph = sinT[pi];
-                float flat = few + (1 - few) * 0.0f; if (flat > 0) { cph = cph + (1 - cph) * flat; sph *= 1 - flat; }
-                float b = cb * (1 + tear * a) * cph + thick * g * (1 - 0.6f * rho * rho) + sBend * Sin(2.3f * a - ph1 * 0.9f);
+                if (few > 0) { cph += (1 - cph) * few; sph *= 1 - few; }
+                float b = cb * (1 + tear * a) * cph + thick * g * (1 - 0.35f * rr) + sBend * Sin(2.3f * a - ph1 * 0.9f);
                 float la = Ra * a, lb = Rb * b;
                 TX = bx + cx * la - cy * lb; TY = by + cy * la + cx * lb; TZ = depth * (cb * sph + 0.22f * (r2 - 0.5f));
 
@@ -98,17 +108,22 @@ namespace Starlings.Core
                 if (wob > 0.005f) { TX += wob * Sin(time * (1.1f + r0) + r1 * 40f); TY += wob * Sin(time * (1.3f + r1) + r2 * 40f); }
                 if (spiral > 0.01f)
                 {   // two unequal arms, wound tighter towards the middle
-                    float q = (i * 0.61803399f + r0 * 0.02f); q -= (int)q; float qs = Sqrt(q); bool second = r1 > 0.6f;
-                    float rad = whIn + (whOut * (second ? 0.86f : 1.08f) - whIn) * qs + R * (0.055f + 0.05f * qs) * g; float ang = spinPhase - spinSign * wind * qs * (second ? 0.9f : 1f) + (second ? 3.3f : 0) + 0.16f * (r2 - 0.5f) + 0.6f * circ * spinSign * 0;
-                    int ai = (int)(ang * SK + 4096000f) & (SN - 1); float wc = sinT[(ai + SN / 4) & (SN - 1)], wsn = sinT[ai]; float sx1 = cxw + rad * wc, sy1 = cyw + rad * 0.86f * wsn + 0.12f * rad * wc, sz1 = depth * (0.55f * wsn * qs + 0.3f * (r2 - 0.5f));
+                    float qs = Sqrt(0.02f + 0.98f * r0); bool second = r1 > armB; float fuzz = r1 * 10f; fuzz -= (int)fuzz; fuzz = fuzz > fuzzy ? 1f : 0f;
+                    float rad = whIn + (whOut * (second ? 0.86f : 1.08f) - whIn) * qs + R * armW * (0.05f + 0.05f * qs + 0.025f * Sin(qs * 11f + ph3 + (second ? 2 : 0))) * g * (1 + 0.45f * Math.Abs(g)); float ang1 = spinPhase - spinSign * wind * qs * (second ? 0.9f : 1f) + (second ? 3.3f : 0) + (r2 - 0.5f) * (0.22f + 3.0f * fuzz);
+                    int ai = (int)(ang1 * SK + 4096000f) & (SN - 1); float wc = sinT[(ai + SN / 4) & (SN - 1)], wsn = sinT[ai]; float sx1 = cxw + rad * wc, sy1 = cyw + rad * 0.86f * wsn + 0.12f * rad * wc, sz1 = depth * (0.55f * wsn * qs + 0.3f * (r2 - 0.5f));
                     TX += (sx1 - TX) * spiral; TY += (sy1 - TY) * spiral; TZ += (sz1 - TZ) * spiral;
                 }
                 if (ball > 0.01f)
                 {   // a rolling ball: most birds near the skin, streaming round it
-                    float q = r1 * r1; q = 1 - q * 0.75f; float zz = Sqrt(Math.Max(0, 1 - rr)) * ((i & 1) == 0 ? 1 : -1); float bx1 = th0c(i, ref zz, rho, rollC, rollS, out float by1);
-                    float by2 = by1 * roll2C - zz * roll2S, bz2 = by1 * roll2S + zz * roll2C; float lump = 1 + 0.13f * Sin(3f * bx1 + 2f * by2 + ph3 * 2f) + 0.05f * g;
+                    float q = r1 * r1; q = 1 - q * 0.62f; float zz = 2 * r0 - 1; float bx1 = th0c(i, ref zz, Sqrt(1 - zz * zz), rollC, rollS, out float by1);
+                    float by2 = by1 * roll2C - zz * roll2S, bz2 = by1 * roll2S + zz * roll2C; float lump = 1 + 0.10f * Sin(3f * bx1 + 2f * by2 + ph3 * 2f) + 0.10f * Sin(7f * bz2 + 5f * bx1 - ph3 * 3f) * q + 0.05f * g * (1 + Math.Abs(g));
                     float brx = ballR * q * lump; float sx1 = ax + brx * bx1 - avx * 0.05f, sy1 = ay + brx * 0.9f * by2 - avy * 0.05f, sz1 = ballZ * q * bz2;
                     TX += (sx1 - TX) * ball; TY += (sy1 - TY) * ball; TZ += (sz1 - TZ) * ball;
+                }
+                if (bw > 0.001f)
+                {   // letting go: every bird keeps its bearing and the whole flock opens outwards, in petals
+                    float rad = bR * (0.12f + bD[i]) * (1 + 0.24f * bP[i] * bD[i]) * (0.86f + 0.28f * r2), bc1 = bC[i] * bRC - bS[i] * bRS, bs1 = bC[i] * bRS + bS[i] * bRC;
+                    float sx1 = ax + rad * bc1, sy1 = ay + rad * 0.80f * bs1, sz1 = depth * (0.9f * bD[i] - 0.5f + 0.4f * (r1 - 0.5f)); TX += (sx1 - TX) * bw; TY += (sy1 - TY) * bw; TZ += (sz1 - TZ) * bw;
                 }
                 wn = wIn + (wOut - wIn) * s; zt = zIn + (zOut - zIn) * s;
 
@@ -120,7 +135,7 @@ namespace Starlings.Core
                         int pk = (int)(arc / PD) & (PN - 1); float age = time - pT[pk]; float w = 1 - Smooth(DrawHold * 0.72f, DrawHold * 1.25f, age + 2f * r1);
                         if (w > 0.001f)
                         {
-                            float wide = DrawWidth * (1 + 0.10f * age) * g * 0.75f, alo = (r2 - 0.5f) * PD * 3 + 0.22f * Sin(time * 0.9f + r0 * 50f) * (0.4f + 0.2f * age), sag = age * age * 0.012f;
+                            float wide = inkW * (1 + 0.10f * age) * g * (0.62f + 0.25f * Math.Abs(g)), alo = (r2 - 0.5f) * PD * 3 + 0.22f * Sin(time * 0.9f + r0 * 50f) * (0.4f + 0.2f * age), sag = age * age * 0.012f;
                             float sx1 = pX[pk] + pNX[pk] * wide + pNY[pk] * alo + age * 0.10f, sy1 = pY[pk] + pNY[pk] * wide - pNX[pk] * alo + 0.05f * age * Sin(pX[pk] * 0.35f + time * 0.6f) + sag * 0.3f;
                             TX += (sx1 - TX) * w; TY += (sy1 - TY) * w; TZ += ((r1 - 0.5f) * 1.2f - TZ) * w; wn += (6.5f - wn) * w; zt += (0.95f - zt) * w; lo *= 1 - w;
                         }
@@ -135,13 +150,15 @@ namespace Starlings.Core
                 // --- going home ---
                 if (settling)
                 {
-                    int grp = (int)(r2 * 14f); float order = 0.10f + 0.62f * (((grp * 5) % 14) / 14f) + 0.28f * r0; if (n < 14) order = (i + 0.5f) / n;
-                    if (st[i] == 0 && settleT > order * landTime * 0.82f && order <= Settle + 0.001f) { st[i] = 1; sx[i] = x; sy[i] = y; sz[i] = z; sT[i] = settleT; int p = perches > 0 ? i % perches : 0; float dx = perches > 0 ? PerchX[p] - x : 0, dy = perches > 0 ? PerchY[p] - y : 0; sD[i] = 0.9f + Sqrt(dx * dx + dy * dy) / (vMax * 0.85f) + 0.5f * r1; }
+                    int grp = (int)(r2 * ropes); float order = landO[i];
+                    if (st[i] == 0 && settleT > order * landTime * 0.66f && order <= Settle + 0.001f) { st[i] = 1; sx[i] = x; sy[i] = y; sz[i] = z; sT[i] = settleT; int p = perches > 0 ? i % perches : 0; float dx = perches > 0 ? PerchX[p] - x : 0, dy = perches > 0 ? PerchY[p] - y : 0; sD[i] = 1.0f + Sqrt(dx * dx + dy * dy) / (vMax * 0.8f) + 0.35f * r1; }
                     if (st[i] == 1 && perches > 0)
                     {
                         int p = i % perches; float hxx = PerchX[p], hyy = PerchY[p], hzz = PerchZ != null && p < PerchZ.Length ? PerchZ[p] : 0; float u = (settleT - sT[i]) / sD[i], e = u >= 1 ? 1 : u * u * (3 - 2 * u) * 0.4f + u * 0.6f;
-                        float gl = (grp - 6.5f) / 6.5f, mxx = hxx + (sx[i] - hxx) * 0.42f + 1.2f * gl, myy = Math.Max(hyy, sy[i]) + 1.2f + R * (0.10f + 0.12f * gl) - 0.25f * (sy[i] - hyy) , m = 1 - e;
-                        TX = m * m * sx[i] + 2 * m * e * mxx + e * e * hxx; TY = m * m * sy[i] + 2 * m * e * myy + e * e * hyy + 0.5f * (1 - e) * Sin(time * 2 + grp) * Sat(u * 3); TZ = m * m * sz[i] + 2 * m * e * (gl * 2f) + e * e * hzz;
+                        // a rope of birds: out of the flock through a shared point, round over the tree, down to a branch
+                        float gl = ropes > 1 ? 2f * grp / (ropes - 1) - 1 : 0, sway = Sin(time * 1.7f + grp * 2.1f), m = 1 - e, k0w = m * m * m, w1 = 3 * m * m * e, w2 = 3 * m * e * e, w3 = e * e * e, jx = 0.35f * g, jy = 0.35f * (r1 - 0.5f) * 2;
+                        float c1x = treeX + (homeX - treeX) * (0.52f + 0.1f * gl) + jx, c1y = treeY + (homeY - treeY) * 0.62f + treeR * (0.5f + 0.9f * gl) + 0.5f * sway + jy, c2x = treeX + (hxx - treeX) * 0.55f + treeR * 0.7f * gl + jx, c2y = Math.Max(hyy, treeY) + treeR * (0.75f + 0.25f * gl) + jy;
+                        TX = k0w * sx[i] + w1 * c1x + w2 * c2x + w3 * hxx; TY = k0w * sy[i] + w1 * c1y + w2 * c2y + w3 * hyy; TZ = k0w * sz[i] + (w1 + w2) * (gl * 2f + 0.5f * g) + w3 * hzz;
                         wn = 5f + 4f * e; zt = 0.95f; lo = 0; float dx = hxx - x, dy = hyy - y, d2 = dx * dx + dy * dy;
                         if (u > 1.0f && (d2 < 0.10f || u > 1.35f))
                         {
@@ -152,11 +169,13 @@ namespace Starlings.Core
                 }
                 else if (st[i] == 1) { st[i] = 0; }
 
-                // --- the spring, with weight ---
-                float ox = tx[i], uvx, uvy, uvz;
-                if (ox == ox) { uvx = (TX - ox) * idt; uvy = (TY - ty[i]) * idt; uvz = (TZ - tz[i]) * idt; float ul = uvx * uvx + uvy * uvy + uvz * uvz, um = vMax * 1.35f; if (ul > um * um) { ul = um / Sqrt(ul); uvx *= ul; uvy *= ul; uvz *= ul; } }
+                float ox = tx[i];
+                if (ox == ox) { uvx = (TX - ox) * fdt; uvy = (TY - ty[i]) * fdt; uvz = (TZ - tz[i]) * fdt; float ul = uvx * uvx + uvy * uvy + uvz * uvz, um = vMax * 1.35f; if (ul > um * um) { ul = um / Sqrt(ul); uvx *= ul; uvy *= ul; uvz *= ul; } }
                 else { uvx = vx; uvy = vy; uvz = vz; }
-                tx[i] = TX; ty[i] = TY; tz[i] = TZ;
+                tx[i] = TX; ty[i] = TY; tz[i] = TZ; ux[i] = uvx; uy[i] = uvy; uz[i] = uvz; us[i] = s;
+                }
+                body:
+                // --- the spring, with weight ---
                 if (lo > 0.001f) { wn *= 1 - 0.72f * lo; lo -= dt * 0.8f * (0.4f + lo); if (lo < 0) lo = 0; }
                 float k2 = wn * wn, c2 = 2 * zt * wn; float fx = k2 * (TX - x) + c2 * ff * uvx, fy = k2 * (TY - y) + c2 * ff * uvy, fz = k2 * (TZ - z) + c2 * ff * uvz;
 
@@ -185,15 +204,15 @@ namespace Starlings.Core
                 if (refr[i] > 0) refr[i] -= dt;
                 for (int k = 0; k < waveN; k++)
                 {
-                    float dx = x - wvX[k], dy = y - wvY[k], d2 = dx * dx + dy * dy, front = wvR[k]; if (d2 > front * front * 1.4f) continue; float d = Sqrt(d2) + 1e-3f, bent = d * (1 + 0.10f * Sin(dx * 3.1f / (d + 0.5f) + dy * 4.3f / (d + 0.5f) + k)) + 0.3f * g * band;
+                    float dx = x - wvX[k], dy = y - wvY[k], d2 = dx * dx + dy * dy, front = wvR[k]; if (d2 > front * front * 1.4f) continue; float d = Sqrt(d2) + 1e-3f, bent = d * (1 + 0.12f * Sin(dx * 3.1f / (d + 0.5f) + dy * 4.3f / (d + 0.5f) + k)) + 0.3f * g * band;
                     if (front < bent || front - bent > band + ws * dt || refr[i] > 0) continue;
-                    float p = wvS[k] * (1 - 0.35f * Sat(d / (R * 3 + 6))); refr[i] = 0.75f; hit[i] = p; vx -= dx / d * p * (2.2f + 0.16f * R); vy -= dy / d * p * (2.2f + 0.16f * R); vz += (r1 - 0.5f) * 6 * p;
+                    float p = wvS[k] * (1 - 0.35f * Sat(d / (R * 3 + 6))); refr[i] = 0.75f; hit[i] = p; { float push = p * Math.Min(ws * 0.5f, 2.6f + 0.44f * R) / d; vx += dx * push; vy += dy * push; } vz += (r1 - 0.5f) * 6 * p;
                 }
-                if (hit[i] > 0.01f) { sh += (Math.Min(1f, hit[i] * 1.15f) - sh) * Math.Min(1f, dt * 26f); hit[i] -= dt * 6.5f; if (hit[i] < 0) hit[i] = 0; } else sh -= sh * Math.Min(1f, dt * 5.5f);
+                if (hit[i] > 0.01f) { sh += (Math.Min(1f, hit[i] * 1.15f) - sh) * Math.Min(1f, dt * 26f); hit[i] -= dt * 6.5f; if (hit[i] < 0) hit[i] = 0; } else sh -= sh * Math.Min(1f, dt * 4.6f);
                 Shade[i] = sh;
                 if (kick && st[i] == 0)
                 {
-                    float dx = x - CenterX, dy = y - CenterY, d = Sqrt(dx * dx + dy * dy) + 0.2f, p = bloomPower * (5f + 0.62f * R) * (0.55f + 0.9f * r1); vx += dx / d * p; vy += dy / d * p; lo = Math.Max(lo, 0.55f);
+                    float p = bloomPower * (4f + 0.7f * R) * (0.4f + 0.8f * bD[i]) * (1 + 0.3f * bP[i]); vx += bC[i] * p; vy += bS[i] * p; lo = Math.Max(lo, 0.35f);
                 }
                 loose[i] = lo;
 
@@ -215,11 +234,28 @@ namespace Starlings.Core
             Landed = landed;
         }
 
+        readonly float[] bC = new float[Max], bS = new float[Max], bD = new float[Max], bP = new float[Max];
+        // Remember how the flock lies at the moment it is let go, so it opens from there.
+        void BloomFrom(int n)
+        {
+            float cx = CenterX, cy = CenterY, inv = 1 / (1.55f * Math.Max(0.35f, Sqrt(inertia)));
+            for (int i = 0; i < n; i++) { float dx = X[i] - cx, dy = Y[i] - cy, d = Sqrt(dx * dx + dy * dy); if (d < 0.05f) { dx = Sin(h0[i] * 6.28f); dy = Sin(h0[i] * 6.28f + 1.57f); d = 1; bD[i] = 0; } else bD[i] = Math.Min(1.15f, d * inv); bC[i] = dx / d; bS[i] = dy / d; if (n > 24) { float an = (float)Math.Atan2(dy, dx); bP[i] = 0.55f * Sin(bloomPetals * an + ph1) + 0.45f * Sin((bloomPetals - 2) * an + ph2 * 3) + 0.25f * Sin(9 * an - ph3); } else bP[i] = 0; }
+        }
         readonly float[] hit = new float[Max];
+        readonly float[] anyX = new float[512], anyY = new float[512];   // somewhere to land when nobody has said where
+        readonly float[] landO = new float[Max]; float treeX, treeY, treeR = 3, homeX, homeY; int ropes = 1;
+        // Who leaves first: the side of the flock nearest the tree, then the rest, like a thread pulled from a jumper.
+        void PlanLanding(int n)
+        {
+            homeX = CenterX; homeY = CenterY; ropes = n < 20 ? 1 : n < 300 ? 3 : n < 3000 ? 6 : 10; float[] PerchX = this.PerchX, PerchY = this.PerchY; if (PerchX == null || PerchY == null || PerchX.Length == 0 || PerchY.Length == 0) { for (int i = 0; i < anyX.Length; i++) { anyX[i] = homeX + (h0[i] - 0.5f) * 9; anyY[i] = by0 + 2 + 5 * h1[i]; } PerchX = anyX; PerchY = anyY; } int m = Math.Min(PerchX.Length, PerchY.Length);
+            float x = 0, y = 0; int c = Math.Min(m, n); for (int i = 0; i < c; i++) { x += PerchX[i]; y += PerchY[i]; } treeX = x / c; treeY = y / c; float r = 0; for (int i = 0; i < c; i++) r += Math.Abs(PerchX[i] - treeX) + Math.Abs(PerchY[i] - treeY); treeR = Math.Max(1.2f, 1.1f * r / c);
+            float dx = treeX - homeX, dy = treeY - homeY, d = Sqrt(dx * dx + dy * dy) + 0.01f; dx /= d; dy /= d; float s = Sqrt(inertia) + 0.1f;
+            for (int i = 0; i < n; i++) { float near = Sat(0.5f - 0.32f * ((X[i] - homeX) * dx + (Y[i] - homeY) * dy) / s); landO[i] = n < 14 ? (i + 0.3f) / n : Sat(0.70f * near + 0.18f * h0[i] + 0.12f * ((int)(h2[i] * ropes) * 7 % ropes) / Math.Max(1, ropes)); }
+        }
         // a point on a turning ball: x returned, y out, z in and out
         float th0c(int i, ref float zz, float rho, float c, float s, out float y)
         {
-            int ti = (int)((i * 2.3999632f + circ * 1.6f) * SK) & (SN - 1); float a = rho * sinT[(ti + SN / 4) & (SN - 1)]; y = rho * sinT[ti]; float x = a * c + zz * s; zz = -a * s + zz * c; return x;
+            float th = ang[i] + circ * 1.6f; th += 0.42f * Sin(2 * th + 2.6f * zz + ph1 * 1.5f) + 0.10f * Sin(5 * th - 4f * zz + ph3); int ti = (int)(th * SK) & (SN - 1); float a = rho * sinT[(ti + SN / 4) & (SN - 1)]; y = rho * sinT[ti]; float x = a * c + zz * s; zz = -a * s + zz * c; return x;
         }
     }
 }

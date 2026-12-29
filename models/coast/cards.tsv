@@ -1,0 +1,13 @@
+# name film card x0 y0 x1 y1 size options
+cliff_a	coastland	0	-25	-0.9	25	25.5	2048	--stroke 1.1
+cliff_b	coastland	1	-23	-0.9	23	19.5	2048	--stroke 1.1
+stack	coastland	2	-15	-0.9	15	25.5	1536	--stroke 1.0
+cloud_wall	coastland	3	-37	-5	37	35	1536	--stroke 2.2 --ragged 0.4
+cloud_tower	coastland	4	-28	-5	28	30	1280	--stroke 2.2 --ragged 0.4
+cloud_roll	coastland	5	-38	-5	38	14	1280	--stroke 2.2 --ragged 0.4
+wave_a	coastland	6	-8	-0.28	8	1.9	1024	--stroke 0.8
+wave_b	coastland	7	-8	-0.28	8	1.9	1024	--stroke 0.8
+ledge	coastland	8	-9.4	-0.55	9.4	4.2	1280	--stroke 0.9
+head_a	coastland	9	-42	-0.8	42	15.5	1024	--stroke 1.6
+head_b	coastland	10	-42	-0.8	42	13	1024	--stroke 1.6
+head_c	coastland	11	-42	-0.8	42	9	1024	--stroke 1.6

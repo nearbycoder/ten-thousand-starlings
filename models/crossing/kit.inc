@@ -41,7 +41,10 @@ priv const REDLAMP: u64 = 24
 priv const NET: u64 = 25
 priv const HIDE: u64 = 26
 priv const REED: u64 = 27
-priv const NMAT: u64 = 28
+priv const CLIFF: u64 = 28
+priv const OLIVE: u64 = 29
+priv const LIME: u64 = 30
+priv const NMAT: u64 = 31
 
 @derive(Copy)
 priv struct Pig { r: f32, g: f32, b: f32, rough: f32, metal: f32, emit: f32, trans: f32, vary: f32, freq: f32 }
@@ -49,14 +52,14 @@ priv fn pg(r: f32, g: f32, b: f32, rough: f32, metal: f32, emit: f32, trans: f32
     Pig { r, g, b, rough, metal, emit, trans, vary, freq }
 }
 priv fn pig(i: u64) -> Pig {
-    let t: [Pig; 28] = [
+    let t: [Pig; 31] = [
         pg(0.030, 0.036, 0.050, 0.42, 0.0, 0.0, 0.0, 0.55, 0.45)
         pg(0.200, 0.036, 0.026, 0.62, 0.0, 0.0, 0.0, 0.60, 0.70)
         pg(0.620, 0.610, 0.570, 0.46, 0.0, 0.0, 0.0, 0.22, 0.50)
         pg(0.560, 0.420, 0.230, 0.50, 0.0, 0.0, 0.0, 0.25, 0.50)
         pg(0.480, 0.075, 0.035, 0.44, 0.0, 0.0, 0.0, 0.30, 0.60)
-        pg(0.950, 0.620, 0.240, 0.30, 0.0, 1.0, 0.0, 0.18, 0.80)
-        pg(0.560, 0.330, 0.120, 0.30, 0.0, 0.42, 0.0, 0.30, 0.90)
+        pg(1.000, 0.560, 0.170, 0.30, 0.0, 1.0, 0.0, 0.18, 0.80)
+        pg(0.620, 0.290, 0.085, 0.30, 0.0, 0.42, 0.0, 0.30, 0.90)
         pg(0.030, 0.050, 0.070, 0.12, 0.0, 0.0, 0.0, 0.25, 0.50)
         pg(0.230, 0.125, 0.060, 0.66, 0.0, 0.0, 0.0, 0.45, 1.60)
         pg(0.250, 0.190, 0.110, 0.88, 0.0, 0.0, 0.15, 0.30, 3.00)
@@ -78,6 +81,9 @@ priv fn pig(i: u64) -> Pig {
         pg(0.060, 0.150, 0.130, 0.92, 0.0, 0.0, 0.45, 0.45, 1.40)
         pg(0.050, 0.060, 0.075, 0.30, 0.0, 0.0, 0.0, 0.50, 0.50)
         pg(0.330, 0.250, 0.090, 0.80, 0.0, 0.0, 0.65, 0.45, 1.20)
+        pg(0.560, 0.330, 0.180, 0.92, 0.0, 0.0, 0.0, 0.75, 0.12)
+        pg(0.110, 0.135, 0.050, 0.76, 0.0, 0.0, 0.45, 0.70, 0.70)
+        pg(0.740, 0.650, 0.520, 0.88, 0.0, 0.0, 0.0, 0.34, 0.45)
     ]
     t[i]
 }
@@ -117,8 +123,8 @@ priv fn Kit.ringz(mut k: Kit, m: u64, x: f32, y: f32, z: f32, major: f32, minor:
     k.meshes[m].push_mesh(bloodshot.mesh_torus(major, minor, 28, 8), bloodshot.Transform3D.at(v(x, y, z)).pitch(std.f32.PI * 0.5))
 }
 priv fn Kit.port(mut k: Kit, lit: bool, x: f32, y: f32, z: f32, r: f32) {
-    k.dot(if lit { LIT } else { GLASS }, x, y, z + 0.02, r, 0.2)
-    k.ringz(BRASS, x, y, z + 0.03, r, r * 0.18)
+    k.dot(if lit { LIT } else { GLASS }, x, y, z + 0.16, r, 0.6)
+    k.ringz(BRASS, x, y, z + 0.17, r, r * 0.18)
 }
 /// Window with frame and one mullion.
 priv fn Kit.win(mut k: Kit, m: u64, frame: u64, x: f32, y: f32, z: f32, w: f32, h: f32) {
@@ -302,11 +308,58 @@ priv fn Kit.lifeboat(mut k: Kit, x: f32, y: f32, z: f32, len: f32) {
         k.bb(IRON, x + dx - 0.09, y + 1.75, z - 0.05, x + dx + 0.09, y + 2.05, z + 0.15, 0.03)
     }
 }
-/// Cowl ventilator with a red mouth.
+/// Cowl ventilator, its red mouth turned towards the wind and a little to us.
 priv fn Kit.cowl(mut k: Kit, x: f32, y: f32, z: f32, r: f32, h: f32, dir: f32) {
-    k.meshes[CREAM].sweep([
-        bloodshot.section3d(v(x, y, z), r, r), bloodshot.section3d(v(x, y + h * 0.62, z), r, r)
-        bloodshot.section3d(v(x + dir * r * 0.4, y + h * 0.88, z), r * 1.15, r * 1.15), bloodshot.section3d(v(x + dir * r * 1.7, y + h, z + 0.05), r * 1.75, r * 1.75)
-    ], v(0.0, 0.0, 1.0), 16, 6)
-    k.tb(RED, v(x + dir * r * 1.6, y + h, z + 0.05), v(x + dir * r * 1.78, y + h + 0.02, z + 0.05), r * 1.55, r * 1.6)
+    k.tb(CREAM, v(x, y, z), v(x, y + h * 0.72, z), r, r * 0.95)
+    k.meshes[CREAM].push_mesh(bloodshot.Mesh3D.icosphere(r * 1.55, 4u32), bloodshot.Transform3D.at(v(x, y + h * 0.80, z)))
+    let d = v(0.62 * dir, 0.10, 0.78).unit(); let o = v(x, y + h * 0.80, z)
+    k.tb(CREAM, o.add(d.mul(r * 0.5)), o.add(d.mul(r * 1.75)), r * 1.45, r * 1.85)
+    k.tb(RED, o.add(d.mul(r * 1.6)), o.add(d.mul(r * 1.78)), r * 1.62, r * 1.66)
+    k.tb(BLACK, o.add(d.mul(r * 1.7)), o.add(d.mul(r * 1.80)), r * 1.1, r * 1.1)
 }
+/// A lump with its own relief: cloud, crown of leaves, rock, hide.
+priv fn Kit.blob(mut k: Kit, m: u64, x: f32, y: f32, z: f32, rx: f32, ry: f32, rz: f32, amp: f32, freq: f32, lvl: u32) {
+    let s = bloodshot.Mesh3D.icosphere(1.0, lvl)
+    for i in 0..s.positions.len() {
+        let p = s.positions[i]
+        let w = v(x + p.x * rx, y + p.y * ry, z + p.z * rz)
+        let n = NZ.fbm3(w.x * freq, w.y * freq, w.z * freq, 5u32)
+        let f = 1.0 + amp * n
+        s.positions[i] = v(p.x * rx * f, p.y * ry * f, p.z * rz * f)
+    }
+    bloodshot.mesh_recompute_normals(mut s)
+    k.meshes[m].push_mesh(s, bloodshot.Transform3D.at(v(x, y, z)))
+}
+/// Loose leaves through the skin of an ellipsoid. `flat` presses them level, like pine shelves.
+priv fn Kit.leaves(mut k: Kit, m: u64, x: f32, y: f32, z: f32, rx: f32, ry: f32, rz: f32, n: u64, size: f32, flat: f32, seed: u64) {
+    for i in 0..n {
+        let a = hsh(i, seed) * std.f32.TAU
+        let cy = 2.0 * hsh(i, seed + 1) - 1.0
+        let r = powf(hsh(i, seed + 2), 0.25) * (0.92 + 0.22 * hsh(i, seed + 3))
+        let sy = std.f32.sqrt(std.num.max<f32>(0.0, 1.0 - cy * cy))
+        let p = v(x + rx * r * sy * cosf(a), y + ry * r * cy, z + rz * r * sy * sinf(a))
+        let q = hsh(i, seed + 4) * std.f32.TAU
+        let tilt = (hsh(i, seed + 5) - 0.5) * 2.4 * (1.0 - flat)
+        let d = v(cosf(q), tilt * 0.8 + (hsh(i, seed + 6) - 0.4) * 0.6, sinf(q) * 0.7).unit()
+        let e = d.cross(v(0.3 * cosf(q * 3.0), 0.4, 1.0)).unit()
+        let l = size * (0.6 + 0.8 * hsh(i, seed + 7)); let w = l * 0.36
+        k.meshes[m].push_quad([p.sub(d.mul(l)), p.sub(e.mul(w)), p.add(d.mul(l)), p.add(e.mul(w))], bloodshot.UV3D { u: 0.0, v: 0.0 }, bloodshot.UV3D { u: 1.0, v: 1.0 })
+    }
+}
+/// A sheet between two edges with a belly, for sails and cloths. Both faces are seen.
+priv fn Kit.sheet(mut k: Kit, m: u64, a0: bloodshot.V3, a1: bloodshot.V3, b0: bloodshot.V3, b1: bloodshot.V3, belly: f32, scallop: f32, folds: f32) {
+    let me = bloodshot.Mesh3D {}
+    let nx = 44u64; let ny = 26u64
+    for i in 0..nx + 1 { for j in 0..ny + 1 {
+        let u = i.to_f32() / nx.to_f32(); let w = j.to_f32() / ny.to_f32()
+        let arc = 4.0 * u * (1.0 - u)
+        let p = a0.lerp(a1, u).lerp(b0.lerp(b1, u), w)
+        let q = p.add(v(0.0, scallop * arc * w * w, belly * arc * sinf(w * 2.7) + folds * sinf(u * 42.0 + 2.0 * w) * (0.25 + 0.75 * w)))
+        me.vertex(q, v(0.0, 0.0, 1.0), u, w)
+    } }
+    for i in 0..nx { for j in 0..ny { let a = i * (ny + 1) + j; me.triangle(a, a + 1, a + ny + 2); me.triangle(a, a + ny + 2, a + ny + 1) } }
+    bloodshot.mesh_recompute_normals(mut me)
+    k.meshes[m].push_mesh(me, bloodshot.Transform3D {})
+}
+priv fn Kit.sweep(mut k: Kit, m: u64, ks: [bloodshot.Sweep3D], sides: u64) { k.meshes[m].sweep(ks, v(0.0, 0.0, 1.0), sides, 6) }
+priv fn se(x: f32, y: f32, z: f32, w: f32, d: f32) -> bloodshot.Sweep3D { bloodshot.section3d(v(x, y, z), w, d) }

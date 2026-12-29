@@ -1,4 +1,3 @@
-priv const CREAM: bloodshot.V3 = bloodshot.V3 { x: 0.74, y: 0.66, z: 0.50 }
 priv fn Kit.shopfront(mut k: Kit, x0: f32, x1: f32, sign: u64, room: u64, body: bloodshot.V3, trim: bloodshot.V3, door_left: bool) {
     let w = x1 - x0
     // pilasters
@@ -89,7 +88,7 @@ priv fn card_terrace(mut k: Kit) {
     // dormer in the wool shop roof
     k.c = v(0.35, 0.40, 0.52); k.bx(PAINT, 15.2, t2 + 0.7, -2.4, 16.8, t2 + 1.75, -0.62)
     k.window(16.0, t2 + 0.85, 1.2, 0.80, -0.42, 6, 3, CREAM)
-    k.c = CREAM; k.cut(PAINT, [px(15.0, t2 + 1.72), px(17.0, t2 + 1.72), px(16.0, t2 + 2.42)].view_of(), [], -0.36, 0.25, 0.02)
+    k.c = CREAM; k.cut(PAINT, [px(15.0, t2 + 1.72), px(17.0, t2 + 1.72), px(16.0, t2 + 2.42)], [], -0.36, 0.25, 0.02)
     // gable end stones and chimneys
     k.ink(0.9, 0.86, 0.80)
     k.stack(0.55, t0 + 1.1, -2.0, 1.0, 2.35, 3, 1); k.stack(6.45, t1 + 0.5, -1.8, 1.3, 2.7, 4, 2); k.stack(12.7, t1 + 0.6, -1.9, 1.2, 2.5, 4, 3); k.stack(18.8, t2 + 1.2, -2.0, 1.5, 2.3, 5, 4); k.stack(25.0, t3 + 1.5, -2.0, 0.9, 2.2, 2, 5)
@@ -103,7 +102,7 @@ priv fn card_terrace(mut k: Kit) {
     k.ink(0.04, 0.04, 0.045); k.st(IRON, v(5.95, 4.25, 0.05), v(5.95, 4.25, 1.1), 0.02, 0.02)
     k.ink(0.04, 0.04, 0.045); k.ln(IRON, v(5.3, 4.62, 0.12), v(5.3, 4.36, 0.12), 0.012); k.ln(IRON, v(4.7, 4.62, 0.12), v(4.7, 4.36, 0.12), 0.012); k.ln(IRON, v(4.5, 4.62, 0.12), v(5.5, 4.62, 0.12), 0.018)
     k.ink(0.86, 0.56, 0.13)
-    k.cut(FLAT, [px(4.36, 4.10), px(4.55, 4.26), px(4.86, 4.36), px(5.16, 4.33), px(5.36, 4.20), px(5.62, 4.36), px(5.56, 4.10), px(5.62, 3.84), px(5.36, 4.00), px(5.16, 3.88), px(4.86, 3.85), px(4.55, 3.94)].view_of(), [], 0.16, 0.07, 0.02)
+    k.cut(FLAT, [px(4.36, 4.10), px(4.55, 4.26), px(4.86, 4.36), px(5.16, 4.33), px(5.36, 4.20), px(5.62, 4.36), px(5.56, 4.10), px(5.62, 3.84), px(5.36, 4.00), px(5.16, 3.88), px(4.86, 3.85), px(4.55, 3.94)], [], 0.16, 0.07, 0.02)
     k.ink(0.04, 0.02, 0.02); k.sp(FLAT, 4.58, 4.13, 0.17, 0.035)
     // the ironmonger puts half the shop on the pavement
     k.ink(0.30, 0.32, 0.34); k.pail(8.5, 0.0, 0.75, 0.19, 0.34); k.pail(8.5, 0.12, 0.75, 0.19, 0.34); k.pail(8.52, 0.24, 0.75, 0.19, 0.34); k.ink(0.24, 0.26, 0.28); k.pail(9.05, 0.0, 0.8, 0.26, 0.36)
@@ -160,7 +159,7 @@ priv fn card_pub(mut k: Kit) {
     for i in 0..13 { let y = 4.3 + 0.44 * i.to_f32(); if y < 9.7 { k.bb(STONE, -0.02, y, -0.05, if i % 2 == 0 { 0.46 } else { 0.28 }, y + 0.40, 0.045, 0.015) } }
     k.white(); k.roof(0.0, 11.4, 10.25, 0.1, 2.3, 2.8)
     // two gabled dormers
-    for i in 0..2 { let x = 3.1 + 3.9 * i.to_f32(); k.c = b; k.cut(BRICK, [px(x - 0.95, 10.2), px(x + 0.95, 10.2), px(x + 0.95, 11.5), px(x, 12.55), px(x - 0.95, 11.5)].view_of(), [rect(x - 0.42, 10.55, x + 0.42, 11.6)].view_of(), 0.0, 0.3, 0.0); k.window(x, 10.55, 0.84, 1.05, 0.0, if i == 0 { 2 } else { -1 }, 2, CREAM); k.ink(0.95, 0.92, 0.86); k.st(STONE, v(x - 1.10, 11.40, 0.02), v(x + 0.03, 12.66, 0.02), 0.09, 0.10); k.st(STONE, v(x + 1.10, 11.40, 0.02), v(x - 0.03, 12.66, 0.02), 0.09, 0.10); k.sp(STONE, x, 12.88, 0.02, 0.16) }
+    for i in 0..2 { let x = 3.1 + 3.9 * i.to_f32(); k.c = b; k.cut(BRICK, [px(x - 0.95, 10.2), px(x + 0.95, 10.2), px(x + 0.95, 11.5), px(x, 12.55), px(x - 0.95, 11.5)], [rect(x - 0.42, 10.55, x + 0.42, 11.6)], 0.0, 0.3, 0.0); k.window(x, 10.55, 0.84, 1.05, 0.0, if i == 0 { 2 } else { -1 }, 2, CREAM); k.ink(0.95, 0.92, 0.86); k.st(STONE, v(x - 1.10, 11.40, 0.02), v(x + 0.03, 12.66, 0.02), 0.09, 0.10); k.st(STONE, v(x + 1.10, 11.40, 0.02), v(x - 0.03, 12.66, 0.02), 0.09, 0.10); k.sp(STONE, x, 12.88, 0.02, 0.16) }
     // the corner turret
     let tx = 11.7f32
     k.ink(0.96, 0.90, 0.84); k.turn(BRICK, [pf(0.3, 3.9), pf(0.75, 4.2), pf(1.35, 4.9), pf(1.45, 5.0)], tx, 0.0, 0.0, 40)
@@ -169,7 +168,7 @@ priv fn card_pub(mut k: Kit) {
     k.turn(STONE, [pf(1.36, 10.8), pf(1.62, 11.0), pf(1.66, 11.18), pf(1.2, 11.22)], tx, 0.0, 0.0, 40)
     for f in 0..2 { for i in 0..3 { let a = -0.80 + 0.80 * i.to_f32(); k.at(tx + 1.40 * sinf(a), 0.0, 1.40 * cosf(a), a); k.window(0.0, 5.75 + 2.85 * f.to_f32(), 0.72, 1.6, 0.17, if f == 0 { 0 } else if i == 1 { 11 } else { -1 }, 2, CREAM); k.lintel(0.0, 7.35 + 2.85 * f.to_f32(), 0.72, 0.03, true); k.home() } }
     k.white(); k.turn(SLATE, [pf(1.78, 11.12), pf(1.70, 11.22), pf(1.12, 12.7), pf(0.55, 14.3), pf(0.10, 15.6), pf(0.0, 15.7)], tx, 0.0, 0.0, 28)
-    k.ink(0.05, 0.05, 0.055); k.ln(IRON, v(tx, 15.5, 0.0), v(tx, 17.0, 0.0), 0.03); k.sp(IRON, tx, 15.95, 0.0, 0.10); k.ln(IRON, v(tx - 0.5, 16.45, 0.0), v(tx + 0.5, 16.45, 0.0), 0.018); k.cut(IRON, [px(tx - 0.62, 16.75), px(tx + 0.1, 16.72), px(tx + 0.5, 16.95), px(tx + 0.36, 16.66), px(tx + 0.1, 16.60)].view_of(), [], 0.02, 0.03, 0.0)
+    k.ink(0.05, 0.05, 0.055); k.ln(IRON, v(tx, 15.5, 0.0), v(tx, 17.0, 0.0), 0.03); k.sp(IRON, tx, 15.95, 0.0, 0.10); k.ln(IRON, v(tx - 0.5, 16.45, 0.0), v(tx + 0.5, 16.45, 0.0), 0.018); k.cut(IRON, [px(tx - 0.62, 16.75), px(tx + 0.1, 16.72), px(tx + 0.5, 16.95), px(tx + 0.36, 16.66), px(tx + 0.1, 16.60)], [], 0.02, 0.03, 0.0)
     // hanging sign: a key on a board
     k.ink(0.03, 0.03, 0.035); k.ln(IRON, v(-0.1, 6.6, 0.1), v(-1.75, 6.6, 0.1), 0.035); k.ln(IRON, v(0.0, 5.7, 0.1), v(-1.3, 6.58, 0.1), 0.022); k.ring(IRON, -0.45, 6.33, 0.1, 0.19, 0.016); k.ln(IRON, v(-1.6, 6.6, 0.1), v(-1.6, 6.32, 0.1), 0.014); k.ln(IRON, v(-0.72, 6.6, 0.1), v(-0.72, 6.32, 0.1), 0.014)
     k.c = gold; k.bb(PAINT, -1.72, 4.90, 0.03, -0.60, 6.34, 0.13, 0.03); k.ink(0.055, 0.10, 0.17); k.bx(PAINT, -1.63, 4.99, 0.04, -0.69, 6.25, 0.142)
@@ -186,7 +185,7 @@ priv fn card_pub(mut k: Kit) {
 }
 /// Two arches, half a pier at each end: it repeats.
 priv fn card_viaduct(mut k: Kit) {
-    let pitch = 13.0f32; let hw = 5.15f32; let spring = 8.2f32; let deck = 16.2f32
+    let pitch = 11.0f32; let hw = 4.2f32; let spring = 8.2f32; let deck = 15.2f32
     let b = v(0.86, 0.80, 0.80)
     for n in 0..2 {
         let cx = pitch * (n.to_f32() + 0.5)
@@ -210,11 +209,11 @@ priv fn card_viaduct(mut k: Kit) {
             }
         }
         k.ink(0.92, 0.88, 0.82)
-        k.cut(STONE, [px(cx - 0.30, spring + hw - 0.12), px(cx + 0.30, spring + hw - 0.12), px(cx + 0.46, spring + hw + 1.05), px(cx - 0.46, spring + hw + 1.05)].view_of(), [], 0.26, 0.3, 0.03)
+        k.cut(STONE, [px(cx - 0.30, spring + hw - 0.12), px(cx + 0.30, spring + hw - 0.12), px(cx + 0.46, spring + hw + 1.05), px(cx - 0.46, spring + hw + 1.05)], [], 0.26, 0.3, 0.03)
         // inside faces of the piers, a shade in
         for s in 0..2 { let q = if s == 0 { cx - hw } else { cx + hw }; k.ink(0.90, 0.86, 0.80); k.bb(STONE, q - 0.55, spring - 0.42, -3.9, q + 0.55, spring - 0.05, 0.24, 0.03); k.bb(STONE, q - 0.48, spring - 0.60, -3.9, q + 0.48, spring - 0.42, 0.16, 0.02) }
         // a round plate where a tie rod goes through
-        for s in 0..2 { let q = if s == 0 { cx - 5.2 } else { cx + 5.2 }; k.ink(0.07, 0.055, 0.05); k.tb(IRON, v(q, 13.6, 0.0), v(q, 13.6, 0.14), 0.42, 0.36); k.sp(IRON, q, 13.6, 0.16, 0.12) }
+        for s in 0..2 { let q = if s == 0 { cx - 4.15 } else { cx + 4.15 }; k.ink(0.07, 0.055, 0.05); k.tb(IRON, v(q, 13.0, 0.0), v(q, 13.0, 0.14), 0.36, 0.31); k.sp(IRON, q, 13.0, 0.16, 0.10) }
     }
     // pier faces: plinth, pilaster, cutwater stones, high-water mark
     for n in 0..3 {
@@ -226,11 +225,11 @@ priv fn card_viaduct(mut k: Kit) {
         for i in 0..5 { let x = mixf(a + 0.2, e - 0.2, rnd(n * 31 + i)); let l = 1.2 + 3.0 * rnd(n * 17 + i * 3); k.ink(0.10, 0.075, 0.07); k.bx(FLAT, x - 0.03, deck - 0.7 - l, 0.0, x + 0.03 + 0.03 * rnd(i), deck - 0.7, 0.224) }
     }
     // string course, corbels, parapet with panels and coping
-    k.ink(0.92, 0.88, 0.82); k.bb(STONE, 0.0, deck - 0.62, -0.1, 26.0, deck - 0.30, 0.52, 0.04)
-    for i in 0..52 { let x = 0.25 + 0.5 * i.to_f32(); k.c = b; k.bx(BRICK2, x - 0.11, deck - 0.98, -0.05, x + 0.11, deck - 0.62, 0.36) }
-    k.c = b; k.bx(BRICK2, 0.0, deck - 0.30, -0.3, 26.0, deck + 0.86, 0.26)
-    for i in 0..8 { let x = 1.625 + 3.25 * i.to_f32(); k.ink(0.62, 0.58, 0.60); k.bx(BRICK2, x - 1.25, deck - 0.12, 0.0, x + 1.25, deck + 0.66, 0.262); k.c = b; k.bx(BRICK2, x - 1.25, deck + 0.60, 0.0, x + 1.25, deck + 0.68, 0.32); k.bx(BRICK2, x - 1.25, deck - 0.14, 0.0, x + 1.25, deck - 0.06, 0.32) }
-    k.ink(0.90, 0.86, 0.80); for i in 0..20 { let x = 1.3 * i.to_f32(); k.bb(STONE, x + 0.01, deck + 0.84, -0.42, x + 1.29, deck + 1.06, 0.40, 0.03) }
+    k.ink(0.92, 0.88, 0.82); k.bb(STONE, 0.0, deck - 0.62, -0.1, 22.0, deck - 0.30, 0.52, 0.04)
+    for i in 0..44 { let x = 0.25 + 0.5 * i.to_f32(); k.c = b; k.bx(BRICK2, x - 0.11, deck - 0.98, -0.05, x + 0.11, deck - 0.62, 0.36) }
+    k.c = b; k.bx(BRICK2, 0.0, deck - 0.30, -0.3, 22.0, deck + 0.86, 0.26)
+    for i in 0..8 { let x = 1.375 + 2.75 * i.to_f32(); k.ink(0.62, 0.58, 0.60); k.bx(BRICK2, x - 1.08, deck - 0.12, 0.0, x + 1.08, deck + 0.66, 0.262); k.c = b; k.bx(BRICK2, x - 1.08, deck + 0.60, 0.0, x + 1.08, deck + 0.68, 0.32); k.bx(BRICK2, x - 1.08, deck - 0.14, 0.0, x + 1.08, deck - 0.06, 0.32) }
+    k.ink(0.90, 0.86, 0.80); for i in 0..20 { let x = 1.1 * i.to_f32(); k.bb(STONE, x + 0.01, deck + 0.84, -0.42, x + 1.09, deck + 1.06, 0.40, 0.03) }
     // weeds that nobody planted
-    for i in 0..7 { let x = 1.0 + 24.0 * rnd(i + 300); for j in 0..7 { let a = -0.9 + 0.3 * j.to_f32(); k.ink(0.10 + 0.05 * rnd(j + i), 0.115, 0.035); k.tb(FLAT, v(x, deck - 0.30, 0.50), v(x + 0.4 * sinf(a), deck - 0.30 + 0.5 * cosf(a) * (0.6 + 0.6 * rnd(j * 3 + i)), 0.56), 0.018, 0.004) } }
+    for i in 0..7 { let x = 1.0 + 20.0 * rnd(i + 300); for j in 0..7 { let a = -0.9 + 0.3 * j.to_f32(); k.ink(0.10 + 0.05 * rnd(j + i), 0.115, 0.035); k.tb(FLAT, v(x, deck - 0.30, 0.50), v(x + 0.4 * sinf(a), deck - 0.30 + 0.5 * cosf(a) * (0.6 + 0.6 * rnd(j * 3 + i)), 0.56), 0.018, 0.004) } }
 }

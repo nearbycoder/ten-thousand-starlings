@@ -7,6 +7,7 @@ TEXTURE2D_FLOAT(_BirdTex);
 TEXTURE2D(_BirdCol); SAMPLER(sampler_BirdCol);
 TEXTURE2D(_BirdNrm); SAMPLER(sampler_BirdNrm);
 TEXTURE2D(_BirdOrm); SAMPLER(sampler_BirdOrm);
+TEXTURE2D(_BirdExt); float _BirdHasExt;
 float _BirdBase, _BirdCount, _BirdLod, _BirdMorph, _BirdHasTex, _BirdHasNrm, _BirdHasOrm;
 float _BirdMinPx;
 float4 _BirdView;             // view height, span of a starling, zoom 0..1, high contrast
@@ -129,7 +130,7 @@ float3 Sheen(float h)
 Plumage Feathers(int kind, float seed, float3 o, float part, float top, float nv, float px, float perched)
 {
     Plumage m; float ax = abs(o.x);
-    float wing = part > 0.5 && part < 1.5 ? 1 : 0; float tail = part > 1.5 && part < 2.5 ? 1 : 0, bill = part > 2.5 && part < 3.5 ? 1 : 0, leg = part > 3.5 && part < 4.5 ? 1 : 0, folded = part > 4.5 ? 1 : 0;
+    float wing = part > 0.5 && part < 1.5 ? 1 : 0; float tail = part > 1.5 && part < 2.5 ? 1 : 0, bill = part > 2.5 && part < 3.5 ? 1 : 0, leg = part > 3.5 && part < 4.5 ? 1 : 0, folded = part > 4.5 && part < 5.5 ? 1 : 0;
     float along = perched > 0.5 ? lerp(-0.30, 0.26, saturate(o.y * 0.75 + o.z * 0.35 + 0.12)) : o.z;  // -0.3 tail .. 0.26 bill
     float head = smoothstep(0.115, 0.16, along) * (1 - wing) * (1 - tail) * (1 - folded);
     float quill = saturate((ax - 0.2) / 0.3) * wing;                                       // 0 arm .. 1 tip
@@ -215,10 +216,13 @@ Plumage Feathers(int kind, float seed, float3 o, float part, float top, float nv
     return m;
 }
 
-/// How bright the picture is behind a bird: tells ink from silver.
+float4 _SkyMid, _SkyGlow, _SkySun;      // from the sky painter: see SkyPaint.hlsl
+/// How bright the picture is behind a bird: tells ink from silver. The same recipe as the sky, without its brushwork.
 float BehindLuma(float3 p)
 {
-    float3 sky = lerp(_SkyHor.rgb, _SkyZen.rgb, saturate(p.y / 34)); float l = dot(sky, float3(0.25, 0.6, 0.15));
-    return l * lerp(0.55, 1, smoothstep(-1, 5, p.y));      // water below the horizon is darker than the sky
+    float3 d = p - _WorldSpaceCameraPos; float2 q = d.xy / max(d.z, 1); float y = abs(q.y);
+    float3 c = lerp(_SkyHor.rgb, _SkyMid.rgb, smoothstep(0.0, 0.17, y)); c = lerp(c, _SkyZen.rgb, smoothstep(0.12, 0.50, y));
+    float2 e = q - _SkySun.xy; e.y *= 1.25; float r = length(e); c += _SkyGlow.rgb * (exp(-r * 9.0) * 0.85 + exp(-r * 3.4) * 0.34);
+    return dot(c, float3(0.25, 0.6, 0.15)) * lerp(0.5, 1, smoothstep(-0.03, 0.02, q.y));      // water is darker than the sky it mirrors
 }
 #endif

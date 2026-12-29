@@ -1,22 +1,22 @@
 /// Measurements and plumage for each kind. Numbers follow BirdKind: 0 starling ... 12 white starling, 13 falcon, 14 falcon in the stoop.
 namespace bloodshot.birds
 
+@inline priv fn st5(z: f32, y: f32, w: f32, hu: f32, hd: f32) -> St { St { z, y, w, hu, hd } }
 /// Twelve stations from a handful of anatomical numbers. All in wingspans.
 priv fn torso(front: f32, hz: f32, hr: f32, nz: f32, nr: f32, cz: f32, cr: f32, bz: f32, br: f32, rz: f32, rr: f32, end: f32, deep: f32, hy: f32) -> Vec<St> {
     let o: Vec<St> = []
-    let p = |z: f32, y: f32, w: f32, hu: f32, hd: f32| St { z, y, w, hu, hd }
-    o.push(p(front, hy - 0.10 * hr, hr * 0.36, hr * 0.33, hr * 0.31))
-    o.push(p(lp(front, hz, 0.36), hy, hr * 0.70, hr * 0.66, hr * 0.60))
-    o.push(p(hz, hy, hr, hr * 0.99, hr * 0.92))
-    o.push(p(nz, lp(hy, 0.0, 0.30), nr, nr * 1.0, nr * 1.0))
-    o.push(p(lp(nz, cz, 0.42), lp(hy, 0.0, 0.66), lp(nr, cr, 0.52), lp(nr, cr * 0.80, 0.55), lp(nr, cr * deep, 0.56)))
-    o.push(p(lp(nz, cz, 0.80), 0.001, cr * 0.965, cr * 0.80, cr * deep * 0.97))
-    o.push(p(lp(cz, bz, 0.35), -0.002, cr, cr * 0.80, cr * deep))
-    o.push(p(bz, -0.002, br, br * 0.80, br * deep))
-    o.push(p(lp(bz, rz, 0.48), 0.0, lp(br, rr, 0.44), lp(br * 0.8, rr * 0.9, 0.45), lp(br * deep, rr, 0.48)))
-    o.push(p(rz, 0.002, rr, rr * 0.86, rr * 0.94))
-    o.push(p(lp(rz, end, 0.55), 0.004, rr * 0.62, rr * 0.48, rr * 0.52))
-    o.push(p(end, 0.005, rr * 0.34, rr * 0.20, rr * 0.20))
+    o.push(st5(front, hy - 0.10 * hr, hr * 0.36, hr * 0.33, hr * 0.31))
+    o.push(st5(lp(front, hz, 0.36), hy, hr * 0.70, hr * 0.66, hr * 0.60))
+    o.push(st5(hz, hy, hr, hr * 0.99, hr * 0.92))
+    o.push(st5(nz, lp(hy, 0.0, 0.30), nr, nr * 1.0, nr * 1.0))
+    o.push(st5(lp(nz, cz, 0.42), lp(hy, 0.0, 0.66), lp(nr, cr, 0.52), lp(nr, cr * 0.80, 0.55), lp(nr, cr * deep, 0.56)))
+    o.push(st5(lp(nz, cz, 0.80), 0.001, cr * 0.965, cr * 0.80, cr * deep * 0.97))
+    o.push(st5(lp(cz, bz, 0.35), -0.002, cr, cr * 0.80, cr * deep))
+    o.push(st5(bz, -0.002, br, br * 0.80, br * deep))
+    o.push(st5(lp(bz, rz, 0.48), 0.0, lp(br, rr, 0.44), lp(br * 0.8, rr * 0.9, 0.45), lp(br * deep, rr, 0.48)))
+    o.push(st5(rz, 0.002, rr, rr * 0.86, rr * 0.94))
+    o.push(st5(lp(rz, end, 0.55), 0.004, rr * 0.62, rr * 0.48, rr * 0.52))
+    o.push(st5(end, 0.005, rr * 0.34, rr * 0.20, rr * 0.20))
     o
 }
 
@@ -33,7 +33,39 @@ pub fn make_bird(kind: u32) -> Bird {
     starling_shape(kind)
 }
 priv fn starling_shape(kind: u32) -> Bird {
-    Bird { kind, body: torso(0.150, 0.116, 0.0300, 0.083, 0.0345, 0.006, 0.0555, -0.075, 0.0530, -0.158, 0.0290, -0.232, 1.0, 0.012), hackle: 1.0 }
+    let s = Bird { kind, body: torso(0.150, 0.116, 0.0300, 0.083, 0.0345, 0.006, 0.0555, -0.075, 0.0530, -0.158, 0.0290, -0.232, 1.0, 0.012), hackle: 1.0 }
+    if kind == 1u32 { // waxwing: plump, soft, crested
+        return Bird { body: torso(0.142, 0.108, 0.0340, 0.076, 0.0390, 0.000, 0.0590, -0.080, 0.0570, -0.165, 0.0300, -0.240, 1.02, 0.014), bill_len: 0.030, bill_w: 0.0105, bill_h: 0.0110, bill_drop: 0.003, eye_z: 0.120, eye_y: 0.021, eye_r: 0.0072, tz0: -0.170, tlen: 0.150, thw: 0.050, crest: 0.062, hackle: 0.0, wz: 0.078, lean: 58.0, head_lean: 4.0, puff: 1.22, ..s }
+    }
+    if kind == 2u32 { // swift: a scythe with a small cigar in the middle
+        return Bird { body: torso(0.110, 0.082, 0.0260, 0.058, 0.0290, 0.004, 0.0420, -0.050, 0.0390, -0.110, 0.0220, -0.165, 0.92, 0.008), bill_len: 0.013, bill_w: 0.0100, bill_h: 0.0060, bill_drop: 0.002, eye_z: 0.090, eye_y: 0.011, eye_r: 0.0066, sx: 0.022, le0: 0.036, te0: -0.052, wx: 0.090, wz: 0.066, hx: 0.170, hz: 0.071, tz: -0.112, jx: 0.120, jz: -0.040, cx: 0.300, cz: -0.004, np: 10u32, ns: 7u32, sharp: 0.62, fw: 1.22, thick: 0.0110, arch: 0.016, tz0: -0.118, tlen: 0.098, thw: 0.036, tfork: 0.42, tn: 5u32, tround: 0.55, hackle: 0.0, leg: 0.012, lean: 74.0, head_lean: 30.0, ..s }
+    }
+    if kind == 3u32 { // swallow: slim, pointed, long streamers
+        return Bird { body: torso(0.138, 0.106, 0.0290, 0.076, 0.0310, 0.004, 0.0450, -0.066, 0.0420, -0.142, 0.0230, -0.205, 0.95, 0.010), bill_len: 0.018, bill_w: 0.0105, bill_h: 0.0065, bill_drop: 0.002, eye_z: 0.116, eye_y: 0.016, eye_r: 0.0062, sx: 0.026, le0: 0.040, te0: -0.084, wx: 0.132, wz: 0.080, hx: 0.236, hz: 0.066, tz: -0.108, jx: 0.196, jz: -0.066, cx: 0.330, cz: -0.052, sharp: 0.55, fw: 1.10, thick: 0.0115, tz0: -0.146, tlen: 0.112, thw: 0.046, tfork: 0.62, tround: 0.45, streamer: 0.125, hackle: 0.0, leg: 0.026, lean: 52.0, head_lean: 8.0, ..s }
+    }
+    if kind == 4u32 { // goldfinch: small, round, blunt wings, cone bill
+        return Bird { body: torso(0.146, 0.110, 0.0370, 0.074, 0.0410, 0.000, 0.0590, -0.078, 0.0560, -0.160, 0.0300, -0.232, 1.0, 0.014), bill_len: 0.050, bill_w: 0.0145, bill_h: 0.0150, bill_drop: 0.001, eye_z: 0.122, eye_y: 0.018, eye_r: 0.0076, te0: -0.128, wx: 0.170, wz: 0.080, hx: 0.300, hz: 0.050, tz: -0.030, jx: 0.262, jz: -0.112, cx: 0.420, cz: -0.112, sharp: 0.36, fw: 1.08, tz0: -0.165, tlen: 0.165, thw: 0.048, tfork: 0.16, tround: 0.30, hackle: 0.0, puff: 1.20, lean: 50.0, ..s }
+    }
+    if kind == 5u32 { // lapwing: broad paddles, wisp of a crest
+        return Bird { body: torso(0.108, 0.084, 0.0240, 0.058, 0.0245, -0.004, 0.0400, -0.062, 0.0380, -0.120, 0.0220, -0.172, 1.02, 0.012), bill_len: 0.030, bill_w: 0.0058, bill_h: 0.0056, bill_drop: 0.001, eye_z: 0.092, eye_y: 0.017, eye_r: 0.0058, sx: 0.020, le0: 0.040, te0: -0.112, wx: 0.190, wz: 0.078, hx: 0.300, hz: 0.070, tz: 0.000, jx: 0.232, jz: -0.108, cx: 0.480, cz: -0.150, np: 10u32, ns: 11u32, sharp: 0.24, fw: 1.12, arch: 0.020, thick: 0.0110, tz0: -0.120, tlen: 0.092, thw: 0.046, tround: 0.20, crest: 0.066, hackle: 0.0, leg: 0.100, lean: 14.0, head_lean: 4.0, feet: 0.2, ..s }
+    }
+    if kind == 6u32 { // dunlin: long bill, sharp wings
+        return Bird { body: torso(0.140, 0.112, 0.0250, 0.082, 0.0280, 0.002, 0.0500, -0.070, 0.0480, -0.145, 0.0260, -0.212, 1.02, 0.012), bill_len: 0.092, bill_w: 0.0068, bill_h: 0.0070, bill_drop: 0.012, eye_z: 0.122, eye_y: 0.018, eye_r: 0.0058, le0: 0.042, te0: -0.092, wx: 0.160, wz: 0.086, hx: 0.272, hz: 0.064, tz: -0.078, jx: 0.226, jz: -0.074, cx: 0.340, cz: -0.066, np: 10u32, sharp: 0.50, fw: 1.06, tz0: -0.150, tlen: 0.115, thw: 0.040, tround: 0.34, hackle: 0.0, leg: 0.100, lean: 16.0, head_lean: 6.0, ..s }
+    }
+    if kind == 7u32 { // jackdaw: compact crow, short bill, open fingers
+        return Bird { body: torso(0.132, 0.100, 0.0310, 0.070, 0.0330, 0.000, 0.0490, -0.070, 0.0465, -0.140, 0.0260, -0.204, 1.0, 0.012), bill_len: 0.044, bill_w: 0.0105, bill_h: 0.0125, bill_drop: 0.005, bill_hook: 0.10, eye_z: 0.110, eye_y: 0.018, eye_r: 0.0060, le0: 0.044, te0: -0.112, wx: 0.180, wz: 0.082, hx: 0.300, hz: 0.062, tz: -0.018, jx: 0.248, jz: -0.106, cx: 0.440, cz: -0.120, np: 10u32, ns: 10u32, sharp: 0.34, fw: 1.02, finger: 1.0, tz0: -0.148, tlen: 0.150, thw: 0.052, tround: 0.26, hackle: 0.5, lean: 40.0, head_lean: 6.0, leg: 0.062, feet: 0.35, ..s }
+    }
+    if kind == 8u32 { // gull: long bent wings, short tail
+        return Bird { body: torso(0.108, 0.082, 0.0225, 0.056, 0.0240, -0.004, 0.0390, -0.070, 0.0370, -0.130, 0.0215, -0.182, 1.0, 0.012), bill_len: 0.038, bill_w: 0.0060, bill_h: 0.0078, bill_drop: 0.003, bill_hook: 0.45, eye_z: 0.090, eye_y: 0.015, eye_r: 0.0046, sx: 0.020, le0: 0.034, te0: -0.074, wx: 0.190, wz: 0.084, hx: 0.300, hz: 0.060, tz: -0.066, jx: 0.224, jz: -0.042, cx: 0.350, cz: -0.050, np: 10u32, ns: 12u32, sharp: 0.50, fw: 1.05, arch: 0.030, thick: 0.0100, tz0: -0.134, tlen: 0.095, thw: 0.046, tround: 0.22, hackle: 0.0, lean: 18.0, head_lean: 4.0, leg: 0.050, feet: 0.55, ..s }
+    }
+    if kind == 9u32 { // goose: the neck goes first
+        return Bird { body: torso(0.262, 0.240, 0.0185, 0.205, 0.0150, -0.012, 0.0480, -0.090, 0.0450, -0.150, 0.0270, -0.198, 1.04, 0.010), bill_len: 0.034, bill_w: 0.0088, bill_h: 0.0105, bill_drop: 0.005, bill_flat: 0.5, eye_z: 0.246, eye_y: 0.0135, eye_r: 0.0036, sx: 0.024, le0: 0.044, te0: -0.092, wx: 0.180, wz: 0.082, hx: 0.300, hz: 0.060, tz: -0.030, jx: 0.236, jz: -0.076, cx: 0.390, cz: -0.082, np: 10u32, ns: 12u32, sharp: 0.40, finger: 0.7, arch: 0.026, thick: 0.0130, tz0: -0.150, tlen: 0.078, thw: 0.044, tround: 0.26, hackle: 0.0, lean: 12.0, head_lean: 6.0, leg: 0.060, feet: 0.7, puff: 1.05, ..s }
+    }
+    if kind == 10u32 { // barn owl: great soft wings, a head like a moon
+        return Bird { body: torso(0.104, 0.074, 0.0480, 0.038, 0.0480, -0.010, 0.0500, -0.066, 0.0460, -0.128, 0.0260, -0.182, 1.0, 0.010), bill_len: 0.013, bill_w: 0.0060, bill_h: 0.0080, bill_drop: 0.007, bill_hook: 0.8, eye_z: 0.098, eye_y: 0.012, eye_r: 0.0072, le0: 0.044, te0: -0.112, wx: 0.180, wz: 0.080, hx: 0.300, hz: 0.066, tz: -0.012, jx: 0.236, jz: -0.112, cx: 0.440, cz: -0.126, np: 10u32, ns: 11u32, sharp: 0.30, fw: 1.10, arch: 0.022, thick: 0.0140, tz0: -0.130, tlen: 0.106, thw: 0.044, tround: 0.24, hackle: 0.0, lean: 76.0, head_lean: 2.0, leg: 0.050, feet: 0.8, puff: 1.05, ..s }
+    }
+    if kind == 11u32 { return Bird { crest: 0.046, ..s } }
+    s
 }
 
 pub fn make_pal(kind: u32) -> Pal {
@@ -43,12 +75,25 @@ pub fn make_pal(kind: u32) -> Pal {
             tail: 0x5A6573u32, tedge: 0xC9C2B4u32, utail: 0xC2B8A8u32, spot: 0x93A0AEu32, sh: 0.0, sb: 0.0, sl: 0.35, under: 0.50, gloss: 0.0
             bill: 0x2B2D33u32, bill2: 0x7C8894u32, leg: 0xE0A92Eu32, iris: 0x2A1A10u32, vary: 0.45 }
     }
-    Pal {}
+    let d = Pal {}
+    if kind == 1u32 { return Pal { crown: 0xB98A72u32, nape: 0xB08B78u32, mantle: 0x94786Au32, rump: 0x8C8A90u32, chin: 0x1C1614u32, throat: 0x2A1E1Au32, breast: 0xBE9682u32, belly: 0xB6A296u32, vent: 0x9A4A2Au32, lesser: 0x8E7568u32, cov: 0x5C5452u32, sec: 0x4A484Cu32, pri: 0x2A2A2Eu32, edge: 0x4E4C50u32, edgek: 0.3, ctip: 0xE8E0D2u32, ctipk: 0.10, ucov: 0xB7A79Bu32, ufl: 0x8E8883u32, tail: 0x5A5A62u32, tedge: 0x5A5A62u32, utail: 0x6E6C70u32, sh: 0.0, sb: 0.0, sl: 0.0, gloss: 0.0, bill: 0x221E1Cu32, bill2: 0x5A5048u32, leg: 0x2A2422u32, iris: 0x3A1410u32, crest: 0xB07E66u32, vary: 0.35, ..d } }
+    if kind == 2u32 { return Pal { crown: 0x3A322Cu32, nape: 0x352E2Au32, mantle: 0x2C2724u32, rump: 0x302A27u32, chin: 0xB9AD9Cu32, throat: 0x9C9082u32, breast: 0x352E2Au32, belly: 0x332D29u32, vent: 0x352F2Bu32, lesser: 0x2C2725u32, cov: 0x322C29u32, sec: 0x39322Eu32, pri: 0x272321u32, edge: 0x5C5148u32, edgek: 0.45, ctip: 0x5A4F47u32, ctipk: 0.4, ucov: 0x39322Eu32, ufl: 0x574E47u32, tail: 0x2A2624u32, tedge: 0x4A423Cu32, utail: 0x4A433Eu32, sh: 0.2, sb: 0.15, sl: 0.15, spot: 0x6E6257u32, gloss: 0.25, g1: 0x3A3446u32, g2: 0x34463Cu32, g3: 0x34404Cu32, bill: 0x161312u32, bill2: 0x1E1A18u32, leg: 0x3A302Au32, iris: 0x1C120Cu32, vary: 0.6, ..d } }
+    if kind == 3u32 { return Pal { crown: 0x1E2C58u32, nape: 0x1C2C60u32, mantle: 0x1A2A5Eu32, rump: 0x1E3068u32, chin: 0x9A3A20u32, throat: 0x9C3C22u32, breast: 0xE9D9C2u32, belly: 0xEBDCC6u32, vent: 0xE6D2B8u32, lesser: 0x1E2E60u32, cov: 0x20294Au32, sec: 0x24272Fu32, pri: 0x1C1D22u32, edge: 0x3A4A7Au32, edgek: 0.4, ctip: 0x32437Au32, ctipk: 0.3, ucov: 0xE0CDB4u32, ufl: 0x77706Bu32, tail: 0x1C2030u32, tedge: 0x2A3454u32, utail: 0x4A4848u32, sh: 0.0, sb: 0.0, sl: 0.0, under: 0.46, gloss: 0.9, g1: 0x27418Eu32, g2: 0x24489Cu32, g3: 0x2A4AA8u32, bill: 0x16130Fu32, bill2: 0x221E1Au32, leg: 0x2A211Cu32, iris: 0x1E130Cu32, vary: 0.4, ..d } }
+    if kind == 4u32 { return Pal { crown: 0x1E1916u32, nape: 0xB59A78u32, mantle: 0xA07A50u32, rump: 0xDCCBB0u32, chin: 0xA81E16u32, throat: 0xE8DDCBu32, breast: 0xC79F72u32, belly: 0xF0E8DAu32, vent: 0xEFE7DAu32, lesser: 0x1C1917u32, cov: 0x1E1B19u32, sec: 0x1B1918u32, pri: 0x1B1918u32, edge: 0xE8E0D0u32, edgek: 0.25, ctip: 0xE2B62Cu32, ctipk: 0.15, ucov: 0xE4DDD0u32, ufl: 0x8A857Fu32, tail: 0x1C1A19u32, tedge: 0x2A2725u32, utail: 0x7A7672u32, sh: 0.0, sb: 0.0, sl: 0.1, gloss: 0.0, bill: 0xD9C7B0u32, bill2: 0xEADCC8u32, leg: 0xC09A80u32, iris: 0x1E120Cu32, vary: 0.45, ..d } }
+    if kind == 5u32 { return Pal { crown: 0x14191Au32, nape: 0x8A8478u32, mantle: 0x2E5A48u32, rump: 0xB4703Au32, chin: 0x17191Bu32, throat: 0x17191Bu32, breast: 0x15181Bu32, belly: 0xF0EDE6u32, vent: 0xC98A54u32, lesser: 0x33594Eu32, cov: 0x28443Fu32, sec: 0x1A2024u32, pri: 0x15181Cu32, edge: 0x28343Au32, edgek: 0.3, ctip: 0x7A8468u32, ctipk: 0.25, ucov: 0xF1EEE8u32, ufl: 0x24272Bu32, tail: 0xEDE8DFu32, tedge: 0xEDE8DFu32, utail: 0xEDE8DFu32, sh: 0.0, sb: 0.0, sl: 0.15, spot: 0x9A9068u32, gloss: 0.9, g1: 0x6A3A6Eu32, g2: 0x2E7A52u32, g3: 0x3E6A86u32, bill: 0x15130Fu32, bill2: 0x2A2622u32, leg: 0x8A4A3Au32, iris: 0x24160Eu32, crest: 0x12171Au32, ..d } }
+    if kind == 6u32 { return Pal { crown: 0x8E6E4Cu32, nape: 0x9A8468u32, mantle: 0x96683Cu32, rump: 0x4A4038u32, chin: 0xEAE3D6u32, throat: 0xE2D8C8u32, breast: 0xCFC3B2u32, belly: 0x221E1Cu32, vent: 0xEDE8DEu32, lesser: 0x7A6C5Eu32, cov: 0x857868u32, sec: 0x5F554Bu32, pri: 0x413A34u32, edge: 0xC9BCA8u32, edgek: 0.7, ctip: 0xEAE4D8u32, ctipk: 0.55, ucov: 0xECE8E0u32, ufl: 0xA59D93u32, tail: 0x6A6058u32, tedge: 0xB8AC9Cu32, utail: 0xB5AEA4u32, sh: 0.5, sb: 0.0, sl: 0.8, spot: 0xE2CDA8u32, gloss: 0.0, bill: 0x181513u32, bill2: 0x221E1Bu32, leg: 0x24211Eu32, iris: 0x20140Cu32, vary: 1.1, ..d } }
+    if kind == 7u32 { return Pal { crown: 0x121216u32, nape: 0x7E8086u32, mantle: 0x24252Bu32, rump: 0x26272Du32, chin: 0x18181Cu32, throat: 0x26272Cu32, breast: 0x2C2D33u32, belly: 0x2E2F35u32, vent: 0x2E2F34u32, lesser: 0x22242Au32, cov: 0x202229u32, sec: 0x1C1D23u32, pri: 0x18191Du32, edge: 0x3C4050u32, edgek: 0.35, ctip: 0x3A3E50u32, ctipk: 0.3, ucov: 0x34353Bu32, ufl: 0x3E3F44u32, tail: 0x1A1B20u32, tedge: 0x34384Au32, utail: 0x36373Cu32, sh: 0.0, sb: 0.0, sl: 0.0, gloss: 0.6, g1: 0x3E3A6Au32, g2: 0x2E4A70u32, g3: 0x34507Au32, bill: 0x141316u32, bill2: 0x26262Au32, leg: 0x18171Au32, iris: 0xDDE4E8u32, vary: 0.5, ..d } }
+    if kind == 8u32 { return Pal { crown: 0xF4F1EAu32, nape: 0xF3F0E9u32, mantle: 0xB4BCC6u32, rump: 0xF3F1ECu32, chin: 0xF6F3EDu32, throat: 0xF6F3EDu32, breast: 0xF6F4EFu32, belly: 0xF5F2EDu32, vent: 0xF5F2ECu32, lesser: 0xB2BAC4u32, cov: 0xB0B9C4u32, sec: 0xAEB7C2u32, pri: 0xA9B2BEu32, edge: 0xF2F1EEu32, edgek: 0.55, ctip: 0xC4CBD4u32, ctipk: 0.45, ucov: 0xF4F2EEu32, ufl: 0xD4D7DAu32, tail: 0xF3F1ECu32, tedge: 0xF8F6F2u32, utail: 0xEFEDE8u32, sh: 0.0, sb: 0.0, sl: 0.0, under: 0.30, gloss: 0.0, bill: 0xE6B636u32, bill2: 0xE8C25Au32, leg: 0xD9A48Cu32, iris: 0xE2CE7Au32, vary: 0.14, ..d } }
+    if kind == 9u32 { return Pal { crown: 0x6E6154u32, nape: 0x75685Bu32, mantle: 0x6C6157u32, rump: 0xA7A5A2u32, chin: 0x8C7E70u32, throat: 0x8A7D70u32, breast: 0x958A7Eu32, belly: 0x9C9288u32, vent: 0xF0ECE4u32, lesser: 0xA3A6A8u32, cov: 0x8B8B8Au32, sec: 0x514A46u32, pri: 0x4A4644u32, edge: 0xC2B8AAu32, edgek: 0.6, ctip: 0xD8D0C4u32, ctipk: 0.75, ucov: 0xA7A7A6u32, ufl: 0x746E69u32, tail: 0x5E5751u32, tedge: 0xEFEBE4u32, utail: 0x8A847Cu32, sh: 0.0, sb: 0.42, sl: 0.7, spot: 0xBDB1A2u32, gloss: 0.0, bill: 0xE08A3Cu32, bill2: 0xE59A54u32, leg: 0xD98C6Au32, iris: 0x2A190Fu32, vary: 0.5, ..d } }
+    if kind == 10u32 { return Pal { crown: 0xC99A5Cu32, nape: 0xCE9F60u32, mantle: 0xC4965Au32, rump: 0xD0A468u32, chin: 0xF6F0E4u32, throat: 0xF7F2E8u32, breast: 0xF6EEDDu32, belly: 0xF8F4ECu32, vent: 0xF8F4ECu32, lesser: 0xC59658u32, cov: 0xCFA468u32, sec: 0xD8B078u32, pri: 0xD6AE76u32, edge: 0xEAD6B0u32, edgek: 0.4, ctip: 0xE8D4B0u32, ctipk: 0.3, ucov: 0xF8F4ECu32, ufl: 0xF0E8D8u32, tail: 0xDDB680u32, tedge: 0xF0E2C6u32, utail: 0xF4EEE2u32, sh: 0.0, sb: 0.0, sl: 0.0, under: 0.44, gloss: 0.0, bill: 0xE6CDB6u32, bill2: 0xEAD6C2u32, leg: 0xD8C8B4u32, iris: 0x120B08u32, vary: 0.35, ..d } }
+    if kind == 11u32 { return Pal { crown: 0x17131Eu32, nape: 0x1A1522u32, mantle: 0xD98F92u32, rump: 0xD79094u32, chin: 0x17131Eu32, throat: 0x1B1624u32, breast: 0xDC9698u32, belly: 0xDE9C9Cu32, vent: 0x2A2430u32, lesser: 0x1E2430u32, cov: 0x1C2029u32, sec: 0x1D2028u32, pri: 0x191A20u32, edge: 0x3A4458u32, edgek: 0.4, ctip: 0x44506Au32, ctipk: 0.4, tail: 0x1A1C24u32, tedge: 0x303A4Cu32, sh: 0.0, sb: 0.0, sl: 0.0, gloss: 0.55, g1: 0x5A2E86u32, g2: 0xC98088u32, g3: 0xD08A90u32, bill: 0xD9A08Au32, bill2: 0x3A2A28u32, leg: 0xC98A74u32, crest: 0x17121Eu32, vary: 0.35, ..d } }
+    if kind == 12u32 { return Pal { crown: 0xF4EFE6u32, nape: 0xF2EDE4u32, mantle: 0xEEE8DEu32, rump: 0xF0EAE0u32, chin: 0xF6F1E8u32, throat: 0xF5F0E8u32, breast: 0xF4EFE7u32, belly: 0xF5F0E8u32, vent: 0xF5F0E8u32, lesser: 0xEFEAE2u32, cov: 0xEDE7DDu32, sec: 0xEBE5DBu32, pri: 0xE8E2D8u32, edge: 0xFBF8F2u32, edgek: 0.6, ctip: 0xFCFAF4u32, ctipk: 0.6, ucov: 0xF6F2EAu32, ufl: 0xEEE8DEu32, tail: 0xECE6DCu32, tedge: 0xFAF6F0u32, utail: 0xF0EAE0u32, spot: 0xFFFDF8u32, sh: 0.5, sb: 0.8, sl: 0.6, gloss: 0.35, g1: 0xE6DCF2u32, g2: 0xDCEEE6u32, g3: 0xDCE6F4u32, bill: 0xE8C6A8u32, bill2: 0xEAD0B8u32, leg: 0xE4B49Cu32, iris: 0x7A2A2Au32, vary: 0.16, ..d } }
+    d
 }
 
 
 /// Marks drawn over the body feathers.
-priv fn Paint.marks(k: Paint, q0: Look, t: f32, l: f32, a: f32, sc: Sc, kd: f32, wob: f32) -> Look {
+pub fn Paint.marks(k: Paint, q0: Look, t: f32, l: f32, a: f32, sc: Sc, kd: f32, wob: f32) -> Look {
     let q = q0; let kind = k.b.kind; let ink = hx(0x14110Fu32)
     // a dark smudge from bill to eye
     if kind == 0u32 || kind == 12u32 { let lore = ramp(0.10, 0.02, ab(a - 0.40)) * ramp(0.16, 0.09, t); q.c = mixc(q.c, q.c.mul(0.5), lore) }
@@ -65,22 +110,70 @@ priv fn Paint.marks(k: Paint, q0: Look, t: f32, l: f32, a: f32, sc: Sc, kd: f32,
         q.c = mixc(q.c, hx(0x2A2C31u32), 0.90 * low * mx(drop, bar))
         q.r = 0.58; q.tr = 0.05
     }
+    if kind == 1u32 { let blk = hx(0x16110Fu32); let mask = ramp(0.075, 0.045, ab(a - lp(0.44, 0.36, ramp(0.05, 0.2, t))) ) * ramp(0.27, 0.21, t); q.c = mixc(q.c, blk, mask); q.c = mixc(q.c, hx(0xE8DCCAu32), ramp(0.03, 0.015, ab(a - 0.53)) * ramp(0.10, 0.03, t) * 0.8); q.c = mixc(q.c, hx(0xD98A5Au32), 0.45 * ramp(0.16, 0.04, t) * ramp(0.4, 0.3, a)) }
+    if kind == 3u32 { let band = kd * ramp(0.035, 0.015, ab(t - 0.335 - 0.03 * wob)); q.c = mixc(q.c, hx(0x1B2856u32), 0.95 * band); q.c = mixc(q.c, hx(0x9C3C22u32), ramp(0.10, 0.05, t) * ramp(0.46, 0.38, a)) }
+    if kind == 4u32 {
+        let red = ramp(0.150, 0.125, t + 0.03 * wob) ; let white = ramp(0.125, 0.15, t) * ramp(0.36, 0.42, a) * ramp(0.27, 0.22, t); let blk = ramp(0.03, 0.0, ab(t - 0.265)) * ramp(0.62, 0.52, a) + ramp(0.38, 0.30, a) * ramp(0.12, 0.15, t) * ramp(0.29, 0.23, t)
+        q.c = mixc(q.c, hx(0xEFE6D6u32), white); q.c = mixc(q.c, hx(0x1C1815u32), blk); q.c = mixc(q.c, hx(0xB3201Au32), red); q.c = mixc(q.c, hx(0xF0E8DAu32), kd * ramp(0.75, 0.88, a) * ramp(0.34, 0.42, t) * 0.8)
+    }
+    if kind == 5u32 { let face = ramp(0.10, 0.13, t) * ramp(0.30, 0.24, t) * ramp(0.28, 0.34, a) * ramp(0.60, 0.54, a); q.c = mixc(q.c, hx(0xE9E2D4u32), 0.92 * face); q.c = mixc(q.c, hx(0x15181Bu32), ramp(0.05, 0.02, ab(a - 0.40)) * face * 0.8); q.gl = q.gl * (1.0 - kd) }
+    if kind == 6u32 { let streak = ramp(0.35, 0.18, ab(sc.s)) * ramp(0.60, 0.40, t); q.c = mixc(q.c, hx(0x3A2E24u32), 0.55 * streak * (if t < 0.52 { 1.0 } else { 0.0 })); let patch = kd * ramp(0.49, 0.53, t) * ramp(0.76, 0.72, t) * ramp(0.60, 0.68, a); q.c = mixc(q.c, hx(0xEDE8DEu32), kd * (1.0 - patch) * ramp(0.46, 0.52, t)); q.c = mixc(q.c, hx(0x4A3626u32), (1.0 - kd) * ramp(0.3, 0.4, t) * ramp(0.6, 0.3, ab(sc.s)) * 0.55 * (1.0 - ramp(0.16, 0.3, sc.e) * 0.0) * ramp(0.10, 0.25, sc.e)) }
+    if kind == 7u32 { q.c = mixc(q.c, hx(0x9A9DA3u32), 0.55 * ramp(0.10, 0.0, ab(t - 0.27)) * ramp(0.72, 0.45, a) * ramp(0.12, 0.3, a)); q.c = mixc(q.c, hx(0x111114u32), ramp(0.17, 0.12, t) * ramp(0.32, 0.26, a)) }
+    if kind == 9u32 { let ridge = ramp(0.2, 0.7, sn(a * 60.0 + 3.0 * wob)); q.c = q.c.mul(1.0 - 0.22 * ridge * ramp(0.10, 0.2, t) * ramp(0.44, 0.34, t)); q.c = mixc(q.c, hx(0xF0ECE4u32), ramp(0.80, 0.87, t) * ramp(0.35, 0.5, a)) }
+    if kind == 10u32 {
+        // the face: a white heart with a brown rim, then ash and pearl drops on the back
+        let e = (a - 0.40) * 3.0; let rr = rt(e * e * 0.35 + (t * 4.3) * (t * 4.3)); let disc = ramp(1.02, 0.94, rr) * ramp(0.10, 0.16, a + 0.35 * t); let rim = ramp(0.09, 0.03, ab(rr - 1.02)) * ramp(0.06, 0.14, a)
+        q.c = mixc(q.c, hx(0xFBF6ECu32).mul(1.0 - 0.05 * sn(a * 90.0)), disc); q.c = mixc(q.c, hx(0x9A5E2Eu32), 0.75 * rim); q.c = mixc(q.c, hx(0xB07A4Eu32), 0.5 * disc * ramp(0.10, 0.03, rt((a - 0.44) * (a - 0.44) * 2.0 + (t - 0.09) * (t - 0.09) * 2.0)))
+        let ash = (1.0 - kd) * (1.0 - disc) * ramp(0.46, 0.60, fbm(l * 26.0, a * 14.0, 6.0)); q.c = mixc(q.c, hx(0x8A8078u32), 0.75 * ash); let drop = ramp(0.22, 0.10, ab(sc.s)) * ramp(0.74, 0.80, sc.t) * ramp(0.4, 0.5, sc.id) * ramp(0.02, 0.1, sc.e) * (1.0 - disc)
+        q.c = mixc(q.c, if kd > 0.5 { hx(0x6A5038u32) } else { hx(0xF6EEDEu32) }, drop * (if kd > 0.5 { 0.6 } else { 0.9 }))
+    }
+    if kind == 11u32 { let blk = hx(0x17131Eu32); let bib = ramp(0.37, 0.31, t + 0.05 * wob - 0.05 * kd); q.c = mixc(hx(0xDA9294u32).mul(1.0 + 0.25 * (sc.id - 0.5)), blk, mx(bib, ramp(0.82, 0.9, t))); q.c = mixc(q.c, hx(0x5A2E86u32), 0.30 * bib * sc.id); q.gl = bib }
     q
 }
-priv fn Paint.covert_marks(k: Paint, r0: Look, sc: Sc, q: f32, x: f32, under: bool) -> Look {
+pub fn Paint.covert_marks(k: Paint, r0: Look, sc: Sc, q: f32, x: f32, under: bool) -> Look {
     let r = r0; let kind = k.b.kind
     if kind == 13u32 {
         if under { let bar = ramp(0.2, 0.6, sn(sc.t * 17.0 + 1.0)); r.c = mixc(r.c, hx(0x34363Bu32), 0.80 * bar) } else { let bar = ramp(0.3, 0.8, sn(sc.t * 13.0)); r.c = mixc(r.c, r.c.mul(0.62), bar) }
     }
+    if kind == 1u32 && !under { let wt = ramp(3.6, 4.2, sc.row) * ramp(0.60, 0.72, sc.t) * ramp(0.16, 0.20, x); r.c = mixc(r.c, hx(0xF0EADEu32), wt) }
+    if kind == 4u32 && !under { r.c = mixc(r.c, hx(0xE9B824u32), ramp(3.6, 4.2, sc.row) * ramp(0.35, 0.55, sc.t)) }
+    if kind == 6u32 && !under { r.c = mixc(r.c, hx(0xF0ECE4u32), ramp(3.6, 4.2, sc.row) * ramp(0.55, 0.70, sc.t)) }
+    if kind == 5u32 && !under { r.c = mixc(r.c, hx(0x171B1Fu32), ramp(0.17, 0.22, x)) }
+    if kind == 5u32 && under { r.c = mixc(r.c, hx(0x1A1D20u32), ramp(0.235, 0.255, x)) }
+    if kind == 9u32 && !under { r.c = mixc(r.c, hx(0xB4B8BAu32), ramp(0.5, 0.2, q) * 0.7) }
+    if kind == 10u32 && !under { let ash = ramp(0.44, 0.62, fbm(x * 60.0, q * 7.0, 6.0)); r.c = mixc(r.c, hx(0x8A8078u32), 0.7 * ash); r.c = mixc(r.c, hx(0xF6EEDEu32), 0.8 * ramp(0.2, 0.1, ab(sc.s)) * ramp(0.7, 0.8, sc.t) * ramp(0.5, 0.6, sc.id)) }
     r
 }
-priv fn Paint.flight_marks(k: Paint, r0: Look, f: Fe, t: f32, s: f32, under: bool) -> Look {
+pub fn Paint.flight_marks(k: Paint, r0: Look, f: Fe, t: f32, s: f32, under: bool) -> Look {
     let r = r0; let kind = k.b.kind
     if kind == 13u32 {
         let bar = ramp(0.05, 0.45, sn(t * (if f.g == 2u32 { 50.0 } else { 58.0 }) + 0.9 * ab(s))) * (if s < 0.0 || f.g == 2u32 { 1.0 } else { 0.35 }) * ramp(1.0, 0.90, t)
         r.c = mixc(r.c, hx(if under { 0x3A3B40u32 } else { 0x23272Eu32 }), bar * (if under { 0.80 } else { 0.45 }))
         if f.g == 2u32 { r.c = mixc(r.c, hx(0x24272Du32), ramp(0.84, 0.88, t) * 0.8); r.c = mixc(r.c, hx(0xE6DDCDu32), ramp(0.965, 0.98, t)) } else if under { r.c = mixc(r.c, hx(0x4A4A4Du32), 0.7 * ramp(0.82, 1.0, t)) }
     }
+    let q = f.i / mx(f.n - 1.0, 1.0); let prim = f.g == 1u32; let sec = f.g == 0u32; let tail = f.g == 2u32
+    if kind == 1u32 {
+        if tail { r.c = mixc(r.c, hx(0x1E1D21u32), ramp(0.66, 0.74, t)); r.c = mixc(r.c, hx(0xF2C230u32), ramp(0.875, 0.885, t)) }
+        if prim && !under { r.c = mixc(r.c, hx(0xF0C63Au32), ramp(0.86, 0.90, t) * ramp(0.0, 0.3, s)); r.c = mixc(r.c, hx(0xF1EBDFu32), ramp(0.965, 0.98, t)) }
+        if sec && !under { r.c = mixc(r.c, hx(0xEFE9DDu32), ramp(0.86, 0.90, t) * ramp(0.96, 0.94, t)); let wax = ramp(0.925, 0.94, t) * ramp(0.55, 0.40, ab(s)); r.c = mixc(r.c, hx(0xD5231Cu32), wax); r.r = lp(r.r, 0.18, wax) }
+    }
+    if kind == 3u32 && tail { r.c = mixc(r.c, hx(0xE9E2D6u32), ramp(0.05, 0.02, ab(t - (if f.i + 1.0 >= f.n { 0.42 } else { 0.72 }))) * ramp(0.35, 0.2, s) * (if f.i > 0.5 { 1.0 } else { 0.0 })) }
+    if kind == 4u32 {
+        if !tail { let gold = ramp(0.86, 0.80, t) * (if prim { ramp(-0.1, 0.05, s) } else { 1.0 }); r.c = mixc(r.c, if under { hx(0xD9C27Au32) } else { hx(0xF0BE24u32) }, gold * (if under { 0.6 } else { 0.96 })) }
+        r.c = mixc(r.c, hx(0xF2ECE2u32), ramp(0.945, 0.955, t) * ramp(0.7, 0.5, ab(s)))
+        if tail { r.c = mixc(r.c, hx(0xEFE9DDu32), (if f.i >= 3.5 { 0.9 } else { 0.0 }) * ramp(0.55, 0.62, t) * ramp(0.86, 0.80, t) * ramp(0.2, 0.0, s)) }
+    }
+    if kind == 5u32 {
+        if tail { r.c = mixc(r.c, hx(0x17191Cu32), ramp(0.55, 0.60, t) * ramp(1.0, 0.6, q) * ramp(0.985, 0.97, t)) }
+        if prim && q > 0.6 { r.c = mixc(r.c, hx(0xC9C4B8u32), ramp(0.84, 0.88, t) * 0.75) }
+    }
+    if kind == 6u32 { if tail && f.i > 0.5 { r.c = mixc(r.c, hx(0xE2DCD0u32), 0.7) }; if !tail && !under { r.c = mixc(r.c, hx(0xF0ECE4u32), (if prim { ramp(0.10, 0.0, ab(t - 0.42)) * ramp(0.6, 0.3, ab(s)) } else { ramp(0.45, 0.35, t) + ramp(0.95, 0.97, t) }) * 0.9) } }
+    if kind == 8u32 && prim {
+        let from = lp(1.02, 0.52, ramp(0.35, 1.0, q)); let blk = ramp(from - 0.03, from + 0.03, t); r.c = mixc(r.c, hx(0x1C1D20u32), blk * 0.96)
+        let mir = if f.i + 2.5 > f.n { ramp(0.055, 0.035, ab(t - 0.86)) } else { 0.0 }; r.c = mixc(r.c, hx(0xF6F4F0u32), mx(mir, ramp(0.965, 0.98, t))); r.tr = r.tr * (1.0 - 0.7 * blk)
+    }
+    if kind == 9u32 && tail { r.c = mixc(r.c, hx(0xF0ECE5u32), ramp(0.80, 0.86, t)) }
+    if kind == 10u32 { let bar = ramp(0.55, 0.9, sn(t * 26.0 + 0.5)) * ramp(1.0, 0.92, t); r.c = mixc(r.c, hx(if under { 0xCDBEA6u32 } else { 0x8E6E48u32 }), bar * (if under { 0.35 } else { 0.70 })); if !under { r.c = mixc(r.c, hx(0xF3EADAu32), ramp(-0.1, -0.5, s) * 0.55); r.c = mixc(r.c, hx(0x8F857Cu32), 0.5 * ramp(0.52, 0.66, fbm(t * 14.0, s * 2.0 + f.i * 5.0, 3.0)) * ramp(0.7, 0.9, t)) } }
     r
 }
 

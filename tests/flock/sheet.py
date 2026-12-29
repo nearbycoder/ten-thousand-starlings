@@ -1,7 +1,7 @@
 # Contact sheets of the raw frames the harness wrote: near-black birds on a dusk sky, sized as the game would size them.   sheet.py <dir> [cols] [names...]
 import sys, os, struct, numpy as np, cv2
 d = sys.argv[1]; cols = int(sys.argv[2]) if len(sys.argv) > 2 else 3; names = sys.argv[3:]
-SH = 'Loose Ball Ribbon Sheet Spiral Bloom'.split(); W, H = 640, 360; SS = 2
+SH = 'Loose Ball Ribbon Sheet Spiral Bloom'.split(); W, H = 480, 270; SS = 2
 yy = np.linspace(0, 1, H * SS)[:, None, None]; sky = (np.array([[150, 128, 118]]) * (1 - yy) + np.array([[130, 178, 238]]) * yy).repeat(W * SS, 1)
 def frame(b, view, cy, info):
     t, lx, ly, cx, my, shape, q, el, tight, sp = info; im = sky.copy().astype(np.uint8); k = H * SS / view; n = len(b)
@@ -21,7 +21,7 @@ def frame(b, view, cy, info):
     wy = int(H * SS + y0 * k)
     if wy < H * SS: im[wy:] = (im[wy:] * 0.6).astype(np.uint8)
     cv2.circle(im, (int((lx - cx) * k + W * SS / 2), int(H * SS - (ly - y0) * k)), 7, (60, 90, 255), 2, cv2.LINE_AA)
-    im = cv2.resize(im, (W, H), interpolation=cv2.INTER_AREA); cv2.putText(im, f'{t:.2f}s {SH[shape]} {q:.2f} el{el:.1f} ti{tight:.2f} v{sp:.0f}', (6, 14), 0, 0.42, (30, 30, 30), 1, cv2.LINE_AA); return im
+    im = cv2.resize(im, (W, H), interpolation=cv2.INTER_AREA); cv2.putText(im, f'{t:.2f}s {SH[shape]} {q:.2f} el{el:.1f} ti{tight:.2f} v{sp:.0f}', (5, 11), 0, 0.33, (30, 30, 30), 1, cv2.LINE_AA); return im
 def one(p):
     raw = open(p, 'rb').read(); n, shots = struct.unpack_from('ii', raw); view, cy = struct.unpack_from('ff', raw, 8); o = 16; ims = []
     for s in range(shots):

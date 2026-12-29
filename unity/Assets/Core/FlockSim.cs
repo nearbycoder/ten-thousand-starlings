@@ -52,7 +52,7 @@ namespace Starlings.Core
 
         // Bird-private state
         readonly float[] h0 = new float[Max], h1 = new float[Max], h2 = new float[Max], gx = new float[Max];   // steady random numbers per bird: 0..1, 0..1, 0..1, gaussian
-        readonly float[] rx = new float[Max];                                   // jittered rank
+        readonly float[] rx = new float[Max], ang = new float[Max], rhoA = new float[Max]; int rhoN = -1;   // jittered rank, place round the veil, distance out
         readonly float[] tx = new float[Max], ty = new float[Max], tz = new float[Max];   // where each bird last wanted to be
         readonly float[] loose = new float[Max];                                // 0..1 knocked off its place for a moment
         readonly float[] refr = new float[Max];                                 // refractory time of the black wave
@@ -73,7 +73,7 @@ namespace Starlings.Core
             {
                 h0[i] = Rnd(); h1[i] = Rnd(); h2[i] = Rnd();
                 gx[i] = (Rnd() + Rnd() + Rnd() + Rnd() - 2f) * 1.1f;
-                rx[i] = i + 0.5f + (i < 12 ? 0 : (Rnd() - 0.5f) * 0.9f);
+                rx[i] = Math.Max(0.3f, i + 0.5f + (Rnd() - 0.5f) * 1.7f * (float)Math.Sqrt(i)); ang[i] = i * 2.3999632f + (Rnd() - 0.5f) * 1.9f / (float)Math.Sqrt(i + 1.5f);
                 Wing[i] = h0[i];
             }
             ResetLeader(0, 6);
@@ -124,7 +124,7 @@ namespace Starlings.Core
                 Spawn(x + q * (float)Math.Cos(a), y + q * 0.5f * (float)Math.Sin(a), 2f, 0, BirdKind.Starling);
                 held[i] = false; Fade[i] = 1; loose[i] = 0;
             }
-            AssignKinds(true); BuildFields(); Metrics(0.016f, true);
+            R = r; AssignKinds(true); BuildFields(); Metrics(0.016f, true);
         }
 
         /// Radius in units that n birds spread to when nothing is pulling them.
@@ -134,10 +134,17 @@ namespace Starlings.Core
         {
             if (!(dt > 0)) dt = 0.0001f; if (dt > 0.25f) dt = 0.25f;
             int sub = Math.Max(1, (int)Math.Ceiling(dt / (Count > 3000 ? 0.0501f : 0.0341f))); float h = dt / sub;
-            R = RadiusFor(Count);
+            R = RadiusFor(Count); Places();
             for (int s = 0; s < sub; s++) { time += h; LeaderStep(h, lead); BirdsStep(h); }
             repN = 0; pushN = 0;
             AssignKinds(false); BuildFields(); Metrics(dt, false);
+        }
+
+        // How far out each bird lives: a dense heart, a thinning fringe, a few strays.
+        void Places()
+        {
+            int n = Count; if (n == rhoN) return; rhoN = n; float inv = 1f / Math.Max(1, n), fr = n < 30 ? 0.3f : 1f;
+            for (int i = 0; i < n; i++) { float rr = Math.Min(1f, rx[i] * inv), q = (float)Math.Pow(rr, 0.58); q *= 1 + 0.12f * gx[i] * rr * fr; if (h1[i] > 0.965f) q += 0.30f * h2[i] * fr; rhoA[i] = q; }
         }
 
         // Kinds: whoever is over its share hands a few birds to whoever is under. Stable, gradual.

@@ -23,25 +23,30 @@ float towers(float X){float i=floor(X/.085),r=h1(i+31.),q=h1(floor(X/.19)+5.);re
 // the skyline: marsh, town, coast, city, then nothing at all but sea
 float line(float X,out float lit){lit=0.;float m=win(X,-3.,1.5),t=win(X,1.55,3.1),k=win(X,3.15,4.75),c=win(X,4.8,6.4),y=0.;
  y+=m*(.018+.035*fbm(vec2(X*3.5,1.))+.05*smoothstep(.55,.9,vn(vec2(X*7.,4.)))*vn(vec2(X*23.,2.)));
- y+=m*(smoothstep(.022,.016,abs(X-.62)*(1.+0.))*.105);
- float rf=roofs(X,.075,.035,.085);y+=t*rf;float sp=abs(X-2.35);y=max(y,t*(sp<.028?.15:0.));y=max(y,t*(.27-sp*7.5)*step(sp,.026));
+  float rf=roofs(X,.075,.035,.085);y+=t*rf;float sp=abs(X-2.35);y=max(y,t*(sp<.028?.15:0.));y=max(y,t*(.27-sp*7.5)*step(sp,.026));
  y+=k*(.03+.15*smoothstep(3.5,4.25,X)*(.86+.14*vn(vec2(X*9.,8.))));
  y+=c*towers(X);lit=t+c;return y;}
-vec3 scene(vec2 c,float r,out float hl){float asp=px.x/px.y;vec2 w=vec2((c.x-.5)*asp,c.y-HZ);bool sea=w.y<0.;float dep=-w.y;hl=0.;
+// Maud's pier: boards, legs, a lamp, and somebody small sitting at the end of it
+float pier(vec2 p,out float lamp){lamp=0.;float e=.1,a=0.;if(p.x<e){a=max(a,step(abs(p.y+.036),.0048));a=max(a,step(abs(p.y+.012),.0016)*step(p.x,e-.07));float f=abs(fract((p.x-e)/.085+.12)-.5)*.085;a=max(a,step(f,.0032)*step(p.y,-.034)*step(-.118,p.y));a=max(a,step(f,.0018)*step(-.036,p.y)*step(p.y,-.011)*step(p.x,e-.07));float bx=fract((p.x-e)/.085+.62)*.085,by=(p.y+.1)/.06;a=max(a,step(abs(bx-.0425-(by-.5)*.07),.0016)*step(0.,by)*step(by,1.));}
+ vec2 m=p-vec2(e-.028,-.014);a=max(a,step(length(m*vec2(1.25,.82)),.0125));a=max(a,step(length(m-vec2(.002,.0205)),.0072));a=max(a,step(length((m-vec2(.0015,.0255))*vec2(.7,2.)),.0072));a=max(a,step(abs(m.y+.009),.0026)*step(abs(m.x-.011),.012));a=max(a,step(abs(m.x-.021),.0022)*step(abs(m.y+.017),.0095));
+ vec2 l=p-vec2(e-.105,.0);a=max(a,step(abs(l.x),.0018)*step(-.036,p.y)*step(p.y,.044));a=max(a,step(length(l-vec2(0.,.047)),.0052));lamp=exp(-length(l-vec2(0.,.045))*70.);return a;}
+float mill(vec2 p){float w=mix(.0165,.0105,clamp(p.y/.1,0.,1.)),a=step(abs(p.x),w)*step(p.y,.1);a=max(a,step(length((p-vec2(0.,.1))*vec2(1.,1.2)),.0125));vec2 h=p-vec2(0.,.103);float t=.5+T*.05,c=cos(t),s=sin(t);h=vec2(h.x*c-h.y*s,h.x*s+h.y*c);if(abs(h.y)>abs(h.x))h=h.yx*vec2(1.,-1.);float L=abs(h.x),sd=h.y*sign(h.x);a=max(a,step(L,.074)*step(-.0016,sd)*step(sd,L<.016?.0016:.0115)*step(.12,fract(L/.0125))+step(L,.076)*step(abs(sd),.0017));return min(a,1.);}
+vec3 scene(vec2 c,float r,out float hl){float asp=px.x/px.y;vec2 w=vec2((c.x-.5)*asp,c.y-HZ),pp=vec2((uv.x-.5)*asp,uv.y-HZ),w0=w;bool sea=w.y<0.;float dep=-w.y;hl=0.;
  if(sea){float rp=vn(vec2(w.x*9./(.12+dep*1.6)+T*.35,dep*70.-T*.9))-.5;w.y=dep*1.06+rp*.05*(.25+dep*2.2);w.x+=rp*.03+(r-.5)*.012;}
  float y=clamp(w.y/(1.-HZ),0.,1.);vec3 col=mix(hor,mid,smoothstep(0.,.42,y));col=mix(col,zen,smoothstep(.28,.95,y));
  vec2 s=w-orb.xy;float d=length(s*vec2(.72,1.2));vec3 glow=sun*(exp(-d*6.5)*.62+exp(-d*2.1)*.3)*orb.z;col+=glow;
  vec2 cp=vec2(w.x*.95+travel*.32+T*.006,w.y*3.6+.6);float n=fbm(cp),n2=fbm(cp+vec2(-s.x,-s.y*2.)*.16/(d+.35));float cm=smoothstep(.62-lum.y*.24,.86-lum.y*.2,n+.05*sin(w.y*22.));float edge=clamp((n-n2)*3.4+.35,0.,1.);
  vec3 cc=mix(cloud,sun*(.55+orb.z*.35)+hor*.2,edge*exp(-d*1.15)*.95);col=mix(col,cc,cm*(.82-.35*y));
- float disc=smoothstep(.047,.04,length(s));col=mix(col,sun*1.06+.1,disc*orb.w);
+ float disc=smoothstep(.046,.041,length(mix(s,pp-orb.xy,sea?0.:.86)));col=mix(col,sun*1.06+.1,disc*orb.w*(sea?0.:1.));
  if(lum.w>0.)col+=vec3(.78,.82,.95)*step(.985,r)*lum.w*smoothstep(.06,.5,y)*(.55+.45*sin(T*1.7+c.x*90.));
  // far hills, then the skyline, both soft with distance
- float X=w.x+travel,lit,fx=w.x*.8+travel*.45,far=.02+.075*fbm(vec2(fx*1.6,3.))*(1.-win(travel,6.2,99.));vec3 haze=mix(hor,sun*.8,.22*orb.z);
+ vec2 we=sea?w:mix(w,pp,.55);float X=we.x+travel,lit,fx=w.x*.8+travel*.45,far=.02+.075*fbm(vec2(fx*1.6,3.))*(1.-win(travel,6.2,99.));vec3 haze=mix(hor,sun*.8,.22*orb.z);
  float open=1.-smoothstep(6.1,7.,travel);if(w.y<far*open)col=mix(land,haze,.62+.2*lum.z);
- float ln=line(X,lit);if(w.y<ln){float k=clamp(w.y/max(ln,.001),0.,1.);vec3 L=mix(land,haze,.2+.28*lum.z*(1.-k)+.04);float cl=win(X,3.4,4.8);L=mix(L,mix(vec3(.72,.7,.62)*(.25+.6*dot(hor,vec3(.33))),land,.35+.3*vn(vec2(X*30.,w.y*8.))),cl*.75*step(.05,ln));L*=.86+.3*r;
+ float ln=line(X,lit);if(sea||w0.y>-.5){vec2 mp=(sea?w:mix(w,pp,.8))+vec2(travel-.62,0.);if(travel<1.6&&abs(mp.x)<.09&&mp.y<.19&&mill(mp)>.5)col=mix(land,haze,.2);}if(we.y<ln){float k=clamp(w.y/max(ln,.001),0.,1.);vec3 L=mix(land,haze,.2+.28*lum.z*(1.-k)+.04);float cl=win(X,3.4,4.8);L=mix(L,mix(vec3(.72,.7,.62)*(.25+.6*dot(hor,vec3(.33))),land,.35+.3*vn(vec2(X*30.,w.y*8.))),cl*.75*step(.05,ln));L*=.86+.3*r;
   if(lit>.5){vec2 g=vec2(X*(X>4.7?74.:46.),w.y*(X>4.7?88.:60.));float q=h2(floor(g)+7.);float on=step(X>4.7?.72:.82,q)*step(.12,k)*step(k,.86)*lum.x;vec3 lamp=q>.985?vec3(.95,.25,.62):q>.8?vec3(1.,.72,.36):vec3(1.,.86,.6);L=mix(L,lamp,on*.92);hl=on;}col=L;}
  float mist=exp(-abs(w.y)*24.)*lum.z;col=mix(col,haze,mist*.55);
  if(sea){col=mix(col*.8,wat,.2+.34*smoothstep(0.,.32,dep));float gx=abs((c.x-.5)*asp-orb.x),road=smoothstep(.05+dep*.42,0.,gx)*step(.5-.16*orb.z,vn(vec2(w.x*26./(.2+dep*2.),dep*120.-T*1.4))*.75+r*.25);col+=sun*road*orb.z*(.42-.4*dep);}
+ if(travel<1.4){vec2 q=mix(w0,pp,.86)+vec2(travel*1.45,0.);float lp;float pr=pier(q,lp);vec2 q2=vec2(q.x+(r-.5)*.01,-.236-q.y);float l2,rf=q.y<-.118?pier(q2,l2)*step(.25,fract(r*7.+T*.12)):0.;col=mix(col,land*.72,rf*.55);col=mix(col,land*.42,pr);col+=vec3(1.,.66,.3)*lp*.75*(.35+lum.x);hl=max(hl,lp);}
  col*=1.+(r-.5)*.17;col+=(vec3(h1(r*31.),h1(r*57.),h1(r*83.))-.5)*.034;return col;}
 void main(){vec2 e=1./px;vec3 c=vec3(0);float a=0.,hl=0.,hs=0.;
  for(int i=0;i<4;i++){vec2 j=vec2(i==0||i==3?.125:-.375,i<2?-.25:.25)+vec2(i>1?.25:0.,0.);vec4 s=texture(st,uv+j*e);float r=s.w,g;float k=smoothstep(0.,.03,reveal*1.5-(s.y*.72+r*.5+.15*sin(s.x*9.+s.y*4.)));if(k>0.)c+=scene(s.xy,r,g)*k;a+=k;hs+=g*k;}
@@ -54,7 +59,7 @@ precision mediump float;in vec2 uv;out vec4 o;uniform sampler2D st;void main(){o
 const BIRD_VS = `#version 300 es
 in vec3 p;in vec4 a;in vec4 b;uniform vec2 view;uniform float T,size,still;uniform vec3 ink,glint,haze;out vec4 col;
 void main(){vec2 v=a.zw;float sp=length(v)+.001;vec2 f=v/sp,r=vec2(-f.y,f.x);float ph=b.y,z=b.x,beat=T*(13.+ph*.9)+ph*7.;float fl=mix(sin(beat),.35,smoothstep(.2,.9,sin(T*.9+ph*3.))*.85);fl=mix(fl,.25,still);
- float s=size*z*(1.+b.z*.32),bank=clamp(abs(r.y)*.35+.65+b.z*.3,0.,1.2);vec2 q=a.xy+f*p.y*s+r*p.x*s*(.4+.6*abs(cos(fl*1.15)))*bank;q.y-=p.z*fl*s*.42;q=q/view*2.-1.;gl_Position=vec4(q.x,-q.y,0,1);
+ float s=size*z*(1.+b.z*.32),bank=clamp(abs(r.y)*.35+.65+b.z*.3,0.,1.2);vec2 q=a.xy+f*p.y*s+r*p.x*s*(.4+.6*abs(cos(fl*1.15)))*bank;q.y-=p.z*fl*s*.42;q=q/view*2.-1.;if(b.z<-.5){float d=fract(ph*3.7)>.5?1.:-1.;vec2 k=normalize(vec2(d*.62,-.8));q=a.xy+(k*p.y*1.15+vec2(-k.y,k.x)*p.x*(p.z>0.?.16:1.35))*size*.92-vec2(0.,size*.34);q=q/view*2.-1.;}gl_Position=vec4(q.x,-q.y,0,1);
  float g=pow(max(0.,sin(ph*5.+T*.7+atan(f.y,f.x))),6.)*p.z;vec3 c=mix(ink,haze,clamp((1.02-z)*.62,0.,.4)*(1.-b.z));c+=glint*g*(.35+.4*b.z);float al=b.w*(.8+.2*min(1.,z)+.2*b.z);col=vec4(c,1.)*min(al,1.);}`;
 const BIRD_FS = `#version 300 es
 precision mediump float;in vec4 col;out vec4 o;void main(){o=col;}`;
@@ -67,8 +72,8 @@ export const HOURS = [
   K(.13, '#fb9f62', '#b46c74', '#3f5474', '#ffc884', '#6d5a76', '#2e2a38', '#43546c', [.3, .05, 1, 1], [.55, .66, .75, 0], '#120f12', '#c07f62'),
   K(.27, '#e8714c', '#7d4e6b', '#2b3a5e', '#ffa468', '#4d4364', '#231f30', '#2e3b58', [.24, -.02, .85, 0], [.9, .7, .6, 0], '#0e0c12', '#a86a72'),
   K(.42, '#a75862', '#4a4371', '#1d2a50', '#e98a78', '#383a63', '#191829', '#22305a', [.1, -.08, .5, 0], [1, .74, .5, .35], '#0a0911', '#7f6aa0'),
-  K(.56, '#5f6f9c', '#2a3b6e', '#172343', '#c8d3ea', '#34456f', '#121526', '#1b2c55', [-.3, .3, .34, .9], [1, .58, .5, .8], '#05060d', '#8fa3cf'),
-  K(.8, '#4f6c9a', '#203768', '#131f40', '#dbe4f2', '#2d4470', '#0f1424', '#16294f', [-.12, .46, .4, 1], [1, .5, .45, 1], '#04050c', '#9fb4dc'),
+  K(.56, '#5f6f9c', '#2a3b6e', '#172343', '#c8d3ea', '#34456f', '#121526', '#1b2c55', [.36, .36, .36, .9], [1, .58, .5, .8], '#05060d', '#8fa3cf'),
+  K(.8, '#4f6c9a', '#203768', '#131f40', '#dbe4f2', '#2d4470', '#0f1424', '#16294f', [.5, .5, .42, 1], [1, .5, .45, 1], '#04050c', '#9fb4dc'),
   K(.9, '#b98a97', '#59618f', '#2a3a63', '#f0c3a6', '#5a5f86', '#1c2033', '#3a4a72', [.42, -.03, .55, 0], [.4, .6, .7, .3], '#0a0a12', '#b5a0b8'),
   K(1, '#ffd2a2', '#e9a9a2', '#7f95b6', '#ffe6b8', '#b98f9c', '#3b3f52', '#8695ae', [.36, .1, 1, 1], [0, .66, .9, 0], '#17141c', '#d8a27c'),
 ];

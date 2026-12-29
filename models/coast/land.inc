@@ -66,7 +66,7 @@ priv fn land(f: F, p: bloodshot.V3) -> f32 {
     if p.y < 4.5 && (f.kind < 2 || ab(p.x - 3.0) > 3.4) {
         let hill = 1.2 + 1.5 * n3(p.x * 0.17, 2.0, f.s) + 0.9 * n3(p.x * 0.5, 5.0, f.s)
         let c = NZ.worley3(p.x * 0.62, p.y * 0.72, p.z * 0.62)
-        let t = (p.y - hill) * 0.62 + (p.z - fz - 0.7) * 0.62 + 0.95 * (c.f1 - 0.55)
+        let t = (p.y - hill) * 0.62 + (p.z - fz - 0.7) * 0.62 + 0.95 * (c.f1.value - 0.55)
         d = bloodshot.sdf_smin_quad(d, t, 0.25)
     }
     d
@@ -111,7 +111,7 @@ priv fn cloud(f: F, p: bloodshot.V3) -> f32 {
     if d > 6.0 { return d - 4.0 }
     // cauliflower: rounded lumps on lumps
     let c1 = NZ.worley3(p.x * 0.20, p.y * 0.22, p.z * 0.20 + f.s); let c2 = NZ.worley3(p.x * 0.52, p.y * 0.55, p.z * 0.52 + f.s)
-    d + 2.1 * (c1.f1 - 0.5) + 0.85 * (c2.f1 - 0.5) + 0.35 * f3(p.x * 0.7, p.y * 0.7, p.z * 0.7, 3u32)
+    d + 2.1 * (c1.f1.value - 0.5) + 0.85 * (c2.f1.value - 0.5) + 0.35 * f3(p.x * 0.7, p.y * 0.7, p.z * 0.7, 3u32)
 }
 /// Where the big lumps of cloud `id` sit: a long flat foot and towers.
 priv fn puff(id: u64, i: u64, n: u64) -> (bloodshot.V3, f32) {
@@ -151,7 +151,7 @@ priv fn wave(f: F, p: bloodshot.V3) -> f32 {
     d = bloodshot.sdf_smin_quad(d, mx(c, ab(p.x) - 6.8), 0.16)
     let foam = foam_at(p, f.s, h)
     let c2 = NZ.worley3(p.x * 4.2, p.y * 4.8, p.z * 4.2)
-    d - foam * (0.15 - 0.16 * c2.f1)
+    d - foam * (0.15 - 0.16 * c2.f1.value)
 }
 priv fn foam_at(p: bloodshot.V3, s: f32, h: f32) -> f32 {
     let lace = f3(p.x * 1.2, p.y * 2.2 - p.z * 1.2, s, 4u32)
@@ -168,7 +168,7 @@ priv fn ledge(f: F, p: bloodshot.V3) -> f32 {
     let qh = (flr(hh / step) + sst(0.62, 1.0, hh / step - flr(hh / step))) * step
     let d = (y - qh) * 0.62
     let c = NZ.worley3(p.x * 0.55, 1.0, p.z * 0.8)
-    d = d + 0.10 * sst(0.10, 0.0, c.f2 - c.f1)
+    d = d + 0.10 * sst(0.10, 0.0, c.f2.value - c.f1.value)
     d = d - 0.06 * f3(p.x * 1.7, p.y * 3.5, p.z * 1.7, 3u32)
     mx(d, p.z - 4.4 - 0.5 * n3(p.x * 0.6, p.y, 0.0))
 }
