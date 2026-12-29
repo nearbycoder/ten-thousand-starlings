@@ -174,13 +174,15 @@ namespace Starlings
         Label _said, _hers; VisualElement _saidBox; readonly Queue<(string s, bool maud, float t)> _lines = new Queue<(string, bool, float)>(); string _line; float _lineT, _lineFor; VisualElement _act; Label _actName, _actSub; float _actT = -1;
         void BuildCaptions()
         {
-            float mw = Mathf.Min(W - 48, 940); _said = Ui.Over("", Slim || Tiny ? 18 : 22, Ui.Cream, Face.Italic, TextAnchor.MiddleCenter); _hers = Ui.Over("", Slim ? 22 : Tiny ? 21 : 26, Ui.Cream, Face.Hand, TextAnchor.MiddleCenter).Soft(.95f).Full(); _said.style.maxWidth = _hers.style.maxWidth = mw; _saidBox = Ui.Box().At(0, null, 0, Slim ? 124 : Tiny ? 48 : 92).Col(Align.Center).With(Ui.Box().With(new Smudge(.80f, 17).At(-80, -30, -80, -30), _said, _hers)); _saidBox.Fade(0); _cap.Add(_saidBox);
+            float mw = Mathf.Min(W - 48, 940); _said = Ui.Over("", Slim || Tiny ? 18 : 22, Ui.Cream, Face.Italic, TextAnchor.MiddleCenter); _hers = Ui.Over("", Slim ? 22 : Tiny ? 21 : 26, Ui.Cream, Face.Hand, TextAnchor.MiddleCenter).Soft(.95f).Full(); _said.style.maxWidth = _hers.style.maxWidth = mw; _saidBox = Ui.Box().At(0, null, 0, Slim ? 124 : Tiny ? 48 : 92).Col(Align.Center).With(Ui.Box().With(new Smudge(.80f, 17).At(-80, -30, -80, -30), _said, _hers)); _saidBox.Fade(0); _cap.Add(_saidBox); PlaceCaption();
             _actName = Ui.Over("", Slim ? 40 : Tiny ? 42 : 66, Ui.Cream, Face.Title, TextAnchor.MiddleCenter).Fit(W - 40); _actSub = Ui.Over("", Slim || Tiny ? 18 : 22, Ui.CreamDim, Face.Italic, TextAnchor.MiddleCenter); _act = Ui.Box().At(0, null, 0).Col(Align.Center); _act.style.top = Length.Percent(Slim ? 34 : Tiny ? 34 : 30); _act.Add(Ui.Box().Col(Align.Center).With(new Smudge(.5f, 13).At(-90, -26, -90, -26), _actName, _actSub.Top(2))); _act.Fade(0); _cap.Add(_act);
             if (_line != null) SetLine(_line, _lineMaud);
         }
+        /// While the page with the day's count is out, what is said stands clear of it: above it on a tall screen, beside it on a wide one.
+        bool _capBeside; void PlaceCaption() { bool c = _capBeside; _saidBox.style.bottom = c && Tall ? H * .53f : Slim ? 124 : Tiny ? 48 : 92; _saidBox.style.right = c && !Tall ? PageWide() + (Tiny ? 16 : 48) : 0; }
         bool _lineMaud; void SetLine(string s, bool maud) { _line = s; _lineMaud = maud; _said.See(!maud); _hers.See(maud); var l = maud ? _hers : _said; l.text = s;
             // Two lines of about the same length, never one word left over.
-            float room = Mathf.Min(W - 48, 960), est = s.Length * l.style.fontSize.value.value * (maud ? .51f : .45f); int n = Mathf.CeilToInt(est / room); l.style.maxWidth = n > 1 ? Mathf.Min(room, est / n * 1.18f) : room; }
+            float room = Mathf.Min(W - 48 - (_capBeside && !Tall ? PageWide() + 20 : 0), 960), est = s.Length * l.style.fontSize.value.value * (maud ? .51f : .45f); int n = Mathf.CeilToInt(est / room); l.style.maxWidth = n > 1 ? Mathf.Min(room, est / n * 1.18f) : room; }
         void ClearCaptions() { _lines.Clear(); _line = null; _saidBox?.Fade(0); _act?.Fade(0); _actT = -1; _mileT = -1; _mile?.Fade(0); }
         void Say(string s, bool maud, float t) { if (string.IsNullOrEmpty(s) || _lines.Count > 3) return; _lines.Enqueue((s, maud, t)); }
         void ActCard() { if (G.S.Endless && G.S.Evenings > 0 && _actSeen == (int)G.S.Act) return; if (_actSeen == (int)G.S.Act) return; _actSeen = (int)G.S.Act; _actT = 0; _actName.text = G.Act.Name; _actSub.text = G.Act.Subtitle; }
@@ -189,6 +191,7 @@ namespace Starlings
         void TickCaptions(float dt)
         {
             if (_actT >= 0) { if (_menus.Count == 0) _actT += dt; float a = _actT < .5f ? 0 : _actT < 1.6f ? (_actT - .5f) / 1.1f : _actT > 4.4f ? 1 - (_actT - 4.4f) / 1.2f : 1; _act.Fade(Ui.Ease(a)); _actName.style.letterSpacing = D.O.ReducedMotion ? 0 : Mathf.Lerp(-2, 2, Mathf.Clamp01(_actT / 5.6f)); if (_actT > 5.6f) { _actT = -1; _act.Fade(0); } }
+            bool beside = G.Phase == Phase.Settling; if (beside != _capBeside && (_line == null || beside)) { _capBeside = beside; PlaceCaption(); if (_line != null) SetLine(_line, _lineMaud); }
             bool roost = G.Phase == Phase.Roost || G.Phase == Phase.Credits; _cap.See(_menus.Count == 0); if (_menus.Count > 0) return; if (roost && _line == null) { if (_lines.Count > 0 && G.Phase == Phase.Roost) { var r = _lines.Dequeue(); _roostLine = r.s; _roostMaud = r.maud; } return; }
             if (_line == null) { if (_lines.Count == 0 || (_actT >= 0 && _actT < 4.8f) || _hintId != null) { if (_hintId != null && _lines.Count > 0 && _hintT > 5) _hintT = 100; return; } var n = _lines.Dequeue(); SetLine(n.s, n.maud); _lineT = 0; _lineFor = n.t; } _lineT += dt; if (roost) _lineT = Mathf.Max(_lineT, _lineFor); float k = _lineT < .5f ? _lineT / .5f : _lineT > _lineFor ? 1 - (_lineT - _lineFor) / .7f : 1; _saidBox.Fade(Ui.Ease(k)); if (_lineT > _lineFor + .7f) { _line = null; _saidBox.Fade(0); }
         }
