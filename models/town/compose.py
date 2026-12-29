@@ -30,7 +30,7 @@ for x in (11.0,26.0,106.0,161.0,174.0): add("lamp",x,Q,6.8,1.5,tag="lamp")
 add("phonebox",87.6,Q,8.2,1.5); add("phonebox",24.0,Q,9.4,1.5)
 add("bench",45.6,Q,4.4,3.4,tag="maud")
 add("poles",-9,Q,17,18,repeat=3); add("poles",158,Q,17,18,repeat=3)
-for x in (52.5,61.5,70.5,79.5,88.5): add("starlight",x,6.0,4.1,9.0,sway=.3,shadow=False,flip=int(x)%2==0)
+for x,z in ((57,4.1),(75,4.1),(84,4.12)): add("starlight",x,7.1,z,18.0,sway=.3,shadow=False)     # one swag from lamp to lamp; the last two lie over each other between 75 and 84
 # --- canal furniture and the viaduct
 add("quay",-12,0,3.0,16,repeat=8); add("quay",163.5,0,3.0,16,repeat=5); add("quay",118.5,0,5.15,16,repeat=3,tint="#d4d0de")     # the last is the far side of the basin, under the arches
 add("lockgate",20.0,0,3.2,14.0); add("footbridge",38,0,2.4,24.0)
@@ -44,7 +44,7 @@ add("narrowboat",6.5,-0.02,1.6,19.8,tag="boat"); add("narrowboat2",70,-0.02,1.7,
 # --- close to the eye
 add("railings",-7,1.65,-4.2,12,repeat=2); add("railings",176,1.65,-4.2,12,repeat=2)     # the near bank at both ends of the act; a lamp closes each run
 add("lamp",11.2,.45,-4.3,1.6); add("lamp",169.8,.45,-4.3,1.6)
-add("tree",1.5,.45,-3.7,11.2,sway=.4,shadow=False); add("tree",184.0,.45,-3.7,11.2,sway=.4,shadow=False,flip=True)     # bare planes on it, to look between
+add("tree",-3.2,.45,-3.7,11.2,sway=.4,shadow=False); add("tree",184.0,.45,-3.7,11.2,sway=.4,shadow=False,flip=True)     # bare planes on it, to look between
 # --- smoke: the picture's foot leaves the pot 12 % in from its left side (smoke.py); only smoke has the tag, for the game lets it drift
 def smoke(card,x,y,z,w,**k): L.append(dict(card="town/"+card,x=round(x+.38*w,3),y=round(y,3),z=z,w=w,flip=False,sway=0,shadow=False,glow=1,tint="#ffffff",repeat=0,gap=0,jitter=0,tag="smoke") | k)
 smoke("smoke_mill",122.6,51.0,99.5,40); smoke("smoke_mill",21.6,58.0,150.5,46,tint="#dcd6ea")
