@@ -77,8 +77,8 @@ def main():
         if lod in ('l1', 'l2'):
             c = soft[np.clip((U[:, 1] * 64).astype(int), 0, 63), np.clip((U[:, 0] * 64).astype(int), 0, 63)]; write(f, P, N, U, I, None, c, f'{name}_{lod}')
         else:
-            n = size if lod == 'l0' else psize; write(f, P, N, U, I, {'col': fit(col, n), 'nrm': fitn(nrm, n), 'orm': fit(orm, n)}, None, name if hero_only else f'{name}_{lod}')
+            n = size if lod == 'l0' else psize; write(f, P, N, U, I, {'col': fit(col, n), 'nrm': fitn(nrm, n), 'orm': fit(orm, n // 2)}, None, name if hero_only else f'{name}_{lod}')
         ok &= check(f, f'{name}_{lod}')
-    if not hero_only: fit(ext, size).save(f'{out}/{name}_l0_ext.png', optimize=True)
+    if not hero_only: fit(ext, size // 2).save(f'{out}/{name}_l0_ext.png', optimize=True)
     sys.exit(0 if ok else 1)
 main()
