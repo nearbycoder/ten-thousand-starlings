@@ -3,6 +3,7 @@ import re
 import numpy as np
 from score_inst import *
 from score_inst import eq,lp,hp,bump
+from synth import limit
 TOK=re.compile(r'\[([^\]]+)\](?::([\d.]+))?([\'>cdgb]*)|(r|[A-G][#b]?\d)(?::([\d.]+))?([\'>cdgb]*)|(/)|(\|)')
 def seq(s,at=0.):
     """'F#4:1 A4 [D4 F#4]:2 r:1 / ...' -> [(beat,dur,[midi],flags,phrase)]. / a new phrase, ' lift the bow after, > lean, c grow, d fade, g slide, b new bow."""
@@ -14,6 +15,11 @@ def seq(s,at=0.):
         if ns: out.append((b,d,ns,fl,ph))
         b+=d
     return out
+NM=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B']
+def tr(s,k):
+    """The same music, k half steps away."""
+    if isinstance(s,list): return [(tr(c[0],k),)+tuple(c[1:]) for c in s]
+    f=lambda g:(lambda n:NM[n%12]+str(n//12-1))(m(g[0])+k); return re.sub(r'[A-G][#b]?\d',f,s)
 def phrased(ev,v,arc=.22,lean=.012):
     """Dynamics of a singer: each phrase rises to its middle and falls, high notes are a little louder, long notes lean."""
     out=[]; ph={}
@@ -37,7 +43,7 @@ class Part:
             else: a=(np.clip(pan,-1,1)+1)*np.pi/4; c[0,i:i+e]+=x[0,o:o+e]*g*np.cos(a)*1.41; c[1,i:i+e]+=x[1,o:o+e]*g*np.sin(a)*1.41
     # -------- one voice in one line, by one player or a desk
     def sing(s,ev,v=.6,arc=.22,players=None,pan=None,width=None,ins=None,src=None,raw=False,gain=1.,tune=0.):
-        ev=ev if raw else phrased(seq(ev) if isinstance(ev,str) else ev,v,arc); C=s.cue; players=players or s.players; pan=s.pan if pan is None else pan; width=s.width if width is None else width; s.lines+=1; ins=ins or s.ins; notes=[]; rg=rng(C.name,s.name,s.lines)
+        C=s.cue; ev=ev if raw else phrased([(b*C.unit,d*C.unit,*q) for b,d,*q in seq(ev)] if isinstance(ev,str) else ev,v,arc); players=players or s.players; pan=s.pan if pan is None else pan; width=s.width if width is None else width; s.lines+=1; ins=ins or s.ins; notes=[]; rg=rng(C.name,s.name,s.lines)
         for i,(b,d,ns,fl,vel) in enumerate(ev):
             t0=C.t(b)+s.lag+(rg.normal(0,s.hum) if b>0 else 0); t1=C.t(b+d)+s.lag; gap=.0
             if "'" in fl: gap=min(.16,.22*(t1-t0))
@@ -69,7 +75,7 @@ class Part:
             k=s.ins if fn is None else fn; x=piano(n,vv,dur) if k=='piano' else pluck(n,vv,dur,k) if k in('harp','guitar','pizz','bpizz') else bar(n,vv,dur,k); s.put(x,t,1.,(s.pan if pan is None else pan)+(0 if k=='piano' else (n-66)/60*s.width)); s.log.append((b,min(d,2.),n,s.stem+'/'+s.name))
         return s
     def keys(s,ev,v=.5,arc=.2,ring=0.,roll=.012,**kw):
-        for b,d,ns,fl,vel in phrased(seq(ev) if isinstance(ev,str) else ev,v,arc): s.hit(b,d+ring,ns,vel,roll,**kw)
+        for b,d,ns,fl,vel in phrased([(b*s.cue.unit,d*s.cue.unit,*q) for b,d,*q in seq(ev)] if isinstance(ev,str) else ev,v,arc): s.hit(b,d+ring,ns,vel,roll,**kw)
         return s
     def fig(s,ch,pats,v=.45,step=.5,acc=(1.,.8,.9,.78),hold=None,roll=.012,start=0.,**kw):
         """ch: [(voicing,dur)], pats: a string of steps for each chord: a digit picks a note of the voicing, (..) together, . rest. The pedal changes with the chord."""
@@ -91,6 +97,15 @@ class Part:
                 b=start+k*bl+j*step; R=rng(C.name,s.name,b); vv=round(float(np.clip(int(c,16)/9*v*s.lev(b)*acc[j%len(acc)]*R.normal(1,.07),.05,1))*24)/24
                 x=drum(kind,vv,n) if kind in('timp','low','frame') else brush(kind,vv,int(R.integers(0,5))); s.put(x,C.t(b)+R.normal(0,s.hum)+s.lag,1.,s.pan)
         return s
+    def drums(s,ev,kind='timp',v=.6,arc=.0):
+        C=s.cue
+        for b,d,ns,fl,vel in phrased([(b*C.unit,d*C.unit,*q) for b,d,*q in seq(ev)],v,arc):
+            R=rng(C.name,s.name,b); s.put(drum(kind,round(float(np.clip(vel*s.lev(b)*R.normal(1,.05),.05,1))*24)/24,ns[0]),C.t(b)+R.normal(0,s.hum)+s.lag,1.,s.pan)
+        return s
+    def wash(s,b,d,v=.5,lo=1800,hi=9000):
+        """A soft cymbal roll, or surf: noise that opens as it grows and dies away after beat b+d."""
+        C=s.cue; t0,t1=C.t(b),C.t(b+d); up=t1-t0; N=int((up+2.6)*SR); t=np.arange(N)/SR; e=np.where(t<up,np.clip(t/up,0,1)**2.2,np.exp(-(t-up)*1.7))
+        x=noise(N,(C.name,s.name,'w',b),lambda f:bump(f,lo,.5,1.)*lp(f,hi,2),2)*e; y=noise(N,(C.name,s.name,'x',b),lambda f:hp(f,lo*1.6,1)*lp(f,hi*1.3,2),2)*e**1.8*.7; s.put(((x+y)*.2*v*smooth((N/SR-t)/.4)).astype(np.float32),t0); return s
     def done(s):
         x=s.x
         if s.body:
@@ -105,7 +120,7 @@ from zlib import crc32 as zlib_crc
 class Cue:
     def __init__(s,name,bpm,bpb,bars,key,tail=5.,rub=(0,),tempo=None,target=-18.,gain=0.):
         s.name,s.bpm,s.bpb,s.bars,s.key,s.target,s.gain=name,bpm,bpb,bars,key,target,gain; nb=bars*bpb; s.nb=nb; per=np.array([1+rub[int(i//bpb)%len(rub)]*(.6+.8*((i%bpb)/max(bpb-1,1))) for i in range(int(nb))]) if tempo is None else np.array(tempo,float)
-        L=nb*60/bpm; per=per*(nb/per.sum()) if tempo is None else per; s.grid=np.append(0,np.cumsum(per*60/bpm)); s.L=float(s.grid[-1]) if tempo is not None else L; s.L=round(s.L*SR)/SR; s.n=int(round((s.L+tail)*SR)); s.parts=[]; s.chords=[]
+        L=nb*60/bpm; per=per*(nb/per.sum()) if tempo is None else per; s.unit=1.; s.grid=np.append(0,np.cumsum(per*60/bpm)); s.L=float(s.grid[-1]) if tempo is not None else L; s.L=round(s.L*SR)/SR; s.n=int(round((s.L+tail)*SR)); s.parts=[]; s.chords=[]
     def t(s,b):
         nb=s.nb; k=len(s.grid)-1
         if b<0: return b*60/s.bpm

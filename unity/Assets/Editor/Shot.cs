@@ -122,7 +122,7 @@ namespace Starlings.EditorTools
             for (int f = 0; f < frames; f++)
             {
                 if (f > 0) { int n = Mathf.Max(1, Mathf.RoundToInt(every * 60f)); Time.captureDeltaTime = every / n; for (int i = 0; i < n; i++) yield return 0; }
-                if (hud) yield return 0; pic = Grab(d, w, h, hud, pic); if (frames == 1) break;
+                if (hud) yield return 0; if (!a.Flag("curtain")) d.Curtain.Clear(); pic = Grab(d, w, h, hud, pic); if (frames == 1) break;
                 sheet ??= new Texture2D(cols * w + (cols - 1) * 4, rows * h + (rows - 1) * 4, TextureFormat.RGB24, false); sheet.SetPixels((f % cols) * (w + 4), (rows - 1 - f / cols) * (h + 4), w, h, pic.GetPixels());
             }
             Time.captureDeltaTime = 1f / 30f; var made = sheet ? sheet : pic;

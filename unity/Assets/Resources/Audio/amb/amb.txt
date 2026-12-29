@@ -1,4 +1,7 @@
 # name L gainDb [fx]   (made by audio/fx_all.py)
+chatter_few 22.000 -7.5 fx
+chatter_host 20.000 -17.0 fx
+chatter_many 20.000 -18.7 fx
 flock_air 11.000 -20.0
 flock_few_hard 14.000 -9.8
 flock_few_soft 14.000 -12.2
@@ -7,3 +10,4 @@ flock_many_soft 16.000 -15.9
 flock_sea_hard 20.000 -10.0
 flock_sea_soft 20.000 -11.9
 flock_turn 12.000 -7.6
+spiral 8.000 -15.9 fx

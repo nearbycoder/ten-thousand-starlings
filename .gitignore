@@ -20,3 +20,5 @@ __pycache__/
 unity/Library*/
 *.gen.csproj*
 unity/NuGet.config
+*.tmp
+*.tmp[0-9]*
